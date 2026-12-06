@@ -250,7 +250,7 @@ internal val community.flock.kotlinx.openapi.bindings.Parameter.parameterContent
             else -> null
         }
 
-internal val ResponseOrReference.responseContent: Map<MediaType, MediaTypeObject>?
+internal val community.flock.kotlinx.openapi.bindings.Response.responseContent: Map<MediaType, MediaTypeObject>?
     get() =
         when (this) {
             is OpenAPIV30Response -> content
@@ -298,6 +298,22 @@ internal val OpenAPIV3Model.componentHeaders: Map<String, HeaderOrReference>?
             is OpenAPIV30Model -> components?.headers
             is OpenAPIV31Model -> components?.headers
             is OpenAPIV32Model -> components?.headers
+        }
+
+internal val OpenAPIV3Model.componentRequestBodies: Map<String, RequestBodyOrReference>?
+    get() =
+        when (this) {
+            is OpenAPIV30Model -> components?.requestBodies
+            is OpenAPIV31Model -> components?.requestBodies
+            is OpenAPIV32Model -> components?.requestBodies
+        }
+
+internal val OpenAPIV3Model.componentResponses: Map<String, ResponseOrReference>?
+    get() =
+        when (this) {
+            is OpenAPIV30Model -> components?.responses
+            is OpenAPIV31Model -> components?.responses
+            is OpenAPIV32Model -> components?.responses
         }
 
 internal val Header.headerSchema: SchemaOrReference?
