@@ -41,9 +41,9 @@ apiClientGenerator {
     }
 }
 
-// ktor-client-core pins ws to a version affected by GHSA-96hv-2xvq-fx4p.
-// Remove these resolutions once Ktor depends on ws >= 8.21.0.
-val wsVersion = "8.21.3"
+// ktor-client-core pins ws to a version affected by GHSA-96hv-2xvq-fx4p and by the unbounded pong DoS.
+// Remove these resolutions once Ktor depends on ws >= 8.23.0.
+val wsVersion = "8.23.0"
 plugins.withType<YarnPlugin> {
     the<YarnRootExtension>().resolution("ws", wsVersion)
 }
