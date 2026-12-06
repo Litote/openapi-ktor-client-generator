@@ -22,7 +22,10 @@ import community.flock.kotlinx.openapi.bindings.Operation
 import community.flock.kotlinx.openapi.bindings.Parameter
 import community.flock.kotlinx.openapi.bindings.ParameterOrReference
 import community.flock.kotlinx.openapi.bindings.Reference
+import community.flock.kotlinx.openapi.bindings.RequestBody
+import community.flock.kotlinx.openapi.bindings.RequestBodyOrReference
 import community.flock.kotlinx.openapi.bindings.Response
+import community.flock.kotlinx.openapi.bindings.ResponseOrReference
 import community.flock.kotlinx.openapi.bindings.Schema
 import community.flock.kotlinx.openapi.bindings.SchemaOrReference
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -176,7 +179,7 @@ internal class ApiModel private constructor(
                 val opId = op.operationId ?: return@mapNotNull null
                 val schema =
                     op.requestBody
-                        ?.asRequestBody
+                        ?.let(::resolveRequestBody)
                         ?.content
                         ?.values
                         ?.firstOrNull()
@@ -194,8 +197,8 @@ internal class ApiModel private constructor(
                 val opId = op.operationId ?: return@mapNotNull null
                 val refs =
                     op.responses?.values?.firstNotNullOfOrNull { responseOrRef ->
-                        if (responseOrRef !is Response) return@firstNotNullOfOrNull null
-                        responseOrRef.responseContent?.values?.firstNotNullOfOrNull { mediaType ->
+                        val response = resolveResponse(responseOrRef) ?: return@firstNotNullOfOrNull null
+                        response.responseContent?.values?.firstNotNullOfOrNull { mediaType ->
                             val schema = mediaType.schema as? Schema ?: return@firstNotNullOfOrNull null
                             val oneOfRefs =
                                 schema.oneOfSchemas?.filterIsInstance<Reference>()
@@ -333,15 +336,15 @@ internal class ApiModel private constructor(
     }
 
     private fun Operation.allReferences(): Set<Reference> =
-        setOfNotNull(requestBody as? Reference) +
-            (
-                requestBody
-                    ?.asRequestBody
-                    ?.content
-                    ?.values
-                    ?.flatMap { it.schema.allReferences() }
-                    ?: emptyList()
-            ) +
+        (
+            requestBody
+                ?.let(::resolveRequestBody)
+                ?.content
+                ?.values
+                ?.flatMap { it.schema.allReferences() }
+                ?.toSet()
+                ?: emptySet()
+        ) +
             (parameters?.mapNotNull { it as? Reference } ?: emptyList()) +
             (
                 parameters?.flatMap {
@@ -351,12 +354,11 @@ internal class ApiModel private constructor(
                 }
                     ?: emptyList()
             ) +
-            (responses?.values?.mapNotNull { it as? Reference } ?: emptyList()) +
             (
                 responses
                     ?.values
                     ?.flatMap {
-                        it.responseContent?.values?.flatMap { v -> v.schema.allReferences() }
+                        resolveResponse(it)?.responseContent?.values?.flatMap { v -> v.schema.allReferences() }
                             ?: emptyList()
                     } ?: emptyList()
             )
@@ -407,6 +409,32 @@ internal class ApiModel private constructor(
                 val refName = headerOrReference.refClassName
                 val resolved = model.componentHeaders?.get(refName)
                 if (resolved == null || resolved === headerOrReference) null else resolveHeader(resolved)
+            }
+        }
+
+    /** Resolves a request body, following `#/components/requestBodies/...` references. */
+    internal fun resolveRequestBody(requestBodyOrReference: RequestBodyOrReference): RequestBody? =
+        when (requestBodyOrReference) {
+            is Reference -> {
+                val resolved = model.componentRequestBodies?.get(requestBodyOrReference.refClassName)
+                if (resolved == null || resolved === requestBodyOrReference) null else resolveRequestBody(resolved)
+            }
+
+            else -> {
+                requestBodyOrReference.asRequestBody
+            }
+        }
+
+    /** Resolves a response, following `#/components/responses/...` references. */
+    internal fun resolveResponse(responseOrReference: ResponseOrReference): Response? =
+        when (responseOrReference) {
+            is Reference -> {
+                val resolved = model.componentResponses?.get(responseOrReference.refClassName)
+                if (resolved == null || resolved === responseOrReference) null else resolveResponse(resolved)
+            }
+
+            else -> {
+                responseOrReference as? Response
             }
         }
 

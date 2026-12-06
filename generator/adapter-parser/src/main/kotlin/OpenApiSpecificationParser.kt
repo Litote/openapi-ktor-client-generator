@@ -101,14 +101,16 @@ public class OpenApiSpecificationParser(
         return apiModel.pathsByTags.values.flatten().any { apiOperation ->
             val requestYaml =
                 apiOperation.operation.requestBody
-                    ?.asRequestBody
+                    ?.let(apiModel::resolveRequestBody)
                     ?.content
                     ?.keys
                     ?.map { it.value }
                     ?.any { it.lowercase() in yamlMimeTypes } == true
             val responseYaml =
                 apiOperation.operation.responses?.values?.any { response ->
-                    response.responseContent
+                    apiModel
+                        .resolveResponse(response)
+                        ?.responseContent
                         ?.keys
                         ?.map { it.value }
                         ?.any { it.lowercase() in yamlMimeTypes } == true
@@ -269,11 +271,11 @@ public class OpenApiSpecificationParser(
 
         val parameters = buildParameters(operation, apiModel, configuration, modelPackage)
         val requestBodySpec =
-            operation.requestBody?.asRequestBody?.let {
+            operation.requestBody?.let(apiModel::resolveRequestBody)?.let {
                 buildRequestBodySpec(it, methodName, apiModel, configuration, modelPackage)
             }
         val responseEntries = buildResponseEntries(operation, methodName, apiModel, configuration)
-        val isSse = isSseOperation(operation)
+        val isSse = isSseOperation(operation, apiModel)
         val inlineModels = (requestBodySpec?.inlineModels ?: emptyList()) + responseEntries.inlineModels
 
         return OperationSpec(
@@ -583,20 +585,20 @@ public class OpenApiSpecificationParser(
         configuration: ApiGeneratorConfiguration,
     ): ResponseEntries {
         val responses = operation.responses ?: return ResponseEntries(emptyList(), emptyList())
-        val inlineResponseCount = responses.values.count { it is Response && it.inlineObjectSchema() != null }
+        val inlineResponseCount = responses.values.count { apiModel.resolveResponse(it)?.inlineObjectSchema() != null }
 
         val parsedResponses =
             responses.entries
                 .mapNotNull { (key, responseOrRef) ->
                     val code = key.value.toIntOrNull() ?: return@mapNotNull null
-                    if (responseOrRef !is Response) return@mapNotNull null
+                    val response = apiModel.resolveResponse(responseOrRef) ?: return@mapNotNull null
                     // A single inline body keeps the short name, several ones are told apart by their status code.
                     val inlineModelName =
                         if (inlineResponseCount == 1) "${operationName}ResponseBody" else "${operationName}Response${code}Body"
                     ParsedResponse(
                         code = code,
-                        body = resolveResponseBody(responseOrRef, operationName, inlineModelName, apiModel, configuration),
-                        headers = buildResponseHeaders(responseOrRef, apiModel),
+                        body = resolveResponseBody(response, operationName, inlineModelName, apiModel, configuration),
+                        headers = buildResponseHeaders(response, apiModel),
                     )
                 }.sortedBy { it.code }
 
@@ -675,10 +677,26 @@ public class OpenApiSpecificationParser(
         val inlineModel: ModelSpec? = null,
     )
 
+    /**
+     * The schema of the JSON or YAML body of this response: the first of [STRUCTURED_RESPONSE_MEDIA_TYPES] with a schema,
+     * else the first `application/<name>+json` media type with a schema (e.g. `application/problem+json`),
+     * which the Ktor JSON converter also reads.
+     */
+    private fun Response.structuredSchema(): SchemaOrReference? {
+        val content = responseContent ?: return null
+        return STRUCTURED_RESPONSE_MEDIA_TYPES.firstNotNullOfOrNull { content[MediaType(it)]?.schema }
+            ?: content.entries.firstNotNullOfOrNull { (mediaType, mediaTypeObject) ->
+                mediaTypeObject.schema?.takeIf { mediaType.value.normalizedMediaType().isJsonSuffixMediaType() }
+            }
+    }
+
+    private fun String.normalizedMediaType(): String = substringBefore(';').trim().lowercase()
+
+    private fun String.isJsonSuffixMediaType(): Boolean = startsWith("application/") && endsWith("+json")
+
     /** The JSON/YAML body schema of this response when it is an inline object with properties (and no `oneOf`). */
-    private fun ResponseOrReference.inlineObjectSchema(): Schema? =
-        responseContent
-            ?.let { content -> STRUCTURED_RESPONSE_MEDIA_TYPES.firstNotNullOfOrNull { content[MediaType(it)]?.schema } }
+    private fun Response.inlineObjectSchema(): Schema? =
+        structuredSchema()
             ?.let { it as? Schema }
             ?.takeIf { it.oneOfSchemas.isNullOrEmpty() && !it.properties.isNullOrEmpty() }
 
@@ -688,7 +706,7 @@ public class OpenApiSpecificationParser(
     // - any other non-JSON media type (application/octet-stream, images, application/pdf, ...) -> ByteArray
     // - an inline object schema with properties -> a model nested in the client interface
     private fun resolveResponseBody(
-        response: ResponseOrReference,
+        response: Response,
         operationName: String,
         inlineModelName: String,
         apiModel: ApiModel,
@@ -703,7 +721,7 @@ public class OpenApiSpecificationParser(
                 return ResponseBody(DomainTypeSpec.InlineTypeSpec(inlineModelName), inlineModel = inlineModel)
             }
         }
-        val schema = STRUCTURED_RESPONSE_MEDIA_TYPES.firstNotNullOfOrNull { content[MediaType(it)]?.schema }
+        val schema = response.structuredSchema()
         if (schema != null) {
             val type =
                 if (apiModel.isBinarySchema(schema)) {
@@ -713,13 +731,7 @@ public class OpenApiSpecificationParser(
                 }
             return ResponseBody(type)
         }
-        val mediaTypes =
-            content.keys.map {
-                it.value
-                    .substringBefore(';')
-                    .trim()
-                    .lowercase()
-            }
+        val mediaTypes = content.keys.map { it.value.normalizedMediaType() }
         val rawMediaTypes = mediaTypes.filter { it.isRawResponseMediaType() }.distinct()
         return when {
             rawMediaTypes.isNotEmpty() && rawMediaTypes.all { it.startsWith("text/") } -> {
@@ -994,12 +1006,15 @@ public class OpenApiSpecificationParser(
         return discriminatorProp?.enum?.firstOrNull()?.contentOrNull
     }
 
-    private fun isSseOperation(operation: community.flock.kotlinx.openapi.bindings.Operation): Boolean {
+    private fun isSseOperation(
+        operation: community.flock.kotlinx.openapi.bindings.Operation,
+        apiModel: ApiModel,
+    ): Boolean {
         val responses = operation.responses ?: return false
         return responses.entries.any { (key, value) ->
             val code = key.value.toIntOrNull() ?: return@any false
             if (code !in 200..299) return@any false
-            value.responseContent?.containsKey(MediaType(SSE_MEDIA_TYPE)) == true
+            apiModel.resolveResponse(value)?.responseContent?.containsKey(MediaType(SSE_MEDIA_TYPE)) == true
         }
     }
 

@@ -562,7 +562,8 @@ sanitized name. `GeneratedCodeSafetyTest` covers the paths, the defaults and the
 | only `text/*` types | `PrimitiveSpec(STRING)` | normalized types (parameters stripped, lowercase) |
 | any other type (`application/octet-stream`, `image/*`, `application/pdf`, …) | `BinaryTypeSpec` | normalized types |
 | `text/event-stream` | `null` (SSE operation, see `OperationSpec.isSse`) | empty |
-| `*+json` / `*+yaml` without a plain JSON/YAML entry | `null` + "Unknown media type" warning | empty |
+| `application/*+json` with a schema (e.g. `application/problem+json`), without a plain JSON/YAML entry | schema type (read by the Ktor JSON converter, whose `JsonContentTypeMatcher` accepts `+json`) | empty |
+| `*+yaml` without a plain JSON/YAML entry | `null` + "Unknown media type" warning | empty |
 
 `OperationBuilder` emits `accept(ContentType.parse(...))` for the `contentTypes` of success entries, because `ContentNegotiation` only adds `Accept: application/json`.
 Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, which `ContentNegotiation` ignores by default. There is no `ByteReadChannel` streaming.
@@ -579,7 +580,10 @@ Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, 
 - `ResponseEntrySpec.headers` holds the declared `responses.<code>.headers` (inline or `$ref` resolved via `ApiModel.resolveHeader` / `componentHeaders`). It is the union over the grouped status codes, deduplicated and sorted case-insensitively by name. `Content-Type` is skipped.
 - `ResponseHeaderSpec.type` is **always** a `PrimitiveSpec`: `integer`+`int64` → LONG, `integer` → INT, `number` → DOUBLE, `boolean` → BOOLEAN, anything else → STRING. Headers never reference models, so `ModelUsageAnalyzer` ignores them.
 - `ResponseBuilder` renders each header as a nullable computed property (`headers["X"]?.toIntOrNull()`, …). A property name clashing with `body` / `headers` / `statusCode` gets a `Header` suffix.
-- Responses declared as `$ref: #/components/responses/...` are still skipped by `buildResponseEntries`.
+- Responses declared as `$ref: #/components/responses/...` and request bodies declared as `$ref: #/components/requestBodies/...`
+  are resolved, chained references included, by `ApiModel.resolveResponse` / `ApiModel.resolveRequestBody`. Every
+  parser access to an operation's responses or request body must go through them (including `allReferences`, so the
+  schemas used only by a component response or request body are generated).
 
 ### Parameter serialization (`style` / `explode`)
 
