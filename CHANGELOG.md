@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.10.1](https://github.com/Litote/openapi-ktor-client-generator/compare/v0.10.0...v0.10.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* force ws 8.23.0 in the e2e-split yarn locks ([#151](https://github.com/Litote/openapi-ktor-client-generator/issues/151)) ([7939442](https://github.com/Litote/openapi-ktor-client-generator/commit/793944241fcd22335835ce28749f0e4109171727))
+* mask credentials in logs and escape spec values in generated code ([#127](https://github.com/Litote/openapi-ktor-client-generator/issues/127)) ([5391477](https://github.com/Litote/openapi-ktor-client-generator/commit/539147718ac90c404bce367082af3171e53f108c))
+* resolve request body and response references and read +json responses ([#150](https://github.com/Litote/openapi-ktor-client-generator/issues/150)) ([7dc0dbb](https://github.com/Litote/openapi-ktor-client-generator/commit/7dc0dbb2aac6e3d85a58eabcd62c558e7c3d23d8))
+
 ## [0.10.0](https://github.com/Litote/openapi-ktor-client-generator/compare/v0.9.0...v0.10.0) (2026-11-05)
 
 
