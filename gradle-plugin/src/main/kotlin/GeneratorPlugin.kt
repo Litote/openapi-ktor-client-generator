@@ -54,7 +54,7 @@ public class GeneratorPlugin : Plugin<Project> {
 
         project.afterEvaluate {
             val skip = extension.skip.getOrNull()
-            extension.generators.names.all { generatorName ->
+            extension.generators.names.forEach { generatorName ->
                 val generatorExtension = extension.generators.getByName(generatorName)
                 generatorExtension.initConventions(project)
                 val task =
@@ -120,8 +120,6 @@ public class GeneratorPlugin : Plugin<Project> {
                     }.configureEach { t: Task ->
                         t.dependsOn(task.get())
                     }
-
-                true
             }
         }
     }
