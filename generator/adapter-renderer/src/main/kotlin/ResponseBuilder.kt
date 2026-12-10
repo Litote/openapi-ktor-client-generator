@@ -15,6 +15,7 @@ import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.UNIT
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import org.litote.openapi.ktor.client.generator.domain.DomainTypeSpec
 import org.litote.openapi.ktor.client.generator.domain.DomainTypeSpec.PrimitiveSpec.KindSpec
 import org.litote.openapi.ktor.client.generator.domain.ResponseHeaderSpec
 import org.litote.openapi.ktor.client.generator.port.StringFormatType
@@ -26,6 +27,9 @@ import org.litote.openapi.ktor.client.generator.domain.ResponseEntrySpec as Doma
  * The response types implement the common interfaces of [responseTypes]: the sealed class of an operation is an
  * `OperationResponse<T>`, `T` being the body type of its successful responses (`Unit` without body, `Any?` when they
  * differ, `Nothing` without successful response).
+ *
+ * In streaming mode, the binary bodies of successful responses are typed `ByteReadChannel` and the response types are
+ * plain classes, neither serializable nor data classes, since a channel can be neither serialized nor compared.
  */
 internal class ResponseBuilder(
     private val responseTypes: OperationResponseTypes,
@@ -35,6 +39,7 @@ internal class ResponseBuilder(
         val serializableAnnotation: AnnotationSpec = AnnotationSpec.builder(Serializable::class).build()
         val transientAnnotation: AnnotationSpec = AnnotationSpec.builder(Transient::class).build()
         val headersClass: ClassName = ClassName("io.ktor.http", "Headers")
+        val byteReadChannelClass: ClassName = ClassName("io.ktor.utils.io", "ByteReadChannel")
         const val HEADERS_PROPERTY = "headers"
         const val BODY_PROPERTY = "body"
     }
@@ -44,10 +49,14 @@ internal class ResponseBuilder(
         val isSuccess: Boolean,
         val statusCodes: List<Int>,
         val headers: List<ResponseHeaderSpec>,
+        val isStreamedBody: Boolean,
     )
 
     /**
      * Builds the sealed response class and its subclasses for an operation.
+     *
+     * @param streaming true to build the types of the streaming variant of the operation: the binary bodies of successful
+     *   responses are then a `ByteReadChannel`
      */
     fun buildResponseTypes(
         responses: List<DomainResponseEntry>,
@@ -56,14 +65,22 @@ internal class ResponseBuilder(
         responseSealedClass: ClassName,
         modelPackage: String,
         modelPackageOverrides: Map<String, String> = emptyMap(),
+        streaming: Boolean = false,
     ): List<RenderedResponseEntry> {
-        val grouped = groupResponses(responses, responseSealedClass, modelPackage, modelPackageOverrides)
+        val grouped = groupResponses(responses, responseSealedClass, modelPackage, modelPackageOverrides, streaming)
         val successType = successType(grouped)
-        clientBuilder.addType(createSealedResponseClass(responseSealedClass.simpleName, successType))
-        val entries = buildResponseEntries(grouped, clientBuilder, responseBaseName, responseSealedClass, successType)
-        addUnknownFailureType(clientBuilder, responseBaseName, responseSealedClass)
+        clientBuilder.addType(createSealedResponseClass(responseSealedClass.simpleName, successType, streaming))
+        val entries = buildResponseEntries(grouped, clientBuilder, responseBaseName, responseSealedClass, successType, streaming)
+        addUnknownFailureType(clientBuilder, responseBaseName, responseSealedClass, streaming)
         return entries
     }
+
+    /** Annotates [this] with `@Serializable`, unless the response types are built for streaming. */
+    private fun TypeSpec.Builder.serializableUnless(streaming: Boolean): TypeSpec.Builder =
+        apply { if (!streaming) addAnnotation(serializableAnnotation) }
+
+    /** Makes [this] a data class, unless the response types are built for streaming. */
+    private fun TypeSpec.Builder.dataUnless(streaming: Boolean): TypeSpec.Builder = apply { if (!streaming) addModifiers(KModifier.DATA) }
 
     private fun successType(grouped: List<ResponseGroup>): TypeName {
         val bodyTypes = grouped.filter { it.isSuccess }.map { it.typeName ?: UNIT }.distinct()
@@ -77,11 +94,12 @@ internal class ResponseBuilder(
     private fun createSealedResponseClass(
         responseSealedName: String,
         successType: TypeName,
+        streaming: Boolean,
     ): TypeSpec =
         TypeSpec
             .classBuilder(responseSealedName)
             .addModifiers(KModifier.SEALED)
-            .addAnnotation(serializableAnnotation)
+            .serializableUnless(streaming)
             .addSuperinterface(responseTypes.response.parameterizedBy(successType))
             .addProperty(PropertySpec.builder(HEADERS_PROPERTY, headersClass, KModifier.ABSTRACT, KModifier.OVERRIDE).build())
             .build()
@@ -91,20 +109,27 @@ internal class ResponseBuilder(
         responseSealedClass: ClassName,
         modelPackage: String,
         modelPackageOverrides: Map<String, String>,
+        streaming: Boolean,
     ): List<ResponseGroup> {
         val grouped: List<ResponseGroup> =
             responses.map { entry ->
+                val isStreamedBody = streaming && entry.isSuccess && entry.bodyType is DomainTypeSpec.BinaryTypeSpec
                 ResponseGroup(
                     typeName =
-                        entry.bodyType?.toTypeName(
-                            modelPackage,
-                            modelPackageOverrides,
-                            stringFormatTypes,
-                            responseSealedClass.enclosingClassName(),
-                        ),
+                        if (isStreamedBody) {
+                            byteReadChannelClass
+                        } else {
+                            entry.bodyType?.toTypeName(
+                                modelPackage,
+                                modelPackageOverrides,
+                                stringFormatTypes,
+                                responseSealedClass.enclosingClassName(),
+                            )
+                        },
                     isSuccess = entry.isSuccess,
                     statusCodes = entry.statusCodes,
                     headers = entry.headers,
+                    isStreamedBody = isStreamedBody,
                 )
             }
 
@@ -120,12 +145,18 @@ internal class ResponseBuilder(
         responseBaseName: String,
         responseSealedClass: ClassName,
         successType: TypeName,
+        streaming: Boolean,
     ): List<RenderedResponseEntry> =
         grouped.mapIndexed { index, group ->
             val suffix = determineClassNameSuffix(index, group.isSuccess, group.statusCodes, grouped)
             val responseTypeName = "${responseBaseName}Response$suffix"
-            clientBuilder.addType(createResponseType(responseTypeName, group, responseSealedClass, successType))
-            RenderedResponseEntry(group.statusCodes, group.typeName, responseSealedClass.peerClass(responseTypeName))
+            clientBuilder.addType(createResponseType(responseTypeName, group, responseSealedClass, successType, streaming))
+            RenderedResponseEntry(
+                group.statusCodes,
+                group.typeName,
+                responseSealedClass.peerClass(responseTypeName),
+                group.isStreamedBody,
+            )
         }
 
     private fun determineClassNameSuffix(
@@ -145,13 +176,14 @@ internal class ResponseBuilder(
         group: ResponseGroup,
         superclass: ClassName,
         successType: TypeName,
+        streaming: Boolean,
     ): TypeSpec {
         val constructorBuilder = FunSpec.constructorBuilder()
         val typeBuilder =
             TypeSpec
                 .classBuilder(name)
-                .addModifiers(KModifier.DATA)
-                .addAnnotation(serializableAnnotation)
+                .dataUnless(streaming)
+                .serializableUnless(streaming)
                 .superclass(superclass)
                 .addSuperinterface(
                     if (group.isSuccess) {
@@ -172,7 +204,7 @@ internal class ResponseBuilder(
                     .build(),
             )
         }
-        addHeadersProperty(constructorBuilder, typeBuilder)
+        addHeadersProperty(constructorBuilder, typeBuilder, streaming)
         group.headers.forEach { typeBuilder.addProperty(buildTypedHeaderProperty(it)) }
         return typeBuilder.primaryConstructor(constructorBuilder.build()).build()
     }
@@ -180,6 +212,7 @@ internal class ResponseBuilder(
     private fun addHeadersProperty(
         constructorBuilder: FunSpec.Builder,
         typeBuilder: TypeSpec.Builder,
+        streaming: Boolean,
     ) {
         constructorBuilder.addParameter(
             ParameterSpec
@@ -190,7 +223,7 @@ internal class ResponseBuilder(
         typeBuilder.addProperty(
             PropertySpec
                 .builder(HEADERS_PROPERTY, headersClass, KModifier.OVERRIDE)
-                .addAnnotation(transientAnnotation)
+                .apply { if (!streaming) addAnnotation(transientAnnotation) }
                 .initializer(HEADERS_PROPERTY)
                 .build(),
         )
@@ -223,18 +256,19 @@ internal class ResponseBuilder(
         clientBuilder: TypeSpec.Builder,
         responseBaseName: String,
         superclass: ClassName,
+        streaming: Boolean,
     ) {
         clientBuilder.addType(
             TypeSpec
                 .classBuilder("${responseBaseName}ResponseUnknownFailure")
-                .addModifiers(KModifier.DATA)
-                .addAnnotation(serializableAnnotation)
+                .dataUnless(streaming)
+                .serializableUnless(streaming)
                 .addProperty(PropertySpec.builder("statusCode", INT, KModifier.OVERRIDE).initializer("statusCode").build())
                 .superclass(superclass)
                 .addSuperinterface(responseTypes.unknownFailure)
                 .apply {
                     val constructorBuilder = FunSpec.constructorBuilder().addParameter("statusCode", INT)
-                    addHeadersProperty(constructorBuilder, this)
+                    addHeadersProperty(constructorBuilder, this, streaming)
                     primaryConstructor(constructorBuilder.build())
                 }.build(),
         )
@@ -245,6 +279,8 @@ internal data class RenderedResponseEntry(
     val statusCodes: List<Int>,
     val bodyTypeName: TypeName?,
     val className: ClassName,
+    /** True when the body is read as a `ByteReadChannel` (streaming variant of a binary response). */
+    val isStreamedBody: Boolean = false,
 ) {
     val isSuccess: Boolean get() = statusCodes.any { it in 200 until 300 }
 }

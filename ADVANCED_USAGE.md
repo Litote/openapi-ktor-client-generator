@@ -124,7 +124,35 @@ when (val response = client.downloadFile("42")) {
 }
 ```
 
-The whole body is loaded into memory. Streaming large files with `ByteReadChannel` is not supported yet.
+This method loads the whole body into memory.
+
+#### Streaming binary responses
+
+To read a large binary body without loading it into memory, use the streaming variant. The generator adds it,
+next to the method above, to every operation with a binary successful response (`ByteArray` body):
+`<operation>Streaming(..., block)`. Its successful response carries a `ByteReadChannel` instead of a `ByteArray`. The other
+bodies (for example a JSON error) are read as usual.
+
+```kotlin
+client.downloadFileStreaming("42") { response ->
+    when (response) {
+        is FilesClient.DownloadFileStreamingResponseSuccess ->
+            SystemFileSystem.sink(Path("report.pdf")).use { sink -> response.body.readTo(sink) }
+        else -> error("download failed: $response")
+    }
+}
+```
+
+- The channel can only be read inside `block`: the response is released when `block` returns. The method returns the
+  value returned by `block`.
+- An exception thrown before `block` is invoked (for example a connection error) is passed to `exceptionLogger`, and
+  `block` receives the `UnknownFailure(500)` response. An exception thrown by `block`, including a network error while
+  reading the channel, is propagated.
+- The streaming response classes are neither serializable nor data classes.
+- With the Logging plugin, `LogLevel.BODY` (or `ALL`) reads the body to log it: keep the default `LogLevel.HEADERS` for
+  large files.
+- Streams of JSON items (`application/x-ndjson`, `application/jsonl`, OpenAPI 3.2 `itemSchema`) are not supported yet:
+  they are read as binary bodies.
 
 ### Inline response schemas
 
@@ -358,29 +386,29 @@ apiClientGenerator {
 }
 ```
 
-> **Configuration cache compatibility:** anonymous module instances are not serializable, so tasks that use `customModules` are not compatible with the Gradle configuration cache. Three alternatives:
->
-> - **`buildSrc` or a convention plugin** — define the module as a named class there; Gradle can serialize it and the task stays configuration cache compatible:
-    >
-    >   ```kotlin
->   // buildSrc/src/main/kotlin/CopyrightModule.kt
->   import org.litote.openapi.ktor.client.generator.ApiGeneratorModule
->   import org.litote.openapi.ktor.client.generator.domain.GeneratedFileSpec
->
->   class CopyrightModule : ApiGeneratorModule {
->       override fun transformFile(file: GeneratedFileSpec): GeneratedFileSpec =
->           file.copy(content = "// Copyright 2026 Acme Corp\n" + file.content)
->   }
->   ```
-    >
-    >   ```kotlin
->   // build.gradle.kts
->   customModules.add(CopyrightModule())
->   ```
->
-> - **SPI via `modulesIds`** — package the module as a library with a `META-INF/services/org.litote.openapi.ktor.client.generator.ApiGeneratorModule` entry, add it to the buildscript classpath, and reference it by ID. The built-in modules (`UnknownEnumValueModule`, `LoggingSl4jModule`, `LoggingKotlinModule`, ...) follow exactly this pattern and can serve as implementation examples.
->
-> - **Disable the configuration cache** — if neither approach suits your project, set `org.gradle.configuration-cache=false` in `gradle.properties` (this is the default value).
+**Configuration cache compatibility:** anonymous module instances are not serializable, so tasks that use `customModules` are not compatible with the Gradle configuration cache. Three alternatives:
+
+ - **`buildSrc` or a convention plugin** — define the module as a named class there; Gradle can serialize it and the task stays configuration cache compatible:
+    
+```kotlin
+// buildSrc/src/main/kotlin/CopyrightModule.kt
+import org.litote.openapi.ktor.client.generator.ApiGeneratorModule
+import org.litote.openapi.ktor.client.generator.domain.GeneratedFileSpec
+
+class CopyrightModule : ApiGeneratorModule {
+      override fun transformFile(file: GeneratedFileSpec): GeneratedFileSpec =
+           file.copy(content = "// Copyright 2026 Acme Corp\n" + file.content)
+  }
+```
+    
+```kotlin
+// build.gradle.kts
+customModules.add(CopyrightModule())
+```
+
+- **SPI via `modulesIds`** — package the module as a library with a `META-INF/services/org.litote.openapi.ktor.client.generator.ApiGeneratorModule` entry, add it to the buildscript classpath, and reference it by ID. The built-in modules (`UnknownEnumValueModule`, `LoggingSl4jModule`, `LoggingKotlinModule`, ...) follow exactly this pattern and can serve as implementation examples.
+
+- **Disable the configuration cache** — if neither approach suits your project, set `org.gradle.configuration-cache=false` in `gradle.properties` (this is the default value).
 
 #### What modules can do
 
