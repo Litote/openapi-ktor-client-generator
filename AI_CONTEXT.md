@@ -397,6 +397,14 @@ Hooks are declared on `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConf
 
 `BasicAuthModule` adds `accessToken: String?` and the `httpClientAuthorization` statement `accessToken?.let { token -> defaultRequest { header("Authorization", "Bearer " + token) } }`.
 
+`ClientConfigurationSpec.serverUrl` is the URL of the first server (`ApiModel.serverUrl`), a template when the server has
+variables, and `ClientConfigurationSpec.serverVariables` holds their `default` values (a variable without `default` is ignored
+with a warning). A relative server URL is replaced by `http://localhost:8080/` with a warning, since Ktor would send the
+requests to `http://localhost`. With server variables, `ApiClientConfigurationGenerator` adds a first constructor parameter
+`serverVariables: Map<String, String> = DEFAULT_SERVER_VARIABLES`, makes the `baseUrl` default `serverUrl(serverVariables)`,
+and adds `SERVER_URL_TEMPLATE`, `DEFAULT_SERVER_VARIABLES` and `serverUrl(...)` (which rejects unknown names) to the companion.
+Without variables, the generated code is unchanged.
+
 `ClientConfiguration` always has a `userAgent: String?` parameter (after the module parameters, before `engine`), whose default is
 `ApiGeneratorConfiguration.userAgent` (Gradle DSL `userAgent`). `defaultHttpClientConfig(..., userAgent: String? = null, httpClientAuthorization)`
 installs the Ktor `UserAgent` plugin when it is not null, before calling `httpClientAuthorization()`.

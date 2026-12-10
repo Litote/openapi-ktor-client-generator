@@ -56,6 +56,12 @@ public class ApiClientConfigurationGenerator public constructor(
         val contentTypeClass: ClassName = ClassName("io.ktor.http", "ContentType")
         val userAgentMember: MemberName = MemberName("io.ktor.client.plugins", "UserAgent")
         val nullableStringType: TypeName = String::class.asTypeName().copy(nullable = true)
+        val stringMapType: ParameterizedTypeName =
+            Map::class.asTypeName().parameterizedBy(String::class.asTypeName(), String::class.asTypeName())
+        const val SERVER_VARIABLES: String = "serverVariables"
+        const val DEFAULT_SERVER_VARIABLES: String = "DEFAULT_SERVER_VARIABLES"
+        const val SERVER_URL_TEMPLATE: String = "SERVER_URL_TEMPLATE"
+        const val SERVER_URL_FUNCTION: String = "serverUrl"
         val exceptionLoggerType: LambdaTypeName =
             LambdaTypeName.get(
                 receiver = Throwable::class.asTypeName(),
@@ -76,6 +82,7 @@ public class ApiClientConfigurationGenerator public constructor(
     private val engineType: TypeName = engineFactoryType.copy(nullable = engineMember == null)
 
     private val hasApiKeys: Boolean = clientConfiguration.apiKeySchemes.isNotEmpty()
+    private val hasServerVariables: Boolean = clientConfiguration.serverVariables.isNotEmpty()
     private val headerApiKeys =
         clientConfiguration.apiKeySchemes.filter {
             it.location == SecuritySchemeLocationSpec.HEADER
@@ -247,11 +254,25 @@ public class ApiClientConfigurationGenerator public constructor(
         val builder =
             FunSpec
                 .constructorBuilder()
-                .addParameter(
+                .apply {
+                    if (hasServerVariables) {
+                        addParameter(
+                            ParameterSpec
+                                .builder(SERVER_VARIABLES, stringMapType)
+                                .defaultValue("%N", DEFAULT_SERVER_VARIABLES)
+                                .build(),
+                        )
+                    }
+                }.addParameter(
                     ParameterSpec
                         .builder("baseUrl", String::class)
-                        .defaultValue("%S", clientConfiguration.serverUrl)
-                        .build(),
+                        .apply {
+                            if (hasServerVariables) {
+                                defaultValue("%N(%N)", SERVER_URL_FUNCTION, SERVER_VARIABLES)
+                            } else {
+                                defaultValue("%S", clientConfiguration.serverUrl)
+                            }
+                        }.build(),
                 ).addParameter(
                     ParameterSpec
                         .builder("logLevel", logLevelClass)
@@ -382,8 +403,59 @@ public class ApiClientConfigurationGenerator public constructor(
             }
         }
 
+        if (hasServerVariables) {
+            addServerVariables(companionBuilder)
+        }
         companionBuilder.addFunction(buildDefaultHttpClientConfig())
         return companionBuilder.build()
+    }
+
+    /** Adds the template of the server URL, the default values of its variables and the function that substitutes them. */
+    private fun addServerVariables(companionBuilder: TypeSpec.Builder) {
+        companionBuilder
+            .addProperty(
+                PropertySpec
+                    .builder(SERVER_URL_TEMPLATE, String::class, KModifier.CONST)
+                    .addKdoc("The URL of the server, with a `{name}` placeholder for each server variable.\n")
+                    .initializer("%S", clientConfiguration.serverUrl)
+                    .build(),
+            ).addProperty(
+                PropertySpec
+                    .builder(DEFAULT_SERVER_VARIABLES, stringMapType)
+                    .addKdoc("The default value of each server variable, by name.\n")
+                    .initializer(
+                        "mapOf(%L)",
+                        clientConfiguration.serverVariables
+                            .map { (name, value) -> CodeBlock.of("%S to %S", name, value) }
+                            .joinToCode(),
+                    ).build(),
+            ).addFunction(
+                FunSpec
+                    .builder(SERVER_URL_FUNCTION)
+                    .addKdoc(
+                        "Returns [%N] with the given values of the server variables, and the default values of the others.\n",
+                        SERVER_URL_TEMPLATE,
+                    ).addParameter(
+                        ParameterSpec
+                            .builder(SERVER_VARIABLES, stringMapType)
+                            .defaultValue("%N", DEFAULT_SERVER_VARIABLES)
+                            .build(),
+                    ).returns(String::class)
+                    .addStatement("val unknown = %N.keys - %N.keys", SERVER_VARIABLES, DEFAULT_SERVER_VARIABLES)
+                    .addStatement(
+                        "require(unknown.isEmpty()) { %S + unknown + %S + %N.keys }",
+                        "Unknown server variables: ",
+                        ". Known variables: ",
+                        DEFAULT_SERVER_VARIABLES,
+                    ).addStatement(
+                        "return (%N + %N).entries.fold(%N) { url, (name, value) -> url.replace(%S + name + %S, value) }",
+                        DEFAULT_SERVER_VARIABLES,
+                        SERVER_VARIABLES,
+                        SERVER_URL_TEMPLATE,
+                        "{",
+                        "}",
+                    ).build(),
+            )
     }
 
     internal fun buildClientConfiguration(
@@ -394,7 +466,11 @@ public class ApiClientConfigurationGenerator public constructor(
             TypeSpec
                 .classBuilder("ClientConfiguration")
                 .primaryConstructor(constructor)
-                .addProperty(
+                .apply {
+                    if (hasServerVariables) {
+                        addProperty(PropertySpec.builder(SERVER_VARIABLES, stringMapType).initializer(SERVER_VARIABLES).build())
+                    }
+                }.addProperty(
                     PropertySpec
                         .builder("baseUrl", String::class)
                         .initializer("baseUrl")

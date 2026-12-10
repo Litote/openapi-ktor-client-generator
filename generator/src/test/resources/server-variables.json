@@ -1,0 +1,37 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Server variables",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{region}.api.example.com/{basePath}",
+      "variables": {
+        "region": {
+          "default": "eu",
+          "enum": ["eu", "us"]
+        },
+        "basePath": {
+          "default": "v1"
+        }
+      }
+    },
+    {
+      "url": "https://staging.example.com"
+    }
+  ],
+  "paths": {
+    "/pets": {
+      "get": {
+        "tags": ["pet"],
+        "operationId": "listPets",
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      }
+    }
+  }
+}

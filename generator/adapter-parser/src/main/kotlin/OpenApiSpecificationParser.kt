@@ -93,6 +93,7 @@ public class OpenApiSpecificationParser(
             apiKeySchemes = apiKeySchemes,
             componentParameters = componentParams,
             hasYamlContentType = detectYamlContentType(apiModel),
+            serverVariables = apiModel.serverVariables,
         )
     }
 

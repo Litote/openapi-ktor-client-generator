@@ -28,12 +28,14 @@ import community.flock.kotlinx.openapi.bindings.Response
 import community.flock.kotlinx.openapi.bindings.ResponseOrReference
 import community.flock.kotlinx.openapi.bindings.Schema
 import community.flock.kotlinx.openapi.bindings.SchemaOrReference
+import community.flock.kotlinx.openapi.bindings.Server
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import org.litote.openapi.ktor.client.generator.ApiGeneratorConfiguration
 import org.litote.openapi.ktor.client.generator.domain.OperationMetaSpec
 import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeSpec
@@ -52,6 +54,7 @@ internal class ApiModel private constructor(
 ) {
     internal companion object {
         private val logger = KotlinLogging.logger {}
+        private const val DEFAULT_SERVER_URL = "http://localhost:8080/"
         private val openApiParser = OpenAPIV3(Json { ignoreUnknownKeys = true })
 
         internal fun parseOpenApiFile(configuration: ApiGeneratorConfiguration): ApiModel {
@@ -114,11 +117,34 @@ internal class ApiModel private constructor(
     }
 
     val outputDirectory: String get() = configuration.outputDirectory
-    val serverUrl: String =
-        model.apiServers
-            ?.firstOrNull()
-            ?.url
-            ?.ensureEndsWith("/") ?: "http://localhost:8080/"
+
+    /** The first server of the specification, unless its URL is relative. */
+    private val firstServer: Server? =
+        model.apiServers?.firstOrNull()?.takeIf { server ->
+            val isAbsolute = server.url.contains("://")
+            if (!isAbsolute) {
+                logger.warn { "Relative server URL is not supported: ${server.url} - $DEFAULT_SERVER_URL is used" }
+            }
+            isAbsolute
+        }
+
+    /** The URL of the first server: a template when it has [serverVariables]. */
+    val serverUrl: String = firstServer?.url?.ensureEndsWith("/") ?: DEFAULT_SERVER_URL
+
+    /** The default value of each variable of [serverUrl], by name. */
+    val serverVariables: Map<String, String> =
+        firstServer
+            ?.variables
+            .orEmpty()
+            .mapNotNull { (name, variable) ->
+                val defaultValue = (variable.default as? JsonPrimitive)?.contentOrNull
+                if (defaultValue == null) {
+                    logger.warn { "Server variable without default value: $name - ignored" }
+                    null
+                } else {
+                    name to defaultValue
+                }
+            }.toMap()
 
     val pathsByTags: Map<String, List<ApiOperation>> =
         model.paths
