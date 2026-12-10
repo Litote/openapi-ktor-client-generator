@@ -6,9 +6,12 @@ import binary.api.model.Error
 import io.ktor.client.call.body
 import io.ktor.client.request.`get`
 import io.ktor.client.request.accept
+import io.ktor.client.request.prepareGet
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.encodeURLPathPart
+import io.ktor.utils.io.ByteReadChannel
 import kotlin.ByteArray
 import kotlin.Int
 import kotlin.String
@@ -19,13 +22,19 @@ import kotlinx.serialization.Transient
 public interface FilesClient {
   public suspend fun downloadFile(id: String): DownloadFileResponse
 
+  public suspend fun <T> downloadFileStreaming(id: String, block: suspend (DownloadFileStreamingResponse) -> T): T
+
   public suspend fun getImage(id: String): GetImageResponse
+
+  public suspend fun <T> getImageStreaming(id: String, block: suspend (GetImageStreamingResponse) -> T): T
 
   public suspend fun getReport(): GetReportResponse
 
   public suspend fun exportCsv(): ExportCsvResponse
 
   public suspend fun download(): DownloadResponse
+
+  public suspend fun <T> downloadStreaming(block: suspend (DownloadStreamingResponse) -> T): T
 
   public suspend fun getDocument(id: String): GetDocumentResponse
 
@@ -58,6 +67,28 @@ public interface FilesClient {
   ) : DownloadFileResponse(),
       OperationResponseUnknownFailure
 
+  public sealed class DownloadFileStreamingResponse : OperationResponse<ByteReadChannel> {
+    abstract override val headers: Headers
+  }
+
+  public class DownloadFileStreamingResponseSuccess(
+    override val body: ByteReadChannel,
+    override val headers: Headers = Headers.Empty,
+  ) : DownloadFileStreamingResponse(),
+      OperationResponseSuccess<ByteReadChannel>
+
+  public class DownloadFileStreamingResponseFailure(
+    override val body: Error,
+    override val headers: Headers = Headers.Empty,
+  ) : DownloadFileStreamingResponse(),
+      OperationResponseFailure<Error>
+
+  public class DownloadFileStreamingResponseUnknownFailure(
+    override val statusCode: Int,
+    override val headers: Headers = Headers.Empty,
+  ) : DownloadFileStreamingResponse(),
+      OperationResponseUnknownFailure
+
   @Serializable
   public sealed class GetImageResponse : OperationResponse<ByteArray> {
     abstract override val headers: Headers
@@ -77,6 +108,22 @@ public interface FilesClient {
     @Transient
     override val headers: Headers = Headers.Empty,
   ) : GetImageResponse(),
+      OperationResponseUnknownFailure
+
+  public sealed class GetImageStreamingResponse : OperationResponse<ByteReadChannel> {
+    abstract override val headers: Headers
+  }
+
+  public class GetImageStreamingResponseSuccess(
+    override val body: ByteReadChannel,
+    override val headers: Headers = Headers.Empty,
+  ) : GetImageStreamingResponse(),
+      OperationResponseSuccess<ByteReadChannel>
+
+  public class GetImageStreamingResponseUnknownFailure(
+    override val statusCode: Int,
+    override val headers: Headers = Headers.Empty,
+  ) : GetImageStreamingResponse(),
       OperationResponseUnknownFailure
 
   @Serializable
@@ -142,6 +189,22 @@ public interface FilesClient {
   ) : DownloadResponse(),
       OperationResponseUnknownFailure
 
+  public sealed class DownloadStreamingResponse : OperationResponse<ByteReadChannel> {
+    abstract override val headers: Headers
+  }
+
+  public class DownloadStreamingResponseSuccess(
+    override val body: ByteReadChannel,
+    override val headers: Headers = Headers.Empty,
+  ) : DownloadStreamingResponse(),
+      OperationResponseSuccess<ByteReadChannel>
+
+  public class DownloadStreamingResponseUnknownFailure(
+    override val statusCode: Int,
+    override val headers: Headers = Headers.Empty,
+  ) : DownloadStreamingResponse(),
+      OperationResponseUnknownFailure
+
   @Serializable
   public sealed class GetDocumentResponse : OperationResponse<Document> {
     abstract override val headers: Headers
@@ -189,6 +252,31 @@ public class DefaultFilesClient(
     }
   }
 
+  override suspend fun <T> downloadFileStreaming(id: String, block: suspend (FilesClient.DownloadFileStreamingResponse) -> T): T {
+    var blockInvoked = false
+    try {
+      return configuration.client.prepareGet("files/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        accept(ContentType.parse("application/octet-stream"))
+      }.execute { response ->
+        val result: FilesClient.DownloadFileStreamingResponse = when (response.status.value) {
+          200 -> FilesClient.DownloadFileStreamingResponseSuccess(response.bodyAsChannel(), response.headers)
+          404 -> FilesClient.DownloadFileStreamingResponseFailure(response.body<Error>(), response.headers)
+          else -> FilesClient.DownloadFileStreamingResponseUnknownFailure(response.status.value, response.headers)
+        }
+        blockInvoked = true
+        block(result)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      if (blockInvoked) throw e
+      configuration.exceptionLogger(e)
+      return block(FilesClient.DownloadFileStreamingResponseUnknownFailure(500))
+    }
+  }
+
   override suspend fun getImage(id: String): FilesClient.GetImageResponse {
     try {
       val response = configuration.client.`get`("images/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
@@ -205,6 +293,30 @@ public class DefaultFilesClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return FilesClient.GetImageResponseUnknownFailure(500)
+    }
+  }
+
+  override suspend fun <T> getImageStreaming(id: String, block: suspend (FilesClient.GetImageStreamingResponse) -> T): T {
+    var blockInvoked = false
+    try {
+      return configuration.client.prepareGet("images/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        accept(ContentType.parse("image/png"))
+      }.execute { response ->
+        val result: FilesClient.GetImageStreamingResponse = when (response.status.value) {
+          200 -> FilesClient.GetImageStreamingResponseSuccess(response.bodyAsChannel(), response.headers)
+          else -> FilesClient.GetImageStreamingResponseUnknownFailure(response.status.value, response.headers)
+        }
+        blockInvoked = true
+        block(result)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      if (blockInvoked) throw e
+      configuration.exceptionLogger(e)
+      return block(FilesClient.GetImageStreamingResponseUnknownFailure(500))
     }
   }
 
@@ -261,6 +373,29 @@ public class DefaultFilesClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return FilesClient.DownloadResponseUnknownFailure(500)
+    }
+  }
+
+  override suspend fun <T> downloadStreaming(block: suspend (FilesClient.DownloadStreamingResponse) -> T): T {
+    var blockInvoked = false
+    try {
+      return configuration.client.prepareGet("download") {
+      }.execute { response ->
+        val result: FilesClient.DownloadStreamingResponse = when (response.status.value) {
+          200 -> FilesClient.DownloadStreamingResponseSuccess(response.bodyAsChannel(), response.headers)
+          else -> FilesClient.DownloadStreamingResponseUnknownFailure(response.status.value, response.headers)
+        }
+        blockInvoked = true
+        block(result)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      if (blockInvoked) throw e
+      configuration.exceptionLogger(e)
+      return block(FilesClient.DownloadStreamingResponseUnknownFailure(500))
     }
   }
 

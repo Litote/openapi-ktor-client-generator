@@ -11,6 +11,7 @@ import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeSpec
+import com.squareup.kotlinpoet.TypeVariableName
 import com.squareup.kotlinpoet.UNIT
 import io.ktor.http.HttpStatusCode.Companion.InternalServerError
 import org.litote.openapi.ktor.client.generator.domain.DomainTypeSpec
@@ -20,6 +21,7 @@ import org.litote.openapi.ktor.client.generator.domain.OperationSpec
 import org.litote.openapi.ktor.client.generator.domain.ParameterStyleSpec
 import org.litote.openapi.ktor.client.generator.domain.RequestBodySpec
 import org.litote.openapi.ktor.client.generator.port.StringFormatType
+import org.litote.openapi.ktor.client.generator.shared.capitalize
 import org.litote.openapi.ktor.client.generator.shared.uncapitalize
 
 /**
@@ -64,6 +66,7 @@ internal class OperationBuilder(
         private const val IF_NOT_NULL = "if (%N != null)"
 
         val bodyMember = MemberName("io.ktor.client.call", "body")
+        val bodyAsChannelMember = MemberName("io.ktor.client.statement", "bodyAsChannel")
         val setBodyMember = MemberName(KTOR_REQUEST, "setBody")
         val contentTypeMember = MemberName(KTOR_HTTP, "contentType")
         val acceptMember = MemberName(KTOR_REQUEST, "accept")
@@ -78,6 +81,8 @@ internal class OperationBuilder(
         val clientSseSessionClass = ClassName("io.ktor.client.plugins.sse", "ClientSSESession")
         val cancellationExceptionClass = ClassName("kotlin.coroutines.cancellation", "CancellationException")
         const val ALIAS_HEADER = "setHeader"
+        const val STREAMING_SUFFIX = "Streaming"
+        const val BLOCK_INVOKED = "blockInvoked"
     }
 
     /**
@@ -141,6 +146,13 @@ internal class OperationBuilder(
             return
         }
 
+        val requestBodyCtx = requestBodyContext(requestBody)
+        val acceptContentTypes =
+            operationInfo.responses
+                .filter { it.isSuccess }
+                .flatMap { it.contentTypes }
+                .distinct()
+
         val responseSealedName = "${responseBaseName}Response"
         val responseSealedClass = interfaceClass.nestedClass(responseSealedName)
         val responseEntries =
@@ -159,38 +171,106 @@ internal class OperationBuilder(
                 returns(responseSealedClass)
             }
 
-        val requestContentTypes = requestBody?.contentTypes
-        val hasJsonContentType =
-            requestContentTypes?.any { it.equals("application/json", ignoreCase = true) } == true
-        val hasYamlContentType =
-            requestContentTypes?.any {
-                it.equals("application/yaml", ignoreCase = true) || it.equals("application/x-yaml", ignoreCase = true)
-            } == true
-
         funBuilder.addCode(
             buildFunctionBody(
                 methodMember = methodMember,
                 operationParams = operationParams,
-                requestBodyCtx =
-                    RequestBodyContext(
-                        requestBody = requestBody,
-                        hasJsonContentType = hasJsonContentType,
-                        hasYamlContentType = hasYamlContentType,
-                    ),
+                requestBodyCtx = requestBodyCtx,
                 responseCtx =
                     ResponseBuildContext(
                         sealedClass = responseSealedClass,
                         entries = responseEntries,
                         baseName = responseBaseName,
-                        acceptContentTypes =
-                            operationInfo.responses
-                                .filter { it.isSuccess }
-                                .flatMap { it.contentTypes }
-                                .distinct(),
+                        acceptContentTypes = acceptContentTypes,
                     ),
             ),
         )
 
+        clientBuilder.addFunction(funBuilder.build())
+
+        if (operationInfo.hasBinarySuccessBody()) {
+            buildStreamingOperation(
+                operationInfo = operationInfo,
+                interfaceBuilder = interfaceBuilder,
+                interfaceClass = interfaceClass,
+                clientBuilder = clientBuilder,
+                functionName = functionName,
+                operationParams = operationParams,
+                requestBodyCtx = requestBodyCtx,
+                acceptContentTypes = acceptContentTypes,
+            )
+        }
+    }
+
+    private fun OperationSpec.hasBinarySuccessBody(): Boolean =
+        responses.any { it.isSuccess && it.bodyType is DomainTypeSpec.BinaryTypeSpec }
+
+    private fun requestBodyContext(requestBody: RequestBodySpec?): RequestBodyContext {
+        val requestContentTypes = requestBody?.contentTypes
+        return RequestBodyContext(
+            requestBody = requestBody,
+            hasJsonContentType = requestContentTypes?.any { it.equals("application/json", ignoreCase = true) } == true,
+            hasYamlContentType =
+                requestContentTypes?.any {
+                    it.equals("application/yaml", ignoreCase = true) || it.equals("application/x-yaml", ignoreCase = true)
+                } == true,
+        )
+    }
+
+    /**
+     * Builds the streaming variant of an operation with a binary success body: `<operation>Streaming(..., block)`
+     * reads that body as a `ByteReadChannel`, which is only valid inside `block`
+     * (Ktor `prepare<Method>(...).execute { }`).
+     */
+    @Suppress("LongParameterList")
+    private fun buildStreamingOperation(
+        operationInfo: OperationSpec,
+        interfaceBuilder: TypeSpec.Builder,
+        interfaceClass: ClassName,
+        clientBuilder: TypeSpec.Builder,
+        functionName: String,
+        operationParams: OperationParameters,
+        requestBodyCtx: RequestBodyContext,
+        acceptContentTypes: List<String>,
+    ) {
+        val streamingBaseName = operationInfo.name + STREAMING_SUFFIX
+        val responseSealedClass = interfaceClass.nestedClass("${streamingBaseName}Response")
+        val responseEntries =
+            responseBuilder.buildResponseTypes(
+                operationInfo.responses,
+                interfaceBuilder,
+                streamingBaseName,
+                responseSealedClass,
+                modelPackage,
+                modelPackageOverrides,
+                streaming = true,
+            )
+        val resultType = TypeVariableName("T")
+        val blockType =
+            LambdaTypeName
+                .get(parameters = arrayOf(responseSealedClass), returnType = resultType)
+                .copy(suspending = true)
+        val funBuilder =
+            declareOperation(interfaceBuilder, interfaceClass, operationInfo, functionName + STREAMING_SUFFIX, operationParams) {
+                addTypeVariable(resultType)
+                addParameter(ParameterSpec.builder("block", blockType).build())
+                returns(resultType)
+            }
+        val prepareMember = MemberName(KTOR_REQUEST, "prepare" + operationInfo.method.capitalize())
+        funBuilder.addCode(
+            buildStreamingFunctionBody(
+                prepareMember = prepareMember,
+                operationParams = operationParams,
+                requestBodyCtx = requestBodyCtx,
+                responseCtx =
+                    ResponseBuildContext(
+                        sealedClass = responseSealedClass,
+                        entries = responseEntries,
+                        baseName = streamingBaseName,
+                        acceptContentTypes = acceptContentTypes,
+                    ),
+            ),
+        )
         clientBuilder.addFunction(funBuilder.build())
     }
 
@@ -565,13 +645,7 @@ internal class OperationBuilder(
         val builder = CodeBlock.builder()
         builder.beginControlFlow("try")
         builder.beginControlFlow("val response = configuration.client.%M(%L)", methodMember, operationParams.trimmedPath)
-        responseCtx.acceptContentTypes.forEach { contentType ->
-            builder.addStatement("%M(%T.parse(%S))", acceptMember, contentTypeClass, contentType)
-        }
-        addRegularHeaderParams(builder, operationParams.headerParameters)
-        addCookieParams(builder, operationParams.cookieParameters)
-        addQueryParams(builder, operationParams.queryParameters)
-        addRequestBodyCode(builder, requestBodyCtx)
+        addRequestConfiguration(builder, operationParams, requestBodyCtx, responseCtx.acceptContentTypes)
         builder.endControlFlow()
         builder.beginControlFlow("return when (response.status.value)")
         addResponseCases(builder, responseCtx)
@@ -583,6 +657,56 @@ internal class OperationBuilder(
         builder.addStatement("return %T(%L)", responseCtx.unknownFailureClass, InternalServerError.value)
         builder.endControlFlow()
         return builder.build()
+    }
+
+    /**
+     * Body of the streaming variant: the response is built inside `execute`, then passed to `block`.
+     * An exception thrown before `block` is invoked is logged and reported as an unknown failure;
+     * once `block` is invoked, exceptions are propagated, so that `block` is never invoked twice.
+     */
+    private fun buildStreamingFunctionBody(
+        prepareMember: MemberName,
+        operationParams: OperationParameters,
+        requestBodyCtx: RequestBodyContext,
+        responseCtx: ResponseBuildContext,
+    ): CodeBlock {
+        val builder = CodeBlock.builder()
+        builder.addStatement("var %N = false", BLOCK_INVOKED)
+        builder.beginControlFlow("try")
+        builder.beginControlFlow("return configuration.client.%M(%L)", prepareMember, operationParams.trimmedPath)
+        addRequestConfiguration(builder, operationParams, requestBodyCtx, responseCtx.acceptContentTypes)
+        builder.unindent()
+        builder.add("}.execute { response ->\n")
+        builder.indent()
+        builder.beginControlFlow("val result: %T = when (response.status.value)", responseCtx.sealedClass)
+        addResponseCases(builder, responseCtx)
+        builder.endControlFlow()
+        builder.addStatement("%N = true", BLOCK_INVOKED)
+        builder.addStatement("block(result)")
+        builder.endControlFlow()
+        builder.endControlFlow()
+        addCancellationRethrow(builder)
+        builder.beginControlFlow("catch(e: Exception)")
+        builder.addStatement("if (%N) throw e", BLOCK_INVOKED)
+        builder.addStatement("%L(%L)", "configuration.exceptionLogger", "e")
+        builder.addStatement("return block(%T(%L))", responseCtx.unknownFailureClass, InternalServerError.value)
+        builder.endControlFlow()
+        return builder.build()
+    }
+
+    private fun addRequestConfiguration(
+        builder: CodeBlock.Builder,
+        operationParams: OperationParameters,
+        requestBodyCtx: RequestBodyContext,
+        acceptContentTypes: List<String>,
+    ) {
+        acceptContentTypes.forEach { contentType ->
+            builder.addStatement("%M(%T.parse(%S))", acceptMember, contentTypeClass, contentType)
+        }
+        addRegularHeaderParams(builder, operationParams.headerParameters)
+        addCookieParams(builder, operationParams.cookieParameters)
+        addQueryParams(builder, operationParams.queryParameters)
+        addRequestBodyCode(builder, requestBodyCtx)
     }
 
     private fun addRegularHeaderParams(
@@ -667,6 +791,8 @@ internal class OperationBuilder(
             val codesLiteral = entry.statusCodes.joinToString()
             if (entry.bodyTypeName == null) {
                 builder.addStatement("%L -> %T(response.headers)", codesLiteral, entry.className)
+            } else if (entry.isStreamedBody) {
+                builder.addStatement("%L -> %T(response.%M(), response.headers)", codesLiteral, entry.className, bodyAsChannelMember)
             } else {
                 builder.addStatement(
                     "%L -> %T(response.%M<%T>(), response.headers)",

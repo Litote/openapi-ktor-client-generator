@@ -154,4 +154,69 @@ class BinaryResponseTest {
         assertTrue("accept(ContentType.parse(\"image/png\"))" in clientSource, clientSource)
         assertTrue("accept(ContentType.parse(\"text/csv\"))" in clientSource, clientSource)
     }
+
+    @Test
+    fun `GIVEN binary response WHEN generating THEN client declares a streaming variant reading a ByteReadChannel`() {
+        val clientSource = generateFilesClient("build/binary-response-streaming-test")
+
+        assertTrue(
+            "public suspend fun <T> downloadFileStreaming(id: String, block: suspend (DownloadFileStreamingResponse) -> T): T" in
+                clientSource,
+            clientSource,
+        )
+        assertTrue("public suspend fun <T> getImageStreaming(" in clientSource, clientSource)
+        assertTrue("public suspend fun <T> downloadStreaming(" in clientSource, clientSource)
+        assertTrue("override val body: ByteReadChannel" in clientSource, clientSource)
+        assertTrue("OperationResponse<ByteReadChannel>" in clientSource, clientSource)
+        assertTrue("configuration.client.prepareGet(" in clientSource, clientSource)
+        assertTrue(".execute { response ->" in clientSource, clientSource)
+        assertTrue("DownloadFileStreamingResponseSuccess(response.bodyAsChannel(), response.headers)" in clientSource, clientSource)
+        assertTrue("if (blockInvoked) throw e" in clientSource, clientSource)
+        assertTrue("return block(FilesClient.DownloadFileStreamingResponseUnknownFailure(500))" in clientSource, clientSource)
+    }
+
+    @Test
+    fun `GIVEN binary response with json error WHEN generating THEN streaming failure body keeps the model type`() {
+        val clientSource = generateFilesClient("build/binary-response-streaming-failure-test")
+
+        assertTrue(
+            "FilesClient.DownloadFileStreamingResponseFailure(response.body<Error>(), response.headers)" in clientSource,
+            clientSource,
+        )
+        assertTrue("OperationResponseFailure<Error>" in clientSource, clientSource)
+    }
+
+    @Test
+    fun `GIVEN text or json response WHEN generating THEN no streaming variant is generated`() {
+        val clientSource = generateFilesClient("build/binary-response-no-streaming-test")
+
+        assertTrue("getReportStreaming" !in clientSource, clientSource)
+        assertTrue("exportCsvStreaming" !in clientSource, clientSource)
+        assertTrue("getDocumentStreaming" !in clientSource, clientSource)
+    }
+
+    @Test
+    fun `GIVEN streaming variant WHEN generating THEN streaming response classes are not serializable data classes`() {
+        val clientSource = generateFilesClient("build/binary-response-streaming-class-test")
+
+        assertTrue("public sealed class DownloadFileStreamingResponse :" in clientSource, clientSource)
+        assertTrue("public class DownloadFileStreamingResponseSuccess(" in clientSource, clientSource)
+        assertTrue("public class DownloadFileStreamingResponseUnknownFailure(" in clientSource, clientSource)
+        val streamingBlock =
+            clientSource
+                .substringAfter(
+                    "public sealed class DownloadFileStreamingResponse",
+                ).substringBefore("@Serializable")
+        assertTrue("@Transient" !in streamingBlock, streamingBlock)
+    }
+
+    private fun generateFilesClient(outputDirectory: String): String {
+        File(outputDirectory).deleteRecursively()
+        val result = generate(config.copy(outputDirectory = outputDirectory))
+        assertTrue(result.isSuccess, "Generation should succeed: $result")
+        return File(outputDirectory)
+            .walkTopDown()
+            .first { it.name == "FilesClient.kt" }
+            .readText()
+    }
 }

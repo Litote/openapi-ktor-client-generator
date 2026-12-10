@@ -560,13 +560,25 @@ sanitized name. `GeneratedCodeSafetyTest` covers the paths, the defaults and the
 | `application/json`, `application/yaml`, `application/x-yaml`, `*/*` with a schema (checked in this order) | schema type, or `BinaryTypeSpec` for a `string/binary` schema | empty |
 | same, with an inline `object` schema with `properties` and no `oneOf` | `InlineTypeSpec("<Op>ResponseBody")` (or `<Op>Response<code>Body` when several responses of the operation are inline objects); the model is added to `OperationSpec.inlineModels` and nested in the client interface | empty |
 | only `text/*` types | `PrimitiveSpec(STRING)` | normalized types (parameters stripped, lowercase) |
-| any other type (`application/octet-stream`, `image/*`, `application/pdf`, …) | `BinaryTypeSpec` | normalized types |
+| any other type (`application/octet-stream`, `image/*`, `application/pdf`, …) | `BinaryTypeSpec` (+ a `<op>Streaming` variant reading a `ByteReadChannel`, see below) | normalized types |
 | `text/event-stream` | `null` (SSE operation, see `OperationSpec.isSse`) | empty |
 | `application/*+json` with a schema (e.g. `application/problem+json`), without a plain JSON/YAML entry | schema type (read by the Ktor JSON converter, whose `JsonContentTypeMatcher` accepts `+json`) | empty |
 | `*+yaml` without a plain JSON/YAML entry | `null` + "Unknown media type" warning | empty |
 
 `OperationBuilder` emits `accept(ContentType.parse(...))` for the `contentTypes` of success entries, because `ContentNegotiation` only adds `Accept: application/json`.
-Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, which `ContentNegotiation` ignores by default. There is no `ByteReadChannel` streaming.
+Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, which `ContentNegotiation` ignores by default.
+
+### Streaming variant of binary operations (`OperationBuilder.buildStreamingOperation`)
+
+- Renderer only: every non-SSE operation with a success entry whose `bodyType` is `BinaryTypeSpec` also gets
+  `suspend fun <T> <op>Streaming(..., block: suspend (<Op>StreamingResponse) -> T): T`. No `x-*` extension, no option:
+  detection by media type only. NDJSON / JSONL / OpenAPI 3.2 `itemSchema` are not supported (kotlin-openapi-bindings 0.3.1 drops `itemSchema`).
+- Types: `ResponseBuilder.buildResponseTypes(..., streaming = true)` with base name `<Op>Streaming`. Binary success bodies
+  become `io.ktor.utils.io.ByteReadChannel` (`RenderedResponseEntry.isStreamedBody`); the classes have no `@Serializable`,
+  no `@Transient`, no `data` modifier. Other bodies keep their type and are read with `body<T>()`.
+- Body: `configuration.client.prepare<Method>(path) { …same request configuration… }.execute { response -> … block(result) }`
+  (`bodyAsChannel()` for streamed entries). A `var blockInvoked` guard: exceptions before `block` → `exceptionLogger` +
+  `block(UnknownFailure(500))`; after → rethrown, so `block` is never invoked twice.
 
 ### Common response interfaces (`OperationResponseGenerator`, `ResponseBuilder`)
 

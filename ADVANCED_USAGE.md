@@ -124,7 +124,35 @@ when (val response = client.downloadFile("42")) {
 }
 ```
 
-The whole body is loaded into memory. Streaming large files with `ByteReadChannel` is not supported yet.
+This method loads the whole body into memory.
+
+#### Streaming binary responses
+
+To read a large binary body without loading it into memory, use the streaming variant. The generator adds it,
+next to the method above, to every operation with a binary successful response (`ByteArray` body):
+`<operation>Streaming(..., block)`. Its successful response carries a `ByteReadChannel` instead of a `ByteArray`. The other
+bodies (for example a JSON error) are read as usual.
+
+```kotlin
+client.downloadFileStreaming("42") { response ->
+    when (response) {
+        is FilesClient.DownloadFileStreamingResponseSuccess ->
+            SystemFileSystem.sink(Path("report.pdf")).use { sink -> response.body.readTo(sink) }
+        else -> error("download failed: $response")
+    }
+}
+```
+
+- The channel can only be read inside `block`: the response is released when `block` returns. The method returns the
+  value returned by `block`.
+- An exception thrown before `block` is invoked (for example a connection error) is passed to `exceptionLogger`, and
+  `block` receives the `UnknownFailure(500)` response. An exception thrown by `block`, including a network error while
+  reading the channel, is propagated.
+- The streaming response classes are neither serializable nor data classes.
+- With the Logging plugin, `LogLevel.BODY` (or `ALL`) reads the body to log it: keep the default `LogLevel.HEADERS` for
+  large files.
+- Streams of JSON items (`application/x-ndjson`, `application/jsonl`, OpenAPI 3.2 `itemSchema`) are not supported yet:
+  they are read as binary bodies.
 
 ### Inline response schemas
 
