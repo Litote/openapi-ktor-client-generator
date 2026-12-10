@@ -82,6 +82,7 @@ internal class OperationBuilder(
         val cancellationExceptionClass = ClassName("kotlin.coroutines.cancellation", "CancellationException")
         const val ALIAS_HEADER = "setHeader"
         const val STREAMING_SUFFIX = "Streaming"
+        const val CATCH_EXCEPTION = "catch(e: Exception)"
         const val BLOCK_INVOKED = "blockInvoked"
     }
 
@@ -147,11 +148,7 @@ internal class OperationBuilder(
         }
 
         val requestBodyCtx = requestBodyContext(requestBody)
-        val acceptContentTypes =
-            operationInfo.responses
-                .filter { it.isSuccess }
-                .flatMap { it.contentTypes }
-                .distinct()
+        val acceptContentTypes = operationInfo.successContentTypes()
 
         val responseSealedName = "${responseBaseName}Response"
         val responseSealedClass = interfaceClass.nestedClass(responseSealedName)
@@ -197,10 +194,15 @@ internal class OperationBuilder(
                 functionName = functionName,
                 operationParams = operationParams,
                 requestBodyCtx = requestBodyCtx,
-                acceptContentTypes = acceptContentTypes,
             )
         }
     }
+
+    private fun OperationSpec.successContentTypes(): List<String> =
+        responses
+            .filter { it.isSuccess }
+            .flatMap { it.contentTypes }
+            .distinct()
 
     private fun OperationSpec.hasBinarySuccessBody(): Boolean =
         responses.any { it.isSuccess && it.bodyType is DomainTypeSpec.BinaryTypeSpec }
@@ -222,7 +224,6 @@ internal class OperationBuilder(
      * reads that body as a `ByteReadChannel`, which is only valid inside `block`
      * (Ktor `prepare<Method>(...).execute { }`).
      */
-    @Suppress("LongParameterList")
     private fun buildStreamingOperation(
         operationInfo: OperationSpec,
         interfaceBuilder: TypeSpec.Builder,
@@ -231,7 +232,6 @@ internal class OperationBuilder(
         functionName: String,
         operationParams: OperationParameters,
         requestBodyCtx: RequestBodyContext,
-        acceptContentTypes: List<String>,
     ) {
         val streamingBaseName = operationInfo.name + STREAMING_SUFFIX
         val responseSealedClass = interfaceClass.nestedClass("${streamingBaseName}Response")
@@ -267,7 +267,7 @@ internal class OperationBuilder(
                         sealedClass = responseSealedClass,
                         entries = responseEntries,
                         baseName = streamingBaseName,
-                        acceptContentTypes = acceptContentTypes,
+                        acceptContentTypes = operationInfo.successContentTypes(),
                     ),
             ),
         )
@@ -449,8 +449,8 @@ internal class OperationBuilder(
         builder.endControlFlow()
         builder.endControlFlow()
         addCancellationRethrow(builder)
-        builder.beginControlFlow("catch(e: Exception)")
-        builder.addStatement("%L(%L)", "configuration.exceptionLogger", "e")
+        builder.beginControlFlow(CATCH_EXCEPTION)
+        addExceptionLogging(builder)
         builder.endControlFlow()
         return builder.build()
     }
@@ -652,8 +652,8 @@ internal class OperationBuilder(
         builder.endControlFlow()
         builder.endControlFlow()
         addCancellationRethrow(builder)
-        builder.beginControlFlow("catch(e: Exception)")
-        builder.addStatement("%L(%L)", "configuration.exceptionLogger", "e")
+        builder.beginControlFlow(CATCH_EXCEPTION)
+        addExceptionLogging(builder)
         builder.addStatement("return %T(%L)", responseCtx.unknownFailureClass, InternalServerError.value)
         builder.endControlFlow()
         return builder.build()
@@ -686,12 +686,16 @@ internal class OperationBuilder(
         builder.endControlFlow()
         builder.endControlFlow()
         addCancellationRethrow(builder)
-        builder.beginControlFlow("catch(e: Exception)")
+        builder.beginControlFlow(CATCH_EXCEPTION)
         builder.addStatement("if (%N) throw e", BLOCK_INVOKED)
-        builder.addStatement("%L(%L)", "configuration.exceptionLogger", "e")
+        addExceptionLogging(builder)
         builder.addStatement("return block(%T(%L))", responseCtx.unknownFailureClass, InternalServerError.value)
         builder.endControlFlow()
         return builder.build()
+    }
+
+    private fun addExceptionLogging(builder: CodeBlock.Builder) {
+        builder.addStatement("configuration.exceptionLogger(e)")
     }
 
     private fun addRequestConfiguration(
