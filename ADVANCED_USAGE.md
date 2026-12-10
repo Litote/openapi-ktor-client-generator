@@ -386,29 +386,29 @@ apiClientGenerator {
 }
 ```
 
-> **Configuration cache compatibility:** anonymous module instances are not serializable, so tasks that use `customModules` are not compatible with the Gradle configuration cache. Three alternatives:
->
-> - **`buildSrc` or a convention plugin** — define the module as a named class there; Gradle can serialize it and the task stays configuration cache compatible:
-    >
-    >   ```kotlin
->   // buildSrc/src/main/kotlin/CopyrightModule.kt
->   import org.litote.openapi.ktor.client.generator.ApiGeneratorModule
->   import org.litote.openapi.ktor.client.generator.domain.GeneratedFileSpec
->
->   class CopyrightModule : ApiGeneratorModule {
->       override fun transformFile(file: GeneratedFileSpec): GeneratedFileSpec =
->           file.copy(content = "// Copyright 2026 Acme Corp\n" + file.content)
->   }
->   ```
-    >
-    >   ```kotlin
->   // build.gradle.kts
->   customModules.add(CopyrightModule())
->   ```
->
-> - **SPI via `modulesIds`** — package the module as a library with a `META-INF/services/org.litote.openapi.ktor.client.generator.ApiGeneratorModule` entry, add it to the buildscript classpath, and reference it by ID. The built-in modules (`UnknownEnumValueModule`, `LoggingSl4jModule`, `LoggingKotlinModule`, ...) follow exactly this pattern and can serve as implementation examples.
->
-> - **Disable the configuration cache** — if neither approach suits your project, set `org.gradle.configuration-cache=false` in `gradle.properties` (this is the default value).
+**Configuration cache compatibility:** anonymous module instances are not serializable, so tasks that use `customModules` are not compatible with the Gradle configuration cache. Three alternatives:
+
+ - **`buildSrc` or a convention plugin** — define the module as a named class there; Gradle can serialize it and the task stays configuration cache compatible:
+    
+```kotlin
+// buildSrc/src/main/kotlin/CopyrightModule.kt
+import org.litote.openapi.ktor.client.generator.ApiGeneratorModule
+import org.litote.openapi.ktor.client.generator.domain.GeneratedFileSpec
+
+class CopyrightModule : ApiGeneratorModule {
+      override fun transformFile(file: GeneratedFileSpec): GeneratedFileSpec =
+           file.copy(content = "// Copyright 2026 Acme Corp\n" + file.content)
+  }
+```
+    
+```kotlin
+// build.gradle.kts
+customModules.add(CopyrightModule())
+```
+
+- **SPI via `modulesIds`** — package the module as a library with a `META-INF/services/org.litote.openapi.ktor.client.generator.ApiGeneratorModule` entry, add it to the buildscript classpath, and reference it by ID. The built-in modules (`UnknownEnumValueModule`, `LoggingSl4jModule`, `LoggingKotlinModule`, ...) follow exactly this pattern and can serve as implementation examples.
+
+- **Disable the configuration cache** — if neither approach suits your project, set `org.gradle.configuration-cache=false` in `gradle.properties` (this is the default value).
 
 #### What modules can do
 

@@ -43,7 +43,7 @@ apiClientGenerator {
     generators {
         create("openapi") { // registers a task named generateOpenapi
             outputDirectory = file("build/generated")
-            openApiFile = file("src/main/openapi/openapi.json")
+            openApiFile = file("src/main/openapi/openapi.json") //both json and yaml formats are supported
             basePackage = "com.example.api"
         }
         // you can declare multiple generators
@@ -69,34 +69,21 @@ Or let it run automatically as part of the build:
 
 The generated code is placed in the configured `outputDirectory`. You also need to add Ktor, kotlinx-serialization, and kotlinx-coroutines to your dependencies for the project to compile.
 
-### OpenAPI spec
-
-The generator accepts OpenAPI V3 specification files in both **JSON** and **YAML** format.
-
 ## Using the generated client
 
 After generation, each API tag produces a client (e.g. `UserClient`, `PetClient`) made of:
 
 - an interface `UserClient` declaring the operations (with their default parameter values) and the nested response types (`UserClient.GetUsersResponse`, …);
-- a factory function `UserClient(configuration)` returning the default implementation;
-- the Ktor implementation `DefaultUserClient(configuration) : UserClient`.
-
-All clients share by default a single `ClientConfiguration` instance.
+- a factory function `UserClient()` returning the default implementation;
+- the Ktor implementation `DefaultUserClient() : UserClient`.
 
 ### Minimal example
 
 ```kotlin
-val config = ClientConfiguration() // default generated configuration class
-val client: UserClient = UserClient(config) // factory function returning a DefaultUserClient
+val client: UserClient = UserClient() // factory function returning a DefaultUserClient
 
 val users = client.getUsers() // returns a sealed class to manage errors
 ```
-
-The response types of all operations implement common interfaces, generated next to `ClientConfiguration`, so that
-they can be handled generically (see [Common response interfaces](ADVANCED_USAGE.md#common-response-interfaces)).
-
-An operation with a binary response also gets a `<operation>Streaming(..., block)` variant, which reads the body as a
-`ByteReadChannel` instead of loading it into memory (see [Streaming binary responses](ADVANCED_USAGE.md#streaming-binary-responses)).
 
 See [ADVANCED_USAGE.md](ADVANCED_USAGE.md#testing-code-that-uses-a-client) for testing, response body types, response headers and parameter serialization.
 
