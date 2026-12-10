@@ -802,23 +802,39 @@ internal class OperationBuilder(
         builder: CodeBlock.Builder,
         responseCtx: ResponseBuildContext,
     ) {
-        responseCtx.entries.forEach { entry ->
-            val codesLiteral = entry.statusCodes.joinToString()
-            if (entry.bodyTypeName == null) {
-                builder.addStatement("%L -> %T(response.headers)", codesLiteral, entry.className)
-            } else if (entry.isStreamedBody) {
-                builder.addStatement("%L -> %T(response.%M(), response.headers)", codesLiteral, entry.className, bodyAsChannelMember)
-            } else {
-                builder.addStatement(
-                    "%L -> %T(response.%M<%T>(), response.headers)",
-                    codesLiteral,
-                    entry.className,
-                    bodyMember,
-                    entry.bodyTypeName,
-                )
-            }
+        // By precedence: explicit codes, then ranges, then `default`.
+        val entries = responseCtx.entries
+        entries.filter { it.statusCodes.isNotEmpty() }.forEach { addResponseCase(builder, it.statusCodes.joinToString(), it) }
+        entries.forEach { entry -> entry.statusRanges.forEach { addResponseCase(builder, "in ${it}00..${it}99", entry) } }
+        val default = entries.firstOrNull { it.isDefault }
+        if (default?.isSuccess == true) {
+            addResponseCase(builder, "in 200..299", default)
         }
-        builder.addStatement("else -> %T(response.status.value, response.headers)", responseCtx.unknownFailureClass)
+        if (default != null && !default.isSuccess) {
+            addResponseCase(builder, "else", default)
+        } else {
+            builder.addStatement("else -> %T(response.status.value, response.headers)", responseCtx.unknownFailureClass)
+        }
+    }
+
+    private fun addResponseCase(
+        builder: CodeBlock.Builder,
+        condition: String,
+        entry: RenderedResponseEntry,
+    ) {
+        if (entry.bodyTypeName == null) {
+            builder.addStatement("%L -> %T(response.headers)", condition, entry.className)
+        } else if (entry.isStreamedBody) {
+            builder.addStatement("%L -> %T(response.%M(), response.headers)", condition, entry.className, bodyAsChannelMember)
+        } else {
+            builder.addStatement(
+                "%L -> %T(response.%M<%T>(), response.headers)",
+                condition,
+                entry.className,
+                bodyMember,
+                entry.bodyTypeName,
+            )
+        }
     }
 
     private fun buildMultipartFormData(requestBody: RequestBodySpec): CodeBlock {

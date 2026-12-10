@@ -606,6 +606,12 @@ Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, 
 ### Response headers (`OpenApiSpecificationParser.buildResponseHeaders`)
 
 - Every response class is a `data class` (never an `object`) with `@Transient override val headers: Headers = Headers.Empty`. The sealed base declares `abstract override val headers: Headers` (from `OperationResponse`), and `OperationBuilder` passes `response.headers` in every `when` branch. The exception branch (`UnknownFailure(500)`) uses the empty default.
+- `ResponseEntrySpec` groups the responses by body type and success; besides `statusCodes`, it carries `statusRanges`
+  (`4` for `4XX`) and `isDefault`. `OpenApiSpecificationParser.parseResponseStatus` parses the keys (other keys are
+  ignored with a warning); entries are sorted by precedence (codes, ranges, `default`). `default` is a success only when
+  no code or range is a success. `OperationBuilder.addResponseCases` renders the `when` by precedence: all code branches,
+  then `in N00..N99` branches, then `in 200..299` for a success `default`, then `else` (failure `default`, or
+  `UnknownFailure`). Class suffixes and inline body names use the first status of the group (`404`, `4XX`, `Default`).
 - `ResponseEntrySpec.headers` holds the declared `responses.<code>.headers` (inline or `$ref` resolved via `ApiModel.resolveHeader` / `componentHeaders`). It is the union over the grouped status codes, deduplicated and sorted case-insensitively by name. `Content-Type` is skipped.
 - `ResponseHeaderSpec.type` is **always** a `PrimitiveSpec`: `integer`+`int64` → LONG, `integer` → INT, `number` → DOUBLE, `boolean` → BOOLEAN, anything else → STRING. Headers never reference models, so `ModelUsageAnalyzer` ignores them.
 - `ResponseBuilder` renders each header as a nullable computed property (`headers["X"]?.toIntOrNull()`, …). A property name clashing with `body` / `headers` / `statusCode` gets a `Header` suffix.

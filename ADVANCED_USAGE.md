@@ -185,6 +185,30 @@ class nested in the client interface, named `<Operation>ResponseBody` (e.g. `Pla
 of the same operation are inline objects, the status code is part of the name (`StopsResponse200Body`,
 `StopsResponse404Body`). A free-form `type: object` without `properties` is still typed `JsonElement`.
 
+### Status code ranges and `default` responses
+
+Besides explicit status codes (`404`), a response can be declared for a range (`4XX`, `5XX`, …) or as `default`.
+The generated `when` follows the precedence of the OpenAPI specification: explicit codes first, then ranges, then
+`default`:
+
+```kotlin
+return when (response.status.value) {
+    200 -> GetPetResponseSuccess(response.body<Pet>(), response.headers)
+    404 -> GetPetResponseFailure404(response.body<NotFound>(), response.headers)
+    in 400..499 -> GetPetResponseFailure4XX(response.body<Error>(), response.headers)
+    in 500..599 -> GetPetResponseFailure(response.body<ServerError>(), response.headers)
+    else -> GetPetResponseFailure4XX(response.body<Error>(), response.headers) // default
+}
+```
+
+- `2XX` is a success, the other ranges are failures.
+- `default` is a failure that covers every status code not declared, so `*ResponseUnknownFailure` is then only
+  returned when the request or the body decoding fails.
+- When the operation declares no other success response, `default` is its success response, for the `2xx` codes only:
+  the other codes stay `*ResponseUnknownFailure`.
+- A class that covers a range or `default` is named after it when the operation has several success or failure
+  classes (`GetPetResponseFailure4XX`, `*ResponseFailureDefault`), and so are the inline bodies (`UpdatePetResponse4XXBody`).
+
 ### Response headers
 
 Every generated response class, including the `*ResponseUnknownFailure` fallback, exposes the raw Ktor

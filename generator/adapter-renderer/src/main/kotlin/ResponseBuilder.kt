@@ -48,9 +48,15 @@ internal class ResponseBuilder(
         val typeName: TypeName?,
         val isSuccess: Boolean,
         val statusCodes: List<Int>,
+        val statusRanges: List<Int>,
+        val isDefault: Boolean,
         val headers: List<ResponseHeaderSpec>,
         val isStreamedBody: Boolean,
-    )
+    ) {
+        /** The first declared status of the group, which tells apart the classes of an operation: `404`, `4XX` or `Default`. */
+        val statusLabel: String
+            get() = statusCodes.firstOrNull()?.toString() ?: statusRanges.firstOrNull()?.let { "${it}XX" } ?: "Default"
+    }
 
     /**
      * Builds the sealed response class and its subclasses for an operation.
@@ -128,6 +134,8 @@ internal class ResponseBuilder(
                         },
                     isSuccess = entry.isSuccess,
                     statusCodes = entry.statusCodes,
+                    statusRanges = entry.statusRanges,
+                    isDefault = entry.isDefault,
                     headers = entry.headers,
                     isStreamedBody = isStreamedBody,
                 )
@@ -148,26 +156,28 @@ internal class ResponseBuilder(
         streaming: Boolean,
     ): List<RenderedResponseEntry> =
         grouped.mapIndexed { index, group ->
-            val suffix = determineClassNameSuffix(index, group.isSuccess, group.statusCodes, grouped)
+            val suffix = determineClassNameSuffix(index, group, grouped)
             val responseTypeName = "${responseBaseName}Response$suffix"
             clientBuilder.addType(createResponseType(responseTypeName, group, responseSealedClass, successType, streaming))
             RenderedResponseEntry(
-                group.statusCodes,
-                group.typeName,
-                responseSealedClass.peerClass(responseTypeName),
-                group.isStreamedBody,
+                statusCodes = group.statusCodes,
+                bodyTypeName = group.typeName,
+                className = responseSealedClass.peerClass(responseTypeName),
+                isSuccess = group.isSuccess,
+                statusRanges = group.statusRanges,
+                isDefault = group.isDefault,
+                isStreamedBody = group.isStreamedBody,
             )
         }
 
     private fun determineClassNameSuffix(
         index: Int,
-        success: Boolean,
-        statusCodes: List<Int>,
+        group: ResponseGroup,
         all: List<ResponseGroup>,
     ): String =
         when {
-            success -> if (all.getOrNull(index + 1)?.isSuccess == true) "Success${statusCodes.first()}" else "Success"
-            all.getOrNull(index + 1) != null -> "Failure${statusCodes.first()}"
+            group.isSuccess -> if (all.getOrNull(index + 1)?.isSuccess == true) "Success${group.statusLabel}" else "Success"
+            all.getOrNull(index + 1) != null -> "Failure${group.statusLabel}"
             else -> "Failure"
         }
 
@@ -279,8 +289,11 @@ internal data class RenderedResponseEntry(
     val statusCodes: List<Int>,
     val bodyTypeName: TypeName?,
     val className: ClassName,
+    val isSuccess: Boolean,
+    /** Status code ranges: `4` for `4XX`. */
+    val statusRanges: List<Int> = emptyList(),
+    /** True when the entry is the `default` response (see `ResponseEntrySpec`). */
+    val isDefault: Boolean = false,
     /** True when the body is read as a `ByteReadChannel` (streaming variant of a binary response). */
     val isStreamedBody: Boolean = false,
-) {
-    val isSuccess: Boolean get() = statusCodes.any { it in 200 until 300 }
-}
+)

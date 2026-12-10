@@ -80,6 +80,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN range and default responses spec WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "range-response-api",
+            openApiFile = "src/test/resources/range-responses.json",
+        )
+    }
+
+    @Test
     fun `GIVEN yaml openapi spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "yaml-api",
