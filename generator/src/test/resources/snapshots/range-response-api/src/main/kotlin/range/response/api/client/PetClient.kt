@@ -200,6 +200,7 @@ public class DefaultPetClient(
         404 -> PetClient.GetPetResponseFailure404(response.body<NotFound>(), response.headers)
         in 400..499 -> PetClient.GetPetResponseFailure4XX(response.body<Error>(), response.headers)
         in 500..599 -> PetClient.GetPetResponseFailure(response.body<ServerError>(), response.headers)
+        in 200..299 -> PetClient.GetPetResponseUnknownFailure(response.status.value, response.headers)
         else -> PetClient.GetPetResponseFailure4XX(response.body<Error>(), response.headers)
       }
     }

@@ -106,13 +106,14 @@ class RangeResponseTest {
     }
 
     @Test
-    fun `GIVEN codes ranges and default WHEN generating THEN codes are matched before ranges and default is the else branch`() {
+    fun `GIVEN codes ranges and default WHEN generating THEN codes are matched before ranges and default only covers the non 2xx codes`() {
         assertEquals(
             listOf(
                 "200 -> PetClient.GetPetResponseSuccess(response.body<Pet>(), response.headers)",
                 "404 -> PetClient.GetPetResponseFailure404(response.body<NotFound>(), response.headers)",
                 "in 400..499 -> PetClient.GetPetResponseFailure4XX(response.body<Error>(), response.headers)",
                 "in 500..599 -> PetClient.GetPetResponseFailure(response.body<ServerError>(), response.headers)",
+                "in 200..299 -> PetClient.GetPetResponseUnknownFailure(response.status.value, response.headers)",
                 "else -> PetClient.GetPetResponseFailure4XX(response.body<Error>(), response.headers)",
             ),
             whenBranches("getPet"),

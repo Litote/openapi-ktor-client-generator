@@ -60,6 +60,8 @@ internal class OperationBuilder(
     }
 
     private companion object {
+        /** The `2XX` status code range. */
+        private const val SUCCESS_RANGE = 2
         private const val KTOR_HTTP = "io.ktor.http"
         private const val KTOR_REQUEST = "io.ktor.client.request"
         private const val KTOR_FORMS = "io.ktor.client.request.forms"
@@ -811,6 +813,13 @@ internal class OperationBuilder(
             addResponseCase(builder, "in 200..299", default)
         }
         if (default != null && !default.isSuccess) {
+            // An undeclared 2xx code is not an error: it is not decoded with the `default` schema.
+            if (entries.none { SUCCESS_RANGE in it.statusRanges }) {
+                builder.addStatement(
+                    "in 200..299 -> %T(response.status.value, response.headers)",
+                    responseCtx.unknownFailureClass,
+                )
+            }
             addResponseCase(builder, "else", default)
         } else {
             builder.addStatement("else -> %T(response.status.value, response.headers)", responseCtx.unknownFailureClass)

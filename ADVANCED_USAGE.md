@@ -197,13 +197,15 @@ return when (response.status.value) {
     404 -> GetPetResponseFailure404(response.body<NotFound>(), response.headers)
     in 400..499 -> GetPetResponseFailure4XX(response.body<Error>(), response.headers)
     in 500..599 -> GetPetResponseFailure(response.body<ServerError>(), response.headers)
+    in 200..299 -> GetPetResponseUnknownFailure(response.status.value, response.headers) // undeclared 2xx
     else -> GetPetResponseFailure4XX(response.body<Error>(), response.headers) // default
 }
 ```
 
 - `2XX` is a success, the other ranges are failures.
-- `default` is a failure that covers every status code not declared, so `*ResponseUnknownFailure` is then only
-  returned when the request or the body decoding fails.
+- `default` is a failure that covers every status code not declared, except the `2xx` ones: an undeclared `2xx` code
+  (e.g. a `204` when only `200` is declared) is not decoded with the error schema and gives `*ResponseUnknownFailure`
+  with its status code, unless the operation declares a `2XX` range.
 - When the operation declares no other success response, `default` is its success response, for the `2xx` codes only:
   the other codes stay `*ResponseUnknownFailure`.
 - A class that covers a range or `default` is named after it when the operation has several success or failure
