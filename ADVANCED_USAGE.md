@@ -339,6 +339,33 @@ Unsupported combinations (`matrix` and `label` styles, `deepObject` on a scalar,
 log a warning at generation time and fall back to the default style of the parameter location. Exploded cookie
 arrays and objects are sent unexploded.
 
+## Gradle task configuration properties
+
+### Root properties
+
+| Property         | Description                                                             | Default value | Allowed values    |
+|------------------|-------------------------------------------------------------------------|---------------|-------------------|
+| `generators`     | One or more generator configurations                                    | `{}`          | Any configuration |
+| `skip`           | Skip all client generation                                              | `false`       | Boolean           |
+| `initSubproject` | Options for the `initApiClientSubproject` project generation task       | see [PROJECT_GENERATION.md](PROJECT_GENERATION.md) | |
+
+### Generator properties
+
+| Property           | Description                                                                          | Default value                           | Allowed values                                                          |
+|--------------------|--------------------------------------------------------------------------------------|------------------------------------------|-------------------------------------------------------------------------|
+| `openApiFile`      | OpenAPI v3 source file                                                               | `file("src/main/openapi/${name}.json")` | Any existing OpenAPI file                                               |
+| `outputDirectory`  | Target directory for generated sources (`src/main/kotlin` is appended automatically) | `file("build/api-${name}")`             | Any relative directory                                                  |
+| `basePackage`      | Base package for all generated classes                                               | `org.example`                           | Any valid package name                                                  |
+| `allowedPaths`     | Restrict generation to a subset of OpenAPI paths                                     | empty (all paths generated)             | Any subset of paths defined in the spec                                 |
+| `modulesIds`       | Built-in module IDs to enable (loaded from classpath via SPI)                        | empty                                   | Any module defined via SPI (see [ADVANCED_USAGE.md](ADVANCED_USAGE.md)) |
+| `customModules`    | Custom module instances defined inline in the build script                           | empty                                   | Any `ApiGeneratorModule` implementation (see [ADVANCED_USAGE.md](ADVANCED_USAGE.md))            |
+| `skip`             | Skip this generator                                                                  | `false`                                 | Boolean                                                                 |
+| `splitByClient`    | Enable split-by-client mode — see [PROJECT_GENERATION.md](PROJECT_GENERATION.md)     | `false`                                 | Boolean                                                                 |
+| `userAgent`        | Default `User-Agent` header sent by the generated clients (default value of the `userAgent` parameter of `ClientConfiguration`, see [ADVANCED_USAGE.md](ADVANCED_USAGE.md#user-agent)) | not set (Ktor default `ktor-client`) | Any string, e.g. `"MyApp/1.0 (+https://example.com)"` |
+| `engine`           | Default Ktor engine of `ClientConfiguration`: fully qualified name of an `HttpClientEngineFactory`, or `"platform"` to let Ktor select the engine of each platform (see [ADVANCED_USAGE.md](ADVANCED_USAGE.md#http-engine)) | `"io.ktor.client.engine.cio.CIO"` | e.g. `"io.ktor.client.engine.okhttp.OkHttp"`, `"platform"` |
+| `targetClientName` | In split mode: name of the client to generate (`null` = shared subproject) — see [PROJECT_GENERATION.md](PROJECT_GENERATION.md) | `null`                                  | Any tag-derived client name from the spec                               |
+
+
 ### Modules
 
 Modules extend the code generator with additional behaviour. They are activated by adding their ID to `modulesIds` in the generator configuration:

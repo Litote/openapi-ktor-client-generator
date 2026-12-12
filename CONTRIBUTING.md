@@ -28,7 +28,7 @@ cd e2e-split && ./gradlew build
 
 ## Coding conventions
 
-### Follow [official kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html)
+Follow [official kotlin conventions](https://kotlinlang.org/docs/coding-conventions.html)
 
 ## Commit signing
 
@@ -375,35 +375,6 @@ publish job triggers (release_created=true)
 → Full QA → Maven Central → Gradle Plugin Portal
 (no commit — version lives only in the tag)
 ```
-
-### Signing
-
-- **Artifact signing** (Maven Central): uses in-memory GPG signing in CI via `ORG_GRADLE_PROJECT_signingInMemoryKey*` env vars. Locally, uses `gpg --use-agent` (`useGpgCmd()`). Convention: `convention/src/main/kotlin/kotlin-convention.gradle.kts`.
-
-### GitHub Secrets required
-
-GitHub Secrets are always uppercased by GitHub. The workflow YAML maps each secret to the exact env var name expected by Gradle/vanniktech.
-
-| GitHub Secret (what you type) | Env var injected by workflow | Used by |
-|---|---|---|
-| `SONAR_TOKEN` | `SONAR_TOKEN` | ci, snapshot, release |
-| `MAVEN_CENTRAL_USERNAME` | `ORG_GRADLE_PROJECT_mavenCentralUsername` | snapshot, release |
-| `MAVEN_CENTRAL_PASSWORD` | `ORG_GRADLE_PROJECT_mavenCentralPassword` | snapshot, release |
-| `SIGNING_IN_MEMORY_KEY` | `ORG_GRADLE_PROJECT_signingInMemoryKey` | snapshot, release (key 1 — `release@litote.org`) |
-| `SIGNING_IN_MEMORY_KEY_ID` | `ORG_GRADLE_PROJECT_signingInMemoryKeyId` | snapshot, release |
-| `SIGNING_IN_MEMORY_KEY_PASSWORD` | `ORG_GRADLE_PROJECT_signingInMemoryKeyPassword` | snapshot, release |
-| `GRADLE_PUBLISH_KEY` | `-Pgradle.publish.key` | release |
-| `GRADLE_PUBLISH_SECRET` | `-Pgradle.publish.secret` | release |
-| `RELEASE_PLEASE_APP_ID` | GitHub App ID | release-please |
-| `RELEASE_PLEASE_APP_PRIVATE_KEY` | GitHub App private key | release-please |
-
-### release-please GitHub App setup
-
-release-please requires a GitHub App so that the `publish` job can be triggered reliably (GitHub's loop prevention blocks `GITHUB_TOKEN`-created events from triggering workflows).
-
-1. Create a GitHub App with permissions: **Contents** (read & write), **Pull requests** (read & write)
-2. Install it on the repository
-3. Add `RELEASE_PLEASE_APP_ID` and `RELEASE_PLEASE_APP_PRIVATE_KEY` as repository secrets
 
 ### Triggering a release
 
