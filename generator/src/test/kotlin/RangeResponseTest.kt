@@ -44,9 +44,9 @@ class RangeResponseTest {
         generatedClient
             .substringAfter("override suspend fun $name(")
             .substringAfter("when (response.status.value) {")
-            .substringBefore("}\n")
             .lines()
             .map { it.trim() }
+            .takeWhile { it != "}" }
             .filter { it.isNotEmpty() }
 
     @Test
@@ -106,15 +106,16 @@ class RangeResponseTest {
     }
 
     @Test
-    fun `GIVEN codes ranges and default WHEN generating THEN codes are matched before ranges and default only covers the non 2xx codes`() {
+    fun `GIVEN codes ranges and default WHEN generating THEN codes come before ranges and default skips the undeclared 2xx and 3xx`() {
         assertEquals(
             listOf(
                 "200 -> PetClient.GetPetResponseSuccess(response.body<Pet>(), response.headers)",
                 "404 -> PetClient.GetPetResponseFailure404(response.body<NotFound>(), response.headers)",
-                "in 400..499 -> PetClient.GetPetResponseFailure4XX(response.body<Error>(), response.headers)",
+                "in 400..499 -> PetClient.GetPetResponseFailureDefault(response.body<Error>(), response.headers)",
                 "in 500..599 -> PetClient.GetPetResponseFailure(response.body<ServerError>(), response.headers)",
                 "in 200..299 -> PetClient.GetPetResponseUnknownFailure(response.status.value, response.headers)",
-                "else -> PetClient.GetPetResponseFailure4XX(response.body<Error>(), response.headers)",
+                "in 300..399 -> PetClient.GetPetResponseUnknownFailure(response.status.value, response.headers)",
+                "else -> PetClient.GetPetResponseFailureDefault(response.body<Error>(), response.headers)",
             ),
             whenBranches("getPet"),
         )
@@ -136,9 +137,31 @@ class RangeResponseTest {
         assertEquals(
             listOf(
                 "in 200..299 -> PetClient.DeletePetResponseSuccess(response.headers)",
+                "in 300..399 -> PetClient.DeletePetResponseUnknownFailure(response.status.value, response.headers)",
                 "else -> PetClient.DeletePetResponseFailure(response.body<Error>(), response.headers)",
             ),
             whenBranches("deletePet"),
         )
+    }
+
+    @Test
+    fun `GIVEN a 2XX range after a failure code WHEN generating THEN every success class has a distinct name`() {
+        assertEquals(
+            listOf(
+                "200 -> PetClient.GetPetStatusResponseSuccess200(response.body<Pet>(), response.headers)",
+                "404 -> PetClient.GetPetStatusResponseFailure404(response.body<NotFound>(), response.headers)",
+                "in 200..299 -> PetClient.GetPetStatusResponseSuccess(response.headers)",
+                "in 300..399 -> PetClient.GetPetStatusResponseUnknownFailure(response.status.value, response.headers)",
+                "else -> PetClient.GetPetStatusResponseFailure(response.body<Error>(), response.headers)",
+            ),
+            whenBranches("getPetStatus"),
+        )
+    }
+
+    @Test
+    fun `GIVEN a status code outside 100 to 599 WHEN parsing THEN the response is ignored`() {
+        val responses = operation("GetPetStatus").responses
+
+        assertEquals(listOf(200, 404), responses.flatMap { it.statusCodes })
     }
 }

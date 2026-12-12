@@ -60,8 +60,8 @@ internal class OperationBuilder(
     }
 
     private companion object {
-        /** The `2XX` status code range. */
-        private const val SUCCESS_RANGE = 2
+        /** The `2XX` and `3XX` status code ranges, never decoded with the schema of a failure `default` response. */
+        private val UNKNOWN_RANGES_WITH_DEFAULT = listOf(2, 3)
         private const val KTOR_HTTP = "io.ktor.http"
         private const val KTOR_REQUEST = "io.ktor.client.request"
         private const val KTOR_FORMS = "io.ktor.client.request.forms"
@@ -813,13 +813,18 @@ internal class OperationBuilder(
             addResponseCase(builder, "in 200..299", default)
         }
         if (default != null && !default.isSuccess) {
-            // An undeclared 2xx code is not an error: it is not decoded with the `default` schema.
-            if (entries.none { SUCCESS_RANGE in it.statusRanges }) {
-                builder.addStatement(
-                    "in 200..299 -> %T(response.status.value, response.headers)",
-                    responseCtx.unknownFailureClass,
-                )
-            }
+            // An undeclared 2xx (success) or 3xx (redirection, often without body) code is not decoded with the
+            // `default` schema: it gives the unknown failure, which keeps its status code.
+            UNKNOWN_RANGES_WITH_DEFAULT
+                .filter { range -> entries.none { range in it.statusRanges } }
+                .forEach { range ->
+                    builder.addStatement(
+                        "in %L00..%L99 -> %T(response.status.value, response.headers)",
+                        range,
+                        range,
+                        responseCtx.unknownFailureClass,
+                    )
+                }
             addResponseCase(builder, "else", default)
         } else {
             builder.addStatement("else -> %T(response.status.value, response.headers)", responseCtx.unknownFailureClass)

@@ -53,9 +53,17 @@ internal class ResponseBuilder(
         val headers: List<ResponseHeaderSpec>,
         val isStreamedBody: Boolean,
     ) {
-        /** The first declared status of the group, which tells apart the classes of an operation: `404`, `4XX` or `Default`. */
+        /**
+         * Tells apart the classes of an operation: `Default` for the group of the `default` response, which covers
+         * every undeclared status code, otherwise its first declared status (`404` or `4XX`).
+         */
         val statusLabel: String
-            get() = statusCodes.firstOrNull()?.toString() ?: statusRanges.firstOrNull()?.let { "${it}XX" } ?: "Default"
+            get() =
+                when {
+                    isDefault -> "Default"
+                    statusCodes.isNotEmpty() -> statusCodes.first().toString()
+                    else -> "${statusRanges.first()}XX"
+                }
     }
 
     /**
@@ -170,16 +178,17 @@ internal class ResponseBuilder(
             )
         }
 
+    // The last success (resp. failure) class keeps the short name, the other ones are named after their status.
+    // Successes and failures are not contiguous: a `2XX` range comes after the explicit failure codes.
     private fun determineClassNameSuffix(
         index: Int,
         group: ResponseGroup,
         all: List<ResponseGroup>,
-    ): String =
-        when {
-            group.isSuccess -> if (all.getOrNull(index + 1)?.isSuccess == true) "Success${group.statusLabel}" else "Success"
-            all.getOrNull(index + 1) != null -> "Failure${group.statusLabel}"
-            else -> "Failure"
-        }
+    ): String {
+        val category = if (group.isSuccess) "Success" else "Failure"
+        val isLastOfCategory = all.drop(index + 1).none { it.isSuccess == group.isSuccess }
+        return if (isLastOfCategory) category else "$category${group.statusLabel}"
+    }
 
     private fun createResponseType(
         name: String,

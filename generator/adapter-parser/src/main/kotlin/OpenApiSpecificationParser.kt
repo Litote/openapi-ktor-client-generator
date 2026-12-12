@@ -46,6 +46,7 @@ public class OpenApiSpecificationParser(
         private const val CONTENT_TYPE_HEADER = "Content-Type"
         private val RESERVED_RESPONSE_PROPERTIES = setOf("body", "headers", "statusCode")
         private const val DEFAULT_RESPONSE = "default"
+        private val HTTP_STATUS_CODES = 100..599
         private val RESPONSE_STATUS_RANGE = Regex("([1-5])XX", RegexOption.IGNORE_CASE)
         private val STRUCTURED_RESPONSE_MEDIA_TYPES =
             listOf("application/json", "application/yaml", "application/x-yaml", "*/*")
@@ -684,7 +685,7 @@ public class OpenApiSpecificationParser(
     }
 
     private fun parseResponseStatus(key: String): ResponseStatus? {
-        key.toIntOrNull()?.let { return ResponseStatus.Code(it) }
+        key.toIntOrNull()?.takeIf { it in HTTP_STATUS_CODES }?.let { return ResponseStatus.Code(it) }
         RESPONSE_STATUS_RANGE.matchEntire(key)?.let { return ResponseStatus.Range(it.groupValues[1].toInt()) }
         if (key == DEFAULT_RESPONSE) return ResponseStatus.Default
         logger.warn { "Unsupported response status: $key - response ignored" }

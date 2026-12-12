@@ -6,6 +6,7 @@ import io.ktor.client.request.delete
 import io.ktor.client.request.put
 import io.ktor.http.Headers
 import io.ktor.http.encodeURLPathPart
+import kotlin.Any
 import kotlin.Int
 import kotlin.String
 import kotlin.Unit
@@ -27,6 +28,8 @@ public interface PetClient {
   public suspend fun updatePet(id: String): UpdatePetResponse
 
   public suspend fun deletePet(id: String): DeletePetResponse
+
+  public suspend fun getPetStatus(id: String): GetPetStatusResponse
 
   @Serializable
   public sealed class ListPetsResponse : OperationResponse<List<Pet>> {
@@ -71,7 +74,7 @@ public interface PetClient {
       OperationResponseFailure<NotFound>
 
   @Serializable
-  public data class GetPetResponseFailure4XX(
+  public data class GetPetResponseFailureDefault(
     override val body: Error,
     @Transient
     override val headers: Headers = Headers.Empty,
@@ -166,6 +169,53 @@ public interface PetClient {
     override val headers: Headers = Headers.Empty,
   ) : DeletePetResponse(),
       OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetPetStatusResponse : OperationResponse<Any?> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetPetStatusResponseSuccess200(
+    override val body: Pet,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetPetStatusResponse(),
+      OperationResponseSuccess<Any?>
+
+  @Serializable
+  public data class GetPetStatusResponseFailure404(
+    override val body: NotFound,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetPetStatusResponse(),
+      OperationResponseFailure<NotFound>
+
+  @Serializable
+  public data class GetPetStatusResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetPetStatusResponse(),
+      OperationResponseSuccess<Any?> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class GetPetStatusResponseFailure(
+    override val body: Error,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetPetStatusResponse(),
+      OperationResponseFailure<Error>
+
+  @Serializable
+  public data class GetPetStatusResponseUnknownFailure(
+    override val statusCode: Int,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetPetStatusResponse(),
+      OperationResponseUnknownFailure
 }
 
 public fun PetClient(configuration: ClientConfiguration = defaultClientConfiguration): PetClient = DefaultPetClient(configuration)
@@ -198,10 +248,11 @@ public class DefaultPetClient(
       return when (response.status.value) {
         200 -> PetClient.GetPetResponseSuccess(response.body<Pet>(), response.headers)
         404 -> PetClient.GetPetResponseFailure404(response.body<NotFound>(), response.headers)
-        in 400..499 -> PetClient.GetPetResponseFailure4XX(response.body<Error>(), response.headers)
+        in 400..499 -> PetClient.GetPetResponseFailureDefault(response.body<Error>(), response.headers)
         in 500..599 -> PetClient.GetPetResponseFailure(response.body<ServerError>(), response.headers)
         in 200..299 -> PetClient.GetPetResponseUnknownFailure(response.status.value, response.headers)
-        else -> PetClient.GetPetResponseFailure4XX(response.body<Error>(), response.headers)
+        in 300..399 -> PetClient.GetPetResponseUnknownFailure(response.status.value, response.headers)
+        else -> PetClient.GetPetResponseFailureDefault(response.body<Error>(), response.headers)
       }
     }
     catch(e: CancellationException) {
@@ -238,6 +289,7 @@ public class DefaultPetClient(
       }
       return when (response.status.value) {
         in 200..299 -> PetClient.DeletePetResponseSuccess(response.headers)
+        in 300..399 -> PetClient.DeletePetResponseUnknownFailure(response.status.value, response.headers)
         else -> PetClient.DeletePetResponseFailure(response.body<Error>(), response.headers)
       }
     }
@@ -247,6 +299,27 @@ public class DefaultPetClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return PetClient.DeletePetResponseUnknownFailure(500)
+    }
+  }
+
+  override suspend fun getPetStatus(id: String): PetClient.GetPetStatusResponse {
+    try {
+      val response = configuration.client.`get`("pets/{id}/status".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+      }
+      return when (response.status.value) {
+        200 -> PetClient.GetPetStatusResponseSuccess200(response.body<Pet>(), response.headers)
+        404 -> PetClient.GetPetStatusResponseFailure404(response.body<NotFound>(), response.headers)
+        in 200..299 -> PetClient.GetPetStatusResponseSuccess(response.headers)
+        in 300..399 -> PetClient.GetPetStatusResponseUnknownFailure(response.status.value, response.headers)
+        else -> PetClient.GetPetStatusResponseFailure(response.body<Error>(), response.headers)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return PetClient.GetPetStatusResponseUnknownFailure(500)
     }
   }
 }
