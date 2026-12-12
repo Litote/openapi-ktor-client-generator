@@ -39,7 +39,7 @@ public interface MediaClient {
   /**
    * Update media attachment
    */
-  public suspend fun updateMedia(form: UpdateMediaForm, id: String): UpdateMediaResponse
+  public suspend fun updateMedia(form: UpdateMediaForm? = null, id: String): UpdateMediaResponse
 
   /**
    * Delete media attachment
@@ -477,23 +477,25 @@ public class DefaultMediaClient(
     }
   }
 
-  override suspend fun updateMedia(form: MediaClient.UpdateMediaForm, id: String): MediaClient.UpdateMediaResponse {
+  override suspend fun updateMedia(form: MediaClient.UpdateMediaForm?, id: String): MediaClient.UpdateMediaResponse {
     try {
       val response = configuration.client.put("api/v1/media/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        setBody(MultiPartFormDataContent(formData {
-        form.description?.let { value ->
-          append("description", value)
+        if (form != null) {
+          setBody(MultiPartFormDataContent(formData {
+          form.description?.let { value ->
+            append("description", value)
+          }
+          form.focus?.let { value ->
+            append("focus", value)
+          }
+          form.thumbnail?.let { value ->
+            append("thumbnail", value.bytes, Headers.build {
+              append(HttpHeaders.ContentType, value.contentType.toString())
+              append(HttpHeaders.ContentDisposition, "form-data; name=\"thumbnail\"; filename=\"" + value.filename.replace("\\", "\\\\").replace("\"", "\\\"") + "\"")
+            })
+          }
+          }))
         }
-        form.focus?.let { value ->
-          append("focus", value)
-        }
-        form.thumbnail?.let { value ->
-          append("thumbnail", value.bytes, Headers.build {
-            append(HttpHeaders.ContentType, value.contentType.toString())
-            append(HttpHeaders.ContentDisposition, "form-data; name=\"thumbnail\"; filename=\"" + value.filename.replace("\\", "\\\\").replace("\"", "\\\"") + "\"")
-          })
-        }
-        }))
       }
       return when (response.status.value) {
         200 -> MediaClient.UpdateMediaResponseSuccess(response.body<MediaAttachment>(), response.headers)

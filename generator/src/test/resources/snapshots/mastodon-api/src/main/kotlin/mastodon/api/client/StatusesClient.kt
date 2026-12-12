@@ -54,7 +54,7 @@ public interface StatusesClient {
   /**
    * Edit a status
    */
-  public suspend fun updateStatus(request: UpdateStatusRequest, id: String): UpdateStatusResponse
+  public suspend fun updateStatus(request: UpdateStatusRequest? = null, id: String): UpdateStatusResponse
 
   /**
    * Delete a status
@@ -94,7 +94,7 @@ public interface StatusesClient {
   /**
    * Edit a status' interaction policies
    */
-  public suspend fun updateStatusInteractionPolicy(request: UpdateStatusInteractionPolicyRequest, id: String): UpdateStatusInteractionPolicyResponse
+  public suspend fun updateStatusInteractionPolicy(request: UpdateStatusInteractionPolicyRequest? = null, id: String): UpdateStatusInteractionPolicyResponse
 
   /**
    * Mute a conversation
@@ -124,7 +124,7 @@ public interface StatusesClient {
   /**
    * Boost a status
    */
-  public suspend fun postStatusReblog(request: PostStatusReblogRequest, id: String): PostStatusReblogResponse
+  public suspend fun postStatusReblog(request: PostStatusReblogRequest? = null, id: String): PostStatusReblogResponse
 
   /**
    * See who boosted a status
@@ -144,7 +144,7 @@ public interface StatusesClient {
   /**
    * Translate a status
    */
-  public suspend fun postStatusTranslate(request: PostStatusTranslateRequest, id: String): PostStatusTranslateResponse
+  public suspend fun postStatusTranslate(request: PostStatusTranslateRequest? = null, id: String): PostStatusTranslateResponse
 
   /**
    * Undo bookmark of a status
@@ -1851,11 +1851,13 @@ public class DefaultStatusesClient(
     }
   }
 
-  override suspend fun updateStatus(request: StatusesClient.UpdateStatusRequest, id: String): StatusesClient.UpdateStatusResponse {
+  override suspend fun updateStatus(request: StatusesClient.UpdateStatusRequest?, id: String): StatusesClient.UpdateStatusResponse {
     try {
       val response = configuration.client.put("api/v1/statuses/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        setBody(request)
-        contentType(ContentType.Application.Json)
+        if (request != null) {
+          setBody(request)
+          contentType(ContentType.Application.Json)
+        }
       }
       return when (response.status.value) {
         200 -> StatusesClient.UpdateStatusResponseSuccess(response.body<Status>(), response.headers)
@@ -2020,11 +2022,13 @@ public class DefaultStatusesClient(
     }
   }
 
-  override suspend fun updateStatusInteractionPolicy(request: StatusesClient.UpdateStatusInteractionPolicyRequest, id: String): StatusesClient.UpdateStatusInteractionPolicyResponse {
+  override suspend fun updateStatusInteractionPolicy(request: StatusesClient.UpdateStatusInteractionPolicyRequest?, id: String): StatusesClient.UpdateStatusInteractionPolicyResponse {
     try {
       val response = configuration.client.put("api/v1/statuses/{id}/interaction_policy".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        setBody(request)
-        contentType(ContentType.Application.Json)
+        if (request != null) {
+          setBody(request)
+          contentType(ContentType.Application.Json)
+        }
       }
       return when (response.status.value) {
         200 -> StatusesClient.UpdateStatusInteractionPolicyResponseSuccess(response.body<Status>(), response.headers)
@@ -2142,11 +2146,13 @@ public class DefaultStatusesClient(
     }
   }
 
-  override suspend fun postStatusReblog(request: StatusesClient.PostStatusReblogRequest, id: String): StatusesClient.PostStatusReblogResponse {
+  override suspend fun postStatusReblog(request: StatusesClient.PostStatusReblogRequest?, id: String): StatusesClient.PostStatusReblogResponse {
     try {
       val response = configuration.client.post("api/v1/statuses/{id}/reblog".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        setBody(request)
-        contentType(ContentType.Application.Json)
+        if (request != null) {
+          setBody(request)
+          contentType(ContentType.Application.Json)
+        }
       }
       return when (response.status.value) {
         200 -> StatusesClient.PostStatusReblogResponseSuccess(response.body<Status>(), response.headers)
@@ -2223,11 +2229,13 @@ public class DefaultStatusesClient(
     }
   }
 
-  override suspend fun postStatusTranslate(request: StatusesClient.PostStatusTranslateRequest, id: String): StatusesClient.PostStatusTranslateResponse {
+  override suspend fun postStatusTranslate(request: StatusesClient.PostStatusTranslateRequest?, id: String): StatusesClient.PostStatusTranslateResponse {
     try {
       val response = configuration.client.post("api/v1/statuses/{id}/translate".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        setBody(request)
-        contentType(ContentType.Application.Json)
+        if (request != null) {
+          setBody(request)
+          contentType(ContentType.Application.Json)
+        }
       }
       return when (response.status.value) {
         200 -> StatusesClient.PostStatusTranslateResponseSuccess(response.body<Translation>(), response.headers)

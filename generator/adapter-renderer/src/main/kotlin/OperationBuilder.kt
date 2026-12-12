@@ -376,7 +376,16 @@ internal class OperationBuilder(
                 .apply {
                     operationInfo.requestBody?.let {
                         val requestTypeName = it.type.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes, interfaceClass)
-                        addParameter(it.parameterName, requestTypeName)
+                        if (it.isRequired) {
+                            addParameter(it.parameterName, requestTypeName)
+                        } else {
+                            addParameter(
+                                ParameterSpec
+                                    .builder(it.parameterName, requestTypeName.copy(nullable = true))
+                                    .apply { if (withDefaults) defaultValue("null") }
+                                    .build(),
+                            )
+                        }
                     }
                     addParameters(this, params.pathParameters, withDefaults, interfaceClass)
                     addParameters(this, params.queryParameters, withDefaults, interfaceClass)
@@ -743,6 +752,7 @@ internal class OperationBuilder(
         requestBodyCtx: RequestBodyContext,
     ) {
         val requestBody = requestBodyCtx.requestBody ?: return
+        if (!requestBody.isRequired) builder.beginControlFlow(IF_NOT_NULL, requestBody.parameterName)
         when {
             requestBody.isMultipartFormData -> {
                 builder.add(
@@ -785,6 +795,7 @@ internal class OperationBuilder(
                 }
             }
         }
+        if (!requestBody.isRequired) builder.endControlFlow()
     }
 
     private fun addResponseCases(

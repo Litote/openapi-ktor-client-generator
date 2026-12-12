@@ -78,7 +78,7 @@ public interface AccountsClient {
   /**
    * Follow account
    */
-  public suspend fun postAccountFollow(request: PostAccountFollowRequest, id: String): PostAccountFollowResponse
+  public suspend fun postAccountFollow(request: PostAccountFollowRequest? = null, id: String): PostAccountFollowResponse
 
   /**
    * Get account's followers
@@ -115,12 +115,12 @@ public interface AccountsClient {
   /**
    * Mute account
    */
-  public suspend fun postAccountMute(request: PostAccountMuteRequest, id: String): PostAccountMuteResponse
+  public suspend fun postAccountMute(request: PostAccountMuteRequest? = null, id: String): PostAccountMuteResponse
 
   /**
    * Set private note on profile
    */
-  public suspend fun postAccountNote(request: PostAccountNoteRequest, id: String): PostAccountNoteResponse
+  public suspend fun postAccountNote(request: PostAccountNoteRequest? = null, id: String): PostAccountNoteResponse
 
   /**
    * Feature account on your profile
@@ -202,7 +202,7 @@ public interface AccountsClient {
   /**
    * Update account credentials
    */
-  public suspend fun patchAccountsUpdateCredentials(request: PatchAccountsUpdateCredentialsRequest): PatchAccountsUpdateCredentialsResponse
+  public suspend fun patchAccountsUpdateCredentials(request: PatchAccountsUpdateCredentialsRequest? = null): PatchAccountsUpdateCredentialsResponse
 
   /**
    * Verify account credentials
@@ -2142,11 +2142,13 @@ public class DefaultAccountsClient(
     }
   }
 
-  override suspend fun postAccountFollow(request: AccountsClient.PostAccountFollowRequest, id: String): AccountsClient.PostAccountFollowResponse {
+  override suspend fun postAccountFollow(request: AccountsClient.PostAccountFollowRequest?, id: String): AccountsClient.PostAccountFollowResponse {
     try {
       val response = configuration.client.post("api/v1/accounts/{id}/follow".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        setBody(request)
-        contentType(ContentType.Application.Json)
+        if (request != null) {
+          setBody(request)
+          contentType(ContentType.Application.Json)
+        }
       }
       return when (response.status.value) {
         200 -> AccountsClient.PostAccountFollowResponseSuccess(response.body<Relationship>(), response.headers)
@@ -2286,11 +2288,13 @@ public class DefaultAccountsClient(
     }
   }
 
-  override suspend fun postAccountMute(request: AccountsClient.PostAccountMuteRequest, id: String): AccountsClient.PostAccountMuteResponse {
+  override suspend fun postAccountMute(request: AccountsClient.PostAccountMuteRequest?, id: String): AccountsClient.PostAccountMuteResponse {
     try {
       val response = configuration.client.post("api/v1/accounts/{id}/mute".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        setBody(request)
-        contentType(ContentType.Application.Json)
+        if (request != null) {
+          setBody(request)
+          contentType(ContentType.Application.Json)
+        }
       }
       return when (response.status.value) {
         200 -> AccountsClient.PostAccountMuteResponseSuccess(response.body<Relationship>(), response.headers)
@@ -2308,11 +2312,13 @@ public class DefaultAccountsClient(
     }
   }
 
-  override suspend fun postAccountNote(request: AccountsClient.PostAccountNoteRequest, id: String): AccountsClient.PostAccountNoteResponse {
+  override suspend fun postAccountNote(request: AccountsClient.PostAccountNoteRequest?, id: String): AccountsClient.PostAccountNoteResponse {
     try {
       val response = configuration.client.post("api/v1/accounts/{id}/note".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        setBody(request)
-        contentType(ContentType.Application.Json)
+        if (request != null) {
+          setBody(request)
+          contentType(ContentType.Application.Json)
+        }
       }
       return when (response.status.value) {
         200 -> AccountsClient.PostAccountNoteResponseSuccess(response.body<Relationship>(), response.headers)
@@ -2650,11 +2656,13 @@ public class DefaultAccountsClient(
     }
   }
 
-  override suspend fun patchAccountsUpdateCredentials(request: AccountsClient.PatchAccountsUpdateCredentialsRequest): AccountsClient.PatchAccountsUpdateCredentialsResponse {
+  override suspend fun patchAccountsUpdateCredentials(request: AccountsClient.PatchAccountsUpdateCredentialsRequest?): AccountsClient.PatchAccountsUpdateCredentialsResponse {
     try {
       val response = configuration.client.patch("api/v1/accounts/update_credentials") {
-        setBody(request)
-        contentType(ContentType.Application.Json)
+        if (request != null) {
+          setBody(request)
+          contentType(ContentType.Application.Json)
+        }
       }
       return when (response.status.value) {
         200 -> AccountsClient.PatchAccountsUpdateCredentialsResponseSuccess(response.body<CredentialAccount>(), response.headers)

@@ -558,6 +558,15 @@ excluded and keep the previous behavior. Recursive definitions stop on the model
 type (`default: 25` on a `number` → `25.0`, on a `float` → `25.0F`), like `parameterDefaultLiteral` does for parameters.
 A string default of an enum becomes the name of its constant (`enumFieldName`). On a number or a boolean, it is ignored.
 
+**`readOnly` / `writeOnly` properties**: `ApiModel.getClassProperty` makes them nullable even when `required`
+(`Schema.isReadOnlyOrWriteOnly` in `SchemaAdapter.kt`), so the renderer gives them a `null` default, not encoded
+(`encodeDefaults = false`). `resolveRequiredProperties` drops `writeOnly` names from the `SubtypeHint.requiredSerialNames`
+of response `oneOf` subtypes.
+
+**Optional request bodies**: `RequestBodySpec.isRequired` is false only for an explicit `required: false` (an undeclared
+`required` keeps the body mandatory). `OperationBuilder` then declares `request: X? = null` (or `form: XForm? = null`)
+and wraps the `setBody` code in `if (<param> != null)`.
+
 **Spec values in generated code**: never render a value of the spec with `%L` or inside a raw string: use `%S`, `%N` or a
 sanitized name. `GeneratedCodeSafetyTest` covers the paths, the defaults and the multipart filename.
 

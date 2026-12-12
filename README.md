@@ -85,7 +85,7 @@ val client: UserClient = UserClient() // factory function returning a DefaultUse
 val users = client.getUsers() // returns a sealed class to manage errors
 ```
 
-See [ADVANCED_USAGE.md](ADVANCED_USAGE.md#testing-code-that-uses-a-client) for testing, response body types, response headers and parameter serialization.
+See [ADVANCED_USAGE.md](ADVANCED_USAGE.md#testing-code-that-uses-a-client) for testing, headers, etc.
 
 ## Gradle task configuration properties
 

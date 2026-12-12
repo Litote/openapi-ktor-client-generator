@@ -496,6 +496,8 @@ public class OpenApiSpecificationParser(
         val isMultipartFormData = contentTypes.any { it.equals("multipart/form-data", ignoreCase = true) }
         val isUrlEncodedForm = contentTypes.any { it.equals("application/x-www-form-urlencoded", ignoreCase = true) }
         val parameterName = if (isMultipartFormData || isUrlEncodedForm) "form" else "request"
+        // OpenAPI defaults `required` to false, but most specs omit it for mandatory bodies: only an explicit false is optional.
+        val isRequired = requestBody.required != false
 
         if (isMultipartFormData || isUrlEncodedForm) {
             val formSchema =
@@ -510,6 +512,7 @@ public class OpenApiSpecificationParser(
                 isUrlEncodedForm = isUrlEncodedForm,
                 formFields = formFields,
                 inlineModels = emptyList(),
+                isRequired = isRequired,
             )
         }
 
@@ -546,6 +549,7 @@ public class OpenApiSpecificationParser(
             isUrlEncodedForm = false,
             formFields = emptyList(),
             inlineModels = inlineModels.toList(),
+            isRequired = isRequired,
         )
     }
 
@@ -795,7 +799,16 @@ public class OpenApiSpecificationParser(
     ): List<String> {
         val schema = apiModel.schemas[name] ?: return emptyList()
         val allOfParts = schema.allOf?.mapNotNull { apiModel.resolveSchema(it) } ?: emptyList()
-        return ((schema.required ?: emptyList()) + allOfParts.flatMap { it.required ?: emptyList() }).distinct()
+        val writeOnlyNames =
+            (listOf(schema) + allOfParts)
+                .flatMap { it.properties?.entries ?: emptyList() }
+                .filter { (_, property) -> (property as? Schema)?.isWriteOnly == true }
+                .map { it.key }
+                .toSet()
+        // A writeOnly property is absent from responses: it cannot identify the subtype of a response.
+        return ((schema.required ?: emptyList()) + allOfParts.flatMap { it.required ?: emptyList() })
+            .distinct()
+            .filterNot { it in writeOnlyNames }
     }
 
     internal fun buildModelSpecFromSchema(
