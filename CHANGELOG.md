@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.11.0](https://github.com/Litote/openapi-ktor-client-generator/compare/v0.10.1...v0.11.0) (2026-12-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* make readOnly/writeOnly properties and optional request bodies nullable ([#159](https://github.com/Litote/openapi-ktor-client-generator/issues/159))
+* substitute the variables of the server URL ([#158](https://github.com/Litote/openapi-ktor-client-generator/issues/158))
+
+### Features
+
+* add a ByteReadChannel streaming variant to binary operations ([#155](https://github.com/Litote/openapi-ktor-client-generator/issues/155)) ([d33ad2f](https://github.com/Litote/openapi-ktor-client-generator/commit/d33ad2fc7d931535954d53399cdba4861ea6decc))
+* generate default and status code range responses ([#157](https://github.com/Litote/openapi-ktor-client-generator/issues/157)) ([1a7942c](https://github.com/Litote/openapi-ktor-client-generator/commit/1a7942c4b847c171826f11a8a2ccc2ae3feb60cf))
+* make readOnly/writeOnly properties and optional request bodies nullable ([#159](https://github.com/Litote/openapi-ktor-client-generator/issues/159)) ([0b2072e](https://github.com/Litote/openapi-ktor-client-generator/commit/0b2072efa8ef332cc1afd2d5bfd30f2a74fabcd7))
+* substitute the variables of the server URL ([#158](https://github.com/Litote/openapi-ktor-client-generator/issues/158)) ([12ffb93](https://github.com/Litote/openapi-ktor-client-generator/commit/12ffb93e7247e7340a433d8ac781d8d1ecd42efd))
+
 ## [0.10.1](https://github.com/Litote/openapi-ktor-client-generator/compare/v0.10.0...v0.10.1) (2026-12-06)
 
 
