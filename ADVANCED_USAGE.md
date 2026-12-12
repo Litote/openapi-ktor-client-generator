@@ -185,6 +185,40 @@ class nested in the client interface, named `<Operation>ResponseBody` (e.g. `Pla
 of the same operation are inline objects, the status code is part of the name (`StopsResponse200Body`,
 `StopsResponse404Body`). A free-form `type: object` without `properties` is still typed `JsonElement`.
 
+### Status code ranges and `default` responses
+
+Besides explicit status codes (`404`), a response can be declared for a range (`4XX`, `5XX`, …) or as `default`.
+The generated `when` follows the precedence of the OpenAPI specification: explicit codes first, then ranges, then
+`default`:
+
+```kotlin
+return when (response.status.value) {
+    200 -> GetPetResponseSuccess(response.body<Pet>(), response.headers)
+    404 -> GetPetResponseFailure404(response.body<NotFound>(), response.headers)
+    in 400..499 -> GetPetResponseFailureDefault(response.body<Error>(), response.headers) // 4XX and default share Error
+    in 500..599 -> GetPetResponseFailure(response.body<ServerError>(), response.headers)
+    in 200..299 -> GetPetResponseUnknownFailure(response.status.value, response.headers) // undeclared 2xx
+    in 300..399 -> GetPetResponseUnknownFailure(response.status.value, response.headers) // undeclared 3xx
+    else -> GetPetResponseFailureDefault(response.body<Error>(), response.headers) // default
+}
+```
+
+- `2XX` is a success, the other ranges are failures.
+- `default` is a failure that covers every status code not declared, except the `2xx` and `3xx` ones: an undeclared
+  `2xx` code (e.g. a `204` when only `200` is declared) or `3xx` code (e.g. a `304` without body) is not decoded with the
+  error schema and gives `*ResponseUnknownFailure` with its status code, unless the operation declares a `2XX` / `3XX` range.
+- Any other undeclared code is decoded with the `default` schema. When its body does not match (e.g. an HTML page returned
+  by a proxy with a `502`), the exception is passed to `exceptionLogger` and the result is `*ResponseUnknownFailure(500)`:
+  the actual status code is lost.
+- When the operation declares no other success response, `default` is its success response, for the `2xx` codes only:
+  the other codes stay `*ResponseUnknownFailure`.
+- When the operation has several success or failure classes, all of them but the last are named after their status:
+  `GetPetResponseFailure404`, `GetPetResponseFailure4XX`, or `*ResponseFailureDefault` for the class of the `default`
+  response, which also covers every undeclared code. Inline bodies are named after their status too
+  (`UpdatePetResponse4XXBody`).
+- A response key that is neither a status code between `100` and `599`, nor a range from `1XX` to `5XX`, nor `default`
+  is ignored with a warning.
+
 ### Response headers
 
 Every generated response class, including the `*ResponseUnknownFailure` fallback, exposes the raw Ktor

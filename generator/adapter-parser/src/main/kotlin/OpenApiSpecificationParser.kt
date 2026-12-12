@@ -45,6 +45,9 @@ public class OpenApiSpecificationParser(
         private const val SSE_MEDIA_TYPE = "text/event-stream"
         private const val CONTENT_TYPE_HEADER = "Content-Type"
         private val RESERVED_RESPONSE_PROPERTIES = setOf("body", "headers", "statusCode")
+        private const val DEFAULT_RESPONSE = "default"
+        private val HTTP_STATUS_CODES = 100..599
+        private val RESPONSE_STATUS_RANGE = Regex("([1-5])XX", RegexOption.IGNORE_CASE)
         private val STRUCTURED_RESPONSE_MEDIA_TYPES =
             listOf("application/json", "application/yaml", "application/x-yaml", "*/*")
     }
@@ -592,27 +595,35 @@ public class OpenApiSpecificationParser(
         val responses = operation.responses ?: return ResponseEntries(emptyList(), emptyList())
         val inlineResponseCount = responses.values.count { apiModel.resolveResponse(it)?.inlineObjectSchema() != null }
 
+        val declaredResponses =
+            responses.entries.mapNotNull { (key, responseOrRef) ->
+                val status = parseResponseStatus(key.value) ?: return@mapNotNull null
+                val response = apiModel.resolveResponse(responseOrRef) ?: return@mapNotNull null
+                status to response
+            }
+        // `default` is the success response of an operation that declares no other one.
+        val hasDeclaredSuccess = declaredResponses.any { (status, _) -> status.isDeclaredSuccess }
         val parsedResponses =
-            responses.entries
-                .mapNotNull { (key, responseOrRef) ->
-                    val code = key.value.toIntOrNull() ?: return@mapNotNull null
-                    val response = apiModel.resolveResponse(responseOrRef) ?: return@mapNotNull null
-                    // A single inline body keeps the short name, several ones are told apart by their status code.
+            declaredResponses
+                .sortedWith(compareBy({ it.first.precedence }, { it.first.order }))
+                .map { (status, response) ->
+                    // A single inline body keeps the short name, several ones are told apart by their status.
                     val inlineModelName =
-                        if (inlineResponseCount == 1) "${operationName}ResponseBody" else "${operationName}Response${code}Body"
+                        if (inlineResponseCount == 1) "${operationName}ResponseBody" else "${operationName}Response${status.label}Body"
                     ParsedResponse(
-                        code = code,
+                        status = status,
+                        isSuccess = if (status == ResponseStatus.Default) !hasDeclaredSuccess else status.isDeclaredSuccess,
                         body = resolveResponseBody(response, operationName, inlineModelName, apiModel, configuration),
                         headers = buildResponseHeaders(response, apiModel),
                     )
-                }.sortedBy { it.code }
+                }
 
         val entries =
             parsedResponses
-                .groupBy { it.body.type to (it.code in 200 until 300) }
+                .groupBy { it.body.type to it.isSuccess }
                 .map { (key, values) ->
                     ResponseEntrySpec(
-                        statusCodes = values.map { it.code },
+                        statusCodes = values.mapNotNull { (it.status as? ResponseStatus.Code)?.code },
                         bodyType = key.first,
                         isSuccess = key.second,
                         contentTypes = values.flatMap { it.body.contentTypes }.distinct(),
@@ -621,6 +632,8 @@ public class OpenApiSpecificationParser(
                                 .flatMap { it.headers }
                                 .distinctBy { it.originalName.lowercase() }
                                 .sortedBy { it.originalName.lowercase() },
+                        statusRanges = values.mapNotNull { (it.status as? ResponseStatus.Range)?.hundreds },
+                        isDefault = values.any { it.status == ResponseStatus.Default },
                     )
                 }
         return ResponseEntries(entries, parsedResponses.mapNotNull { it.body.inlineModel })
@@ -632,10 +645,52 @@ public class OpenApiSpecificationParser(
     )
 
     private data class ParsedResponse(
-        val code: Int,
+        val status: ResponseStatus,
+        val isSuccess: Boolean,
         val body: ResponseBody,
         val headers: List<ResponseHeaderSpec>,
     )
+
+    /** The key of a response in an operation: an explicit code, a range (`4XX`) or `default`, by precedence. */
+    private sealed interface ResponseStatus {
+        val precedence: Int
+        val order: Int
+        val label: String
+        val isDeclaredSuccess: Boolean
+
+        data class Code(
+            val code: Int,
+        ) : ResponseStatus {
+            override val precedence: Int get() = 0
+            override val order: Int get() = code
+            override val label: String get() = code.toString()
+            override val isDeclaredSuccess: Boolean get() = code in 200 until 300
+        }
+
+        data class Range(
+            val hundreds: Int,
+        ) : ResponseStatus {
+            override val precedence: Int get() = 1
+            override val order: Int get() = hundreds
+            override val label: String get() = "${hundreds}XX"
+            override val isDeclaredSuccess: Boolean get() = hundreds == 2
+        }
+
+        data object Default : ResponseStatus {
+            override val precedence: Int get() = 2
+            override val order: Int get() = 0
+            override val label: String get() = "Default"
+            override val isDeclaredSuccess: Boolean get() = false
+        }
+    }
+
+    private fun parseResponseStatus(key: String): ResponseStatus? {
+        key.toIntOrNull()?.takeIf { it in HTTP_STATUS_CODES }?.let { return ResponseStatus.Code(it) }
+        RESPONSE_STATUS_RANGE.matchEntire(key)?.let { return ResponseStatus.Range(it.groupValues[1].toInt()) }
+        if (key == DEFAULT_RESPONSE) return ResponseStatus.Default
+        logger.warn { "Unsupported response status: $key - response ignored" }
+        return null
+    }
 
     // Builds the typed response headers. Content-Type is ignored (as mandated by the OpenAPI specification)
     // and non-primitive header schemas fall back to String.

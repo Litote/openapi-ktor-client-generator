@@ -48,9 +48,23 @@ internal class ResponseBuilder(
         val typeName: TypeName?,
         val isSuccess: Boolean,
         val statusCodes: List<Int>,
+        val statusRanges: List<Int>,
+        val isDefault: Boolean,
         val headers: List<ResponseHeaderSpec>,
         val isStreamedBody: Boolean,
-    )
+    ) {
+        /**
+         * Tells apart the classes of an operation: `Default` for the group of the `default` response, which covers
+         * every undeclared status code, otherwise its first declared status (`404` or `4XX`).
+         */
+        val statusLabel: String
+            get() =
+                when {
+                    isDefault -> "Default"
+                    statusCodes.isNotEmpty() -> statusCodes.first().toString()
+                    else -> "${statusRanges.first()}XX"
+                }
+    }
 
     /**
      * Builds the sealed response class and its subclasses for an operation.
@@ -128,6 +142,8 @@ internal class ResponseBuilder(
                         },
                     isSuccess = entry.isSuccess,
                     statusCodes = entry.statusCodes,
+                    statusRanges = entry.statusRanges,
+                    isDefault = entry.isDefault,
                     headers = entry.headers,
                     isStreamedBody = isStreamedBody,
                 )
@@ -148,28 +164,31 @@ internal class ResponseBuilder(
         streaming: Boolean,
     ): List<RenderedResponseEntry> =
         grouped.mapIndexed { index, group ->
-            val suffix = determineClassNameSuffix(index, group.isSuccess, group.statusCodes, grouped)
+            val suffix = determineClassNameSuffix(index, group, grouped)
             val responseTypeName = "${responseBaseName}Response$suffix"
             clientBuilder.addType(createResponseType(responseTypeName, group, responseSealedClass, successType, streaming))
             RenderedResponseEntry(
-                group.statusCodes,
-                group.typeName,
-                responseSealedClass.peerClass(responseTypeName),
-                group.isStreamedBody,
+                statusCodes = group.statusCodes,
+                bodyTypeName = group.typeName,
+                className = responseSealedClass.peerClass(responseTypeName),
+                isSuccess = group.isSuccess,
+                statusRanges = group.statusRanges,
+                isDefault = group.isDefault,
+                isStreamedBody = group.isStreamedBody,
             )
         }
 
+    // The last success (resp. failure) class keeps the short name, the other ones are named after their status.
+    // Successes and failures are not contiguous: a `2XX` range comes after the explicit failure codes.
     private fun determineClassNameSuffix(
         index: Int,
-        success: Boolean,
-        statusCodes: List<Int>,
+        group: ResponseGroup,
         all: List<ResponseGroup>,
-    ): String =
-        when {
-            success -> if (all.getOrNull(index + 1)?.isSuccess == true) "Success${statusCodes.first()}" else "Success"
-            all.getOrNull(index + 1) != null -> "Failure${statusCodes.first()}"
-            else -> "Failure"
-        }
+    ): String {
+        val category = if (group.isSuccess) "Success" else "Failure"
+        val isLastOfCategory = all.drop(index + 1).none { it.isSuccess == group.isSuccess }
+        return if (isLastOfCategory) category else "$category${group.statusLabel}"
+    }
 
     private fun createResponseType(
         name: String,
@@ -279,8 +298,11 @@ internal data class RenderedResponseEntry(
     val statusCodes: List<Int>,
     val bodyTypeName: TypeName?,
     val className: ClassName,
+    val isSuccess: Boolean,
+    /** Status code ranges: `4` for `4XX`. */
+    val statusRanges: List<Int> = emptyList(),
+    /** True when the entry is the `default` response (see `ResponseEntrySpec`). */
+    val isDefault: Boolean = false,
     /** True when the body is read as a `ByteReadChannel` (streaming variant of a binary response). */
     val isStreamedBody: Boolean = false,
-) {
-    val isSuccess: Boolean get() = statusCodes.any { it in 200 until 300 }
-}
+)
