@@ -72,6 +72,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN readOnly writeOnly and optional request bodies WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "model-fidelity-api",
+            openApiFile = "src/test/resources/model-fidelity.json",
+        )
+    }
+
+    @Test
     fun `GIVEN yaml openapi spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "yaml-api",

@@ -94,7 +94,7 @@ public interface FiltersClient {
   /**
    * Update a filter
    */
-  public suspend fun updateFilterV2(request: UpdateFilterV2Request, id: String): UpdateFilterV2Response
+  public suspend fun updateFilterV2(request: UpdateFilterV2Request? = null, id: String): UpdateFilterV2Response
 
   /**
    * Delete a filter
@@ -1657,11 +1657,13 @@ public class DefaultFiltersClient(
     }
   }
 
-  override suspend fun updateFilterV2(request: FiltersClient.UpdateFilterV2Request, id: String): FiltersClient.UpdateFilterV2Response {
+  override suspend fun updateFilterV2(request: FiltersClient.UpdateFilterV2Request?, id: String): FiltersClient.UpdateFilterV2Response {
     try {
       val response = configuration.client.put("api/v2/filters/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        setBody(request)
-        contentType(ContentType.Application.Json)
+        if (request != null) {
+          setBody(request)
+          contentType(ContentType.Application.Json)
+        }
       }
       return when (response.status.value) {
         200 -> FiltersClient.UpdateFilterV2ResponseSuccess(response.body<Filter>(), response.headers)

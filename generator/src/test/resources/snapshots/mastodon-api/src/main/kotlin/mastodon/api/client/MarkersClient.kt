@@ -31,7 +31,7 @@ public interface MarkersClient {
   /**
    * Save your position in a timeline
    */
-  public suspend fun createMarker(request: CreateMarkerRequest): CreateMarkerResponse
+  public suspend fun createMarker(request: CreateMarkerRequest? = null): CreateMarkerResponse
 
   @Serializable
   public sealed class GetMarkersResponse : OperationResponse<Map<String, Marker>> {
@@ -213,11 +213,13 @@ public class DefaultMarkersClient(
     }
   }
 
-  override suspend fun createMarker(request: MarkersClient.CreateMarkerRequest): MarkersClient.CreateMarkerResponse {
+  override suspend fun createMarker(request: MarkersClient.CreateMarkerRequest?): MarkersClient.CreateMarkerResponse {
     try {
       val response = configuration.client.post("api/v1/markers") {
-        setBody(request)
-        contentType(ContentType.Application.Json)
+        if (request != null) {
+          setBody(request)
+          contentType(ContentType.Application.Json)
+        }
       }
       return when (response.status.value) {
         200 -> MarkersClient.CreateMarkerResponseSuccess(response.body<Map<String, Marker>>(), response.headers)

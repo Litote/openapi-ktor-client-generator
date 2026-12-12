@@ -257,6 +257,26 @@ The interfaces are `sealed` when the clients are generated in the same module an
 in split-by-client mode, or when `clientPackage` differs from the package of `ClientConfiguration`, the interfaces are
 not sealed and the `when` needs an `else` branch.
 
+### Optional request bodies
+
+A request body declared with `required: false` becomes a nullable parameter with a `null` default
+(`request: AccountFilter? = null`, or `form: UploadForm? = null` for forms), and no body is sent when it is `null`.
+OpenAPI considers a request body without `required` as optional, but most specs omit it for mandatory bodies: such a
+body stays a mandatory parameter.
+
+### `readOnly` and `writeOnly` properties
+
+A `readOnly` property is sent only in responses, a `writeOnly` property only in requests. Both are generated as
+nullable properties with a `null` default, even when they are `required`, so that a request can be built without an
+`id` that the server assigns:
+
+```kotlin
+client.createAccount(Account(name = "alice", password = "secret")) // id = null, not serialized
+```
+
+kotlinx.serialization does not encode a property equal to its default (`encodeDefaults = false`), so these `null`
+values are not sent. A `writeOnly` property is not used to select the subtype of a `oneOf` response.
+
 ### Parameter serialization
 
 Query, header, path and cookie parameters follow the OpenAPI `style` and `explode` keywords. When they are not

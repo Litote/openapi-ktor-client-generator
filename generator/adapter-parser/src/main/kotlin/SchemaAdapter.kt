@@ -199,6 +199,19 @@ internal val Schema.isDeprecated: Boolean
             else -> false
         }
 
+/** True when the property is `readOnly` (sent only in responses) or `writeOnly` (sent only in requests). */
+internal val Schema.isReadOnlyOrWriteOnly: Boolean
+    get() = readOnly == true || isWriteOnly
+
+internal val Schema.isWriteOnly: Boolean
+    get() =
+        when (this) {
+            is OpenAPIV30Schema -> writeOnly == true
+            is OpenAPIV31Schema -> writeOnly == true
+            is OpenAPIV32Schema -> writeOnly == true
+            else -> false
+        }
+
 internal val Reference.refClassName: String
     get() = ref.value.substringAfterLast("/")
 

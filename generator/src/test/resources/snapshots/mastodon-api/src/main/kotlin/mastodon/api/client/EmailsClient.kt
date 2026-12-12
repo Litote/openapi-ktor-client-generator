@@ -20,7 +20,7 @@ public interface EmailsClient {
   /**
    * Resend confirmation email
    */
-  public suspend fun createEmailConfirmations(request: CreateEmailConfirmationsRequest): CreateEmailConfirmationsResponse
+  public suspend fun createEmailConfirmations(request: CreateEmailConfirmationsRequest? = null): CreateEmailConfirmationsResponse
 
   @Serializable
   public data class CreateEmailConfirmationsRequest(
@@ -100,11 +100,13 @@ public fun EmailsClient(configuration: ClientConfiguration = defaultClientConfig
 public class DefaultEmailsClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : EmailsClient {
-  override suspend fun createEmailConfirmations(request: EmailsClient.CreateEmailConfirmationsRequest): EmailsClient.CreateEmailConfirmationsResponse {
+  override suspend fun createEmailConfirmations(request: EmailsClient.CreateEmailConfirmationsRequest?): EmailsClient.CreateEmailConfirmationsResponse {
     try {
       val response = configuration.client.post("api/v1/emails/confirmations") {
-        setBody(request)
-        contentType(ContentType.Application.Json)
+        if (request != null) {
+          setBody(request)
+          contentType(ContentType.Application.Json)
+        }
       }
       return when (response.status.value) {
         200 -> EmailsClient.CreateEmailConfirmationsResponseSuccess(response.headers)

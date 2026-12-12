@@ -676,7 +676,9 @@ internal class ApiModel private constructor(
             getClassName(name, schemaOrReference).let { c ->
                 val inRequired = parentSchema.required?.contains(name) == true
                 val typeIsNullable = (schemaOrReference as? Schema)?.typeIncludesNull == true
-                if (!inRequired || typeIsNullable) c.copy(nullable = true) else c
+                // A readOnly (or writeOnly) property is absent from requests (or responses): it is optional.
+                val readOnlyOrWriteOnly = (schemaOrReference as? Schema)?.isReadOnlyOrWriteOnly == true
+                if (!inRequired || typeIsNullable || readOnlyOrWriteOnly) c.copy(nullable = true) else c
             },
             schemaOrReference,
         )

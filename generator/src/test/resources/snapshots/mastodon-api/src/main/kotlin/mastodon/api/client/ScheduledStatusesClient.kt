@@ -42,7 +42,7 @@ public interface ScheduledStatusesClient {
   /**
    * Update a scheduled status's publishing date
    */
-  public suspend fun updateScheduledStatus(request: UpdateScheduledStatusRequest, id: String): UpdateScheduledStatusResponse
+  public suspend fun updateScheduledStatus(request: UpdateScheduledStatusRequest? = null, id: String): UpdateScheduledStatusResponse
 
   /**
    * Cancel a scheduled status
@@ -382,11 +382,13 @@ public class DefaultScheduledStatusesClient(
     }
   }
 
-  override suspend fun updateScheduledStatus(request: ScheduledStatusesClient.UpdateScheduledStatusRequest, id: String): ScheduledStatusesClient.UpdateScheduledStatusResponse {
+  override suspend fun updateScheduledStatus(request: ScheduledStatusesClient.UpdateScheduledStatusRequest?, id: String): ScheduledStatusesClient.UpdateScheduledStatusResponse {
     try {
       val response = configuration.client.put("api/v1/scheduled_statuses/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        setBody(request)
-        contentType(ContentType.Application.Json)
+        if (request != null) {
+          setBody(request)
+          contentType(ContentType.Application.Json)
+        }
       }
       return when (response.status.value) {
         200 -> ScheduledStatusesClient.UpdateScheduledStatusResponseSuccess(response.body<ScheduledStatus>(), response.headers)

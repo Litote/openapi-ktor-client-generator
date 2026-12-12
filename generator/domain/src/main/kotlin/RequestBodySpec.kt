@@ -5,6 +5,9 @@ package org.litote.openapi.ktor.client.generator.domain
  *
  * @param inlineModels Models that must be generated inline within the client class
  *   (form data class, optional file helper class, inline request object).
+ * @param isRequired False when the OpenAPI request body declares `required: false`: the parameter is then
+ *   nullable with a `null` default, and the body is sent only when it is not null. An undeclared `required`
+ *   keeps the body mandatory.
  */
 public data class RequestBodySpec(
     val parameterName: String,
@@ -14,4 +17,5 @@ public data class RequestBodySpec(
     val isUrlEncodedForm: Boolean,
     val formFields: List<FormFieldSpec> = emptyList(),
     val inlineModels: List<ModelSpec> = emptyList(),
+    val isRequired: Boolean = true,
 )
