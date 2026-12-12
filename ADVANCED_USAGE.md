@@ -1,5 +1,4 @@
-## Advanced usage
-
+# Advanced usage
 
 ### `ClientConfiguration` parameters
 
@@ -354,17 +353,21 @@ arrays and objects are sent unexploded.
 | Property           | Description                                                                          | Default value                           | Allowed values                                                          |
 |--------------------|--------------------------------------------------------------------------------------|------------------------------------------|-------------------------------------------------------------------------|
 | `openApiFile`      | OpenAPI v3 source file                                                               | `file("src/main/openapi/${name}.json")` | Any existing OpenAPI file                                               |
-| `outputDirectory`  | Target directory for generated sources (`src/main/kotlin` is appended automatically) | `file("build/api-${name}")`             | Any relative directory                                                  |
+| `outputDirectory`  | Target directory for generated sources (`src/main/kotlin` is appended automatically) | `file("build/api-${name}")`             | Any directory                                                           |
 | `basePackage`      | Base package for all generated classes                                               | `org.example`                           | Any valid package name                                                  |
 | `allowedPaths`     | Restrict generation to a subset of OpenAPI paths                                     | empty (all paths generated)             | Any subset of paths defined in the spec                                 |
 | `modulesIds`       | Built-in module IDs to enable (loaded from classpath via SPI)                        | empty                                   | Any module defined via SPI (see [Modules](#modules)) |
 | `customModules`    | Custom module instances defined inline in the build script                           | empty                                   | Any `ApiGeneratorModule` implementation (see [Custom module at runtime](#custom-module-at-runtime))            |
 | `skip`             | Skip this generator                                                                  | `false`                                 | Boolean                                                                 |
-| `splitByClient`    | Enable split-by-client mode — see [PROJECT_GENERATION.md](PROJECT_GENERATION.md)     | `false`                                 | Boolean                                                                 |
+| `splitByClient`    | Enable split-by-client mode — see [PROJECT_GENERATION.md](PROJECT_GENERATION.md#multi-subproject-generation--psplitbyclienttrue) | `false`                                 | Boolean                                                                 |
 | `userAgent`        | Default `User-Agent` header sent by the generated clients (default value of the `userAgent` parameter of `ClientConfiguration`, see [User-Agent](#user-agent)) | not set (Ktor default `ktor-client`) | Any string, e.g. `"MyApp/1.0 (+https://example.com)"` |
 | `engine`           | Default Ktor engine of `ClientConfiguration`: fully qualified name of an `HttpClientEngineFactory`, or `"platform"` to let Ktor select the engine of each platform (see [HTTP engine](#http-engine)) | `"io.ktor.client.engine.cio.CIO"` | e.g. `"io.ktor.client.engine.okhttp.OkHttp"`, `"platform"` |
-| `targetClientName` | In split mode: name of the client to generate (`null` = shared subproject) — see [PROJECT_GENERATION.md](PROJECT_GENERATION.md) | `null`                                  | Any tag-derived client name from the spec                               |
-
+| `targetClientName` | In split mode: name of the client to generate (`null` = shared subproject) — see [PROJECT_GENERATION.md](PROJECT_GENERATION.md#multi-subproject-generation--psplitbyclienttrue) | `null`                                  | Any tag-derived client name from the spec                               |
+| `sharedBasePackage` | In split mode: base package of the shared subproject, where `ClientConfiguration` and the shared models are generated | `null` (`basePackage`) | Any valid package name |
+| `splitGranularity` | In split mode: how operations are grouped into clients — see [PROJECT_GENERATION.md](PROJECT_GENERATION.md#split-granularity) | `"BY_TAG"` | `"BY_TAG"`, `"BY_TAG_AND_PATH"`, `"BY_TAG_AND_OPERATION"` |
+| `sharedModelGranularity` | In split mode: how shared models are grouped into subprojects — see [PROJECT_GENERATION.md](PROJECT_GENERATION.md#shared-model-granularity) | `"SHARED_ALL"` | `"SHARED_ALL"`, `"SHARED_PER_GROUP"` |
+| `targetSharedGroup` | With `SHARED_PER_GROUP` and no `targetClientName`: the client group whose shared models are generated, as a sorted comma-separated list | `null` | e.g. `"OrderClient,UserClient"` |
+| `additionalSharedGroupPackages` | With `SHARED_PER_GROUP`, in a client subproject: base package of each shared group subproject it depends on | empty | e.g. `mapOf("OrderClient,UserClient" to "org.example.sharedOrderUser")` |
 
 ### Modules
 
@@ -477,7 +480,7 @@ val copyrightModule = object : ApiGeneratorModule {
 
     // Keep only GET operations in every client
     override fun transformClientSpec(spec: ClientSpec): ClientSpec =
-        spec.copy(operations = spec.operations.filter { it.method == "GET" })
+        spec.copy(operations = spec.operations.filter { it.method == "get" })
 }
 
 apiClientGenerator {
@@ -493,19 +496,19 @@ apiClientGenerator {
 
 **Configuration cache compatibility:** anonymous module instances are not serializable, so tasks that use `customModules` are not compatible with the Gradle configuration cache. Three alternatives:
 
- - **`buildSrc` or a convention plugin** — define the module as a named class there; Gradle can serialize it and the task stays configuration cache compatible:
-    
+- **`buildSrc` or a convention plugin** — define the module as a named class there; Gradle can serialize it and the task stays configuration cache compatible:
+
 ```kotlin
 // buildSrc/src/main/kotlin/CopyrightModule.kt
 import org.litote.openapi.ktor.client.generator.ApiGeneratorModule
 import org.litote.openapi.ktor.client.generator.domain.GeneratedFileSpec
 
 class CopyrightModule : ApiGeneratorModule {
-      override fun transformFile(file: GeneratedFileSpec): GeneratedFileSpec =
-           file.copy(content = "// Copyright 2026 Acme Corp\n" + file.content)
-  }
+    override fun transformFile(file: GeneratedFileSpec): GeneratedFileSpec =
+        file.copy(content = "// Copyright 2026 Acme Corp\n" + file.content)
+}
 ```
-    
+
 ```kotlin
 // build.gradle.kts
 customModules.add(CopyrightModule())
@@ -591,7 +594,7 @@ The latest SnakeYAML version can be found in the [published version catalog](#us
 
 #### YAML content type
 
-The `YamlContentConverter` (see below) generated when your API uses `application/yaml` content types depends on
+The `YamlContentConverter` (see [YAML support](#yaml-support)) generated when your API uses `application/yaml` content types depends on
 [SnakeYAML](https://bitbucket.org/snakeyaml/snakeyaml), which is a **JVM-only** library. If you
 target non-JVM platforms, place the SnakeYAML dependency in a `jvmMain` source set and implement a
 platform-specific YAML converter for other targets.

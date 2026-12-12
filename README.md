@@ -92,7 +92,7 @@ See [ADVANCED_USAGE.md](ADVANCED_USAGE.md), for testing, headers, configuration,
 ## Generating subprojects
 
 The plugin provides an `initApiClientSubproject` task to generate ready-to-use Gradle subprojects.
-See **[PROJECT_GENERATION.md](PROJECT_GENERATION.md)** for the full documentation: single/multi-module.
+See [PROJECT_GENERATION.md](PROJECT_GENERATION.md) for the full documentation: single/multi-module.
 
 ## Contributing & internal architecture
 
