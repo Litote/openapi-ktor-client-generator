@@ -7,7 +7,8 @@ All parameters have sensible defaults — only override what you need.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `baseUrl` | `String` | value from spec | Base URL prepended to every request |
+| `serverVariables` | `Map<String, String>` | `DEFAULT_SERVER_VARIABLES` | Only when the server URL of the spec has variables, see [Server variables](#server-variables) |
+| `baseUrl` | `String` | URL of the first server of the spec | Base URL prepended to every request |
 | `logLevel` | `LogLevel` | `LogLevel.HEADERS` | Ktor logging verbosity (`ALL`, `HEADERS`, `BODY`, `INFO`, `NONE`). `Authorization`, `Cookie`, `Set-Cookie` and the header API keys are masked. An API key sent in the query stays visible in the logged URL |
 | `userAgent` | `String?` | `userAgent` generator property, or `null` | `User-Agent` header sent with every request (see [User-Agent](#user-agent)). `null` keeps the Ktor default |
 | `engine` | `HttpClientEngineFactory<*>` (`HttpClientEngineFactory<*>?` with `engine = "platform"`) | `engine` generator property (`CIO`) | Ktor engine (swap for `MockEngine` in tests, `OkHttp` on Android, etc.), see [HTTP engine](#http-engine) |
@@ -16,6 +17,29 @@ All parameters have sensible defaults — only override what you need.
 | `httpClientConfig` | `HttpClientConfig<*>.() -> Unit` | `defaultHttpClientConfig(…)` | Full Ktor client config — override to replace the default setup entirely |
 | `client` | `HttpClient` | built from `engine` + `httpClientConfig` | Pre-built `HttpClient` — inject a mock in tests |
 | `exceptionLogger` | `Throwable.() -> Unit` | `{ printStackTrace() }` | Called when a client catches an unexpected exception (`CancellationException` is always rethrown and never passed to this logger) |
+
+### Server variables
+
+`baseUrl` defaults to the URL of the first server of the spec. When this URL has variables, such as
+`https://{hostname}` with a `hostname` variable whose `default` is `mastodon.example`, `ClientConfiguration` gets a
+`serverVariables` parameter, before `baseUrl`, and its companion object gets:
+
+- `SERVER_URL_TEMPLATE`: the URL with its `{name}` placeholders (`"https://{hostname}/"`);
+- `DEFAULT_SERVER_VARIABLES`: the `default` value of each variable (`mapOf("hostname" to "mastodon.example")`);
+- `serverUrl(serverVariables)`: the template with the given values, and the default values of the variables not given.
+  An unknown variable name throws an `IllegalArgumentException`.
+
+```kotlin
+ClientConfiguration()                                                  // https://mastodon.example/
+ClientConfiguration(serverVariables = mapOf("hostname" to "my.instance")) // https://my.instance/
+ClientConfiguration(baseUrl = "https://other.instance/")               // serverVariables is then ignored
+```
+
+Since `serverVariables` is the first parameter, `baseUrl` must be passed by name: `ClientConfiguration("https://…")`
+does not compile for such a spec.
+
+A relative server URL (`/api/v1`) is not supported: Ktor would send the requests to `http://localhost`. The generator
+logs a warning and uses `http://localhost:8080/`, so pass `baseUrl` explicitly.
 
 ### User-Agent
 

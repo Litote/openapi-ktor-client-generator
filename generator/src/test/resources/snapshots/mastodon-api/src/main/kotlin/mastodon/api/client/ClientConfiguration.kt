@@ -13,10 +13,12 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlin.String
 import kotlin.Throwable
 import kotlin.Unit
+import kotlin.collections.Map
 import kotlinx.serialization.json.Json
 
 public class ClientConfiguration(
-  public val baseUrl: String = "https://{hostname}/",
+  public val serverVariables: Map<String, String> = DEFAULT_SERVER_VARIABLES,
+  public val baseUrl: String = serverUrl(serverVariables),
   public val logLevel: LogLevel = LogLevel.HEADERS,
   public val userAgent: String? = null,
   public val engine: HttpClientEngineFactory<*> = CIO,
@@ -31,6 +33,26 @@ public class ClientConfiguration(
 ) {
   public companion object {
     public val defaultClientConfiguration: ClientConfiguration by lazy { ClientConfiguration() }
+
+    /**
+     * The URL of the server, with a `{name}` placeholder for each server variable.
+     */
+    public const val SERVER_URL_TEMPLATE: String = "https://{hostname}/"
+
+    /**
+     * The default value of each server variable, by name.
+     */
+    public val DEFAULT_SERVER_VARIABLES: Map<String, String> =
+        mapOf("hostname" to "mastodon.example")
+
+    /**
+     * Returns [SERVER_URL_TEMPLATE] with the given values of the server variables, and the default values of the others.
+     */
+    public fun serverUrl(serverVariables: Map<String, String> = DEFAULT_SERVER_VARIABLES): String {
+      val unknown = serverVariables.keys - DEFAULT_SERVER_VARIABLES.keys
+      require(unknown.isEmpty()) { "Unknown server variables: " + unknown + ". Known variables: " + DEFAULT_SERVER_VARIABLES.keys }
+      return (DEFAULT_SERVER_VARIABLES + serverVariables).entries.fold(SERVER_URL_TEMPLATE) { url, (name, value) -> url.replace("{" + name + "}", value) }
+    }
 
     public fun defaultHttpClientConfig(
       baseUrl: String,

@@ -1,9 +1,15 @@
 package org.litote.openapi.ktor.client.generator.domain
 
-/** Specification for the generated `ClientConfiguration` class. */
+/**
+ * Specification for the generated `ClientConfiguration` class.
+ *
+ * @param serverUrl the URL of the first server, a template when it has [serverVariables] (`https://{hostname}/`)
+ * @param serverVariables the default value of each variable of [serverUrl], by name
+ */
 public data class ClientConfigurationSpec(
     val serverUrl: String,
     val apiKeySchemes: List<SecuritySchemeSpec>,
     val componentParameters: List<ComponentParameterSpec>,
     val hasYamlContentType: Boolean = false,
+    val serverVariables: Map<String, String> = emptyMap(),
 )
