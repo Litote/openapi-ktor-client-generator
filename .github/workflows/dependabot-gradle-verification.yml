@@ -12,7 +12,7 @@ jobs:
     if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
-    uses: Litote/ci/.github/workflows/gradle-verification.yml@93600443ca489438cb0659e97f07d7e05fc5cea0 # v0.18.0
+    uses: Litote/ci/.github/workflows/gradle-verification.yml@fc92e5dd8d7e62c6eb0b2010884b69f61c555a3e # v0.19.0
     secrets:
       RELEASE_PLEASE_APP_ID: ${{ secrets.RELEASE_PLEASE_APP_ID }}
       RELEASE_PLEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_PLEASE_APP_PRIVATE_KEY }}
