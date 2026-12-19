@@ -13,8 +13,10 @@ import io.ktor.client.plugins.sse.SSE
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.basicAuth
 import io.ktor.client.request.bearerAuth
-import io.ktor.client.request.cookie
+import io.ktor.http.Cookie
+import io.ktor.http.CookieEncoding
 import io.ktor.http.HttpHeaders
+import io.ktor.http.renderCookieHeader
 import io.ktor.serialization.kotlinx.json.json
 import kotlin.Boolean
 import kotlin.String
@@ -80,6 +82,22 @@ public class ClientConfiguration(
    * API key, sent in a header.
    */
   public val basicCredential: String? = null,
+  /**
+   * API key, sent in a header.
+   */
+  public val levelCredential: String? = null,
+  /**
+   * API key, sent in a query.
+   */
+  public val urlCredential: String? = null,
+  /**
+   * API key, sent in a cookie.
+   */
+  public val addCookieCredential: String? = null,
+  /**
+   * API key, sent in a header.
+   */
+  public val tokenHeader: String? = null,
   public val userAgent: String? = null,
   public val engine: HttpClientEngineFactory<*> = CIO,
   public val json: Json = Json { 
@@ -119,23 +137,44 @@ public class ClientConfiguration(
     SecurityScheme.SCHEME_CREDENTIAL -> schemeCredential != null
     SecurityScheme.BASIC_PASSWORD_CREDENTIAL -> basicPasswordCredential != null
     SecurityScheme.BASIC_CREDENTIAL -> basicCredential != null
+    SecurityScheme.LEVEL_CREDENTIAL -> levelCredential != null
+    SecurityScheme.URL_CREDENTIAL -> urlCredential != null
+    SecurityScheme.ADD_COOKIE_CREDENTIAL -> addCookieCredential != null
+    SecurityScheme.TOKEN_HEADER -> tokenHeader != null
   }
 
   private fun addCredentials(request: HttpRequestBuilder, scheme: SecurityScheme) {
     when (scheme) {
-      SecurityScheme.API_KEY_HEADER -> apiKeyHeader?.let { request.setHeader("X-Api-Key", it) }
-      SecurityScheme.API_KEY_QUERY -> apiKeyQuery?.let { request.url.parameters.append("api_key", it) }
-      SecurityScheme.SESSION -> session?.let { request.cookie("SESSION", it) }
+      SecurityScheme.API_KEY_HEADER -> if (apiKeyHeader != null && !request.headers.contains("X-Api-Key")) request.setHeader("X-Api-Key", apiKeyHeader)
+      SecurityScheme.API_KEY_QUERY -> if (apiKeyQuery != null && !request.url.parameters.contains("api_key")) request.url.parameters.append("api_key", apiKeyQuery)
+      SecurityScheme.SESSION -> session?.let { addCookie(request, "SESSION", it) }
       SecurityScheme.BASIC -> if (basicUsername != null && basicPassword != null && !request.headers.contains(HttpHeaders.Authorization)) request.basicAuth(basicUsername, basicPassword)
       SecurityScheme.BEARER -> if (bearer != null && !request.headers.contains(HttpHeaders.Authorization)) request.bearerAuth(bearer)
       SecurityScheme.PETSTORE_AUTH -> if (petstoreAuth != null && !request.headers.contains(HttpHeaders.Authorization)) request.bearerAuth(petstoreAuth)
       SecurityScheme.OIDC -> if (oidc != null && !request.headers.contains(HttpHeaders.Authorization)) request.bearerAuth(oidc)
-      SecurityScheme.CLIENT_CREDENTIAL -> clientCredential?.let { request.setHeader("X-Client", it) }
-      SecurityScheme.REQUEST_CREDENTIAL -> requestCredential?.let { request.setHeader("X-Request", it) }
-      SecurityScheme.SCHEME_CREDENTIAL -> schemeCredential?.let { request.cookie("SCHEME", it) }
-      SecurityScheme.BASIC_PASSWORD_CREDENTIAL -> basicPasswordCredential?.let { request.setHeader("X-Basic-Password", it) }
-      SecurityScheme.BASIC_CREDENTIAL -> basicCredential?.let { request.setHeader("X-Basic", it) }
+      SecurityScheme.CLIENT_CREDENTIAL -> if (clientCredential != null && !request.headers.contains("X-Client")) request.setHeader("X-Client", clientCredential)
+      SecurityScheme.REQUEST_CREDENTIAL -> if (requestCredential != null && !request.headers.contains("X-Request")) request.setHeader("X-Request", requestCredential)
+      SecurityScheme.SCHEME_CREDENTIAL -> schemeCredential?.let { addCookie(request, "SCHEME", it) }
+      SecurityScheme.BASIC_PASSWORD_CREDENTIAL -> if (basicPasswordCredential != null && !request.headers.contains("X-Basic-Password")) request.setHeader("X-Basic-Password", basicPasswordCredential)
+      SecurityScheme.BASIC_CREDENTIAL -> if (basicCredential != null && !request.headers.contains("X-Basic")) request.setHeader("X-Basic", basicCredential)
+      SecurityScheme.LEVEL_CREDENTIAL -> if (levelCredential != null && !request.headers.contains("X-Level")) request.setHeader("X-Level", levelCredential)
+      SecurityScheme.URL_CREDENTIAL -> if (urlCredential != null && !request.url.parameters.contains("url_key")) request.url.parameters.append("url_key", urlCredential)
+      SecurityScheme.ADD_COOKIE_CREDENTIAL -> addCookieCredential?.let { addCookie(request, "ADD", it) }
+      SecurityScheme.TOKEN_HEADER -> if (tokenHeader != null && !request.headers.contains("Authorization")) request.setHeader("Authorization", tokenHeader)
     }
+  }
+
+  /**
+   * Adds the cookie [name] to [request], with its [value] unencoded.
+   */
+  private fun addCookie(
+    request: HttpRequestBuilder,
+    name: String,
+    `value`: String,
+  ) {
+    val cookie = renderCookieHeader(Cookie(name, value, encoding = CookieEncoding.RAW))
+    val cookies = request.headers[HttpHeaders.Cookie]
+    request.headers[HttpHeaders.Cookie] = if (cookies == null) cookie else cookies + "; " + cookie
   }
 
   /**
@@ -190,6 +229,22 @@ public class ClientConfiguration(
      * API key, sent in a header.
      */
     BASIC_CREDENTIAL,
+    /**
+     * API key, sent in a header.
+     */
+    LEVEL_CREDENTIAL,
+    /**
+     * API key, sent in a query.
+     */
+    URL_CREDENTIAL,
+    /**
+     * API key, sent in a cookie.
+     */
+    ADD_COOKIE_CREDENTIAL,
+    /**
+     * API key, sent in a header.
+     */
+    TOKEN_HEADER,
   }
 
   public companion object {
@@ -209,12 +264,15 @@ public class ClientConfiguration(
       requestCredential: String? = null,
       basicPasswordCredential: String? = null,
       basicCredential: String? = null,
+      levelCredential: String? = null,
+      urlCredential: String? = null,
+      tokenHeader: String? = null,
       userAgent: String? = null,
       httpClientAuthorization: HttpClientConfig<*>.() -> Unit,
     ): HttpClientConfig<*>.() -> Unit = {
       install(Logging) {
         level = logLevel
-        sanitizeHeader { header -> header.lowercase() in setOf("authorization", "cookie", "set-cookie", "x-api-key", "x-client", "x-request", "x-basic-password", "x-basic") }
+        sanitizeHeader { header -> header.lowercase() in setOf("authorization", "cookie", "set-cookie", "x-api-key", "x-client", "x-request", "x-basic-password", "x-basic", "x-level") }
       }
       install(ContentNegotiation) {
         json(json)
@@ -228,6 +286,9 @@ public class ClientConfiguration(
         requestCredential?.let { setHeader("X-Request", it) }
         basicPasswordCredential?.let { setHeader("X-Basic-Password", it) }
         basicCredential?.let { setHeader("X-Basic", it) }
+        levelCredential?.let { setHeader("X-Level", it) }
+        urlCredential?.let { url.parameters.append("url_key", it) }
+        tokenHeader?.let { setHeader("Authorization", it) }
       }
       if (userAgent != null) {
         install(UserAgent) {

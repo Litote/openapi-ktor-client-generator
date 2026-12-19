@@ -59,7 +59,7 @@ class GeneratedCodeSafetyTest {
         val configuration = generatedFile("client/ClientConfiguration.kt")
         assertFalse(configuration.contains("x(\""), "a scheme name must not be rendered as code:\n$configuration")
         assertContains(configuration, "public val evilX: String? = null")
-        assertContains(configuration, """request.cookie("S\"${'$'}{'${'$'}'}id", it)""")
+        assertContains(configuration, """addCookie(request, "S\"${'$'}{'${'$'}'}id", it)""")
     }
 
     @Test

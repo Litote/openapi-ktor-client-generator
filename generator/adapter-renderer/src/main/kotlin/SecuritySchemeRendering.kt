@@ -11,6 +11,7 @@ import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.SET
+import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.joinToCode
@@ -24,16 +25,21 @@ internal const val SECURITY_SCHEME_ENUM: String = "SecurityScheme"
 /** Name of the `ClientConfiguration` function that adds the credentials to a request. */
 internal const val AUTHENTICATE_FUNCTION: String = "authenticate"
 
+private const val KTOR_HTTP: String = "io.ktor.http"
 private const val REQUEST: String = "request"
 private const val REQUIREMENTS: String = "requirements"
 private const val SCHEME: String = "scheme"
 private const val HAS_CREDENTIALS_FUNCTION: String = "hasCredentials"
 private const val ADD_CREDENTIALS_FUNCTION: String = "addCredentials"
+private const val ADD_COOKIE_FUNCTION: String = "addCookie"
 
 private val httpRequestBuilderClass: ClassName = ClassName(KTOR_CLIENT_REQUEST, "HttpRequestBuilder")
 private val basicAuthMember: MemberName = MemberName(KTOR_CLIENT_REQUEST, "basicAuth")
 private val bearerAuthMember: MemberName = MemberName(KTOR_CLIENT_REQUEST, "bearerAuth")
-private val httpHeadersClass: ClassName = ClassName("io.ktor.http", "HttpHeaders")
+private val httpHeadersClass: ClassName = ClassName(KTOR_HTTP, "HttpHeaders")
+private val cookieClass: ClassName = ClassName(KTOR_HTTP, "Cookie")
+private val cookieEncodingClass: ClassName = ClassName(KTOR_HTTP, "CookieEncoding")
+private val renderCookieHeaderMember: MemberName = MemberName(KTOR_HTTP, "renderCookieHeader")
 
 /** Name of the constant of this scheme in the `SecurityScheme` enum: `apiKeyHeader` gives `API_KEY_HEADER`. */
 internal val SecuritySchemeSpec.constantName: String
@@ -165,7 +171,33 @@ internal class SecuritySchemeMembers(
                 }
             }.build()
 
-    fun functions(): List<FunSpec> = listOf(authenticate(), hasCredentials(), addCredentials())
+    fun functions(): List<FunSpec> {
+        val hasCookies =
+            schemes.any { it is SecuritySchemeSpec.ApiKey && it.location == SecuritySchemeLocationSpec.COOKIE }
+        return listOfNotNull(authenticate(), hasCredentials(), addCredentials(), if (hasCookies) addCookie() else null)
+    }
+
+    /** Ktor `cookie` encodes the value for URLs: an API key must be sent unchanged. */
+    private fun addCookie(): FunSpec =
+        FunSpec
+            .builder(ADD_COOKIE_FUNCTION)
+            .addModifiers(KModifier.PRIVATE)
+            .addKdoc("Adds the cookie [name] to [%N], with its [value] unencoded.\n", REQUEST)
+            .addParameter(REQUEST, httpRequestBuilderClass)
+            .addParameter("name", STRING)
+            .addParameter("value", STRING)
+            .addStatement(
+                "val cookie = %M(%T(name, value, encoding = %T.RAW))",
+                renderCookieHeaderMember,
+                cookieClass,
+                cookieEncodingClass,
+            ).addStatement("val cookies = %N.headers[%T.Cookie]", REQUEST, httpHeadersClass)
+            .addStatement(
+                "%N.headers[%T.Cookie] = if (cookies == null) cookie else cookies + %S + cookie",
+                REQUEST,
+                httpHeadersClass,
+                "; ",
+            ).build()
 
     private fun authenticate(): FunSpec {
         val requirementsType: TypeName = LIST.parameterizedBy(SET.parameterizedBy(enumClass)).copy(nullable = true)
@@ -232,16 +264,33 @@ internal class SecuritySchemeMembers(
         when (this) {
             is SecuritySchemeSpec.ApiKey -> {
                 when (location) {
+                    // a value already set (by a parameter of the operation, or by another scheme for Authorization) wins
                     SecuritySchemeLocationSpec.HEADER -> {
-                        CodeBlock.of("%N?.let { %N.$ALIAS_HEADER(%S, it) }", property(paramName), REQUEST, keyName)
+                        CodeBlock.of(
+                            "if (%N != null && !%N.headers.contains(%S)) %N.$ALIAS_HEADER(%S, %N)",
+                            property(paramName),
+                            REQUEST,
+                            keyName,
+                            REQUEST,
+                            keyName,
+                            property(paramName),
+                        )
                     }
 
                     SecuritySchemeLocationSpec.QUERY -> {
-                        CodeBlock.of("%N?.let { %N.url.parameters.append(%S, it) }", property(paramName), REQUEST, keyName)
+                        CodeBlock.of(
+                            "if (%N != null && !%N.url.parameters.contains(%S)) %N.url.parameters.append(%S, %N)",
+                            property(paramName),
+                            REQUEST,
+                            keyName,
+                            REQUEST,
+                            keyName,
+                            property(paramName),
+                        )
                     }
 
                     SecuritySchemeLocationSpec.COOKIE -> {
-                        CodeBlock.of("%N?.let { %N.%M(%S, it) }", property(paramName), REQUEST, cookieMember, keyName)
+                        CodeBlock.of("%N?.let { %N(%N, %S, it) }", property(paramName), ADD_COOKIE_FUNCTION, REQUEST, keyName)
                     }
                 }
             }

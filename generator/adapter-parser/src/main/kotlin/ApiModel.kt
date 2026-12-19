@@ -60,7 +60,11 @@ internal class ApiModel private constructor(
         private const val DEFAULT_SERVER_URL = "http://localhost:8080/"
         private val openApiParser = OpenAPIV3(Json { ignoreUnknownKeys = true })
 
-        /** The parameters of the generated `ClientConfiguration` that a security scheme parameter must not shadow. */
+        /**
+         * The names that a security scheme parameter must not shadow: the parameters of the generated `ClientConfiguration`,
+         * and the names that its functions and default values use (a `url` parameter of `defaultHttpClientConfig` would
+         * hide the `url` of `defaultRequest`).
+         */
         private val RESERVED_CONFIGURATION_PARAMETERS: Set<String> =
             setOf(
                 "serverVariables",
@@ -77,6 +81,23 @@ internal class ApiModel private constructor(
                 "request",
                 "requirements",
                 "scheme",
+                // the names called in the body of the generated functions and default values
+                "addCookie",
+                "addCredentials",
+                "agent",
+                "authenticate",
+                "defaultHttpClientConfig",
+                "defaultRequest",
+                "hasCredentials",
+                "ignoreUnknownKeys",
+                "install",
+                "level",
+                "printStackTrace",
+                "register",
+                "sanitizeHeader",
+                "serverUrl",
+                "setHeader",
+                "url",
             )
 
         /**

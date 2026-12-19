@@ -64,8 +64,8 @@ public class ClientConfiguration(
 
   private fun addCredentials(request: HttpRequestBuilder, scheme: SecurityScheme) {
     when (scheme) {
-      SecurityScheme.API_KEY_HEADER -> apiKeyHeader?.let { request.setHeader("X-Api-Key", it) }
-      SecurityScheme.API_KEY_QUERY_PARAM -> apiKeyQueryParam?.let { request.url.parameters.append("api_key", it) }
+      SecurityScheme.API_KEY_HEADER -> if (apiKeyHeader != null && !request.headers.contains("X-Api-Key")) request.setHeader("X-Api-Key", apiKeyHeader)
+      SecurityScheme.API_KEY_QUERY_PARAM -> if (apiKeyQueryParam != null && !request.url.parameters.contains("api_key")) request.url.parameters.append("api_key", apiKeyQueryParam)
     }
   }
 

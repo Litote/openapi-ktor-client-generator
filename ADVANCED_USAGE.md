@@ -45,8 +45,8 @@ logs a warning and uses `http://localhost:8080/`, so pass `baseUrl` explicitly.
 
 Each security scheme of the spec (`components.securitySchemes`) adds `String? = null` parameters to `ClientConfiguration`,
 named after the scheme in camelCase (`api_key_header` → `apiKeyHeader`, `BearerAuth` → `bearerAuth`, `OAuth2` → `oauth2`,
-`API_KEY` → `apiKey`). A name already used by another parameter (`client`, `json`, a parameter of another scheme, …) gets
-a `Credential` suffix (`clientCredential`), as does a name used by a module parameter such as `accessToken` (the
+`API_KEY` → `apiKey`). A name already used by another parameter (`client`, `json`, a parameter of another scheme, …) or by
+the generated code (`url`, `level`, …) gets a `Credential` suffix (`clientCredential`), as does a name used by a module parameter such as `accessToken` (the
 `SecurityScheme` enum constant keeps the name of the scheme: `ACCESS_TOKEN`).
 
 | Scheme | Parameters | Sent as |
@@ -71,7 +71,11 @@ The credentials are added to each request according to the `security` of its ope
 - when no requirement can be fulfilled, or for `security: []`, no credential is sent;
 - a requirement that uses an unsupported scheme is ignored;
 - when the spec declares no `security`, every credential that is set is sent;
-- a single credential is sent in the `Authorization` header (HTTP Basic, Bearer, OAuth 2, OpenID Connect): the first one.
+- a single credential is sent in the `Authorization` header (HTTP Basic, Bearer, OAuth 2, OpenID Connect, or an API key
+  sent in this header): the first one;
+- an API key is not added when the header or the query parameter is already set (by a parameter of the operation, for
+  example);
+- an API key sent in a cookie is not encoded.
 
 The credentials are added by the generated operations only: a request sent directly with `configuration.client` carries
 none (call `configuration.authenticate(this)` in its request block to add them).

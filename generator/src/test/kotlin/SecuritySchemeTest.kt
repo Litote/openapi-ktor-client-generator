@@ -109,6 +109,10 @@ class SecuritySchemeTest {
                     "basicPasswordCredential",
                 ),
                 SecuritySchemeSpec.ApiKey("BASIC", "X-Basic", SecuritySchemeLocationSpec.HEADER, "basicCredential"),
+                SecuritySchemeSpec.ApiKey("level", "X-Level", SecuritySchemeLocationSpec.HEADER, "levelCredential"),
+                SecuritySchemeSpec.ApiKey("url", "url_key", SecuritySchemeLocationSpec.QUERY, "urlCredential"),
+                SecuritySchemeSpec.ApiKey("add_cookie", "ADD", SecuritySchemeLocationSpec.COOKIE, "addCookieCredential"),
+                SecuritySchemeSpec.ApiKey("token_header", "Authorization", SecuritySchemeLocationSpec.HEADER, "tokenHeader"),
             ),
             securitySpec.clientConfiguration.securitySchemes,
         )
@@ -151,6 +155,13 @@ class SecuritySchemeTest {
         val spec = parse("openapi-31.json")
 
         assertTrue(spec.clients.flatMap { it.operations }.all { it.security == null })
+    }
+
+    @Test
+    fun `GIVEN schemes named like the names used in the generated code WHEN parsing THEN their parameters get a suffix`() {
+        assertEquals(listOf("levelCredential"), scheme("level").credentialParamNames)
+        assertEquals(listOf("urlCredential"), scheme("url").credentialParamNames)
+        assertEquals(listOf("addCookieCredential"), scheme("add_cookie").credentialParamNames)
     }
 
     @Test
@@ -256,6 +267,8 @@ class SecuritySchemeTest {
             )
 
         assertEquals(SecuritySchemeSpec.ApiKey("key", "X-Key", SecuritySchemeLocationSpec.HEADER, "key"), apiKey)
+        assertEquals("X-Key", apiKey.keyName)
+        assertEquals(SecuritySchemeLocationSpec.QUERY, apiKey.copy(location = SecuritySchemeLocationSpec.QUERY).location)
         assertEquals(listOf(apiKey), configuration.apiKeySchemes)
     }
 

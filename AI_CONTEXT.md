@@ -411,9 +411,10 @@ Hooks are declared on `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConf
   `http` schemes, `$ref` schemes and invalid `apiKey`s are ignored with a warning (`ApiModel.securitySchemes`). The param
   name (`securitySchemeParamName`: words split on non-alphanumeric characters, all-caps words lowercased, leading capitals
   of the first word lowercased) gets a `Credential` suffix (`ApiModel.toUniqueSpec`) when one of the scheme's credential
-  parameters or its `paramName` (which gives the enum constant) clashes, case-insensitively, with a fixed
-  `ClientConfiguration` parameter, a parameter of `authenticate` / `hasCredentials` / `addCredentials` (`request`,
-  `requirements`, `scheme`) or a name of a previous scheme. Modules are ignored there, so that the enum constants are the
+  parameters or its `paramName` (which gives the enum constant) clashes, case-insensitively, with a name of
+  `RESERVED_CONFIGURATION_PARAMETERS` (the `ClientConfiguration` parameters, the parameters of `authenticate` /
+  `hasCredentials` / `addCredentials`, and the names called in the generated bodies and default values: `url`, `level`,
+  `setHeader`, …) or a name of a previous scheme. An unknown scheme type is ignored with a warning. Modules are ignored there, so that the enum constants are the
   same in every split-by-client subproject: the renderer (`credentialPropertyNames`) adds a `Credential` suffix to the
   property only when it clashes with a module's `additionalStringParameters`. `ApiModel.securityRequirements(operation)` uses `operation.security ?: model.security`
   and drops (warning) every requirement naming an unknown or unsupported scheme. Scopes are ignored.
@@ -421,7 +422,9 @@ Hooks are declared on `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConf
   parameter and, when there is a scheme, the nested `enum class SecurityScheme` (constants: `paramName.toUpperSnakeCase()`)
   and `authenticate(request, requirements: List<Set<SecurityScheme>>? = null)` (+ private `hasCredentials` / `addCredentials`):
   first non-empty requirement whose credentials are all set, nothing if none; `null` → every set credential.
-  `addCredentials` skips Basic / Bearer when the request already has an `Authorization` header; operations call
+  `addCredentials` skips Basic / Bearer when the request already has an `Authorization` header, and a header / query
+  API key when its header / query parameter is already set; cookie API keys go through the generated private
+  `addCookie` (Ktor `cookie` URL-encodes the value, `addCookie` renders it with `CookieEncoding.RAW`); operations call
   `authenticate` after their header, cookie and query parameters, so an `Authorization` header parameter wins.
   The constructor does not pass the credentials to `defaultHttpClientConfig` any more; for compatibility, it keeps an
   optional parameter per `header` / `query` API key (sent with `defaultRequest`), so its default call names `userAgent`

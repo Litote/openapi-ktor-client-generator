@@ -173,4 +173,55 @@ class SecurityAuthenticationTest {
         assertNull(request.headers["X-Basic"])
         assertEquals("key", authenticate(configuration, listOf(setOf(SecurityScheme.BASIC_CREDENTIAL))).headers["X-Basic"])
     }
+
+    @Test
+    fun `GIVEN query parameter already set WHEN authenticating with a query api key of the same name THEN the key is not added`() {
+        val request = HttpRequestBuilder().apply { url.parameters.append("api_key", "override") }
+
+        ClientConfiguration(apiKeyQuery = "key").authenticate(request, listOf(setOf(SecurityScheme.API_KEY_QUERY)))
+
+        assertEquals(listOf("override"), request.url.parameters.getAll("api_key"))
+    }
+
+    @Test
+    fun `GIVEN header already set WHEN authenticating with a header api key of the same name THEN the key is not added`() {
+        val request = HttpRequestBuilder().apply { headers.append("x-api-key", "override") }
+
+        ClientConfiguration(apiKeyHeader = "key").authenticate(request, listOf(setOf(SecurityScheme.API_KEY_HEADER)))
+
+        assertEquals(listOf("override"), request.headers.getAll("X-Api-Key"))
+    }
+
+    @Test
+    fun `GIVEN api key in the Authorization header and a bearer token WHEN authenticating THEN a single header is sent`() {
+        val configuration = ClientConfiguration(bearer = "token", tokenHeader = "key")
+
+        assertEquals(listOf("Bearer token"), authenticate(configuration, null).headers.getAll(HttpHeaders.Authorization))
+        assertEquals(
+            listOf("Bearer token"),
+            authenticate(configuration, listOf(setOf(SecurityScheme.BEARER, SecurityScheme.TOKEN_HEADER)))
+                .headers
+                .getAll(HttpHeaders.Authorization),
+        )
+    }
+
+    @Test
+    fun `GIVEN cookie api key with characters encoded in URLs WHEN authenticating THEN the cookie value is sent unchanged`() {
+        val request = HttpRequestBuilder().apply { headers.append(HttpHeaders.Cookie, "OTHER=1") }
+
+        ClientConfiguration(session = "YWJj+/def==").authenticate(request, listOf(setOf(SecurityScheme.SESSION)))
+
+        assertEquals("OTHER=1; SESSION=YWJj+/def==", request.headers[HttpHeaders.Cookie])
+    }
+
+    @Test
+    fun `GIVEN schemes named like the names used in the generated code WHEN authenticating THEN their credentials are sent`() {
+        val configuration = ClientConfiguration(levelCredential = "level", urlCredential = "url", addCookieCredential = "add")
+
+        val request = authenticate(configuration, null)
+
+        assertEquals("level", request.headers["X-Level"])
+        assertEquals("url", request.url.parameters["url_key"])
+        assertEquals("ADD=add", request.headers[HttpHeaders.Cookie])
+    }
 }

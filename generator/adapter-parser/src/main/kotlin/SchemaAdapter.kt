@@ -393,20 +393,32 @@ internal data class ApiSecurityScheme(
     val bearerFormat: String?,
 )
 
-/** The security scheme, or null for a reference. */
+/** The security scheme of type [typeName], or null when the type is unknown (e.g. added by a later OpenAPI version). */
+private fun apiSecurityScheme(
+    typeName: String,
+    keyName: String?,
+    location: String?,
+    scheme: String?,
+    bearerFormat: String?,
+): ApiSecurityScheme? =
+    ApiSecuritySchemeType.entries
+        .firstOrNull { it.name == typeName }
+        ?.let { ApiSecurityScheme(it, keyName, location, scheme, bearerFormat) }
+
+/** The security scheme, or null for a reference or an unknown type. */
 internal val SecuritySchemeOrReference.apiSecurityScheme: ApiSecurityScheme?
     get() =
         when (this) {
             is OpenAPIV30SecurityScheme -> {
-                ApiSecurityScheme(ApiSecuritySchemeType.valueOf(type.name), name, `in`, scheme, bearerFormat)
+                apiSecurityScheme(type.name, name, `in`, scheme, bearerFormat)
             }
 
             is OpenAPIV31SecurityScheme -> {
-                ApiSecurityScheme(ApiSecuritySchemeType.valueOf(type.name), name, `in`, scheme, bearerFormat)
+                apiSecurityScheme(type.name, name, `in`, scheme, bearerFormat)
             }
 
             is OpenAPIV32SecurityScheme -> {
-                ApiSecurityScheme(ApiSecuritySchemeType.valueOf(type.name), name, `in`, scheme, bearerFormat)
+                apiSecurityScheme(type.name, name, `in`, scheme, bearerFormat)
             }
 
             else -> {

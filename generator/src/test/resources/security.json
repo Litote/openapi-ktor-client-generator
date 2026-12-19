@@ -252,6 +252,26 @@
         "type": "apiKey",
         "in": "header",
         "name": "X-Basic"
+      },
+      "level": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Level"
+      },
+      "url": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "url_key"
+      },
+      "add_cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ADD"
+      },
+      "token_header": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization"
       }
     }
   }
