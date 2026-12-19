@@ -15,6 +15,7 @@ dependencies {
     runtimeOnly(libs.logback)
 
     testImplementation(libs.coroutines)
+    testImplementation(libs.coroutines.test)
     testImplementation(libs.bundles.ktor)
     testImplementation(libs.snakeyaml)
 }
@@ -36,6 +37,7 @@ kotlin {
         "src/test/resources/snapshots/inline-response-api/src/main/kotlin",
         "src/test/resources/snapshots/string-format-api/src/main/kotlin",
         "src/test/resources/snapshots/range-response-api/src/main/kotlin",
+        "src/test/resources/snapshots/json-sequence-api/src/main/kotlin",
     )
 }
 

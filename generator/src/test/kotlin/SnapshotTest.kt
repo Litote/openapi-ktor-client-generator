@@ -104,6 +104,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN json sequence media types spec WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "json-sequence-api",
+            openApiFile = "src/test/resources/json-sequences.json",
+        )
+    }
+
+    @Test
     fun `GIVEN inline response schemas spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "inline-response-api",

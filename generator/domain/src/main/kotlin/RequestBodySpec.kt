@@ -8,6 +8,9 @@ package org.litote.openapi.ktor.client.generator.domain
  * @param isRequired False when the OpenAPI request body declares `required: false`: the parameter is then
  *   nullable with a `null` default, and the body is sent only when it is not null. An undeclared `required`
  *   keeps the body mandatory.
+ * @param isJsonSequence True when the body is a sequence of JSON items (`application/x-ndjson`, `application/jsonl`,
+ *   `application/json-seq`, ...): [type] is then a [DomainTypeSpec.ListTypeSpec] of the item type, each item being
+ *   sent as one record of the first media type of [contentTypes].
  */
 public data class RequestBodySpec(
     val parameterName: String,
@@ -18,4 +21,5 @@ public data class RequestBodySpec(
     val formFields: List<FormFieldSpec> = emptyList(),
     val inlineModels: List<ModelSpec> = emptyList(),
     val isRequired: Boolean = true,
+    val isJsonSequence: Boolean = false,
 )

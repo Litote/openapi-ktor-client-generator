@@ -1,0 +1,229 @@
+package org.litote.openapi.ktor.client.generator
+
+import com.sun.net.httpserver.HttpExchange
+import com.sun.net.httpserver.HttpServer
+import io.ktor.client.plugins.logging.LogLevel
+import json.sequence.api.client.ClientConfiguration
+import json.sequence.api.client.EventsClient
+import json.sequence.api.client.LogsClient
+import json.sequence.api.model.Event
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
+import org.litote.openapi.ktor.client.generator.adapter.parser.OpenApiSpecificationParser
+import org.litote.openapi.ktor.client.generator.domain.DomainTypeSpec
+import org.litote.openapi.ktor.client.generator.domain.GenerationSpec
+import org.litote.openapi.ktor.client.generator.domain.OperationSpec
+import org.litote.openapi.ktor.client.generator.domain.ResponseEntrySpec
+import org.litote.openapi.ktor.client.generator.domain.analyzeModelUsage
+import java.net.InetSocketAddress
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+class JsonSequenceTest {
+    private val config =
+        ApiGeneratorConfiguration(
+            openApiFile = "src/test/resources/json-sequences.json",
+            outputDirectory = "build/json-sequence-test",
+            basePackage = "json.sequence.test",
+        )
+
+    private val spec: GenerationSpec by lazy { OpenApiSpecificationParser(config).parse(config.operationFilter) }
+
+    private fun operation(name: String): OperationSpec = spec.clients.flatMap { it.operations }.first { it.name == name }
+
+    private fun successEntry(name: String): ResponseEntrySpec = operation(name).responses.first { it.isSuccess }
+
+    private val eventList = DomainTypeSpec.ListTypeSpec(DomainTypeSpec.ModelReferenceSpec("Event"))
+
+    @Test
+    fun `GIVEN ndjson response with itemSchema WHEN parsing THEN body is a json sequence of the item type`() {
+        val entry = successEntry("ListEvents")
+
+        assertTrue(entry.isJsonSequence)
+        assertEquals(eventList, entry.bodyType)
+        assertEquals(listOf("application/x-ndjson"), entry.contentTypes)
+    }
+
+    @Test
+    fun `GIVEN ndjson success and json failure WHEN parsing THEN failure keeps its json body`() {
+        val failure = operation("ListEvents").responses.first { !it.isSuccess }
+
+        assertFalse(failure.isJsonSequence)
+        assertEquals(DomainTypeSpec.ModelReferenceSpec("Error"), failure.bodyType)
+    }
+
+    @Test
+    fun `GIVEN jsonl response with inline itemSchema WHEN parsing THEN item is an inline model and content type is normalized`() {
+        val entry = successEntry("TailLogs")
+
+        assertTrue(entry.isJsonSequence)
+        assertEquals(DomainTypeSpec.ListTypeSpec(DomainTypeSpec.InlineTypeSpec("TailLogsResponseItem")), entry.bodyType)
+        assertEquals(listOf("application/jsonl"), entry.contentTypes)
+        assertEquals(listOf("TailLogsResponseItem"), operation("TailLogs").inlineModels.map { it.name })
+    }
+
+    @Test
+    fun `GIVEN json-seq response with array schema WHEN parsing THEN item type is the array items`() {
+        val entry = successEntry("ListRecords")
+
+        assertTrue(entry.isJsonSequence)
+        assertEquals(eventList, entry.bodyType)
+    }
+
+    @Test
+    fun `GIVEN ndjson response with a non array schema WHEN parsing THEN the schema is the item type`() {
+        val entry = successEntry("ListLegacyEvents")
+
+        assertTrue(entry.isJsonSequence)
+        assertEquals(eventList, entry.bodyType)
+    }
+
+    @Test
+    fun `GIVEN media type reference to components mediaTypes WHEN parsing THEN it is resolved and its item model is used`() {
+        val entry = successEntry("StreamMetrics")
+
+        assertTrue(entry.isJsonSequence)
+        assertEquals(DomainTypeSpec.ListTypeSpec(DomainTypeSpec.ModelReferenceSpec("Metric")), entry.bodyType)
+        assertEquals(setOf("MetricsClient"), analyzeModelUsage(spec)["Metric"])
+    }
+
+    @Test
+    fun `GIVEN ndjson response without schema WHEN parsing THEN body stays binary`() {
+        val entry = successEntry("DownloadRaw")
+
+        assertFalse(entry.isJsonSequence)
+        assertIs<DomainTypeSpec.BinaryTypeSpec>(entry.bodyType)
+        assertEquals(listOf("application/x-ndjson"), entry.contentTypes)
+    }
+
+    @Test
+    fun `GIVEN ndjson request body with itemSchema WHEN parsing THEN request is a json sequence of the item type`() {
+        val requestBody = operation("ImportEvents").requestBody
+
+        assertTrue(requestBody?.isJsonSequence == true)
+        assertEquals(eventList, requestBody.type)
+        assertEquals(setOf("application/x-ndjson"), requestBody.contentTypes)
+        assertTrue(requestBody.isRequired)
+    }
+
+    @Test
+    fun `GIVEN optional json-seq request body WHEN parsing THEN request is an optional json sequence`() {
+        val requestBody = operation("ReplaceRecords").requestBody
+
+        assertTrue(requestBody?.isJsonSequence == true)
+        assertEquals(setOf("application/json-seq"), requestBody.contentTypes)
+        assertFalse(requestBody.isRequired)
+    }
+
+    // Runtime tests of the generated snapshot clients (json-sequence-api), against a local HTTP server.
+
+    private lateinit var server: HttpServer
+    private val receivedBodies = CopyOnWriteArrayList<String>()
+
+    @BeforeTest
+    fun startServer() {
+        server = HttpServer.create(InetSocketAddress("localhost", 0), 0)
+        server.createContext("/events") { exchange ->
+            if (exchange.requestMethod == "POST") {
+                receivedBodies.add(exchange.requestBody.readBytes().decodeToString())
+                exchange.respond(202, null, "")
+            } else {
+                exchange.respond(200, "application/x-ndjson", "{\"id\":1,\"type\":\"a\"}\n\n{\"id\":2,\"type\":\"b\"}\r\n")
+            }
+        }
+        server.createContext("/records") { exchange ->
+            if (exchange.requestMethod == "PUT") {
+                receivedBodies.add(exchange.requestBody.readBytes().decodeToString())
+                exchange.respond(204, null, null)
+            } else {
+                exchange.respond(200, "application/json-seq", "\u001E{\"id\":3,\"type\":\"c\"}\n\u001E{\"id\":4,\"type\":\"d\"}\n")
+            }
+        }
+        server.createContext("/logs") { exchange ->
+            exchange.respond(200, "application/jsonl", "{\"level\":\"INFO\",\"message\":\"started\"}")
+        }
+        server.start()
+    }
+
+    @AfterTest
+    fun stopServer() {
+        server.stop(0)
+    }
+
+    private fun HttpExchange.respond(
+        status: Int,
+        contentType: String?,
+        body: String?,
+    ) {
+        contentType?.let { responseHeaders.add("Content-Type", it) }
+        val bytes = body?.encodeToByteArray()
+        sendResponseHeaders(status, if (bytes == null) -1 else bytes.size.toLong())
+        responseBody.use { output -> bytes?.let { output.write(it) } }
+    }
+
+    private fun clientConfiguration(): ClientConfiguration =
+        ClientConfiguration(baseUrl = "http://localhost:${server.address.port}/", logLevel = LogLevel.NONE)
+
+    @Test
+    fun `GIVEN ndjson response WHEN calling the operation THEN every non blank line is decoded`() =
+        runTest {
+            val response = EventsClient(clientConfiguration()).listEvents()
+
+            val success = assertIs<EventsClient.ListEventsResponseSuccess>(response)
+            assertEquals(listOf(Event(id = 1, type = "a"), Event(id = 2, type = "b")), success.body)
+        }
+
+    @Test
+    fun `GIVEN ndjson response WHEN calling the streaming variant THEN items are collected from the flow`() =
+        runTest {
+            val events =
+                EventsClient(clientConfiguration()).listEventsStreaming { response ->
+                    assertIs<EventsClient.ListEventsStreamingResponseSuccess>(response).body.toList()
+                }
+
+            assertEquals(listOf(1L, 2L), events.map { it.id })
+        }
+
+    @Test
+    fun `GIVEN json-seq response WHEN calling the operation THEN record separators are removed`() =
+        runTest {
+            val response = EventsClient(clientConfiguration()).listRecords()
+
+            val success = assertIs<EventsClient.ListRecordsResponseSuccess>(response)
+            assertEquals(listOf(Event(id = 3, type = "c"), Event(id = 4, type = "d")), success.body)
+        }
+
+    @Test
+    fun `GIVEN jsonl response without trailing line feed WHEN calling the operation THEN the last line is decoded`() =
+        runTest {
+            val response = LogsClient(clientConfiguration()).tailLogs()
+
+            val success = assertIs<LogsClient.TailLogsResponseSuccess>(response)
+            assertEquals(listOf(LogsClient.TailLogsResponseItem(level = "INFO", message = "started")), success.body)
+        }
+
+    @Test
+    fun `GIVEN ndjson request body WHEN calling the operation THEN one json line is sent per item`() =
+        runTest {
+            val response =
+                EventsClient(clientConfiguration()).importEvents(listOf(Event(id = 1, type = "a"), Event(id = 2, type = "b")))
+
+            assertIs<EventsClient.ImportEventsResponseSuccess>(response)
+            assertEquals(listOf("{\"id\":1,\"type\":\"a\"}\n{\"id\":2,\"type\":\"b\"}\n"), receivedBodies)
+        }
+
+    @Test
+    fun `GIVEN json-seq request body WHEN calling the operation THEN each record starts with a record separator`() =
+        runTest {
+            val response = EventsClient(clientConfiguration()).replaceRecords(listOf(Event(id = 3, type = "c")))
+
+            assertIs<EventsClient.ReplaceRecordsResponseSuccess>(response)
+            assertEquals(listOf("\u001E{\"id\":3,\"type\":\"c\"}\n"), receivedBodies)
+        }
+}

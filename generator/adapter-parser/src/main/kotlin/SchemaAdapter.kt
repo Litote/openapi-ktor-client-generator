@@ -4,6 +4,7 @@ import community.flock.kotlinx.openapi.bindings.Header
 import community.flock.kotlinx.openapi.bindings.HeaderOrReference
 import community.flock.kotlinx.openapi.bindings.MediaType
 import community.flock.kotlinx.openapi.bindings.MediaTypeObject
+import community.flock.kotlinx.openapi.bindings.MediaTypeObjectOrReference
 import community.flock.kotlinx.openapi.bindings.OpenAPIV30Header
 import community.flock.kotlinx.openapi.bindings.OpenAPIV30Model
 import community.flock.kotlinx.openapi.bindings.OpenAPIV30Parameter
@@ -31,6 +32,7 @@ import community.flock.kotlinx.openapi.bindings.OpenAPIV31Style
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31Type
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31TypeArray
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Header
+import community.flock.kotlinx.openapi.bindings.OpenAPIV32MediaType
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Model
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Parameter
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32ParameterLocation
@@ -254,7 +256,7 @@ internal val community.flock.kotlinx.openapi.bindings.Parameter.parameterExplode
             else -> null
         }
 
-internal val community.flock.kotlinx.openapi.bindings.Parameter.parameterContent: Map<MediaType, MediaTypeObject>?
+internal val community.flock.kotlinx.openapi.bindings.Parameter.parameterContent: Map<MediaType, MediaTypeObjectOrReference>?
     get() =
         when (this) {
             is OpenAPIV30Parameter -> content
@@ -263,7 +265,7 @@ internal val community.flock.kotlinx.openapi.bindings.Parameter.parameterContent
             else -> null
         }
 
-internal val community.flock.kotlinx.openapi.bindings.Response.responseContent: Map<MediaType, MediaTypeObject>?
+internal val community.flock.kotlinx.openapi.bindings.Response.responseContent: Map<MediaType, MediaTypeObjectOrReference>?
     get() =
         when (this) {
             is OpenAPIV30Response -> content
@@ -320,6 +322,14 @@ internal val OpenAPIV3Model.componentRequestBodies: Map<String, RequestBodyOrRef
             is OpenAPIV31Model -> components?.requestBodies
             is OpenAPIV32Model -> components?.requestBodies
         }
+
+/** The `components.mediaTypes` of an OpenAPI 3.2 specification (earlier versions do not have them). */
+internal val OpenAPIV3Model.componentMediaTypes: Map<String, MediaTypeObjectOrReference>?
+    get() = (this as? OpenAPIV32Model)?.components?.mediaTypes
+
+/** The `itemSchema` of an OpenAPI 3.2 media type: the schema of each item of a sequential media type. */
+internal val MediaTypeObject.itemSchema: SchemaOrReference?
+    get() = (this as? OpenAPIV32MediaType)?.itemSchema
 
 internal val OpenAPIV3Model.componentResponses: Map<String, ResponseOrReference>?
     get() =

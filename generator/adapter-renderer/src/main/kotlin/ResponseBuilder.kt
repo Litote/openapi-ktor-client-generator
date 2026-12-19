@@ -28,8 +28,9 @@ import org.litote.openapi.ktor.client.generator.domain.ResponseEntrySpec as Doma
  * `OperationResponse<T>`, `T` being the body type of its successful responses (`Unit` without body, `Any?` when they
  * differ, `Nothing` without successful response).
  *
- * In streaming mode, the binary bodies of successful responses are typed `ByteReadChannel` and the response types are
- * plain classes, neither serializable nor data classes, since a channel can be neither serialized nor compared.
+ * In streaming mode, the binary bodies of successful responses are typed `ByteReadChannel`, their JSON sequences
+ * `Flow<Item>`, and the response types are plain classes, neither serializable nor data classes, since a channel can be
+ * neither serialized nor compared.
  */
 internal class ResponseBuilder(
     private val responseTypes: OperationResponseTypes,
@@ -40,6 +41,7 @@ internal class ResponseBuilder(
         val transientAnnotation: AnnotationSpec = AnnotationSpec.builder(Transient::class).build()
         val headersClass: ClassName = ClassName("io.ktor.http", "Headers")
         val byteReadChannelClass: ClassName = ClassName("io.ktor.utils.io", "ByteReadChannel")
+        val flowClass: ClassName = ClassName("kotlinx.coroutines.flow", "Flow")
         const val HEADERS_PROPERTY = "headers"
         const val BODY_PROPERTY = "body"
     }
@@ -52,6 +54,7 @@ internal class ResponseBuilder(
         val isDefault: Boolean,
         val headers: List<ResponseHeaderSpec>,
         val isStreamedBody: Boolean,
+        val jsonSequenceItemTypeName: TypeName?,
     ) {
         /**
          * Tells apart the classes of an operation: `Default` for the group of the `default` response, which covers
@@ -70,7 +73,7 @@ internal class ResponseBuilder(
      * Builds the sealed response class and its subclasses for an operation.
      *
      * @param streaming true to build the types of the streaming variant of the operation: the binary bodies of successful
-     *   responses are then a `ByteReadChannel`
+     *   responses are then a `ByteReadChannel`, and their JSON sequences a `Flow` of their items
      */
     fun buildResponseTypes(
         responses: List<DomainResponseEntry>,
@@ -127,18 +130,17 @@ internal class ResponseBuilder(
     ): List<ResponseGroup> {
         val grouped: List<ResponseGroup> =
             responses.map { entry ->
-                val isStreamedBody = streaming && entry.isSuccess && entry.bodyType is DomainTypeSpec.BinaryTypeSpec
+                val isStreamedBody = streaming && entry.isSuccess && entry.isStreamable
+                val inlineTypeOwner = responseSealedClass.enclosingClassName()
+                val bodyTypeName = entry.bodyType?.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes, inlineTypeOwner)
+                val jsonSequenceItemTypeName =
+                    entry.jsonSequenceItemType()?.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes, inlineTypeOwner)
                 ResponseGroup(
                     typeName =
-                        if (isStreamedBody) {
-                            byteReadChannelClass
-                        } else {
-                            entry.bodyType?.toTypeName(
-                                modelPackage,
-                                modelPackageOverrides,
-                                stringFormatTypes,
-                                responseSealedClass.enclosingClassName(),
-                            )
+                        when {
+                            !isStreamedBody -> bodyTypeName
+                            jsonSequenceItemTypeName != null -> flowClass.parameterizedBy(jsonSequenceItemTypeName)
+                            else -> byteReadChannelClass
                         },
                     isSuccess = entry.isSuccess,
                     statusCodes = entry.statusCodes,
@@ -146,6 +148,7 @@ internal class ResponseBuilder(
                     isDefault = entry.isDefault,
                     headers = entry.headers,
                     isStreamedBody = isStreamedBody,
+                    jsonSequenceItemTypeName = jsonSequenceItemTypeName,
                 )
             }
 
@@ -175,6 +178,7 @@ internal class ResponseBuilder(
                 statusRanges = group.statusRanges,
                 isDefault = group.isDefault,
                 isStreamedBody = group.isStreamedBody,
+                jsonSequenceItemTypeName = group.jsonSequenceItemTypeName,
             )
         }
 
@@ -303,6 +307,19 @@ internal data class RenderedResponseEntry(
     val statusRanges: List<Int> = emptyList(),
     /** True when the entry is the `default` response (see `ResponseEntrySpec`). */
     val isDefault: Boolean = false,
-    /** True when the body is read as a `ByteReadChannel` (streaming variant of a binary response). */
+    /**
+     * True when the body is read while it is received, in the streaming variant of an operation: as a `ByteReadChannel`
+     * for a binary response, as a `Flow` of [jsonSequenceItemTypeName] for a JSON sequence.
+     */
     val isStreamedBody: Boolean = false,
+    /** The type of the items of a JSON sequence body (NDJSON, JSON Lines, json-seq), null for another body. */
+    val jsonSequenceItemTypeName: TypeName? = null,
 )
+
+/** True when the body of this response can be read while it is received: a binary body or a JSON sequence. */
+internal val DomainResponseEntry.isStreamable: Boolean
+    get() = bodyType is DomainTypeSpec.BinaryTypeSpec || jsonSequenceItemType() != null
+
+/** The type of the items of this JSON sequence response, null for another response. */
+private fun DomainResponseEntry.jsonSequenceItemType(): DomainTypeSpec? =
+    if (isJsonSequence) (bodyType as? DomainTypeSpec.ListTypeSpec)?.element else null
