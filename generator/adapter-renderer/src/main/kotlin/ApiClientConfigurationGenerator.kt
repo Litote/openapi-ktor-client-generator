@@ -55,6 +55,7 @@ public class ApiClientConfigurationGenerator public constructor(
         val jsonMember: MemberName = MemberName("io.ktor.serialization.kotlinx.json", "json")
         val contentTypeClass: ClassName = ClassName("io.ktor.http", "ContentType")
         val userAgentMember: MemberName = MemberName("io.ktor.client.plugins", "UserAgent")
+        val sseClass: ClassName = ClassName("io.ktor.client.plugins.sse", "SSE")
         val nullableStringType: TypeName = String::class.asTypeName().copy(nullable = true)
         val stringMapType: ParameterizedTypeName =
             Map::class.asTypeName().parameterizedBy(String::class.asTypeName(), String::class.asTypeName())
@@ -135,8 +136,10 @@ public class ApiClientConfigurationGenerator public constructor(
                 )
         }
 
+        builder.endControlFlow()
+        // The `sse` functions of Ktor fail when the plugin is not installed.
+        if (clientConfiguration.hasSseOperations) builder.addStatement("install(%T)", sseClass)
         builder
-            .endControlFlow()
             .beginControlFlow("%M", MemberName("io.ktor.client.plugins", "defaultRequest"))
             .addStatement("url(%N)", "baseUrl")
 

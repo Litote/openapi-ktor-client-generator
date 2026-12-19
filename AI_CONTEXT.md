@@ -116,7 +116,7 @@ See [CONTRIBUTING.md — Gradle Dependency Graph](CONTRIBUTING.md#gradle-depende
 
 | Sub-module | Root package | Key classes |
 |---|---|---|
-| `generator:domain` | `*.domain` | `GenerationSpec`, `ClientSpec`, `OperationSpec`, `ModelSpec` (sealed), `SubtypeHint`, `DomainTypeSpec` (sealed), `ModelPropertySpec`, `OperationParameterSpec`, `RequestBodySpec`, `RequestBodyRepresentationSpec`, `ResponseEntrySpec`, `ResponseHeaderSpec`, `FormFieldSpec`, `ClientConfigurationSpec`, `SecuritySchemeSpec`, `ComponentParameterSpec`, `DefaultValueSpec`, `OperationMetaSpec`, `ParameterLocationSpec` (HEADER, PATH, QUERY, COOKIE), `ParameterStyleSpec`, `ModelUsageAnalyzer` (top-level fns), `PartitionedGenerationSpec`, `PerClientGenerationSpec`, `SharedGroupSpec`, `GeneratedFileSpec` |
+| `generator:domain` | `*.domain` | `GenerationSpec`, `ClientSpec`, `OperationSpec`, `ModelSpec` (sealed), `SubtypeHint`, `DomainTypeSpec` (sealed), `ModelPropertySpec`, `OperationParameterSpec`, `RequestBodySpec`, `RequestBodyRepresentationSpec`, `SseEventSpec` (+ `sseEventClassName`), `ResponseEntrySpec`, `ResponseHeaderSpec`, `FormFieldSpec`, `ClientConfigurationSpec`, `SecuritySchemeSpec`, `ComponentParameterSpec`, `DefaultValueSpec`, `OperationMetaSpec`, `ParameterLocationSpec` (HEADER, PATH, QUERY, COOKIE), `ParameterStyleSpec`, `ModelUsageAnalyzer` (top-level fns), `PartitionedGenerationSpec`, `PerClientGenerationSpec`, `SharedGroupSpec`, `GeneratedFileSpec` |
 | `generator:port` | `*.port` | `ApiSpecificationParser` (parse takes only `operationFilter`), `ApiTypeMappingConfig`, `StringFormatType`, `ApiConfigurationRenderer`, `ApiClientRenderer`, `ApiModelRenderer`, `ApiFileSystemWriter`, `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConfig`, `ApiModelGeneratorConfig` |
 | `generator:config` | `*.generator` | `ApiGeneratorConfiguration`, `ApiGeneratorModule`, `GenerationResult`, `SplitGranularity`, `SharedModelGranularity` |
 | `generator:application` | `*.application` | `GenerateCodeService`, `GenerationSpecPartitioner` |
@@ -631,6 +631,25 @@ Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, 
 - `content` maps hold `MediaTypeObjectOrReference` since kotlin-openapi-bindings 0.4: always read them through
   `ApiModel.resolveContent` / `resolveMediaType`, which follow `#/components/mediaTypes/...` references (3.2).
   `ApiModel.allReferences` also collects the `itemSchema` references.
+
+### Server-sent events (`OpenApiSpecificationParser.buildSseEvents`, `SseEventsBuilder.kt`)
+
+- `ClientConfigurationSpec.hasSseOperations` → `install(SSE)` in `defaultHttpClientConfig` (Ktor `sse()` calls
+  `plugin(SSE)`, which throws when it is missing).
+- `OperationSpec.sseEvents`: one `SseEventSpec(eventName, dataType, isJsonData)` per `oneOf`/`anyOf` variant of the
+  `itemSchema` of the `text/event-stream` success response (else one for the whole schema); empty without `itemSchema`.
+  `eventName` comes from the `const` (`Schema.constValue`) or single-value `enum` of the `event` property, null for the
+  fallback kind. `data` is JSON with a JSON `contentMediaType` + `contentSchema` (`Schema.encodedContentMediaType` /
+  `encodedContentSchema` in `SchemaAdapter.kt`), or a non-string schema; else `STRING`. Inline data objects become
+  `<Op><EventClass>Data` in `OperationSpec.inlineModels`; `collectDirectRefs` collects the `dataType` refs, and
+  `ApiModel.schemaAllReferences` follows `contentSchema` and inline `oneOf`/`anyOf`/`allOf` schemas.
+- `sseEventClassName` (domain, shared by parser and renderer): `Event` for a single unnamed kind, `Default` for the
+  fallback, else the event name in PascalCase.
+- Renderer: the `block` method is unchanged; `OperationBuilder.buildTypedSseOperation` adds a non-suspend overload
+  returning `Flow<<Op>Event>` (`channelFlow` + `sse(...)` + `incoming.collect` + `send(SseEventTypes.decoding())`), with
+  `beginSseCall` shared with the `block` method. `SseEventTypes` builds a data class (single unnamed kind) or a sealed
+  interface with one data class per kind, plus `Unknown(data: String?)` without fallback kind. Errors are thrown by
+  the collection.
 
 ### Common response interfaces (`OperationResponseGenerator`, `ResponseBuilder`)
 

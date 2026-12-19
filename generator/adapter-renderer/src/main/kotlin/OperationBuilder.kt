@@ -45,6 +45,17 @@ internal class OperationBuilder(
         val trimmedPath: CodeBlock,
     )
 
+    /**
+     * What sets an overload of an operation apart from its regular method.
+     *
+     * @property flowRequestBody true when the body is a `Flow` of the items of its JSON sequence
+     * @property kdoc a paragraph appended to the KDoc of the operation
+     */
+    private data class OperationOverload(
+        val flowRequestBody: Boolean = false,
+        val kdoc: String? = null,
+    )
+
     private data class RequestBodyContext(
         val requestBody: RequestBodySpec?,
         val hasJsonContentType: Boolean,
@@ -96,6 +107,11 @@ internal class OperationBuilder(
         const val CATCH_EXCEPTION = "catch(e: Exception)"
         const val BLOCK_INVOKED = "blockInvoked"
         const val REQUEST_CONTENT_TYPE = "requestContentType"
+        val FLOW_REQUEST_OVERLOAD = OperationOverload(flowRequestBody = true, kdoc = FLOW_REQUEST_KDOC)
+        const val TYPED_SSE_KDOC =
+            "\nReturns the server-sent events of the stream, decoded according to their `event` field. The request is sent " +
+                "when the flow is collected. An error (a response that is not a 2xx event stream, an event that cannot be " +
+                "decoded) is thrown by the collection, not passed to `exceptionLogger`.\n"
         const val FLOW_REQUEST_KDOC =
             "\nSends each item of [request] as soon as it is emitted. The flow is collected again if the request is sent again " +
                 "(retry, redirect).\n"
@@ -214,7 +230,7 @@ internal class OperationBuilder(
         requestBody?.jsonSequenceMediaType()?.let { mediaType ->
             val flowRequestBodyCtx = RequestBodyContext(requestBody, false, false, flowMediaType = mediaType)
             val flowFunBuilder =
-                declareOperation(interfaceBuilder, interfaceClass, operationInfo, functionName, operationParams, flowRequestBody = true) {
+                declareOperation(interfaceBuilder, interfaceClass, operationInfo, functionName, operationParams, FLOW_REQUEST_OVERLOAD) {
                     returns(responseSealedClass)
                 }
             flowFunBuilder.addCode(
@@ -488,7 +504,7 @@ internal class OperationBuilder(
         operationInfo: OperationSpec,
         functionName: String,
         params: OperationParameters,
-        flowRequestBody: Boolean = false,
+        overload: OperationOverload = OperationOverload(),
         configure: FunSpec.Builder.() -> Unit,
     ): FunSpec.Builder {
         fun signature(withDefaults: Boolean): FunSpec.Builder =
@@ -496,7 +512,7 @@ internal class OperationBuilder(
                 .builder(functionName)
                 .addModifiers(KModifier.SUSPEND)
                 .apply {
-                    addRequestBodyParameters(this, operationInfo, interfaceClass, withDefaults, flowRequestBody)
+                    addRequestBodyParameters(this, operationInfo, interfaceClass, withDefaults, overload.flowRequestBody)
                     addParameters(this, params.pathParameters, withDefaults, interfaceClass)
                     addParameters(this, params.queryParameters, withDefaults, interfaceClass)
                     addParameters(this, params.headerParameters, withDefaults, interfaceClass)
@@ -509,7 +525,7 @@ internal class OperationBuilder(
                 .addModifiers(KModifier.ABSTRACT)
                 .apply {
                     operationInfo.summary?.let { addKdoc("%L\n", it) }
-                    if (flowRequestBody) addKdoc(FLOW_REQUEST_KDOC)
+                    overload.kdoc?.let { addKdoc(it) }
                 }.build(),
         )
         return signature(withDefaults = false).addModifiers(KModifier.OVERRIDE)
@@ -538,15 +554,74 @@ internal class OperationBuilder(
         funBuilder.addCode(buildSseFunctionBody(params))
 
         clientBuilder.addFunction(funBuilder.build())
+
+        if (operationInfo.sseEvents.isNotEmpty()) {
+            buildTypedSseOperation(operationInfo, interfaceBuilder, interfaceClass, clientBuilder, functionName, params)
+        }
+    }
+
+    /**
+     * Builds the overload of an SSE operation whose stream declares an `itemSchema`: it returns a cold `Flow` of the
+     * events of the operation, decoded according to their `event` field.
+     */
+    private fun buildTypedSseOperation(
+        operationInfo: OperationSpec,
+        interfaceBuilder: TypeSpec.Builder,
+        interfaceClass: ClassName,
+        clientBuilder: TypeSpec.Builder,
+        functionName: String,
+        params: OperationParameters,
+    ) {
+        val eventTypes =
+            SseEventTypes(operationInfo, interfaceClass.nestedClass("${operationInfo.name}Event")) {
+                it.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes, interfaceClass)
+            }
+        interfaceBuilder.addType(eventTypes.buildTypes())
+        val funBuilder =
+            declareOperation(
+                interfaceBuilder,
+                interfaceClass,
+                operationInfo,
+                functionName,
+                params,
+                OperationOverload(kdoc = TYPED_SSE_KDOC),
+            ) {
+                modifiers.remove(KModifier.SUSPEND)
+                returns(flowClass.parameterizedBy(eventTypes.eventClass))
+            }
+        val body = CodeBlock.builder().beginControlFlow("return %M", channelFlowMember)
+        beginSseCall(body, params)
+        body
+            .beginControlFlow("incoming.collect { %N ->", SERVER_SENT_EVENT)
+            .addStatement("send(%L)", eventTypes.decoding())
+            .endControlFlow()
+            .endControlFlow()
+            .endControlFlow()
+        clientBuilder.addFunction(funBuilder.addCode(body.build()).build())
     }
 
     private fun buildSseFunctionBody(params: OperationParameters): CodeBlock {
+        val builder = CodeBlock.builder()
+        builder.beginControlFlow("try")
+        beginSseCall(builder, params)
+        builder.addStatement("block()")
+        builder.endControlFlow()
+        builder.endControlFlow()
+        addCancellationRethrow(builder)
+        builder.beginControlFlow(CATCH_EXCEPTION)
+        addExceptionLogging(builder)
+        builder.endControlFlow()
+        return builder.build()
+    }
+
+    /** Opens `configuration.client.sse(...) {`, with the parameters of the operation: the caller closes the block. */
+    private fun beginSseCall(
+        builder: CodeBlock.Builder,
+        params: OperationParameters,
+    ) {
         val trimmedPath = params.trimmedPath
         val hasRequestConfig =
             params.headerParameters.isNotEmpty() || params.queryParameters.isNotEmpty() || params.cookieParameters.isNotEmpty()
-        val builder = CodeBlock.builder()
-        builder.beginControlFlow("try")
-
         if (hasRequestConfig) {
             builder.beginControlFlow(
                 "configuration.client.%M(urlString = %L, request = {",
@@ -565,15 +640,6 @@ internal class OperationBuilder(
                 trimmedPath,
             )
         }
-
-        builder.addStatement("block()")
-        builder.endControlFlow()
-        builder.endControlFlow()
-        addCancellationRethrow(builder)
-        builder.beginControlFlow(CATCH_EXCEPTION)
-        addExceptionLogging(builder)
-        builder.endControlFlow()
-        return builder.build()
     }
 
     /**

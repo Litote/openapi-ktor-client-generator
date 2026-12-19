@@ -32,7 +32,9 @@ import org.litote.openapi.ktor.client.generator.domain.RequestBodyRepresentation
 import org.litote.openapi.ktor.client.generator.domain.RequestBodySpec
 import org.litote.openapi.ktor.client.generator.domain.ResponseEntrySpec
 import org.litote.openapi.ktor.client.generator.domain.ResponseHeaderSpec
+import org.litote.openapi.ktor.client.generator.domain.SseEventSpec
 import org.litote.openapi.ktor.client.generator.domain.SubtypeHint
+import org.litote.openapi.ktor.client.generator.domain.sseEventClassName
 import org.litote.openapi.ktor.client.generator.port.ApiSpecificationParser
 import org.litote.openapi.ktor.client.generator.shared.capitalize
 import org.litote.openapi.ktor.client.generator.shared.sanitizeToIdentifier
@@ -45,6 +47,8 @@ public class OpenApiSpecificationParser(
     private companion object {
         private val logger = KotlinLogging.logger {}
         private const val SSE_MEDIA_TYPE = "text/event-stream"
+        private const val SSE_EVENT_FIELD = "event"
+        private const val SSE_DATA_FIELD = "data"
         private const val CONTENT_TYPE_HEADER = "Content-Type"
         private val RESERVED_RESPONSE_PROPERTIES = setOf("body", "headers", "statusCode")
         private const val DEFAULT_RESPONSE = "default"
@@ -116,6 +120,10 @@ public class OpenApiSpecificationParser(
             componentParameters = componentParams,
             hasYamlContentType = detectYamlContentType(apiModel),
             serverVariables = apiModel.serverVariables,
+            hasSseOperations =
+                apiModel.pathsByTags.values
+                    .flatten()
+                    .any { isSseOperation(it.operation, apiModel) },
         )
     }
 
@@ -299,7 +307,9 @@ public class OpenApiSpecificationParser(
             }
         val responseEntries = buildResponseEntries(operation, methodName, apiModel, configuration)
         val isSse = isSseOperation(operation, apiModel)
-        val inlineModels = (requestBodySpec?.inlineModels ?: emptyList()) + responseEntries.inlineModels
+        val sseEvents = if (isSse) buildSseEvents(operation, methodName, apiModel, configuration) else emptyList()
+        val inlineModels =
+            (requestBodySpec?.inlineModels ?: emptyList()) + responseEntries.inlineModels + sseEvents.mapNotNull { it.inlineModel }
 
         return OperationSpec(
             name = methodName,
@@ -311,6 +321,7 @@ public class OpenApiSpecificationParser(
             isSse = isSse,
             summary = operation.summary,
             inlineModels = inlineModels,
+            sseEvents = sseEvents.map { it.event },
         )
     }
 
@@ -592,7 +603,7 @@ public class OpenApiSpecificationParser(
                 apiModel.jsonSequenceItem(mediaType, mediaTypeObject)
             }
         if (sequence != null) {
-            val item = buildSequenceItemType(sequence.itemSchema, "${operationName}RequestItem", apiModel, configuration)
+            val item = buildNestedType(sequence.itemSchema, "${operationName}RequestItem", apiModel, configuration)
             return RequestBodySpec(
                 parameterName = parameterName,
                 type = DomainTypeSpec.ListTypeSpec(item.type),
@@ -854,8 +865,8 @@ public class OpenApiSpecificationParser(
         val itemSchema: SchemaOrReference,
     )
 
-    /** The type of the items of a JSON sequence, and the inline model of an inline object item. */
-    private data class SequenceItemType(
+    /** A type that is either a reference or an inline object (JSON sequence item, event data), and its inline model. */
+    private data class NestedType(
         val type: DomainTypeSpec,
         val inlineModel: ModelSpec?,
     )
@@ -902,19 +913,19 @@ public class OpenApiSpecificationParser(
     private fun Response.hasInlineModel(apiModel: ApiModel): Boolean =
         inlineObjectSchema(apiModel) != null || jsonSequenceItem(apiModel)?.itemSchema?.inlineObject() != null
 
-    private fun buildSequenceItemType(
+    private fun buildNestedType(
         itemSchema: SchemaOrReference,
         inlineModelName: String,
         apiModel: ApiModel,
         configuration: ApiGeneratorConfiguration,
-    ): SequenceItemType {
+    ): NestedType {
         val inlineModel =
             itemSchema.inlineObject()?.let { buildModelSpecFromSchema(inlineModelName, it, apiModel, configuration) }
         return if (inlineModel != null) {
-            SequenceItemType(DomainTypeSpec.InlineTypeSpec(inlineModelName), inlineModel)
+            NestedType(DomainTypeSpec.InlineTypeSpec(inlineModelName), inlineModel)
         } else {
             val typeName = apiModel.getClassName(inlineModelName, itemSchema)
-            SequenceItemType(typeName.toDomainType(configuration.resolvedModelPackage), null)
+            NestedType(typeName.toDomainType(configuration.resolvedModelPackage), null)
         }
     }
 
@@ -973,7 +984,7 @@ public class OpenApiSpecificationParser(
         val sequence = response.jsonSequenceItem(apiModel)
         if (sequence != null) {
             val itemModelName = inlineModelName.removeSuffix("Body") + "Item"
-            val item = buildSequenceItemType(sequence.itemSchema, itemModelName, apiModel, configuration)
+            val item = buildNestedType(sequence.itemSchema, itemModelName, apiModel, configuration)
             return ResponseBody(
                 type = DomainTypeSpec.ListTypeSpec(item.type),
                 contentTypes = listOf(sequence.mediaType),
@@ -1264,6 +1275,102 @@ public class OpenApiSpecificationParser(
         val discriminatorProp = subSchema.properties?.get(discriminatorPropName) as? Schema
         return discriminatorProp?.enum?.firstOrNull()?.contentOrNull
     }
+
+    private data class ParsedSseEvent(
+        val event: SseEventSpec,
+        val inlineModel: ModelSpec?,
+    )
+
+    /**
+     * The kinds of events described by the `itemSchema` of the `text/event-stream` success response (OpenAPI 3.2): one per
+     * `oneOf` (or `anyOf`) variant, else one for the whole schema. The properties of the item schema apply to every variant.
+     */
+    private fun buildSseEvents(
+        operation: community.flock.kotlinx.openapi.bindings.Operation,
+        operationName: String,
+        apiModel: ApiModel,
+        configuration: ApiGeneratorConfiguration,
+    ): List<ParsedSseEvent> {
+        val itemSchemaOrReference = operation.sseItemSchema(apiModel) ?: return emptyList()
+        val itemSchema = apiModel.resolveSchema(itemSchemaOrReference) ?: itemSchemaOrReference as? Schema ?: return emptyList()
+        val variants =
+            (itemSchema.oneOfSchemas ?: itemSchema.anyOfSchemas)
+                ?.mapNotNull { apiModel.resolveSchema(it) ?: it as? Schema }
+                ?: listOf(itemSchema)
+        val events = mutableListOf<ParsedSseEvent>()
+        variants.forEach { variant ->
+            val properties = itemSchema.properties.orEmpty() + variant.properties.orEmpty()
+            val eventName = properties[SSE_EVENT_FIELD]?.let { apiModel.resolveSchema(it) ?: it as? Schema }?.singleStringValue()
+            if (events.any { it.event.eventName == eventName }) {
+                logger.warn { "Event kind '${eventName ?: "default"}' of $operationName is declared twice - ignored" }
+            } else {
+                val dataName = operationName + sseEventClassName(eventName, variants.size) + "Data"
+                events += buildSseEvent(eventName, properties[SSE_DATA_FIELD], dataName, apiModel, configuration)
+            }
+        }
+        return events
+    }
+
+    private fun buildSseEvent(
+        eventName: String?,
+        dataSchemaOrReference: SchemaOrReference?,
+        dataName: String,
+        apiModel: ApiModel,
+        configuration: ApiGeneratorConfiguration,
+    ): ParsedSseEvent {
+        val jsonSchema = dataSchemaOrReference?.let { apiModel.sseJsonDataSchema(it) }
+        if (jsonSchema == null) {
+            return ParsedSseEvent(
+                SseEventSpec(eventName, DomainTypeSpec.PrimitiveSpec(DomainTypeSpec.PrimitiveSpec.KindSpec.STRING), false),
+                null,
+            )
+        }
+        val data = buildNestedType(jsonSchema, dataName, apiModel, configuration)
+        return ParsedSseEvent(SseEventSpec(eventName, data.type, isJsonData = true), data.inlineModel)
+    }
+
+    /**
+     * The schema of the JSON value encoded in the `data` field of an event: its `contentSchema` when its `contentMediaType`
+     * is JSON (or undeclared), else the schema itself when it is not a string (an object, an array, a number...).
+     * Null when `data` is raw text.
+     */
+    private fun ApiModel.sseJsonDataSchema(dataSchemaOrReference: SchemaOrReference): SchemaOrReference? {
+        val dataSchema = resolveSchema(dataSchemaOrReference) ?: dataSchemaOrReference as? Schema ?: return null
+        val contentSchema = dataSchema.encodedContentSchema
+        val contentMediaType = dataSchema.encodedContentMediaType?.normalizedMediaType()
+        return when {
+            contentSchema != null -> {
+                contentSchema.takeIf {
+                    contentMediaType == null || contentMediaType == JSON_MEDIA_TYPE || contentMediaType.isJsonSuffixMediaType()
+                }
+            }
+
+            dataSchema.firstApiType != null && dataSchema.firstApiType != ApiSchemaType.STRING -> {
+                dataSchemaOrReference
+            }
+
+            else -> {
+                dataSchemaOrReference.takeIf { !dataSchema.properties.isNullOrEmpty() }
+            }
+        }
+    }
+
+    /** The only value of this schema: its `const`, or the single value of its `enum`. */
+    private fun Schema.singleStringValue(): String? = (constValue as? JsonPrimitive)?.contentOrNull ?: enum?.singleOrNull()?.contentOrNull
+
+    /** The `itemSchema` of the `text/event-stream` content of the first success response that declares one. */
+    private fun community.flock.kotlinx.openapi.bindings.Operation.sseItemSchema(apiModel: ApiModel): SchemaOrReference? =
+        responses
+            ?.filterKeys { it.value.toIntOrNull() in 200..299 }
+            ?.values
+            ?.firstNotNullOfOrNull { response ->
+                apiModel
+                    .resolveContent(apiModel.resolveResponse(response)?.responseContent)
+                    ?.entries
+                    ?.firstOrNull { it.key.value.normalizedMediaType() == SSE_MEDIA_TYPE }
+                    ?.value
+                    ?.itemSchema
+            }
 
     private fun isSseOperation(
         operation: community.flock.kotlinx.openapi.bindings.Operation,

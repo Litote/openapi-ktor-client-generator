@@ -54,6 +54,7 @@ import community.flock.kotlinx.openapi.bindings.Schema
 import community.flock.kotlinx.openapi.bindings.SchemaOrReference
 import community.flock.kotlinx.openapi.bindings.SecuritySchemeOrReference
 import community.flock.kotlinx.openapi.bindings.Server
+import kotlinx.serialization.json.JsonElement
 import org.litote.openapi.ktor.client.generator.domain.ParameterLocationSpec
 import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeLocationSpec
 import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeSpec
@@ -162,6 +163,33 @@ internal val Schema.anyOfSchemas: List<SchemaOrReference>?
             is OpenAPIV30Schema -> anyOf
             is OpenAPIV31Schema -> anyOf
             is OpenAPIV32Schema -> anyOf
+            else -> null
+        }
+
+/** The `const` of a schema (OpenAPI 3.1 and later). */
+internal val Schema.constValue: JsonElement?
+    get() =
+        when (this) {
+            is OpenAPIV31Schema -> const
+            is OpenAPIV32Schema -> const
+            else -> null
+        }
+
+/** The `contentMediaType` of a string schema (OpenAPI 3.1 and later): the media type of the encoded content. */
+internal val Schema.encodedContentMediaType: String?
+    get() =
+        when (this) {
+            is OpenAPIV31Schema -> contentMediaType
+            is OpenAPIV32Schema -> contentMediaType
+            else -> null
+        }
+
+/** The `contentSchema` of a string schema (OpenAPI 3.1 and later): the schema of the encoded content. */
+internal val Schema.encodedContentSchema: SchemaOrReference?
+    get() =
+        when (this) {
+            is OpenAPIV31Schema -> contentSchema
+            is OpenAPIV32Schema -> contentSchema
             else -> null
         }
 

@@ -112,6 +112,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN server-sent events spec WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "sse-api",
+            openApiFile = "src/test/resources/sse-events.json",
+        )
+    }
+
+    @Test
     fun `GIVEN inline response schemas spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "inline-response-api",

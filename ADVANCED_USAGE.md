@@ -136,7 +136,7 @@ The type of the `body` property of each generated response class depends on the 
 | `application/x-ndjson`, `application/jsonl`, `application/json-seq`, … with an item schema | `List<Item>` (see [JSON sequences](#json-sequences-ndjson-json-lines)) |
 | `text/plain`, `text/csv`, … (any `text/*`) | `String` |
 | `application/octet-stream`, `image/png`, `application/pdf`, … (any other non-JSON type) | `ByteArray` |
-| `text/event-stream` | SSE operation (a `block: suspend ClientSSESession.() -> Unit` callback) |
+| `text/event-stream` | SSE operation (a `block: suspend ClientSSESession.() -> Unit` callback, plus a `Flow` of typed events with an `itemSchema`, see [Server-sent events](#server-sent-events)) |
 
 For text and binary responses, the generated method also sends an `Accept` header with the declared media types.
 When a response declares both JSON and a binary type, the JSON schema is used.
@@ -240,6 +240,53 @@ client.importEvents(flow { events.forEach { emit(it) } })
   its `Streaming` variant.
 - Without any schema, the media type is read as a binary body.
 - Media types declared as `$ref: "#/components/mediaTypes/..."` (OpenAPI 3.2) are resolved.
+
+#### Server-sent events
+
+An operation whose success response is `text/event-stream` takes a `block: suspend ClientSSESession.() -> Unit`, which
+receives the raw Ktor `ServerSentEvent`s. The generated `ClientConfiguration` installs the Ktor `SSE` plugin when the
+specification has such operations.
+
+When the event stream declares an `itemSchema` (OpenAPI 3.2), the operation also gets an overload with the same name
+that returns a cold `Flow` of typed events:
+
+```yaml
+text/event-stream:
+  itemSchema:
+    oneOf:
+      - properties:
+          event: { const: created }
+          data:
+            contentMediaType: application/json
+            contentSchema: { $ref: "#/components/schemas/Notification" }
+      - properties:
+          event: { const: ping }
+          data: { type: string }
+```
+
+```kotlin
+client.streamNotifications().collect { event ->
+    when (event) {
+        is NotificationsClient.StreamNotificationsEvent.Created -> println(event.data.message)
+        is NotificationsClient.StreamNotificationsEvent.Ping -> Unit
+        is NotificationsClient.StreamNotificationsEvent.Unknown -> println("${event.event}: ${event.data}")
+    }
+}
+```
+
+- Each `oneOf` (or `anyOf`) variant is a kind of event, recognized by the `const` (or single-value `enum`) of its `event`
+  property. It becomes a class nested in the sealed interface `<Operation>Event`, with `data`, `event`, `id` and
+  `retry`. The properties of the item schema apply to every variant.
+- A variant without event name receives the events that no other variant matches (class `Default`); without such a
+  variant, they are `Unknown` events, whose `data` is the raw text. A variant named `message` also receives the events
+  without `event` field.
+- An item schema without `oneOf` gives a single data class `<Operation>Event`.
+- `data` is decoded as JSON when its `contentMediaType` is JSON (`application/json`, `application/*+json` or undeclared)
+  with a `contentSchema`, or when its schema is not a string (an object, an array, a `$ref`...). Otherwise it is a
+  `String`. An inline object becomes a nested `<Operation><Event>Data` class.
+- The request is sent when the flow is collected, and closed when the collection stops. Errors are thrown by the
+  collection: a response that is not a 2xx event stream (`SSEClientException`, which holds the response), an event whose
+  data cannot be decoded. They are not passed to `exceptionLogger`.
 
 ### Inline response schemas
 
