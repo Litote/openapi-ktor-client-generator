@@ -13,11 +13,13 @@ internal const val DECODE_JSON_SEQUENCE = "decodeJsonSequence"
 /** The record separator (RS) that starts each record of an `application/json-seq` body (RFC 7464). */
 internal const val JSON_SEQUENCE_RECORD_SEPARATOR = "\u001E"
 
-internal val flowToListMember = MemberName("kotlinx.coroutines.flow", "toList")
+private const val KOTLINX_FLOW = "kotlinx.coroutines.flow"
+
+internal val flowToListMember = MemberName(KOTLINX_FLOW, "toList")
 
 private val byteReadChannelClass = ClassName("io.ktor.utils.io", "ByteReadChannel")
-private val flowClass = ClassName("kotlinx.coroutines.flow", "Flow")
-private val flowMember = MemberName("kotlinx.coroutines.flow", "flow")
+private val flowClass = ClassName(KOTLINX_FLOW, "Flow")
+private val flowMember = MemberName(KOTLINX_FLOW, "flow")
 private val readLineMember = MemberName("io.ktor.utils.io", "readLine")
 
 /**

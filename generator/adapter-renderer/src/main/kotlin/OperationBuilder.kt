@@ -867,27 +867,35 @@ internal class OperationBuilder(
         entry: RenderedResponseEntry,
     ) {
         val jsonSequenceItemTypeName = entry.jsonSequenceItemTypeName
-        if (entry.bodyTypeName == null) {
-            builder.addStatement("%L -> %T(response.headers)", condition, entry.className)
-        } else if (jsonSequenceItemTypeName != null) {
-            builder.addStatement(
-                "%L -> %T($DECODE_JSON_SEQUENCE<%T>(response.%M())%L, response.headers)",
-                condition,
-                entry.className,
-                jsonSequenceItemTypeName,
-                bodyAsChannelMember,
-                if (entry.isStreamedBody) CodeBlock.of("") else CodeBlock.of(".%M()", flowToListMember),
-            )
-        } else if (entry.isStreamedBody) {
-            builder.addStatement("%L -> %T(response.%M(), response.headers)", condition, entry.className, bodyAsChannelMember)
-        } else {
-            builder.addStatement(
-                "%L -> %T(response.%M<%T>(), response.headers)",
-                condition,
-                entry.className,
-                bodyMember,
-                entry.bodyTypeName,
-            )
+        when {
+            entry.bodyTypeName == null -> {
+                builder.addStatement("%L -> %T(response.headers)", condition, entry.className)
+            }
+
+            jsonSequenceItemTypeName != null -> {
+                builder.addStatement(
+                    "%L -> %T($DECODE_JSON_SEQUENCE<%T>(response.%M())%L, response.headers)",
+                    condition,
+                    entry.className,
+                    jsonSequenceItemTypeName,
+                    bodyAsChannelMember,
+                    if (entry.isStreamedBody) CodeBlock.of("") else CodeBlock.of(".%M()", flowToListMember),
+                )
+            }
+
+            entry.isStreamedBody -> {
+                builder.addStatement("%L -> %T(response.%M(), response.headers)", condition, entry.className, bodyAsChannelMember)
+            }
+
+            else -> {
+                builder.addStatement(
+                    "%L -> %T(response.%M<%T>(), response.headers)",
+                    condition,
+                    entry.className,
+                    bodyMember,
+                    entry.bodyTypeName,
+                )
+            }
         }
     }
 
