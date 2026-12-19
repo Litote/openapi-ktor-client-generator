@@ -49,6 +49,10 @@ public interface EventsClient {
 
   public suspend fun replaceRecords(request: List<Event>? = null): ReplaceRecordsResponse
 
+  public suspend fun listPrettyRecords(): ListPrettyRecordsResponse
+
+  public suspend fun <T> listPrettyRecordsStreaming(block: suspend (ListPrettyRecordsStreamingResponse) -> T): T
+
   public suspend fun listLegacyEvents(): ListLegacyEventsResponse
 
   public suspend fun <T> listLegacyEventsStreaming(block: suspend (ListLegacyEventsStreamingResponse) -> T): T
@@ -188,6 +192,43 @@ public interface EventsClient {
       OperationResponseUnknownFailure
 
   @Serializable
+  public sealed class ListPrettyRecordsResponse : OperationResponse<List<Event>> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class ListPrettyRecordsResponseSuccess(
+    override val body: List<Event>,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : ListPrettyRecordsResponse(),
+      OperationResponseSuccess<List<Event>>
+
+  @Serializable
+  public data class ListPrettyRecordsResponseUnknownFailure(
+    override val statusCode: Int,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : ListPrettyRecordsResponse(),
+      OperationResponseUnknownFailure
+
+  public sealed class ListPrettyRecordsStreamingResponse : OperationResponse<Flow<Event>> {
+    abstract override val headers: Headers
+  }
+
+  public class ListPrettyRecordsStreamingResponseSuccess(
+    override val body: Flow<Event>,
+    override val headers: Headers = Headers.Empty,
+  ) : ListPrettyRecordsStreamingResponse(),
+      OperationResponseSuccess<Flow<Event>>
+
+  public class ListPrettyRecordsStreamingResponseUnknownFailure(
+    override val statusCode: Int,
+    override val headers: Headers = Headers.Empty,
+  ) : ListPrettyRecordsStreamingResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
   public sealed class ListLegacyEventsResponse : OperationResponse<List<Event>> {
     abstract override val headers: Headers
   }
@@ -310,7 +351,7 @@ public class DefaultEventsClient(
         accept(ContentType.parse("application/json-seq"))
       }
       return when (response.status.value) {
-        200 -> EventsClient.ListRecordsResponseSuccess(decodeJsonSequence<Event>(response.bodyAsChannel()).toList(), response.headers)
+        200 -> EventsClient.ListRecordsResponseSuccess(decodeJsonTextSequence<Event>(response.bodyAsChannel()).toList(), response.headers)
         else -> EventsClient.ListRecordsResponseUnknownFailure(response.status.value, response.headers)
       }
     }
@@ -330,7 +371,7 @@ public class DefaultEventsClient(
         accept(ContentType.parse("application/json-seq"))
       }.execute { response ->
         val result: EventsClient.ListRecordsStreamingResponse = when (response.status.value) {
-          200 -> EventsClient.ListRecordsStreamingResponseSuccess(decodeJsonSequence<Event>(response.bodyAsChannel()), response.headers)
+          200 -> EventsClient.ListRecordsStreamingResponseSuccess(decodeJsonTextSequence<Event>(response.bodyAsChannel()), response.headers)
           else -> EventsClient.ListRecordsStreamingResponseUnknownFailure(response.status.value, response.headers)
         }
         blockInvoked = true
@@ -365,6 +406,49 @@ public class DefaultEventsClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return EventsClient.ReplaceRecordsResponseUnknownFailure(500)
+    }
+  }
+
+  override suspend fun listPrettyRecords(): EventsClient.ListPrettyRecordsResponse {
+    try {
+      val response = configuration.client.`get`("pretty-records") {
+        accept(ContentType.parse("application/json-seq"))
+      }
+      return when (response.status.value) {
+        200 -> EventsClient.ListPrettyRecordsResponseSuccess(decodeJsonTextSequence<Event>(response.bodyAsChannel()).toList(), response.headers)
+        else -> EventsClient.ListPrettyRecordsResponseUnknownFailure(response.status.value, response.headers)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return EventsClient.ListPrettyRecordsResponseUnknownFailure(500)
+    }
+  }
+
+  override suspend fun <T> listPrettyRecordsStreaming(block: suspend (EventsClient.ListPrettyRecordsStreamingResponse) -> T): T {
+    var blockInvoked = false
+    try {
+      return configuration.client.prepareGet("pretty-records") {
+        accept(ContentType.parse("application/json-seq"))
+      }.execute { response ->
+        val result: EventsClient.ListPrettyRecordsStreamingResponse = when (response.status.value) {
+          200 -> EventsClient.ListPrettyRecordsStreamingResponseSuccess(decodeJsonTextSequence<Event>(response.bodyAsChannel()), response.headers)
+          else -> EventsClient.ListPrettyRecordsStreamingResponseUnknownFailure(response.status.value, response.headers)
+        }
+        blockInvoked = true
+        block(result)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      if (blockInvoked) throw e
+      configuration.exceptionLogger(e)
+      return block(EventsClient.ListPrettyRecordsStreamingResponseUnknownFailure(500))
     }
   }
 
@@ -414,8 +498,22 @@ public class DefaultEventsClient(
   private inline fun <reified T> decodeJsonSequence(channel: ByteReadChannel): Flow<T> = flow {
     while (true) {
       val line = channel.readLine() ?: break
-      val record = line.trim().removePrefix("\u001e").trim()
-      if (record.isNotEmpty()) emit(configuration.json.decodeFromString<T>(record))
+      if (line.isNotBlank()) emit(configuration.json.decodeFromString<T>(line))
     }
+  }
+
+  private inline fun <reified T> decodeJsonTextSequence(channel: ByteReadChannel): Flow<T> = flow {
+    val record = StringBuilder()
+    while (true) {
+      val line = channel.readLine() ?: break
+      line.split("\u001e").forEachIndexed { index, part ->
+        if (index > 0) {
+          if (record.isNotBlank()) emit(configuration.json.decodeFromString<T>(record.toString()))
+          record.clear()
+        }
+        record.append(part).append('\n')
+      }
+    }
+    if (record.isNotBlank()) emit(configuration.json.decodeFromString<T>(record.toString()))
   }
 }

@@ -611,8 +611,10 @@ Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, 
   `type = ListTypeSpec(item)` (inline item: `<Op>RequestItem`); `OperationBuilder.addJsonSequenceBody` sends a
   `TextContent` with one `json.encodeToString(item) + "\n"` per item (prefixed by RS for `json-seq`).
 - Rendering: `DefaultXClient` gets a private `inline fun <reified T> decodeJsonSequence(channel): Flow<T>`
-  (`JsonSequenceHelpers.kt`, flag `ClientGenerationContext.hasJsonSequenceResponses`), which reads lines with Ktor
-  `readLine()`. The regular method uses `.toList()`; the streaming variant types the success body `Flow<Item>`
+  (`JsonSequenceHelpers.kt`, flag `ClientGenerationContext.hasJsonSequenceResponses`), which decodes each non-blank line
+  read with Ktor `readLine()`, and/or, for `json-seq` (renderer extension `ResponseEntrySpec.isJsonTextSequence`, from
+  `contentTypes`; flag `hasJsonTextSequenceResponses`), `decodeJsonTextSequence`, which splits the lines on RS so a
+  record can span several lines. The regular method uses `.toList()`; the streaming variant types the success body `Flow<Item>`
   (`RenderedResponseEntry.jsonSequenceItemTypeName`, `ResponseEntrySpec.isStreamable`).
 - `content` maps hold `MediaTypeObjectOrReference` since kotlin-openapi-bindings 0.4: always read them through
   `ApiModel.resolveContent` / `resolveMediaType`, which follow `#/components/mediaTypes/...` references (3.2).

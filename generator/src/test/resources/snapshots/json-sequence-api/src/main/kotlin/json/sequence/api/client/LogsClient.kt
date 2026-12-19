@@ -119,8 +119,7 @@ public class DefaultLogsClient(
   private inline fun <reified T> decodeJsonSequence(channel: ByteReadChannel): Flow<T> = flow {
     while (true) {
       val line = channel.readLine() ?: break
-      val record = line.trim().removePrefix("\u001e").trim()
-      if (record.isNotEmpty()) emit(configuration.json.decodeFromString<T>(record))
+      if (line.isNotBlank()) emit(configuration.json.decodeFromString<T>(line))
     }
   }
 }

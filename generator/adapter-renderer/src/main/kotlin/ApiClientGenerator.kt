@@ -134,6 +134,7 @@ public class ApiClientGenerator public constructor(
         }
         buildParameterSerializationHelpers(context.parameterHelpers).forEach { clientBuilder.addFunction(it) }
         if (context.hasJsonSequenceResponses) clientBuilder.addFunction(buildDecodeJsonSequenceFun())
+        if (context.hasJsonTextSequenceResponses) clientBuilder.addFunction(buildDecodeJsonTextSequenceFun())
 
         return ClientFileContext(context, interfaceBuilder.build(), factory, clientBuilder.build())
     }

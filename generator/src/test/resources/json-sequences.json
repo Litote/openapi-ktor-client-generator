@@ -114,6 +114,22 @@
         }
       }
     },
+    "/pretty-records": {
+      "get": {
+        "operationId": "listPrettyRecords",
+        "tags": ["Events"],
+        "responses": {
+          "200": {
+            "description": "json-seq whose records span several lines",
+            "content": {
+              "application/json-seq": {
+                "itemSchema": { "$ref": "#/components/schemas/Event" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/legacy": {
       "get": {
         "operationId": "listLegacyEvents",

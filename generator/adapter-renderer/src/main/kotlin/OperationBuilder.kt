@@ -152,7 +152,9 @@ internal class OperationBuilder(
 
         val requestBodyCtx = requestBodyContext(requestBody)
         val acceptContentTypes = operationInfo.successContentTypes()
-        if (operationInfo.responses.any { it.isJsonSequence }) context.hasJsonSequenceResponses = true
+        operationInfo.responses.filter { it.isJsonSequence }.forEach { entry ->
+            if (entry.isJsonTextSequence) context.hasJsonTextSequenceResponses = true else context.hasJsonSequenceResponses = true
+        }
 
         val responseSealedName = "${responseBaseName}Response"
         val responseSealedClass = interfaceClass.nestedClass(responseSealedName)
@@ -813,7 +815,7 @@ internal class OperationBuilder(
         val mediaType = requestBody.contentTypes.first()
         // The line feed is written as is: KotlinPoet would render it with %S as a multiline raw string.
         val record =
-            if (mediaType.endsWith("json-seq")) {
+            if (mediaType.isJsonTextSequenceMediaType()) {
                 CodeBlock.of("%S + configuration.json.encodeToString(item) + \"\\n\"", JSON_SEQUENCE_RECORD_SEPARATOR)
             } else {
                 CodeBlock.of("configuration.json.encodeToString(item) + \"\\n\"")
@@ -874,9 +876,10 @@ internal class OperationBuilder(
 
             jsonSequenceItemTypeName != null -> {
                 builder.addStatement(
-                    "%L -> %T($DECODE_JSON_SEQUENCE<%T>(response.%M())%L, response.headers)",
+                    "%L -> %T(%N<%T>(response.%M())%L, response.headers)",
                     condition,
                     entry.className,
+                    if (entry.isJsonTextSequence) DECODE_JSON_TEXT_SEQUENCE else DECODE_JSON_SEQUENCE,
                     jsonSequenceItemTypeName,
                     bodyAsChannelMember,
                     if (entry.isStreamedBody) CodeBlock.of("") else CodeBlock.of(".%M()", flowToListMember),

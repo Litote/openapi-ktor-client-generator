@@ -145,6 +145,13 @@ class JsonSequenceTest {
                 exchange.respond(200, "application/json-seq", "\u001E{\"id\":3,\"type\":\"c\"}\n\u001E{\"id\":4,\"type\":\"d\"}\n")
             }
         }
+        server.createContext("/pretty-records") { exchange ->
+            exchange.respond(
+                200,
+                "application/json-seq",
+                "\u001E{\n  \"id\": 5,\n  \"type\": \"e\"\n}\n\u001E\n{\"id\":6,\n\"type\":\"f\"}\u001E{\"id\":7,\"type\":\"g\"}",
+            )
+        }
         server.createContext("/logs") { exchange ->
             exchange.respond(200, "application/jsonl", "{\"level\":\"INFO\",\"message\":\"started\"}")
         }
@@ -197,6 +204,26 @@ class JsonSequenceTest {
 
             val success = assertIs<EventsClient.ListRecordsResponseSuccess>(response)
             assertEquals(listOf(Event(id = 3, type = "c"), Event(id = 4, type = "d")), success.body)
+        }
+
+    @Test
+    fun `GIVEN json-seq response with multiline records WHEN calling the operation THEN each record is decoded whole`() =
+        runTest {
+            val response = EventsClient(clientConfiguration()).listPrettyRecords()
+
+            val success = assertIs<EventsClient.ListPrettyRecordsResponseSuccess>(response)
+            assertEquals(listOf(Event(id = 5, type = "e"), Event(id = 6, type = "f"), Event(id = 7, type = "g")), success.body)
+        }
+
+    @Test
+    fun `GIVEN json-seq response with multiline records WHEN calling the streaming variant THEN each record is emitted whole`() =
+        runTest {
+            val events =
+                EventsClient(clientConfiguration()).listPrettyRecordsStreaming { response ->
+                    assertIs<EventsClient.ListPrettyRecordsStreamingResponseSuccess>(response).body.toList()
+                }
+
+            assertEquals(listOf(5L, 6L, 7L), events.map { it.id })
         }
 
     @Test

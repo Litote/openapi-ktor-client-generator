@@ -207,10 +207,11 @@ client.listEventsStreaming { response ->
 }
 ```
 
-- Each non-blank line is one item (a leading `json-seq` record separator is removed). A JSON value written on several
-  lines is not supported.
+- NDJSON and JSON Lines: each non-blank line is one item. These formats forbid line breaks inside a value.
+- `json-seq` (RFC 7464): each record starts with the record separator (RS) and runs up to the next one or to the end of
+  the body, so its JSON value can span several lines (indented JSON).
 - An inline object item schema is generated as a nested `<Operation>ResponseItem` class.
-- The flow can only be collected inside `block`, like the channel of a binary response. A line that cannot be decoded
+- The flow can only be collected inside `block`, like the channel of a binary response. An item that cannot be decoded
   makes the collection throw a `SerializationException`.
 - A request body with such a media type is a `List<Item>` parameter, sent as one line per item (preceded by the record
   separator for `json-seq`).
