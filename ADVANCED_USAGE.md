@@ -136,7 +136,7 @@ The type of the `body` property of each generated response class depends on the 
 | `application/x-ndjson`, `application/jsonl`, `application/json-seq`, … with an item schema | `List<Item>` (see [JSON sequences](#json-sequences-ndjson-json-lines)) |
 | `text/plain`, `text/csv`, … (any `text/*`) | `String` |
 | `application/octet-stream`, `image/png`, `application/pdf`, … (any other non-JSON type) | `ByteArray` |
-| `text/event-stream` | SSE operation (a `block: suspend ClientSSESession.() -> Unit` callback) |
+| `text/event-stream` | SSE operation (a `block: suspend ClientSSESession.() -> Unit` callback, plus a `Flow` of typed events with an `itemSchema`, see [Server-sent events](#server-sent-events)) |
 
 For text and binary responses, the generated method also sends an `Accept` header with the declared media types.
 When a response declares both JSON and a binary type, the JSON schema is used.
@@ -207,15 +207,87 @@ client.listEventsStreaming { response ->
 }
 ```
 
-- Each non-blank line is one item (a leading `json-seq` record separator is removed). A JSON value written on several
-  lines is not supported.
+- NDJSON and JSON Lines: each non-blank line is one item. These formats forbid line breaks inside a value.
+- `json-seq` (RFC 7464): each record starts with the record separator (RS) and runs up to the next one or to the end of
+  the body, so its JSON value can span several lines (indented JSON).
 - An inline object item schema is generated as a nested `<Operation>ResponseItem` class.
-- The flow can only be collected inside `block`, like the channel of a binary response. A line that cannot be decoded
+- The flow can only be collected inside `block`, like the channel of a binary response. An item that cannot be decoded
   makes the collection throw a `SerializationException`.
 - A request body with such a media type is a `List<Item>` parameter, sent as one line per item (preceded by the record
-  separator for `json-seq`).
+  separator for `json-seq`). When the body also declares `application/json` (or YAML) with a schema, that representation
+  is the default, whatever the order of the media types, as for responses.
+- When several media types of a request body (JSON, YAML, JSON sequences) give the same Kotlin type, for example
+  `application/json` with an array of `Event` and `application/x-ndjson` with an `Event` item schema, the method gets a
+  `requestContentType` parameter, typed with a nested `<Operation>RequestContentType` enum (one constant per media type,
+  e.g. `APPLICATION_X_NDJSON`), whose default is the JSON (or YAML) one:
+
+```kotlin
+client.importEvents(events) // sent as application/json
+client.importEvents(events, requestContentType = EventsClient.ImportEventsRequestContentType.APPLICATION_X_NDJSON)
+```
+
+  When their types differ, only the default representation is generated.
+- When the request body can be sent as a JSON sequence (its own media type, or one of the representations above), the
+  method also gets an overload taking a `Flow<Item>`, sent in that JSON sequence media type. Each item is written and
+  flushed as soon as it is emitted, so the sequence is never held in memory:
+
+```kotlin
+client.importEvents(flow { events.forEach { emit(it) } })
+```
+
+  The body is required in this overload. If the request is sent again (retry, redirect), the flow is collected again.
+  With `LogLevel.BODY`, the Ktor logging plugin reads the body to log it. Only the regular method has this overload, not
+  its `Streaming` variant.
 - Without any schema, the media type is read as a binary body.
 - Media types declared as `$ref: "#/components/mediaTypes/..."` (OpenAPI 3.2) are resolved.
+
+#### Server-sent events
+
+An operation whose success response is `text/event-stream` takes a `block: suspend ClientSSESession.() -> Unit`, which
+receives the raw Ktor `ServerSentEvent`s. The generated `ClientConfiguration` installs the Ktor `SSE` plugin when the
+specification has such operations. The request uses the method of the operation (a `POST` stays a `POST`), with its parameters and its
+request body.
+
+When the event stream declares an `itemSchema` (OpenAPI 3.2), the operation also gets an overload with the same name
+that returns a cold `Flow` of typed events:
+
+```yaml
+text/event-stream:
+  itemSchema:
+    oneOf:
+      - properties:
+          event: { const: created }
+          data:
+            contentMediaType: application/json
+            contentSchema: { $ref: "#/components/schemas/Notification" }
+      - properties:
+          event: { const: ping }
+          data: { type: string }
+```
+
+```kotlin
+client.streamNotifications().collect { event ->
+    when (event) {
+        is NotificationsClient.StreamNotificationsEvent.Created -> println(event.data.message)
+        is NotificationsClient.StreamNotificationsEvent.Ping -> Unit
+        is NotificationsClient.StreamNotificationsEvent.Unknown -> println("${event.event}: ${event.data}")
+    }
+}
+```
+
+- Each `oneOf` (or `anyOf`) variant is a kind of event, recognized by the `const` (or single-value `enum`) of its `event`
+  property. It becomes a class nested in the sealed interface `<Operation>Event`, with `data`, `event`, `id` and
+  `retry`. The properties of the item schema apply to every variant.
+- A variant without event name receives the events that no other variant matches (class `Default`); without such a
+  variant, they are `Unknown` events, whose `data` is the raw text. A variant named `message` also receives the events
+  without `event` field.
+- An item schema without `oneOf` gives a single data class `<Operation>Event`.
+- `data` is decoded as JSON when its `contentMediaType` is JSON (`application/json`, `application/*+json` or undeclared)
+  with a `contentSchema`, or when its schema is not a string (an object, an array, a `$ref`...). Otherwise it is a
+  `String`. An inline object becomes a nested `<Operation><Event>Data` class.
+- The request is sent when the flow is collected, and closed when the collection stops. Errors are thrown by the
+  collection: a response that is not a 2xx event stream (`SSEClientException`, which holds the response), an event whose
+  data cannot be decoded. They are not passed to `exceptionLogger`.
 
 ### Inline response schemas
 

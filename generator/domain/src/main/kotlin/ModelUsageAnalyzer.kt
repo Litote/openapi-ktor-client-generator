@@ -88,6 +88,7 @@ private fun collectDirectRefs(client: ClientSpec): Set<String> {
         op.requestBody?.let { body -> refs.addAll(collectModelRefs(body.type)) }
         op.inlineModels.forEach { model -> refs.addAll(collectModelRefs(model)) }
         op.responses.forEach { response -> response.bodyType?.let { refs.addAll(collectModelRefs(it)) } }
+        op.sseEvents.forEach { event -> refs.addAll(collectModelRefs(event.dataType)) }
     }
     return refs
 }

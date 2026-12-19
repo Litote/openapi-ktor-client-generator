@@ -1,0 +1,207 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Server-sent events test API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    { "url": "http://localhost:8080/" }
+  ],
+  "paths": {
+    "/raw": {
+      "get": {
+        "operationId": "streamRaw",
+        "tags": ["Raw"],
+        "summary": "Events without item schema",
+        "parameters": [
+          { "name": "channel", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Event stream",
+            "content": { "text/event-stream": {} }
+          }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "operationId": "streamNotifications",
+        "tags": ["Notifications"],
+        "summary": "Notifications, one event type per change",
+        "parameters": [
+          { "name": "since", "in": "query", "required": false, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Event stream",
+            "content": {
+              "text/event-stream": {
+                "itemSchema": {
+                  "type": "object",
+                  "required": ["event"],
+                  "properties": {
+                    "id": { "type": "string" }
+                  },
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "event": { "const": "created" },
+                        "data": {
+                          "type": "string",
+                          "contentMediaType": "application/json",
+                          "contentSchema": { "$ref": "#/components/schemas/Notification" }
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "event": { "const": "deleted" },
+                        "data": {
+                          "type": "string",
+                          "contentMediaType": "application/json",
+                          "contentSchema": {
+                            "type": "object",
+                            "required": ["id"],
+                            "properties": {
+                              "id": { "type": "integer", "format": "int64" }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "event": { "const": "ping" },
+                        "data": { "type": "string" }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ticks": {
+      "get": {
+        "operationId": "streamTicks",
+        "tags": ["Ticks"],
+        "responses": {
+          "200": {
+            "description": "A single kind of event whose data is a JSON object",
+            "content": {
+              "text/event-stream": {
+                "itemSchema": {
+                  "type": "object",
+                  "properties": {
+                    "data": { "$ref": "#/components/schemas/Tick" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chat": {
+      "post": {
+        "operationId": "streamChat",
+        "tags": ["Chat"],
+        "summary": "Streams the answer to a prompt sent in the request body",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Prompt" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Answer tokens",
+            "content": {
+              "text/event-stream": {
+                "itemSchema": {
+                  "type": "object",
+                  "properties": {
+                    "data": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/messages": {
+      "get": {
+        "operationId": "streamMessages",
+        "tags": ["Messages"],
+        "responses": {
+          "200": {
+            "description": "Named error events and default text messages",
+            "content": {
+              "text/event-stream": {
+                "itemSchema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "event": { "type": "string", "enum": ["error"] },
+                        "data": {
+                          "type": "string",
+                          "contentMediaType": "application/problem+json",
+                          "contentSchema": { "$ref": "#/components/schemas/Problem" }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": { "type": "string" }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Notification": {
+        "type": "object",
+        "required": ["id", "message"],
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "message": { "type": "string" }
+        }
+      },
+      "Prompt": {
+        "type": "object",
+        "required": ["text"],
+        "properties": {
+          "text": { "type": "string" }
+        }
+      },
+      "Tick": {
+        "type": "object",
+        "required": ["value"],
+        "properties": {
+          "value": { "type": "number" }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" }
+        }
+      }
+    }
+  }
+}

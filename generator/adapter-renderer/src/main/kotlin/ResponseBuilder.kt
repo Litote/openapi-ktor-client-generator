@@ -55,6 +55,7 @@ internal class ResponseBuilder(
         val headers: List<ResponseHeaderSpec>,
         val isStreamedBody: Boolean,
         val jsonSequenceItemTypeName: TypeName?,
+        val isJsonTextSequence: Boolean,
     ) {
         /**
          * Tells apart the classes of an operation: `Default` for the group of the `default` response, which covers
@@ -149,6 +150,7 @@ internal class ResponseBuilder(
                     headers = entry.headers,
                     isStreamedBody = isStreamedBody,
                     jsonSequenceItemTypeName = jsonSequenceItemTypeName,
+                    isJsonTextSequence = entry.isJsonTextSequence,
                 )
             }
 
@@ -179,6 +181,7 @@ internal class ResponseBuilder(
                 isDefault = group.isDefault,
                 isStreamedBody = group.isStreamedBody,
                 jsonSequenceItemTypeName = group.jsonSequenceItemTypeName,
+                isJsonTextSequence = group.isJsonTextSequence,
             )
         }
 
@@ -314,7 +317,13 @@ internal data class RenderedResponseEntry(
     val isStreamedBody: Boolean = false,
     /** The type of the items of a JSON sequence body (NDJSON, JSON Lines, json-seq), null for another body. */
     val jsonSequenceItemTypeName: TypeName? = null,
+    /** True when the JSON sequence is an `application/json-seq` body, whose records are separated by RS, not by lines. */
+    val isJsonTextSequence: Boolean = false,
 )
+
+/** True when this response is an `application/json-seq` sequence (RFC 7464), whose records can span several lines. */
+internal val DomainResponseEntry.isJsonTextSequence: Boolean
+    get() = isJsonSequence && contentTypes.any { it.isJsonTextSequenceMediaType() }
 
 /** True when the body of this response can be read while it is received: a binary body or a JSON sequence. */
 internal val DomainResponseEntry.isStreamable: Boolean

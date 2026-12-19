@@ -9,6 +9,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.plugins.sse.SSE
 import io.ktor.serialization.kotlinx.json.json
 import kotlin.String
 import kotlin.Throwable
@@ -68,6 +69,7 @@ public class ClientConfiguration(
       install(ContentNegotiation) {
         json(json)
       }
+      install(SSE)
       defaultRequest {
         url(baseUrl)
       }

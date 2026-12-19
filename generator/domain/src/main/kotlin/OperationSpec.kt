@@ -5,6 +5,8 @@ package org.litote.openapi.ktor.client.generator.domain
  *
  * @param inlineModels Additional inline models (e.g. for inline parameter types) to be
  *   generated as nested classes within the client class.
+ * @param sseEvents The kinds of server-sent events of an SSE operation ([isSse]), when its `text/event-stream` response
+ *   declares an `itemSchema`; empty otherwise.
  */
 public data class OperationSpec(
     /** The method name (camelCase). */
@@ -17,4 +19,5 @@ public data class OperationSpec(
     val isSse: Boolean = false,
     val summary: String? = null,
     val inlineModels: List<ModelSpec> = emptyList(),
+    val sseEvents: List<SseEventSpec> = emptyList(),
 )

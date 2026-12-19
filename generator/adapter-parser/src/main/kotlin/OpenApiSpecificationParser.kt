@@ -28,10 +28,13 @@ import org.litote.openapi.ktor.client.generator.domain.OperationParameterSpec
 import org.litote.openapi.ktor.client.generator.domain.OperationSpec
 import org.litote.openapi.ktor.client.generator.domain.ParameterLocationSpec
 import org.litote.openapi.ktor.client.generator.domain.ParameterStyleSpec
+import org.litote.openapi.ktor.client.generator.domain.RequestBodyRepresentationSpec
 import org.litote.openapi.ktor.client.generator.domain.RequestBodySpec
 import org.litote.openapi.ktor.client.generator.domain.ResponseEntrySpec
 import org.litote.openapi.ktor.client.generator.domain.ResponseHeaderSpec
+import org.litote.openapi.ktor.client.generator.domain.SseEventSpec
 import org.litote.openapi.ktor.client.generator.domain.SubtypeHint
+import org.litote.openapi.ktor.client.generator.domain.sseEventClassName
 import org.litote.openapi.ktor.client.generator.port.ApiSpecificationParser
 import org.litote.openapi.ktor.client.generator.shared.capitalize
 import org.litote.openapi.ktor.client.generator.shared.sanitizeToIdentifier
@@ -44,13 +47,21 @@ public class OpenApiSpecificationParser(
     private companion object {
         private val logger = KotlinLogging.logger {}
         private const val SSE_MEDIA_TYPE = "text/event-stream"
+        private const val SSE_EVENT_FIELD = "event"
+        private const val SSE_DATA_FIELD = "data"
         private const val CONTENT_TYPE_HEADER = "Content-Type"
         private val RESERVED_RESPONSE_PROPERTIES = setOf("body", "headers", "statusCode")
         private const val DEFAULT_RESPONSE = "default"
         private val HTTP_STATUS_CODES = 100..599
         private val RESPONSE_STATUS_RANGE = Regex("([1-5])XX", RegexOption.IGNORE_CASE)
+        private const val JSON_MEDIA_TYPE = "application/json"
+        private const val YAML_MEDIA_TYPE = "application/yaml"
+        private const val X_YAML_MEDIA_TYPE = "application/x-yaml"
         private val STRUCTURED_RESPONSE_MEDIA_TYPES =
-            listOf("application/json", "application/yaml", "application/x-yaml", "*/*")
+            listOf(JSON_MEDIA_TYPE, YAML_MEDIA_TYPE, X_YAML_MEDIA_TYPE, "*/*")
+
+        /** Media types in which a request body is sent with a Ktor content converter, in order of preference. */
+        private val REQUEST_STRUCTURED_MEDIA_TYPES = listOf(JSON_MEDIA_TYPE, YAML_MEDIA_TYPE, X_YAML_MEDIA_TYPE)
 
         /** Sequential media types whose items are JSON values, one per line (`json-seq`: one per record). */
         private val JSON_SEQUENCE_MEDIA_TYPES =
@@ -109,11 +120,15 @@ public class OpenApiSpecificationParser(
             componentParameters = componentParams,
             hasYamlContentType = detectYamlContentType(apiModel),
             serverVariables = apiModel.serverVariables,
+            hasSseOperations =
+                apiModel.pathsByTags.values
+                    .flatten()
+                    .any { isSseOperation(it.operation, apiModel) },
         )
     }
 
     private fun detectYamlContentType(apiModel: ApiModel): Boolean {
-        val yamlMimeTypes = setOf("application/yaml", "application/x-yaml")
+        val yamlMimeTypes = setOf(YAML_MEDIA_TYPE, X_YAML_MEDIA_TYPE)
         return apiModel.pathsByTags.values.flatten().any { apiOperation ->
             val requestYaml =
                 apiOperation.operation.requestBody
@@ -292,7 +307,9 @@ public class OpenApiSpecificationParser(
             }
         val responseEntries = buildResponseEntries(operation, methodName, apiModel, configuration)
         val isSse = isSseOperation(operation, apiModel)
-        val inlineModels = (requestBodySpec?.inlineModels ?: emptyList()) + responseEntries.inlineModels
+        val sseEvents = if (isSse) buildSseEvents(operation, methodName, apiModel, configuration) else emptyList()
+        val inlineModels =
+            (requestBodySpec?.inlineModels ?: emptyList()) + responseEntries.inlineModels + sseEvents.mapNotNull { it.inlineModel }
 
         return OperationSpec(
             name = methodName,
@@ -304,6 +321,7 @@ public class OpenApiSpecificationParser(
             isSse = isSse,
             summary = operation.summary,
             inlineModels = inlineModels,
+            sseEvents = sseEvents.map { it.event },
         )
     }
 
@@ -506,7 +524,73 @@ public class OpenApiSpecificationParser(
         modelPackage: String,
     ): RequestBodySpec? {
         val content = apiModel.resolveContent(requestBody.content) ?: return null
-        val requestSchema = content.values.firstOrNull()?.schema
+        val spec = buildMainRequestBodySpec(requestBody, content, operationName, apiModel, configuration, modelPackage)
+        if (spec == null || spec.isMultipartFormData || spec.isUrlEncodedForm) return spec
+        return spec.copy(representations = requestBodyRepresentations(spec, content, operationName, apiModel, modelPackage))
+    }
+
+    /**
+     * The media types in which [spec] can be sent with the same type, the default one (the one of [spec]) first:
+     * JSON, YAML and JSON sequences whose schema is not an inline object. Empty when there is only one.
+     */
+    private fun requestBodyRepresentations(
+        spec: RequestBodySpec,
+        content: Map<MediaType, MediaTypeObject>,
+        operationName: String,
+        apiModel: ApiModel,
+        modelPackage: String,
+    ): List<RequestBodyRepresentationSpec> {
+        val representations =
+            content.entries
+                .mapNotNull { (mediaType, mediaTypeObject) ->
+                    val normalized = mediaType.value.normalizedMediaType()
+                    val schema = mediaTypeObject.schema
+                    val sequence = apiModel.jsonSequenceItem(mediaType, mediaTypeObject)
+                    when {
+                        sequence != null && sequence.itemSchema.inlineObject() == null -> {
+                            val itemType =
+                                apiModel.getClassName("${operationName}RequestItem", sequence.itemSchema).toDomainType(modelPackage)
+                            RequestBodyRepresentationSpec(normalized, isJsonSequence = true)
+                                .takeIf { DomainTypeSpec.ListTypeSpec(itemType) == spec.type }
+                        }
+
+                        normalized in REQUEST_STRUCTURED_MEDIA_TYPES && schema != null && schema.inlineObject() == null -> {
+                            val type = apiModel.getClassName("${operationName}Request", schema).toDomainType(modelPackage)
+                            RequestBodyRepresentationSpec(normalized).takeIf { type == spec.type }
+                        }
+
+                        else -> {
+                            null
+                        }
+                    }
+                }.distinct()
+        val defaultMediaType =
+            if (spec.isJsonSequence) {
+                spec.contentTypes.first()
+            } else {
+                REQUEST_STRUCTURED_MEDIA_TYPES.firstOrNull { mediaType -> representations.any { it.mediaType == mediaType } }
+            }
+        val default = representations.firstOrNull { it.mediaType == defaultMediaType }
+        return if (default == null || representations.size < 2) emptyList() else listOf(default) + (representations - default)
+    }
+
+    private fun buildMainRequestBodySpec(
+        requestBody: RequestBody,
+        content: Map<MediaType, MediaTypeObject>,
+        operationName: String,
+        apiModel: ApiModel,
+        configuration: ApiGeneratorConfiguration,
+        modelPackage: String,
+    ): RequestBodySpec? {
+        // Like for the responses, a plain JSON/YAML representation is preferred to a JSON sequence, whatever the order.
+        val bodyContent =
+            content.entries
+                .firstOrNull {
+                    !it.key.value
+                        .normalizedMediaType()
+                        .isJsonSequenceMediaType()
+                }?.takeIf { content.hasStructuredSchema() }
+        val requestSchema = (bodyContent ?: content.entries.firstOrNull())?.value?.schema
         val contentTypes = content.keys.map { it.value }.toSet()
         // OpenAPI defaults `required` to false, but most specs omit it for mandatory bodies: only an explicit false is optional.
         val isRequired = requestBody.required != false
@@ -515,14 +599,11 @@ public class OpenApiSpecificationParser(
         val parameterName = if (isMultipartFormData || isUrlEncodedForm) "form" else "request"
 
         val sequence =
-            content.entries.firstOrNull()?.let { (mediaType, mediaTypeObject) ->
-                apiModel.jsonSequenceItem(
-                    mediaType,
-                    mediaTypeObject,
-                )
+            content.entries.firstOrNull()?.takeIf { bodyContent == null }?.let { (mediaType, mediaTypeObject) ->
+                apiModel.jsonSequenceItem(mediaType, mediaTypeObject)
             }
         if (sequence != null) {
-            val item = buildSequenceItemType(sequence.itemSchema, "${operationName}RequestItem", apiModel, configuration)
+            val item = buildNestedType(sequence.itemSchema, "${operationName}RequestItem", apiModel, configuration)
             return RequestBodySpec(
                 parameterName = parameterName,
                 type = DomainTypeSpec.ListTypeSpec(item.type),
@@ -784,8 +865,8 @@ public class OpenApiSpecificationParser(
         val itemSchema: SchemaOrReference,
     )
 
-    /** The type of the items of a JSON sequence, and the inline model of an inline object item. */
-    private data class SequenceItemType(
+    /** A type that is either a reference or an inline object (JSON sequence item, event data), and its inline model. */
+    private data class NestedType(
         val type: DomainTypeSpec,
         val inlineModel: ModelSpec?,
     )
@@ -816,6 +897,12 @@ public class OpenApiSpecificationParser(
             apiModel.jsonSequenceItem(mediaType, mediaTypeObject)
         }
 
+    /** True when this content declares a plain JSON or YAML media type with a schema. */
+    private fun Map<MediaType, MediaTypeObject>.hasStructuredSchema(): Boolean =
+        any { (mediaType, mediaTypeObject) ->
+            mediaType.value.normalizedMediaType() in STRUCTURED_RESPONSE_MEDIA_TYPES && mediaTypeObject.schema != null
+        }
+
     private fun String.isJsonSequenceMediaType(): Boolean = this in JSON_SEQUENCE_MEDIA_TYPES || endsWith("+json-seq")
 
     /** An inline object with properties and no `oneOf`, generated as a model nested in the client interface. */
@@ -826,19 +913,19 @@ public class OpenApiSpecificationParser(
     private fun Response.hasInlineModel(apiModel: ApiModel): Boolean =
         inlineObjectSchema(apiModel) != null || jsonSequenceItem(apiModel)?.itemSchema?.inlineObject() != null
 
-    private fun buildSequenceItemType(
+    private fun buildNestedType(
         itemSchema: SchemaOrReference,
         inlineModelName: String,
         apiModel: ApiModel,
         configuration: ApiGeneratorConfiguration,
-    ): SequenceItemType {
+    ): NestedType {
         val inlineModel =
             itemSchema.inlineObject()?.let { buildModelSpecFromSchema(inlineModelName, it, apiModel, configuration) }
         return if (inlineModel != null) {
-            SequenceItemType(DomainTypeSpec.InlineTypeSpec(inlineModelName), inlineModel)
+            NestedType(DomainTypeSpec.InlineTypeSpec(inlineModelName), inlineModel)
         } else {
             val typeName = apiModel.getClassName(inlineModelName, itemSchema)
-            SequenceItemType(typeName.toDomainType(configuration.resolvedModelPackage), null)
+            NestedType(typeName.toDomainType(configuration.resolvedModelPackage), null)
         }
     }
 
@@ -897,7 +984,7 @@ public class OpenApiSpecificationParser(
         val sequence = response.jsonSequenceItem(apiModel)
         if (sequence != null) {
             val itemModelName = inlineModelName.removeSuffix("Body") + "Item"
-            val item = buildSequenceItemType(sequence.itemSchema, itemModelName, apiModel, configuration)
+            val item = buildNestedType(sequence.itemSchema, itemModelName, apiModel, configuration)
             return ResponseBody(
                 type = DomainTypeSpec.ListTypeSpec(item.type),
                 contentTypes = listOf(sequence.mediaType),
@@ -1188,6 +1275,102 @@ public class OpenApiSpecificationParser(
         val discriminatorProp = subSchema.properties?.get(discriminatorPropName) as? Schema
         return discriminatorProp?.enum?.firstOrNull()?.contentOrNull
     }
+
+    private data class ParsedSseEvent(
+        val event: SseEventSpec,
+        val inlineModel: ModelSpec?,
+    )
+
+    /**
+     * The kinds of events described by the `itemSchema` of the `text/event-stream` success response (OpenAPI 3.2): one per
+     * `oneOf` (or `anyOf`) variant, else one for the whole schema. The properties of the item schema apply to every variant.
+     */
+    private fun buildSseEvents(
+        operation: community.flock.kotlinx.openapi.bindings.Operation,
+        operationName: String,
+        apiModel: ApiModel,
+        configuration: ApiGeneratorConfiguration,
+    ): List<ParsedSseEvent> {
+        val itemSchemaOrReference = operation.sseItemSchema(apiModel) ?: return emptyList()
+        val itemSchema = apiModel.resolveSchema(itemSchemaOrReference) ?: itemSchemaOrReference as? Schema ?: return emptyList()
+        val variants =
+            (itemSchema.oneOfSchemas ?: itemSchema.anyOfSchemas)
+                ?.mapNotNull { apiModel.resolveSchema(it) ?: it as? Schema }
+                ?: listOf(itemSchema)
+        val events = mutableListOf<ParsedSseEvent>()
+        variants.forEach { variant ->
+            val properties = itemSchema.properties.orEmpty() + variant.properties.orEmpty()
+            val eventName = properties[SSE_EVENT_FIELD]?.let { apiModel.resolveSchema(it) ?: it as? Schema }?.singleStringValue()
+            if (events.any { it.event.eventName == eventName }) {
+                logger.warn { "Event kind '${eventName ?: "default"}' of $operationName is declared twice - ignored" }
+            } else {
+                val dataName = operationName + sseEventClassName(eventName, variants.size) + "Data"
+                events += buildSseEvent(eventName, properties[SSE_DATA_FIELD], dataName, apiModel, configuration)
+            }
+        }
+        return events
+    }
+
+    private fun buildSseEvent(
+        eventName: String?,
+        dataSchemaOrReference: SchemaOrReference?,
+        dataName: String,
+        apiModel: ApiModel,
+        configuration: ApiGeneratorConfiguration,
+    ): ParsedSseEvent {
+        val jsonSchema = dataSchemaOrReference?.let { apiModel.sseJsonDataSchema(it) }
+        if (jsonSchema == null) {
+            return ParsedSseEvent(
+                SseEventSpec(eventName, DomainTypeSpec.PrimitiveSpec(DomainTypeSpec.PrimitiveSpec.KindSpec.STRING), false),
+                null,
+            )
+        }
+        val data = buildNestedType(jsonSchema, dataName, apiModel, configuration)
+        return ParsedSseEvent(SseEventSpec(eventName, data.type, isJsonData = true), data.inlineModel)
+    }
+
+    /**
+     * The schema of the JSON value encoded in the `data` field of an event: its `contentSchema` when its `contentMediaType`
+     * is JSON (or undeclared), else the schema itself when it is not a string (an object, an array, a number...).
+     * Null when `data` is raw text.
+     */
+    private fun ApiModel.sseJsonDataSchema(dataSchemaOrReference: SchemaOrReference): SchemaOrReference? {
+        val dataSchema = resolveSchema(dataSchemaOrReference) ?: dataSchemaOrReference as? Schema ?: return null
+        val contentSchema = dataSchema.encodedContentSchema
+        val contentMediaType = dataSchema.encodedContentMediaType?.normalizedMediaType()
+        return when {
+            contentSchema != null -> {
+                contentSchema.takeIf {
+                    contentMediaType == null || contentMediaType == JSON_MEDIA_TYPE || contentMediaType.isJsonSuffixMediaType()
+                }
+            }
+
+            dataSchema.firstApiType != null && dataSchema.firstApiType != ApiSchemaType.STRING -> {
+                dataSchemaOrReference
+            }
+
+            else -> {
+                dataSchemaOrReference.takeIf { !dataSchema.properties.isNullOrEmpty() }
+            }
+        }
+    }
+
+    /** The only value of this schema: its `const`, or the single value of its `enum`. */
+    private fun Schema.singleStringValue(): String? = (constValue as? JsonPrimitive)?.contentOrNull ?: enum?.singleOrNull()?.contentOrNull
+
+    /** The `itemSchema` of the `text/event-stream` content of the first success response that declares one. */
+    private fun community.flock.kotlinx.openapi.bindings.Operation.sseItemSchema(apiModel: ApiModel): SchemaOrReference? =
+        responses
+            ?.filterKeys { it.value.toIntOrNull() in 200..299 }
+            ?.values
+            ?.firstNotNullOfOrNull { response ->
+                apiModel
+                    .resolveContent(apiModel.resolveResponse(response)?.responseContent)
+                    ?.entries
+                    ?.firstOrNull { it.key.value.normalizedMediaType() == SSE_MEDIA_TYPE }
+                    ?.value
+                    ?.itemSchema
+            }
 
     private fun isSseOperation(
         operation: community.flock.kotlinx.openapi.bindings.Operation,

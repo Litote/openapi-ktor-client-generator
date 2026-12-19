@@ -116,7 +116,7 @@ See [CONTRIBUTING.md — Gradle Dependency Graph](CONTRIBUTING.md#gradle-depende
 
 | Sub-module | Root package | Key classes |
 |---|---|---|
-| `generator:domain` | `*.domain` | `GenerationSpec`, `ClientSpec`, `OperationSpec`, `ModelSpec` (sealed), `SubtypeHint`, `DomainTypeSpec` (sealed), `ModelPropertySpec`, `OperationParameterSpec`, `RequestBodySpec`, `ResponseEntrySpec`, `ResponseHeaderSpec`, `FormFieldSpec`, `ClientConfigurationSpec`, `SecuritySchemeSpec`, `ComponentParameterSpec`, `DefaultValueSpec`, `OperationMetaSpec`, `ParameterLocationSpec` (HEADER, PATH, QUERY, COOKIE), `ParameterStyleSpec`, `ModelUsageAnalyzer` (top-level fns), `PartitionedGenerationSpec`, `PerClientGenerationSpec`, `SharedGroupSpec`, `GeneratedFileSpec` |
+| `generator:domain` | `*.domain` | `GenerationSpec`, `ClientSpec`, `OperationSpec`, `ModelSpec` (sealed), `SubtypeHint`, `DomainTypeSpec` (sealed), `ModelPropertySpec`, `OperationParameterSpec`, `RequestBodySpec`, `RequestBodyRepresentationSpec`, `SseEventSpec` (+ `sseEventClassName`), `ResponseEntrySpec`, `ResponseHeaderSpec`, `FormFieldSpec`, `ClientConfigurationSpec`, `SecuritySchemeSpec`, `ComponentParameterSpec`, `DefaultValueSpec`, `OperationMetaSpec`, `ParameterLocationSpec` (HEADER, PATH, QUERY, COOKIE), `ParameterStyleSpec`, `ModelUsageAnalyzer` (top-level fns), `PartitionedGenerationSpec`, `PerClientGenerationSpec`, `SharedGroupSpec`, `GeneratedFileSpec` |
 | `generator:port` | `*.port` | `ApiSpecificationParser` (parse takes only `operationFilter`), `ApiTypeMappingConfig`, `StringFormatType`, `ApiConfigurationRenderer`, `ApiClientRenderer`, `ApiModelRenderer`, `ApiFileSystemWriter`, `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConfig`, `ApiModelGeneratorConfig` |
 | `generator:config` | `*.generator` | `ApiGeneratorConfiguration`, `ApiGeneratorModule`, `GenerationResult`, `SplitGranularity`, `SharedModelGranularity` |
 | `generator:application` | `*.application` | `GenerateCodeService`, `GenerationSpecPartitioner` |
@@ -607,16 +607,51 @@ Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, 
 - Response: checked after the JSON/YAML schemas, before the raw media types. `ResponseEntrySpec.isJsonSequence = true`,
   `bodyType = ListTypeSpec(item)`, `contentTypes = [media type]` (sent as `Accept`). An inline object item becomes
   `<Op>ResponseItem` (or `<Op>Response<status>Item`) in `OperationSpec.inlineModels`.
-- Request: when the **first** media type of the body is a JSON sequence, `RequestBodySpec.isJsonSequence = true`,
+- Request: when the **first** media type of the body is a JSON sequence and no plain JSON/YAML media type with a schema is
+  declared (in any order, as for responses; otherwise that representation is used), `RequestBodySpec.isJsonSequence = true`,
   `type = ListTypeSpec(item)` (inline item: `<Op>RequestItem`); `OperationBuilder.addJsonSequenceBody` sends a
   `TextContent` with one `json.encodeToString(item) + "\n"` per item (prefixed by RS for `json-seq`).
+- Several request representations: `OpenApiSpecificationParser.requestBodyRepresentations` fills
+  `RequestBodySpec.representations` (default first) when at least two JSON / YAML / JSON sequence media types without
+  inline object schema give the same `type`. `OperationBuilder` then generates the nested enum
+  `<Op>RequestContentType(mediaType)` in the interface, a `requestContentType` parameter (not `contentType`, which would
+  shadow Ktor's `contentType()`) defaulting to the first constant, and a `when` sending each representation
+  (`addRepresentationsBody`).
+- `Flow` request overload: when `RequestBodySpec.isJsonSequence`, or one of its `representations` is a JSON sequence,
+  `OperationBuilder.buildOperation` adds an overload with the same name whose body parameter is `Flow<Item>` (non-null,
+  no `requestContentType`): `declareOperation(..., flowRequestBody = true)`, `RequestBodyContext.flowMediaType`,
+  `addJsonSequenceFlowBody` (`ChannelWriterContent`, `writeStringUtf8` + `flush()` per item). Same response types as the
+  regular method; the `Streaming` variant has no such overload.
 - Rendering: `DefaultXClient` gets a private `inline fun <reified T> decodeJsonSequence(channel): Flow<T>`
-  (`JsonSequenceHelpers.kt`, flag `ClientGenerationContext.hasJsonSequenceResponses`), which reads lines with Ktor
-  `readLine()`. The regular method uses `.toList()`; the streaming variant types the success body `Flow<Item>`
+  (`JsonSequenceHelpers.kt`, flag `ClientGenerationContext.hasJsonSequenceResponses`), which decodes each non-blank line
+  read with Ktor `readLine()`, and/or, for `json-seq` (renderer extension `ResponseEntrySpec.isJsonTextSequence`, from
+  `contentTypes`; flag `hasJsonTextSequenceResponses`), `decodeJsonTextSequence`, which splits the lines on RS so a
+  record can span several lines. The regular method uses `.toList()`; the streaming variant types the success body `Flow<Item>`
   (`RenderedResponseEntry.jsonSequenceItemTypeName`, `ResponseEntrySpec.isStreamable`).
 - `content` maps hold `MediaTypeObjectOrReference` since kotlin-openapi-bindings 0.4: always read them through
   `ApiModel.resolveContent` / `resolveMediaType`, which follow `#/components/mediaTypes/...` references (3.2).
   `ApiModel.allReferences` also collects the `itemSchema` references.
+
+### Server-sent events (`OpenApiSpecificationParser.buildSseEvents`, `SseEventsBuilder.kt`)
+
+- `ClientConfigurationSpec.hasSseOperations` → `install(SSE)` in `defaultHttpClientConfig` (Ktor `sse()` calls
+  `plugin(SSE)`, which throws when it is missing).
+- `OperationSpec.sseEvents`: one `SseEventSpec(eventName, dataType, isJsonData)` per `oneOf`/`anyOf` variant of the
+  `itemSchema` of the `text/event-stream` success response (else one for the whole schema); empty without `itemSchema`.
+  `eventName` comes from the `const` (`Schema.constValue`) or single-value `enum` of the `event` property, null for the
+  fallback kind. `data` is JSON with a JSON `contentMediaType` + `contentSchema` (`Schema.encodedContentMediaType` /
+  `encodedContentSchema` in `SchemaAdapter.kt`), or a non-string schema; else `STRING`. Inline data objects become
+  `<Op><EventClass>Data` in `OperationSpec.inlineModels`; `collectDirectRefs` collects the `dataType` refs, and
+  `ApiModel.schemaAllReferences` follows `contentSchema` and inline `oneOf`/`anyOf`/`allOf` schemas.
+- `sseEventClassName` (domain, shared by parser and renderer): `Event` for a single unnamed kind, `Default` for the
+  fallback, else the event name in PascalCase.
+- Renderer: the `block` method is unchanged; `OperationBuilder.buildTypedSseOperation` adds a non-suspend overload
+  returning `Flow<<Op>Event>` (`channelFlow` + `sse(...)` + `incoming.collect` + `send(SseEventTypes.decoding())`), with
+  `beginSseCall` shared with the `block` method. `beginSseCall` sets `method = HttpMethod.parse(...)` for a method other
+  than `GET` (Ktor `sse()` always sends a `GET`) and sends the request body (`addRequestBodyCode`); the
+  `<Op>RequestContentType` enum is built before the SSE branch of `buildOperation`. `SseEventTypes` builds a data class (single unnamed kind) or a sealed
+  interface with one data class per kind, plus `Unknown(data: String?)` without fallback kind. Errors are thrown by
+  the collection.
 
 ### Common response interfaces (`OperationResponseGenerator`, `ResponseBuilder`)
 

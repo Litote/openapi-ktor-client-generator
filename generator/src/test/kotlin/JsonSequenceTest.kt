@@ -7,12 +7,16 @@ import json.sequence.api.client.ClientConfiguration
 import json.sequence.api.client.EventsClient
 import json.sequence.api.client.LogsClient
 import json.sequence.api.model.Event
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.litote.openapi.ktor.client.generator.adapter.parser.OpenApiSpecificationParser
 import org.litote.openapi.ktor.client.generator.domain.DomainTypeSpec
 import org.litote.openapi.ktor.client.generator.domain.GenerationSpec
 import org.litote.openapi.ktor.client.generator.domain.OperationSpec
+import org.litote.openapi.ktor.client.generator.domain.RequestBodyRepresentationSpec
 import org.litote.openapi.ktor.client.generator.domain.ResponseEntrySpec
 import org.litote.openapi.ktor.client.generator.domain.analyzeModelUsage
 import java.net.InetSocketAddress
@@ -24,6 +28,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 class JsonSequenceTest {
     private val config =
@@ -121,17 +126,70 @@ class JsonSequenceTest {
         assertFalse(requestBody.isRequired)
     }
 
+    @Test
+    fun `GIVEN request body declaring ndjson before json WHEN parsing THEN the json representation is used`() {
+        val requestBody = operation("ImportBatchSequenceFirst").requestBody
+
+        assertFalse(requestBody?.isJsonSequence == true)
+        assertEquals(eventList, requestBody?.type)
+        assertTrue(requestBody?.contentTypes?.contains("application/json") == true)
+    }
+
+    @Test
+    fun `GIVEN request body declaring json before ndjson WHEN parsing THEN the json representation is used`() {
+        val requestBody = operation("ImportBatchJsonFirst").requestBody
+
+        assertFalse(requestBody?.isJsonSequence == true)
+        assertEquals(eventList, requestBody?.type)
+    }
+
+    @Test
+    fun `GIVEN request body declaring ndjson and json of the same type WHEN parsing THEN both representations are kept json first`() {
+        val expected =
+            listOf(
+                RequestBodyRepresentationSpec("application/json"),
+                RequestBodyRepresentationSpec("application/x-ndjson", isJsonSequence = true),
+            )
+
+        assertEquals(expected, operation("ImportBatchSequenceFirst").requestBody?.representations)
+        assertEquals(expected, operation("ImportBatchJsonFirst").requestBody?.representations)
+    }
+
+    @Test
+    fun `GIVEN request body with a single media type WHEN parsing THEN no representation is listed`() {
+        assertEquals(emptyList(), operation("ImportEvents").requestBody?.representations)
+    }
+
+    @Test
+    fun `GIVEN request body whose representations have different types WHEN parsing THEN no representation is listed`() {
+        val requestBody = operation("ImportSingleOrSequence").requestBody
+
+        assertEquals(DomainTypeSpec.ModelReferenceSpec("Event"), requestBody?.type)
+        assertEquals(emptyList(), requestBody?.representations)
+    }
+
     // Runtime tests of the generated snapshot clients (json-sequence-api), against a local HTTP server.
 
     private lateinit var server: HttpServer
     private val receivedBodies = CopyOnWriteArrayList<String>()
+    private val firstReceivedLine = CompletableDeferred<String>()
 
     @BeforeTest
     fun startServer() {
         server = HttpServer.create(InetSocketAddress("localhost", 0), 0)
         server.createContext("/events") { exchange ->
             if (exchange.requestMethod == "POST") {
-                receivedBodies.add(exchange.requestBody.readBytes().decodeToString())
+                // The first line is published as soon as it is received, before the end of the body.
+                val input = exchange.requestBody
+                val firstLine = generateSequence { input.read().takeIf { it >= 0 } }.takeWhile { it != '\n'.code }
+                val first =
+                    firstLine
+                        .map { it.toByte() }
+                        .toList()
+                        .toByteArray()
+                        .decodeToString()
+                firstReceivedLine.complete(first)
+                receivedBodies.add(first + "\n" + input.readBytes().decodeToString())
                 exchange.respond(202, null, "")
             } else {
                 exchange.respond(200, "application/x-ndjson", "{\"id\":1,\"type\":\"a\"}\n\n{\"id\":2,\"type\":\"b\"}\r\n")
@@ -144,6 +202,17 @@ class JsonSequenceTest {
             } else {
                 exchange.respond(200, "application/json-seq", "\u001E{\"id\":3,\"type\":\"c\"}\n\u001E{\"id\":4,\"type\":\"d\"}\n")
             }
+        }
+        server.createContext("/pretty-records") { exchange ->
+            exchange.respond(
+                200,
+                "application/json-seq",
+                "\u001E{\n  \"id\": 5,\n  \"type\": \"e\"\n}\n\u001E\n{\"id\":6,\n\"type\":\"f\"}\u001E{\"id\":7,\"type\":\"g\"}",
+            )
+        }
+        server.createContext("/batch") { exchange ->
+            receivedBodies.add(exchange.requestHeaders.getFirst("Content-Type") + " " + exchange.requestBody.readBytes().decodeToString())
+            exchange.respond(202, null, "")
         }
         server.createContext("/logs") { exchange ->
             exchange.respond(200, "application/jsonl", "{\"level\":\"INFO\",\"message\":\"started\"}")
@@ -200,6 +269,26 @@ class JsonSequenceTest {
         }
 
     @Test
+    fun `GIVEN json-seq response with multiline records WHEN calling the operation THEN each record is decoded whole`() =
+        runTest {
+            val response = EventsClient(clientConfiguration()).listPrettyRecords()
+
+            val success = assertIs<EventsClient.ListPrettyRecordsResponseSuccess>(response)
+            assertEquals(listOf(Event(id = 5, type = "e"), Event(id = 6, type = "f"), Event(id = 7, type = "g")), success.body)
+        }
+
+    @Test
+    fun `GIVEN json-seq response with multiline records WHEN calling the streaming variant THEN each record is emitted whole`() =
+        runTest {
+            val events =
+                EventsClient(clientConfiguration()).listPrettyRecordsStreaming { response ->
+                    assertIs<EventsClient.ListPrettyRecordsStreamingResponseSuccess>(response).body.toList()
+                }
+
+            assertEquals(listOf(5L, 6L, 7L), events.map { it.id })
+        }
+
+    @Test
     fun `GIVEN jsonl response without trailing line feed WHEN calling the operation THEN the last line is decoded`() =
         runTest {
             val response = LogsClient(clientConfiguration()).tailLogs()
@@ -216,6 +305,63 @@ class JsonSequenceTest {
 
             assertIs<EventsClient.ImportEventsResponseSuccess>(response)
             assertEquals(listOf("{\"id\":1,\"type\":\"a\"}\n{\"id\":2,\"type\":\"b\"}\n"), receivedBodies)
+        }
+
+    @Test
+    fun `GIVEN request body with json and ndjson representations WHEN calling without content type THEN json is sent`() =
+        runTest {
+            val response = EventsClient(clientConfiguration()).importBatchSequenceFirst(listOf(Event(id = 1, type = "a")))
+
+            assertIs<EventsClient.ImportBatchSequenceFirstResponseSuccess>(response)
+            assertEquals(listOf("application/json [{\"id\":1,\"type\":\"a\"}]"), receivedBodies)
+        }
+
+    @Test
+    fun `GIVEN request body with json and ndjson representations WHEN choosing ndjson THEN one json line is sent per item`() =
+        runTest {
+            val response =
+                EventsClient(clientConfiguration()).importBatchJsonFirst(
+                    listOf(Event(id = 1, type = "a"), Event(id = 2, type = "b")),
+                    requestContentType = EventsClient.ImportBatchJsonFirstRequestContentType.APPLICATION_X_NDJSON,
+                )
+
+            assertIs<EventsClient.ImportBatchJsonFirstResponseSuccess>(response)
+            assertEquals(listOf("application/x-ndjson {\"id\":1,\"type\":\"a\"}\n{\"id\":2,\"type\":\"b\"}\n"), receivedBodies)
+        }
+
+    @Test
+    fun `GIVEN ndjson request body WHEN calling the flow overload THEN each item is sent as soon as it is emitted`() =
+        runTest(timeout = 10.seconds) {
+            val items =
+                flow {
+                    emit(Event(id = 1, type = "a"))
+                    // Suspends until the server has received the first item: the body is not buffered until the end of the flow.
+                    assertEquals("{\"id\":1,\"type\":\"a\"}", firstReceivedLine.await())
+                    emit(Event(id = 2, type = "b"))
+                }
+
+            val response = EventsClient(clientConfiguration()).importEvents(items)
+
+            assertIs<EventsClient.ImportEventsResponseSuccess>(response)
+            assertEquals(listOf("{\"id\":1,\"type\":\"a\"}\n{\"id\":2,\"type\":\"b\"}\n"), receivedBodies)
+        }
+
+    @Test
+    fun `GIVEN json-seq request body WHEN calling the flow overload THEN each record starts with a record separator`() =
+        runTest {
+            val response = EventsClient(clientConfiguration()).replaceRecords(flowOf(Event(id = 3, type = "c")))
+
+            assertIs<EventsClient.ReplaceRecordsResponseSuccess>(response)
+            assertEquals(listOf("\u001E{\"id\":3,\"type\":\"c\"}\n"), receivedBodies)
+        }
+
+    @Test
+    fun `GIVEN request body with json and ndjson representations WHEN calling the flow overload THEN ndjson is sent`() =
+        runTest {
+            val response = EventsClient(clientConfiguration()).importBatchJsonFirst(flowOf(Event(id = 1, type = "a")))
+
+            assertIs<EventsClient.ImportBatchJsonFirstResponseSuccess>(response)
+            assertEquals(listOf("application/x-ndjson {\"id\":1,\"type\":\"a\"}\n"), receivedBodies)
         }
 
     @Test

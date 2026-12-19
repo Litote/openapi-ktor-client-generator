@@ -419,7 +419,10 @@ internal class ApiModel private constructor(
                 properties?.values?.flatMap { (it as? Schema)?.schemaAllReferences() ?: emptyList() }
                     ?: emptyList()
             ) +
-            ((items as? Schema)?.schemaAllReferences() ?: emptyList())
+            ((items as? Schema)?.schemaAllReferences() ?: emptyList()) +
+            encodedContentSchema.allReferences() +
+            // Inline variants: the kinds of server-sent events are inline `oneOf` schemas whose properties hold references.
+            listOfNotNull(oneOfSchemas, anyOfSchemas, allOf).flatten().flatMap { (it as? Schema)?.schemaAllReferences() ?: emptyList() }
 
     private fun resolveParameter(parameterOrReference: ParameterOrReference): Parameter? =
         when (parameterOrReference) {

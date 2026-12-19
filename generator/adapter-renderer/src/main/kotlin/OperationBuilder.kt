@@ -8,6 +8,7 @@ import com.squareup.kotlinpoet.KModifier
 import com.squareup.kotlinpoet.LambdaTypeName
 import com.squareup.kotlinpoet.MemberName
 import com.squareup.kotlinpoet.ParameterSpec
+import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeSpec
@@ -44,10 +45,25 @@ internal class OperationBuilder(
         val trimmedPath: CodeBlock,
     )
 
+    /**
+     * What sets an overload of an operation apart from its regular method.
+     *
+     * @property flowRequestBody true when the body is a `Flow` of the items of its JSON sequence
+     * @property kdoc a paragraph appended to the KDoc of the operation
+     */
+    private data class OperationOverload(
+        val flowRequestBody: Boolean = false,
+        val kdoc: String? = null,
+    )
+
     private data class RequestBodyContext(
         val requestBody: RequestBodySpec?,
         val hasJsonContentType: Boolean,
         val hasYamlContentType: Boolean,
+        /** The enum of the media types of the body, when it can be sent in several ones (`RequestBodySpec.representations`). */
+        val contentTypeEnum: ClassName? = null,
+        /** The JSON sequence media type of a body given as a `Flow` of items, null when the body is not a `Flow`. */
+        val flowMediaType: String? = null,
     )
 
     private data class ResponseBuildContext(
@@ -77,9 +93,13 @@ internal class OperationBuilder(
         val formDataContentClass = ClassName(KTOR_FORMS, "FormDataContent")
         val multiPartFormDataContentClass = ClassName(KTOR_FORMS, "MultiPartFormDataContent")
         val textContentClass = ClassName("io.ktor.http.content", "TextContent")
+        val channelWriterContentClass = ClassName("io.ktor.http.content", "ChannelWriterContent")
+        val writeStringUtf8Member = MemberName("io.ktor.utils.io", "writeStringUtf8")
+        val flowClass = ClassName("kotlinx.coroutines.flow", "Flow")
         val parametersClass = ClassName(KTOR_HTTP, "Parameters")
         val headersClass = ClassName(KTOR_HTTP, "Headers")
         val httpHeadersClass = ClassName(KTOR_HTTP, "HttpHeaders")
+        val httpMethodClass = ClassName(KTOR_HTTP, "HttpMethod")
         val sseMember = MemberName("io.ktor.client.plugins.sse", "sse")
         val clientSseSessionClass = ClassName("io.ktor.client.plugins.sse", "ClientSSESession")
         val cancellationExceptionClass = ClassName("kotlin.coroutines.cancellation", "CancellationException")
@@ -87,6 +107,20 @@ internal class OperationBuilder(
         const val STREAMING_SUFFIX = "Streaming"
         const val CATCH_EXCEPTION = "catch(e: Exception)"
         const val BLOCK_INVOKED = "blockInvoked"
+        const val REQUEST_CONTENT_TYPE = "requestContentType"
+        val FLOW_REQUEST_OVERLOAD = OperationOverload(flowRequestBody = true, kdoc = FLOW_REQUEST_KDOC)
+        const val TYPED_SSE_KDOC =
+            "\nReturns the server-sent events of the stream, decoded according to their `event` field. The request is sent " +
+                "when the flow is collected. An error (a response that is not a 2xx event stream, an event that cannot be " +
+                "decoded) is thrown by the collection, not passed to `exceptionLogger`.\n"
+        const val FLOW_REQUEST_KDOC =
+            "\nSends each item of [request] as soon as it is emitted. The flow is collected again if the request is sent again " +
+                "(retry, redirect).\n"
+        const val MEDIA_TYPE_PROPERTY = "mediaType"
+        private val nonIdentifierChars = Regex("[^A-Za-z0-9]+")
+
+        /** The enum constant of a media type: `application/x-ndjson` -> `APPLICATION_X_NDJSON`. */
+        fun mediaTypeConstantName(mediaType: String): String = mediaType.replace(nonIdentifierChars, "_").uppercase()
     }
 
     /**
@@ -137,6 +171,10 @@ internal class OperationBuilder(
             )
 
         val interfaceClass = ClassName(clientPackage, clientName)
+        val requestBodyCtx = requestBodyContext(requestBody, interfaceClass, operationInfo)
+        requestBodyCtx.contentTypeEnum?.let { enumClass ->
+            requestBody?.let { interfaceBuilder.addType(buildRequestContentTypeEnum(enumClass, it)) }
+        }
         if (operationInfo.isSse) {
             context.hasSseOperations = true
             buildSseOperation(
@@ -146,13 +184,15 @@ internal class OperationBuilder(
                 clientBuilder = clientBuilder,
                 functionName = functionName,
                 params = operationParams,
+                requestBodyCtx = requestBodyCtx,
             )
             return
         }
 
-        val requestBodyCtx = requestBodyContext(requestBody)
         val acceptContentTypes = operationInfo.successContentTypes()
-        if (operationInfo.responses.any { it.isJsonSequence }) context.hasJsonSequenceResponses = true
+        operationInfo.responses.filter { it.isJsonSequence }.forEach { entry ->
+            if (entry.isJsonTextSequence) context.hasJsonTextSequenceResponses = true else context.hasJsonSequenceResponses = true
+        }
 
         val responseSealedName = "${responseBaseName}Response"
         val responseSealedClass = interfaceClass.nestedClass(responseSealedName)
@@ -189,6 +229,29 @@ internal class OperationBuilder(
 
         clientBuilder.addFunction(funBuilder.build())
 
+        requestBody?.jsonSequenceMediaType()?.let { mediaType ->
+            val flowRequestBodyCtx = RequestBodyContext(requestBody, false, false, flowMediaType = mediaType)
+            val flowFunBuilder =
+                declareOperation(interfaceBuilder, interfaceClass, operationInfo, functionName, operationParams, FLOW_REQUEST_OVERLOAD) {
+                    returns(responseSealedClass)
+                }
+            flowFunBuilder.addCode(
+                buildFunctionBody(
+                    methodMember = methodMember,
+                    operationParams = operationParams,
+                    requestBodyCtx = flowRequestBodyCtx,
+                    responseCtx =
+                        ResponseBuildContext(
+                            sealedClass = responseSealedClass,
+                            entries = responseEntries,
+                            baseName = responseBaseName,
+                            acceptContentTypes = acceptContentTypes,
+                        ),
+                ),
+            )
+            clientBuilder.addFunction(flowFunBuilder.build())
+        }
+
         if (operationInfo.hasStreamableSuccessBody()) {
             buildStreamingOperation(
                 operationInfo = operationInfo,
@@ -208,12 +271,21 @@ internal class OperationBuilder(
             .flatMap { it.contentTypes }
             .distinct()
 
+    /** The media type of the JSON sequence in which the body can be sent: its own, else its first such representation. */
+    private fun RequestBodySpec.jsonSequenceMediaType(): String? =
+        if (isJsonSequence) contentTypes.first() else representations.firstOrNull { it.isJsonSequence }?.mediaType
+
     private fun OperationSpec.hasStreamableSuccessBody(): Boolean = responses.any { it.isSuccess && it.isStreamable }
 
-    private fun requestBodyContext(requestBody: RequestBodySpec?): RequestBodyContext {
+    private fun requestBodyContext(
+        requestBody: RequestBodySpec?,
+        interfaceClass: ClassName,
+        operationInfo: OperationSpec,
+    ): RequestBodyContext {
         val requestContentTypes = requestBody?.contentTypes
         return RequestBodyContext(
             requestBody = requestBody,
+            contentTypeEnum = requestContentTypeClass(interfaceClass, operationInfo),
             hasJsonContentType = requestContentTypes?.any { it.equals("application/json", ignoreCase = true) } == true,
             hasYamlContentType =
                 requestContentTypes?.any {
@@ -360,6 +432,70 @@ internal class OperationBuilder(
                     .build(),
             ).build()
 
+    /** The enum of the media types of the request body, null when it can be sent in only one. */
+    private fun requestContentTypeClass(
+        interfaceClass: ClassName,
+        operationInfo: OperationSpec,
+    ): ClassName? =
+        operationInfo.requestBody
+            ?.takeIf { it.representations.size > 1 }
+            ?.let { interfaceClass.nestedClass("${operationInfo.name}RequestContentType") }
+
+    /** `enum class <Operation>RequestContentType(val mediaType: String)`, one constant per representation of the body. */
+    private fun buildRequestContentTypeEnum(
+        enumClass: ClassName,
+        requestBody: RequestBodySpec,
+    ): TypeSpec =
+        TypeSpec
+            .enumBuilder(enumClass)
+            .primaryConstructor(FunSpec.constructorBuilder().addParameter(MEDIA_TYPE_PROPERTY, STRING).build())
+            .addProperty(PropertySpec.builder(MEDIA_TYPE_PROPERTY, STRING).initializer(MEDIA_TYPE_PROPERTY).build())
+            .apply {
+                requestBody.representations.forEach { representation ->
+                    addEnumConstant(
+                        mediaTypeConstantName(representation.mediaType),
+                        TypeSpec.anonymousClassBuilder().addSuperclassConstructorParameter("%S", representation.mediaType).build(),
+                    )
+                }
+            }.build()
+
+    /** Adds the request body parameter and, when the body can be sent in several media types, `requestContentType`. */
+    private fun addRequestBodyParameters(
+        builder: FunSpec.Builder,
+        operationInfo: OperationSpec,
+        interfaceClass: ClassName,
+        withDefaults: Boolean,
+        flowRequestBody: Boolean,
+    ) {
+        val requestBody = operationInfo.requestBody ?: return
+        val requestTypeName = requestBody.type.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes, interfaceClass)
+        val flowItemType = (requestBody.type as? DomainTypeSpec.ListTypeSpec)?.element?.takeIf { flowRequestBody }
+        if (flowItemType != null) {
+            val itemTypeName = flowItemType.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes, interfaceClass)
+            builder.addParameter(requestBody.parameterName, flowClass.parameterizedBy(itemTypeName))
+            return
+        }
+        if (requestBody.isRequired) {
+            builder.addParameter(requestBody.parameterName, requestTypeName)
+        } else {
+            builder.addParameter(
+                ParameterSpec
+                    .builder(requestBody.parameterName, requestTypeName.copy(nullable = true))
+                    .apply { if (withDefaults) defaultValue("null") }
+                    .build(),
+            )
+        }
+        requestContentTypeClass(interfaceClass, operationInfo)?.let { enumClass ->
+            val default = mediaTypeConstantName(requestBody.representations.first().mediaType)
+            builder.addParameter(
+                ParameterSpec
+                    .builder(REQUEST_CONTENT_TYPE, enumClass)
+                    .apply { if (withDefaults) defaultValue("%T.%N", enumClass, default) }
+                    .build(),
+            )
+        }
+    }
+
     /**
      * Adds the abstract declaration of the operation to the client interface, with the KDoc and the default values,
      * and returns the builder of its override, whose parameters have no default values.
@@ -370,6 +506,7 @@ internal class OperationBuilder(
         operationInfo: OperationSpec,
         functionName: String,
         params: OperationParameters,
+        overload: OperationOverload = OperationOverload(),
         configure: FunSpec.Builder.() -> Unit,
     ): FunSpec.Builder {
         fun signature(withDefaults: Boolean): FunSpec.Builder =
@@ -377,19 +514,7 @@ internal class OperationBuilder(
                 .builder(functionName)
                 .addModifiers(KModifier.SUSPEND)
                 .apply {
-                    operationInfo.requestBody?.let {
-                        val requestTypeName = it.type.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes, interfaceClass)
-                        if (it.isRequired) {
-                            addParameter(it.parameterName, requestTypeName)
-                        } else {
-                            addParameter(
-                                ParameterSpec
-                                    .builder(it.parameterName, requestTypeName.copy(nullable = true))
-                                    .apply { if (withDefaults) defaultValue("null") }
-                                    .build(),
-                            )
-                        }
-                    }
+                    addRequestBodyParameters(this, operationInfo, interfaceClass, withDefaults, overload.flowRequestBody)
                     addParameters(this, params.pathParameters, withDefaults, interfaceClass)
                     addParameters(this, params.queryParameters, withDefaults, interfaceClass)
                     addParameters(this, params.headerParameters, withDefaults, interfaceClass)
@@ -400,8 +525,10 @@ internal class OperationBuilder(
         interfaceBuilder.addFunction(
             signature(withDefaults = true)
                 .addModifiers(KModifier.ABSTRACT)
-                .apply { operationInfo.summary?.let { addKdoc("%L\n", it) } }
-                .build(),
+                .apply {
+                    operationInfo.summary?.let { addKdoc("%L\n", it) }
+                    overload.kdoc?.let { addKdoc(it) }
+                }.build(),
         )
         return signature(withDefaults = false).addModifiers(KModifier.OVERRIDE)
     }
@@ -413,6 +540,7 @@ internal class OperationBuilder(
         clientBuilder: TypeSpec.Builder,
         functionName: String,
         params: OperationParameters,
+        requestBodyCtx: RequestBodyContext,
     ) {
         val blockType =
             LambdaTypeName
@@ -426,27 +554,103 @@ internal class OperationBuilder(
                 addParameter(ParameterSpec.builder("block", blockType).build())
             }
 
-        funBuilder.addCode(buildSseFunctionBody(params))
+        funBuilder.addCode(buildSseFunctionBody(params, operationInfo.method, requestBodyCtx))
 
         clientBuilder.addFunction(funBuilder.build())
+
+        if (operationInfo.sseEvents.isNotEmpty()) {
+            buildTypedSseOperation(operationInfo, interfaceBuilder, interfaceClass, clientBuilder, functionName, params, requestBodyCtx)
+        }
     }
 
-    private fun buildSseFunctionBody(params: OperationParameters): CodeBlock {
-        val trimmedPath = params.trimmedPath
-        val hasRequestConfig =
-            params.headerParameters.isNotEmpty() || params.queryParameters.isNotEmpty() || params.cookieParameters.isNotEmpty()
+    /**
+     * Builds the overload of an SSE operation whose stream declares an `itemSchema`: it returns a cold `Flow` of the
+     * events of the operation, decoded according to their `event` field.
+     */
+    private fun buildTypedSseOperation(
+        operationInfo: OperationSpec,
+        interfaceBuilder: TypeSpec.Builder,
+        interfaceClass: ClassName,
+        clientBuilder: TypeSpec.Builder,
+        functionName: String,
+        params: OperationParameters,
+        requestBodyCtx: RequestBodyContext,
+    ) {
+        val eventTypes =
+            SseEventTypes(operationInfo, interfaceClass.nestedClass("${operationInfo.name}Event")) {
+                it.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes, interfaceClass)
+            }
+        interfaceBuilder.addType(eventTypes.buildTypes())
+        val funBuilder =
+            declareOperation(
+                interfaceBuilder,
+                interfaceClass,
+                operationInfo,
+                functionName,
+                params,
+                OperationOverload(kdoc = TYPED_SSE_KDOC),
+            ) {
+                modifiers.remove(KModifier.SUSPEND)
+                returns(flowClass.parameterizedBy(eventTypes.eventClass))
+            }
+        val body = CodeBlock.builder().beginControlFlow("return %M", channelFlowMember)
+        beginSseCall(body, params, operationInfo.method, requestBodyCtx)
+        body
+            .beginControlFlow("incoming.collect { %N ->", SERVER_SENT_EVENT)
+            .addStatement("send(%L)", eventTypes.decoding())
+            .endControlFlow()
+            .endControlFlow()
+            .endControlFlow()
+        clientBuilder.addFunction(funBuilder.addCode(body.build()).build())
+    }
+
+    private fun buildSseFunctionBody(
+        params: OperationParameters,
+        method: String,
+        requestBodyCtx: RequestBodyContext,
+    ): CodeBlock {
         val builder = CodeBlock.builder()
         builder.beginControlFlow("try")
+        beginSseCall(builder, params, method, requestBodyCtx)
+        builder.addStatement("block()")
+        builder.endControlFlow()
+        builder.endControlFlow()
+        addCancellationRethrow(builder)
+        builder.beginControlFlow(CATCH_EXCEPTION)
+        addExceptionLogging(builder)
+        builder.endControlFlow()
+        return builder.build()
+    }
 
+    /**
+     * Opens `configuration.client.sse(...) {`, with the method, the parameters and the body of the operation (Ktor sends
+     * a `GET` otherwise): the caller closes the block.
+     */
+    private fun beginSseCall(
+        builder: CodeBlock.Builder,
+        params: OperationParameters,
+        method: String,
+        requestBodyCtx: RequestBodyContext,
+    ) {
+        val trimmedPath = params.trimmedPath
+        val isGet = method.equals("get", ignoreCase = true)
+        val hasRequestConfig =
+            !isGet ||
+                requestBodyCtx.requestBody != null ||
+                params.headerParameters.isNotEmpty() ||
+                params.queryParameters.isNotEmpty() ||
+                params.cookieParameters.isNotEmpty()
         if (hasRequestConfig) {
             builder.beginControlFlow(
                 "configuration.client.%M(urlString = %L, request = {",
                 sseMember,
                 trimmedPath,
             )
+            if (!isGet) builder.addStatement("method = %T.parse(%S)", httpMethodClass, method.uppercase())
             addRegularHeaderParams(builder, params.headerParameters)
             addCookieParams(builder, params.cookieParameters)
             addQueryParams(builder, params.queryParameters)
+            addRequestBodyCode(builder, requestBodyCtx)
             builder.endControlFlow()
             builder.beginControlFlow(")")
         } else {
@@ -456,15 +660,6 @@ internal class OperationBuilder(
                 trimmedPath,
             )
         }
-
-        builder.addStatement("block()")
-        builder.endControlFlow()
-        builder.endControlFlow()
-        addCancellationRethrow(builder)
-        builder.beginControlFlow(CATCH_EXCEPTION)
-        addExceptionLogging(builder)
-        builder.endControlFlow()
-        return builder.build()
     }
 
     /**
@@ -755,6 +950,10 @@ internal class OperationBuilder(
         requestBodyCtx: RequestBodyContext,
     ) {
         val requestBody = requestBodyCtx.requestBody ?: return
+        if (requestBodyCtx.flowMediaType != null) {
+            addJsonSequenceFlowBody(builder, requestBody, requestBodyCtx.flowMediaType)
+            return
+        }
         if (!requestBody.isRequired) builder.beginControlFlow(IF_NOT_NULL, requestBody.parameterName)
         when {
             requestBody.isMultipartFormData -> {
@@ -779,8 +978,12 @@ internal class OperationBuilder(
                 )
             }
 
+            requestBodyCtx.contentTypeEnum != null -> {
+                addRepresentationsBody(builder, requestBody, requestBodyCtx.contentTypeEnum)
+            }
+
             requestBody.isJsonSequence -> {
-                addJsonSequenceBody(builder, requestBody)
+                addJsonSequenceBody(builder, requestBody, requestBody.contentTypes.first())
             }
 
             else -> {
@@ -805,19 +1008,57 @@ internal class OperationBuilder(
         if (!requestBody.isRequired) builder.endControlFlow()
     }
 
+    /** Sends the body in the media type chosen with the `requestContentType` parameter. */
+    private fun addRepresentationsBody(
+        builder: CodeBlock.Builder,
+        requestBody: RequestBodySpec,
+        contentTypeEnum: ClassName,
+    ) {
+        builder.beginControlFlow("when (%N)", REQUEST_CONTENT_TYPE)
+        requestBody.representations.forEach { representation ->
+            builder.beginControlFlow("%T.%N ->", contentTypeEnum, mediaTypeConstantName(representation.mediaType))
+            if (representation.isJsonSequence) {
+                addJsonSequenceBody(builder, requestBody, representation.mediaType)
+            } else {
+                builder.addStatement("%M(%N)", setBodyMember, requestBody.parameterName)
+                builder.addStatement("%M(%T.parse(%S))", contentTypeMember, contentTypeClass, representation.mediaType)
+            }
+            builder.endControlFlow()
+        }
+        builder.endControlFlow()
+    }
+
+    /** Writes each item of the flow as one record of the JSON sequence as soon as it is emitted, flushing after it. */
+    private fun addJsonSequenceFlowBody(
+        builder: CodeBlock.Builder,
+        requestBody: RequestBodySpec,
+        mediaType: String,
+    ) {
+        builder.beginControlFlow("%M(%T(body = {", setBodyMember, channelWriterContentClass)
+        builder.beginControlFlow("%N.collect { item ->", requestBody.parameterName)
+        builder.addStatement("%M(%L)", writeStringUtf8Member, jsonSequenceRecord(mediaType))
+        builder.addStatement("flush()")
+        builder.endControlFlow()
+        builder.unindent()
+        builder.add("}, contentType = %T.parse(%S)))\n", contentTypeClass, mediaType)
+    }
+
+    /** The text of one record of the JSON sequence for `item`: a line, preceded by RS for `json-seq`. */
+    private fun jsonSequenceRecord(mediaType: String): CodeBlock =
+        // The line feed is written as is: KotlinPoet would render it with %S as a multiline raw string.
+        if (mediaType.isJsonTextSequenceMediaType()) {
+            CodeBlock.of("%S + configuration.json.encodeToString(item) + \"\\n\"", JSON_SEQUENCE_RECORD_SEPARATOR)
+        } else {
+            CodeBlock.of("configuration.json.encodeToString(item) + \"\\n\"")
+        }
+
     /** Sends each item of the list as one record of the JSON sequence: a line, preceded by RS for `json-seq`. */
     private fun addJsonSequenceBody(
         builder: CodeBlock.Builder,
         requestBody: RequestBodySpec,
+        mediaType: String,
     ) {
-        val mediaType = requestBody.contentTypes.first()
-        // The line feed is written as is: KotlinPoet would render it with %S as a multiline raw string.
-        val record =
-            if (mediaType.endsWith("json-seq")) {
-                CodeBlock.of("%S + configuration.json.encodeToString(item) + \"\\n\"", JSON_SEQUENCE_RECORD_SEPARATOR)
-            } else {
-                CodeBlock.of("configuration.json.encodeToString(item) + \"\\n\"")
-            }
+        val record = jsonSequenceRecord(mediaType)
         builder.addStatement(
             "%M(%T(%N.joinToString(separator = %S) { item -> %L }, %T.parse(%S)))",
             setBodyMember,
@@ -874,9 +1115,10 @@ internal class OperationBuilder(
 
             jsonSequenceItemTypeName != null -> {
                 builder.addStatement(
-                    "%L -> %T($DECODE_JSON_SEQUENCE<%T>(response.%M())%L, response.headers)",
+                    "%L -> %T(%N<%T>(response.%M())%L, response.headers)",
                     condition,
                     entry.className,
+                    if (entry.isJsonTextSequence) DECODE_JSON_TEXT_SEQUENCE else DECODE_JSON_SEQUENCE,
                     jsonSequenceItemTypeName,
                     bodyAsChannelMember,
                     if (entry.isStreamedBody) CodeBlock.of("") else CodeBlock.of(".%M()", flowToListMember),
