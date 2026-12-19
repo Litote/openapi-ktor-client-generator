@@ -99,6 +99,7 @@ internal class OperationBuilder(
         val parametersClass = ClassName(KTOR_HTTP, "Parameters")
         val headersClass = ClassName(KTOR_HTTP, "Headers")
         val httpHeadersClass = ClassName(KTOR_HTTP, "HttpHeaders")
+        val httpMethodClass = ClassName(KTOR_HTTP, "HttpMethod")
         val sseMember = MemberName("io.ktor.client.plugins.sse", "sse")
         val clientSseSessionClass = ClassName("io.ktor.client.plugins.sse", "ClientSSESession")
         val cancellationExceptionClass = ClassName("kotlin.coroutines.cancellation", "CancellationException")
@@ -170,6 +171,10 @@ internal class OperationBuilder(
             )
 
         val interfaceClass = ClassName(clientPackage, clientName)
+        val requestBodyCtx = requestBodyContext(requestBody, interfaceClass, operationInfo)
+        requestBodyCtx.contentTypeEnum?.let { enumClass ->
+            requestBody?.let { interfaceBuilder.addType(buildRequestContentTypeEnum(enumClass, it)) }
+        }
         if (operationInfo.isSse) {
             context.hasSseOperations = true
             buildSseOperation(
@@ -179,14 +184,11 @@ internal class OperationBuilder(
                 clientBuilder = clientBuilder,
                 functionName = functionName,
                 params = operationParams,
+                requestBodyCtx = requestBodyCtx,
             )
             return
         }
 
-        val requestBodyCtx = requestBodyContext(requestBody, interfaceClass, operationInfo)
-        requestBodyCtx.contentTypeEnum?.let { enumClass ->
-            requestBody?.let { interfaceBuilder.addType(buildRequestContentTypeEnum(enumClass, it)) }
-        }
         val acceptContentTypes = operationInfo.successContentTypes()
         operationInfo.responses.filter { it.isJsonSequence }.forEach { entry ->
             if (entry.isJsonTextSequence) context.hasJsonTextSequenceResponses = true else context.hasJsonSequenceResponses = true
@@ -538,6 +540,7 @@ internal class OperationBuilder(
         clientBuilder: TypeSpec.Builder,
         functionName: String,
         params: OperationParameters,
+        requestBodyCtx: RequestBodyContext,
     ) {
         val blockType =
             LambdaTypeName
@@ -551,12 +554,12 @@ internal class OperationBuilder(
                 addParameter(ParameterSpec.builder("block", blockType).build())
             }
 
-        funBuilder.addCode(buildSseFunctionBody(params))
+        funBuilder.addCode(buildSseFunctionBody(params, operationInfo.method, requestBodyCtx))
 
         clientBuilder.addFunction(funBuilder.build())
 
         if (operationInfo.sseEvents.isNotEmpty()) {
-            buildTypedSseOperation(operationInfo, interfaceBuilder, interfaceClass, clientBuilder, functionName, params)
+            buildTypedSseOperation(operationInfo, interfaceBuilder, interfaceClass, clientBuilder, functionName, params, requestBodyCtx)
         }
     }
 
@@ -571,6 +574,7 @@ internal class OperationBuilder(
         clientBuilder: TypeSpec.Builder,
         functionName: String,
         params: OperationParameters,
+        requestBodyCtx: RequestBodyContext,
     ) {
         val eventTypes =
             SseEventTypes(operationInfo, interfaceClass.nestedClass("${operationInfo.name}Event")) {
@@ -590,7 +594,7 @@ internal class OperationBuilder(
                 returns(flowClass.parameterizedBy(eventTypes.eventClass))
             }
         val body = CodeBlock.builder().beginControlFlow("return %M", channelFlowMember)
-        beginSseCall(body, params)
+        beginSseCall(body, params, operationInfo.method, requestBodyCtx)
         body
             .beginControlFlow("incoming.collect { %N ->", SERVER_SENT_EVENT)
             .addStatement("send(%L)", eventTypes.decoding())
@@ -600,10 +604,14 @@ internal class OperationBuilder(
         clientBuilder.addFunction(funBuilder.addCode(body.build()).build())
     }
 
-    private fun buildSseFunctionBody(params: OperationParameters): CodeBlock {
+    private fun buildSseFunctionBody(
+        params: OperationParameters,
+        method: String,
+        requestBodyCtx: RequestBodyContext,
+    ): CodeBlock {
         val builder = CodeBlock.builder()
         builder.beginControlFlow("try")
-        beginSseCall(builder, params)
+        beginSseCall(builder, params, method, requestBodyCtx)
         builder.addStatement("block()")
         builder.endControlFlow()
         builder.endControlFlow()
@@ -614,23 +622,35 @@ internal class OperationBuilder(
         return builder.build()
     }
 
-    /** Opens `configuration.client.sse(...) {`, with the parameters of the operation: the caller closes the block. */
+    /**
+     * Opens `configuration.client.sse(...) {`, with the method, the parameters and the body of the operation (Ktor sends
+     * a `GET` otherwise): the caller closes the block.
+     */
     private fun beginSseCall(
         builder: CodeBlock.Builder,
         params: OperationParameters,
+        method: String,
+        requestBodyCtx: RequestBodyContext,
     ) {
         val trimmedPath = params.trimmedPath
+        val isGet = method.equals("get", ignoreCase = true)
         val hasRequestConfig =
-            params.headerParameters.isNotEmpty() || params.queryParameters.isNotEmpty() || params.cookieParameters.isNotEmpty()
+            !isGet ||
+                requestBodyCtx.requestBody != null ||
+                params.headerParameters.isNotEmpty() ||
+                params.queryParameters.isNotEmpty() ||
+                params.cookieParameters.isNotEmpty()
         if (hasRequestConfig) {
             builder.beginControlFlow(
                 "configuration.client.%M(urlString = %L, request = {",
                 sseMember,
                 trimmedPath,
             )
+            if (!isGet) builder.addStatement("method = %T.parse(%S)", httpMethodClass, method.uppercase())
             addRegularHeaderParams(builder, params.headerParameters)
             addCookieParams(builder, params.cookieParameters)
             addQueryParams(builder, params.queryParameters)
+            addRequestBodyCode(builder, requestBodyCtx)
             builder.endControlFlow()
             builder.beginControlFlow(")")
         } else {

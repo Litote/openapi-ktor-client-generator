@@ -647,7 +647,9 @@ Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, 
   fallback, else the event name in PascalCase.
 - Renderer: the `block` method is unchanged; `OperationBuilder.buildTypedSseOperation` adds a non-suspend overload
   returning `Flow<<Op>Event>` (`channelFlow` + `sse(...)` + `incoming.collect` + `send(SseEventTypes.decoding())`), with
-  `beginSseCall` shared with the `block` method. `SseEventTypes` builds a data class (single unnamed kind) or a sealed
+  `beginSseCall` shared with the `block` method. `beginSseCall` sets `method = HttpMethod.parse(...)` for a method other
+  than `GET` (Ktor `sse()` always sends a `GET`) and sends the request body (`addRequestBodyCode`); the
+  `<Op>RequestContentType` enum is built before the SSE branch of `buildOperation`. `SseEventTypes` builds a data class (single unnamed kind) or a sealed
   interface with one data class per kind, plus `Unknown(data: String?)` without fallback kind. Errors are thrown by
   the collection.
 

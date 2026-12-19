@@ -245,7 +245,8 @@ client.importEvents(flow { events.forEach { emit(it) } })
 
 An operation whose success response is `text/event-stream` takes a `block: suspend ClientSSESession.() -> Unit`, which
 receives the raw Ktor `ServerSentEvent`s. The generated `ClientConfiguration` installs the Ktor `SSE` plugin when the
-specification has such operations.
+specification has such operations. The request uses the method of the operation (a `POST` stays a `POST`), with its parameters and its
+request body.
 
 When the event stream declares an `itemSchema` (OpenAPI 3.2), the operation also gets an overload with the same name
 that returns a cold `Flow` of typed events:

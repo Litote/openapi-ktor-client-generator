@@ -13,6 +13,7 @@ import org.litote.openapi.ktor.client.generator.domain.GenerationSpec
 import org.litote.openapi.ktor.client.generator.domain.OperationSpec
 import org.litote.openapi.ktor.client.generator.domain.SseEventSpec
 import org.litote.openapi.ktor.client.generator.domain.analyzeModelUsage
+import sse.api.client.ChatClient
 import sse.api.client.ClientConfiguration
 import sse.api.client.MessagesClient
 import sse.api.client.NotificationsClient
@@ -20,6 +21,7 @@ import sse.api.client.RawClient
 import sse.api.client.TicksClient
 import sse.api.model.Notification
 import sse.api.model.Problem
+import sse.api.model.Prompt
 import sse.api.model.Tick
 import java.net.InetSocketAddress
 import java.util.concurrent.CopyOnWriteArrayList
@@ -100,6 +102,7 @@ class SseEventsTest {
 
     private lateinit var server: HttpServer
     private val receivedQueries = CopyOnWriteArrayList<String?>()
+    private val receivedRequests = CopyOnWriteArrayList<String>()
 
     @BeforeTest
     fun startServer() {
@@ -121,6 +124,10 @@ class SseEventsTest {
                         "event: renamed\ndata: x\n\n",
                 )
             }
+        }
+        server.createContext("/chat") { exchange ->
+            receivedRequests.add(exchange.requestMethod + " " + exchange.requestBody.readBytes().decodeToString())
+            exchange.respondEvents("data: Hello\n\ndata: world\n\n")
         }
         server.createContext("/ticks") { exchange ->
             exchange.respondEvents("data: {\"value\":1.5}\n\nevent: tick\ndata: {\"value\":2.0}\n\n")
@@ -209,6 +216,28 @@ class SseEventsTest {
                 ),
                 events,
             )
+        }
+
+    @Test
+    fun `GIVEN post sse operation with a body WHEN calling it with a block THEN method and body are sent`() =
+        runTest {
+            val data = mutableListOf<String?>()
+
+            ChatClient(clientConfiguration()).streamChat(Prompt(text = "hi")) {
+                incoming.collect { data.add(it.data) }
+            }
+
+            assertEquals(listOf<String?>("Hello", "world"), data)
+            assertEquals(listOf("POST {\"text\":\"hi\"}"), receivedRequests)
+        }
+
+    @Test
+    fun `GIVEN post sse operation with a body WHEN collecting the typed flow THEN method and body are sent`() =
+        runTest {
+            val events = ChatClient(clientConfiguration()).streamChat(Prompt(text = "hi")).toList()
+
+            assertEquals(listOf("Hello", "world"), events.map { it.data })
+            assertEquals(listOf("POST {\"text\":\"hi\"}"), receivedRequests)
         }
 
     @Test

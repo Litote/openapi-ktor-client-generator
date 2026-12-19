@@ -105,6 +105,36 @@
         }
       }
     },
+    "/chat": {
+      "post": {
+        "operationId": "streamChat",
+        "tags": ["Chat"],
+        "summary": "Streams the answer to a prompt sent in the request body",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Prompt" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Answer tokens",
+            "content": {
+              "text/event-stream": {
+                "itemSchema": {
+                  "type": "object",
+                  "properties": {
+                    "data": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/messages": {
       "get": {
         "operationId": "streamMessages",
@@ -150,6 +180,13 @@
         "properties": {
           "id": { "type": "integer", "format": "int64" },
           "message": { "type": "string" }
+        }
+      },
+      "Prompt": {
+        "type": "object",
+        "required": ["text"],
+        "properties": {
+          "text": { "type": "string" }
         }
       },
       "Tick": {

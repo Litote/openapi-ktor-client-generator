@@ -59,6 +59,7 @@ public class ApiClientConfigurationGenerator public constructor(
         val nullableStringType: TypeName = String::class.asTypeName().copy(nullable = true)
         val stringMapType: ParameterizedTypeName =
             Map::class.asTypeName().parameterizedBy(String::class.asTypeName(), String::class.asTypeName())
+        const val INSTALL_PLUGIN: String = "install(%T)"
         const val SERVER_VARIABLES: String = "serverVariables"
         const val DEFAULT_SERVER_VARIABLES: String = "DEFAULT_SERVER_VARIABLES"
         const val SERVER_URL_TEMPLATE: String = "SERVER_URL_TEMPLATE"
@@ -107,13 +108,13 @@ public class ApiClientConfigurationGenerator public constructor(
             CodeBlock
                 .builder()
                 .beginControlFlow("{")
-                .beginControlFlow("install(%T)", loggingClass)
+                .beginControlFlow(INSTALL_PLUGIN, loggingClass)
                 .addStatement("level = %N", "logLevel")
                 .addStatement(
                     "sanitizeHeader { header -> header.lowercase() in setOf(%L) }",
                     sensitiveHeaders.map { CodeBlock.of("%S", it) }.joinToCode(),
                 ).endControlFlow()
-                .beginControlFlow("install(%T)", contentNegotiationClass)
+                .beginControlFlow(INSTALL_PLUGIN, contentNegotiationClass)
                 .addStatement("%M(%N)", jsonMember, "json")
 
         if (clientConfiguration.hasYamlContentType) {
@@ -138,7 +139,7 @@ public class ApiClientConfigurationGenerator public constructor(
 
         builder.endControlFlow()
         // The `sse` functions of Ktor fail when the plugin is not installed.
-        if (clientConfiguration.hasSseOperations) builder.addStatement("install(%T)", sseClass)
+        if (clientConfiguration.hasSseOperations) builder.addStatement(INSTALL_PLUGIN, sseClass)
         builder
             .beginControlFlow("%M", MemberName("io.ktor.client.plugins", "defaultRequest"))
             .addStatement("url(%N)", "baseUrl")
