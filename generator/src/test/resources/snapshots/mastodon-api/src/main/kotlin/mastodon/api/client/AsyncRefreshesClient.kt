@@ -7,6 +7,8 @@ import io.ktor.http.encodeURLPathPart
 import kotlin.Int
 import kotlin.String
 import kotlin.Unit
+import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -95,6 +97,7 @@ public class DefaultAsyncRefreshesClient(
   override suspend fun getAsyncRefreshV1Alpha(id: String): AsyncRefreshesClient.GetAsyncRefreshV1AlphaResponse {
     try {
       val response = configuration.client.`get`("api/v1_alpha/async_refreshes/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AsyncRefreshesClient.GetAsyncRefreshV1AlphaResponseSuccess(response.body<AsyncRefreshResponse>(), response.headers)
@@ -111,5 +114,10 @@ public class DefaultAsyncRefreshesClient(
       configuration.exceptionLogger(e)
       return AsyncRefreshesClient.GetAsyncRefreshV1AlphaResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

@@ -11,6 +11,7 @@ import kotlin.Int
 import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -195,6 +196,7 @@ public class DefaultAppsClient(
   override suspend fun getAppsVerifyCredentials(): AppsClient.GetAppsVerifyCredentialsResponse {
     try {
       val response = configuration.client.`get`("api/v1/apps/verify_credentials") {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AppsClient.GetAppsVerifyCredentialsResponseSuccess(response.body<Application>(), response.headers)
@@ -211,5 +213,10 @@ public class DefaultAppsClient(
       configuration.exceptionLogger(e)
       return AppsClient.GetAppsVerifyCredentialsResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

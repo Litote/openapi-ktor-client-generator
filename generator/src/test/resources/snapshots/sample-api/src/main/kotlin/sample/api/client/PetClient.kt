@@ -13,6 +13,7 @@ import kotlin.Nothing
 import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -215,6 +216,7 @@ public class DefaultPetClient(
   override suspend fun addPet(request: Pet): PetClient.AddPetResponse {
     try {
       val response = configuration.client.post("pet") {
+        configuration.authenticate(this, API_KEY_HEADER_OR_API_KEY_QUERY_PARAM_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -230,5 +232,11 @@ public class DefaultPetClient(
       configuration.exceptionLogger(e)
       return PetClient.AddPetResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val API_KEY_HEADER_OR_API_KEY_QUERY_PARAM_SECURITY:
+        List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.API_KEY_HEADER), setOf(ClientConfiguration.SecurityScheme.API_KEY_QUERY_PARAM))
   }
 }

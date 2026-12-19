@@ -11,6 +11,7 @@ import kotlin.Int
 import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -105,6 +106,7 @@ public class DefaultReportsClient(
   override suspend fun createReport(request: ReportsClient.CreateReportRequest): ReportsClient.CreateReportResponse {
     try {
       val response = configuration.client.post("api/v1/reports") {
+        configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -122,5 +124,10 @@ public class DefaultReportsClient(
       configuration.exceptionLogger(e)
       return ReportsClient.CreateReportResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

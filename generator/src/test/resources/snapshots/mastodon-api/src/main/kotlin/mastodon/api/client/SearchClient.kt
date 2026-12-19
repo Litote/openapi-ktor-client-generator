@@ -8,6 +8,8 @@ import kotlin.Int
 import kotlin.Long
 import kotlin.String
 import kotlin.Unit
+import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -154,6 +156,7 @@ public class DefaultSearchClient(
             parameters.append("type", type)
           }
         }
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> SearchClient.GetSearchV2ResponseSuccess(response.body<Search>(), response.headers)
@@ -170,5 +173,10 @@ public class DefaultSearchClient(
       configuration.exceptionLogger(e)
       return SearchClient.GetSearchV2ResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

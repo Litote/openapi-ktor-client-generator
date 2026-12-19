@@ -16,6 +16,7 @@ import kotlin.Long
 import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -1402,6 +1403,7 @@ public class DefaultFiltersClient(
   override suspend fun getFilters(): FiltersClient.GetFiltersResponse {
     try {
       val response = configuration.client.`get`("api/v1/filters") {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> FiltersClient.GetFiltersResponseSuccess(response.body<V1Filter>(), response.headers)
@@ -1423,6 +1425,7 @@ public class DefaultFiltersClient(
   override suspend fun createFilter(request: FiltersClient.CreateFilterRequest): FiltersClient.CreateFilterResponse {
     try {
       val response = configuration.client.post("api/v1/filters") {
+        configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -1445,6 +1448,7 @@ public class DefaultFiltersClient(
   override suspend fun getFilter(id: String): FiltersClient.GetFilterResponse {
     try {
       val response = configuration.client.`get`("api/v1/filters/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> FiltersClient.GetFilterResponseSuccess(response.body<V1Filter>(), response.headers)
@@ -1466,6 +1470,7 @@ public class DefaultFiltersClient(
   override suspend fun updateFilter(request: FiltersClient.UpdateFilterRequest, id: String): FiltersClient.UpdateFilterResponse {
     try {
       val response = configuration.client.put("api/v1/filters/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -1488,6 +1493,7 @@ public class DefaultFiltersClient(
   override suspend fun deleteFilter(id: String): FiltersClient.DeleteFilterResponse {
     try {
       val response = configuration.client.delete("api/v1/filters/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> FiltersClient.DeleteFilterResponseSuccess(response.headers)
@@ -1509,6 +1515,7 @@ public class DefaultFiltersClient(
   override suspend fun getFiltersV2(): FiltersClient.GetFiltersV2Response {
     try {
       val response = configuration.client.`get`("api/v2/filters") {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> FiltersClient.GetFiltersV2ResponseSuccess(response.body<List<Filter>>(), response.headers)
@@ -1530,6 +1537,7 @@ public class DefaultFiltersClient(
   override suspend fun createFilterV2(request: FiltersClient.CreateFilterV2Request): FiltersClient.CreateFilterV2Response {
     try {
       val response = configuration.client.post("api/v2/filters") {
+        configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -1552,6 +1560,7 @@ public class DefaultFiltersClient(
   override suspend fun getFilterKeywordsV2(filterId: String): FiltersClient.GetFilterKeywordsV2Response {
     try {
       val response = configuration.client.`get`("api/v2/filters/{filter_id}/keywords".replace("/{filter_id}", "/${filterId.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> FiltersClient.GetFilterKeywordsV2ResponseSuccess(response.body<List<FilterKeyword>>(), response.headers)
@@ -1573,6 +1582,7 @@ public class DefaultFiltersClient(
   override suspend fun postFilterKeywordsV2(request: FiltersClient.PostFilterKeywordsV2Request, filterId: String): FiltersClient.PostFilterKeywordsV2Response {
     try {
       val response = configuration.client.post("api/v2/filters/{filter_id}/keywords".replace("/{filter_id}", "/${filterId.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -1595,6 +1605,7 @@ public class DefaultFiltersClient(
   override suspend fun getFilterStatusesV2(filterId: String): FiltersClient.GetFilterStatusesV2Response {
     try {
       val response = configuration.client.`get`("api/v2/filters/{filter_id}/statuses".replace("/{filter_id}", "/${filterId.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> FiltersClient.GetFilterStatusesV2ResponseSuccess(response.body<List<FilterStatus>>(), response.headers)
@@ -1616,6 +1627,7 @@ public class DefaultFiltersClient(
   override suspend fun postFilterStatusesV2(request: FiltersClient.PostFilterStatusesV2Request, filterId: String): FiltersClient.PostFilterStatusesV2Response {
     try {
       val response = configuration.client.post("api/v2/filters/{filter_id}/statuses".replace("/{filter_id}", "/${filterId.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -1639,6 +1651,7 @@ public class DefaultFiltersClient(
   override suspend fun getFilterV2(id: String): FiltersClient.GetFilterV2Response {
     try {
       val response = configuration.client.`get`("api/v2/filters/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> FiltersClient.GetFilterV2ResponseSuccess(response.body<Filter>(), response.headers)
@@ -1660,6 +1673,7 @@ public class DefaultFiltersClient(
   override suspend fun updateFilterV2(request: FiltersClient.UpdateFilterV2Request?, id: String): FiltersClient.UpdateFilterV2Response {
     try {
       val response = configuration.client.put("api/v2/filters/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)
@@ -1685,6 +1699,7 @@ public class DefaultFiltersClient(
   override suspend fun deleteFilterV2(id: String): FiltersClient.DeleteFilterV2Response {
     try {
       val response = configuration.client.delete("api/v2/filters/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> FiltersClient.DeleteFilterV2ResponseSuccess(response.headers)
@@ -1706,6 +1721,7 @@ public class DefaultFiltersClient(
   override suspend fun getFiltersKeywordsByIdV2(id: String): FiltersClient.GetFiltersKeywordsByIdV2Response {
     try {
       val response = configuration.client.`get`("api/v2/filters/keywords/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> FiltersClient.GetFiltersKeywordsByIdV2ResponseSuccess(response.body<FilterKeyword>(), response.headers)
@@ -1727,6 +1743,7 @@ public class DefaultFiltersClient(
   override suspend fun updateFiltersKeywordsByIdV2(request: FiltersClient.UpdateFiltersKeywordsByIdV2Request, id: String): FiltersClient.UpdateFiltersKeywordsByIdV2Response {
     try {
       val response = configuration.client.put("api/v2/filters/keywords/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -1749,6 +1766,7 @@ public class DefaultFiltersClient(
   override suspend fun deleteFiltersKeywordsByIdV2(id: String): FiltersClient.DeleteFiltersKeywordsByIdV2Response {
     try {
       val response = configuration.client.delete("api/v2/filters/keywords/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> FiltersClient.DeleteFiltersKeywordsByIdV2ResponseSuccess(response.headers)
@@ -1770,6 +1788,7 @@ public class DefaultFiltersClient(
   override suspend fun getFiltersStatusesByIdV2(id: String): FiltersClient.GetFiltersStatusesByIdV2Response {
     try {
       val response = configuration.client.`get`("api/v2/filters/statuses/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> FiltersClient.GetFiltersStatusesByIdV2ResponseSuccess(response.body<FilterStatus>(), response.headers)
@@ -1791,6 +1810,7 @@ public class DefaultFiltersClient(
   override suspend fun deleteFiltersStatusesByIdV2(id: String): FiltersClient.DeleteFiltersStatusesByIdV2Response {
     try {
       val response = configuration.client.delete("api/v2/filters/statuses/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> FiltersClient.DeleteFiltersStatusesByIdV2ResponseSuccess(response.body<FilterStatus>(), response.headers)
@@ -1807,5 +1827,10 @@ public class DefaultFiltersClient(
       configuration.exceptionLogger(e)
       return FiltersClient.DeleteFiltersStatusesByIdV2ResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

@@ -11,6 +11,8 @@ import kotlin.Boolean
 import kotlin.Int
 import kotlin.String
 import kotlin.Unit
+import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -451,6 +453,7 @@ public class DefaultOauthClient(
   override suspend fun getOauthUserinfo(): OauthClient.GetOauthUserinfoResponse {
     try {
       val response = configuration.client.`get`("oauth/userinfo") {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> OauthClient.GetOauthUserinfoResponseSuccess(response.headers)
@@ -467,5 +470,10 @@ public class DefaultOauthClient(
       configuration.exceptionLogger(e)
       return OauthClient.GetOauthUserinfoResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

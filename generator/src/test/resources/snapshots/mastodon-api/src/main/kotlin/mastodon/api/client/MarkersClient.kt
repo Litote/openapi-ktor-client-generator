@@ -12,6 +12,7 @@ import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Map
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -195,6 +196,7 @@ public class DefaultMarkersClient(
             parameters.appendAll("timeline", timeline.map { it.serialName() })
           }
         }
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> MarkersClient.GetMarkersResponseSuccess(response.body<Map<String, Marker>>(), response.headers)
@@ -216,6 +218,7 @@ public class DefaultMarkersClient(
   override suspend fun createMarker(request: MarkersClient.CreateMarkerRequest?): MarkersClient.CreateMarkerResponse {
     try {
       val response = configuration.client.post("api/v1/markers") {
+        configuration.authenticate(this, OAUTH2_SECURITY)
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)
@@ -236,5 +239,10 @@ public class DefaultMarkersClient(
       configuration.exceptionLogger(e)
       return MarkersClient.CreateMarkerResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

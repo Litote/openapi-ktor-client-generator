@@ -16,6 +16,7 @@ internal data class ClientGenerationContext(
     var hasJsonSequenceResponses: Boolean = false,
     var hasJsonTextSequenceResponses: Boolean = false,
     val parameterHelpers: MutableSet<ParameterSerializationHelper> = mutableSetOf(),
+    val securityRequirementConstants: SecurityRequirementConstants,
 )
 
 /**

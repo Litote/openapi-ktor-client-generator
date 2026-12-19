@@ -6,6 +6,8 @@ import io.ktor.http.Headers
 import kotlin.Int
 import kotlin.String
 import kotlin.Unit
+import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -95,6 +97,7 @@ public class DefaultPreferencesClient(
   override suspend fun getPreferences(): PreferencesClient.GetPreferencesResponse {
     try {
       val response = configuration.client.`get`("api/v1/preferences") {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> PreferencesClient.GetPreferencesResponseSuccess(response.headers)
@@ -111,5 +114,10 @@ public class DefaultPreferencesClient(
       configuration.exceptionLogger(e)
       return PreferencesClient.GetPreferencesResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

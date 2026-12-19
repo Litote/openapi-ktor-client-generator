@@ -15,6 +15,7 @@ import kotlin.Int
 import kotlin.Long
 import kotlin.String
 import kotlin.Unit
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -619,6 +620,7 @@ public class DefaultListsClient(
   override suspend fun getLists(): ListsClient.GetListsResponse {
     try {
       val response = configuration.client.`get`("api/v1/lists") {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> ListsClient.GetListsResponseSuccess(response.body<CollectionsList<ModelList>>(), response.headers)
@@ -640,6 +642,7 @@ public class DefaultListsClient(
   override suspend fun createList(request: ListsClient.CreateListRequest): ListsClient.CreateListResponse {
     try {
       val response = configuration.client.post("api/v1/lists") {
+        configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -662,6 +665,7 @@ public class DefaultListsClient(
   override suspend fun getList(id: String): ListsClient.GetListResponse {
     try {
       val response = configuration.client.`get`("api/v1/lists/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> ListsClient.GetListResponseSuccess(response.body<ModelList>(), response.headers)
@@ -683,6 +687,7 @@ public class DefaultListsClient(
   override suspend fun updateList(request: ListsClient.UpdateListRequest, id: String): ListsClient.UpdateListResponse {
     try {
       val response = configuration.client.put("api/v1/lists/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -705,6 +710,7 @@ public class DefaultListsClient(
   override suspend fun deleteList(id: String): ListsClient.DeleteListResponse {
     try {
       val response = configuration.client.delete("api/v1/lists/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> ListsClient.DeleteListResponseSuccess(response.headers)
@@ -746,6 +752,7 @@ public class DefaultListsClient(
             parameters.append("since_id", sinceId)
           }
         }
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> ListsClient.GetListAccountsResponseSuccess(response.body<CollectionsList<Account>>(), response.headers)
@@ -767,6 +774,7 @@ public class DefaultListsClient(
   override suspend fun postListAccounts(request: ListsClient.PostListAccountsRequest, id: String): ListsClient.PostListAccountsResponse {
     try {
       val response = configuration.client.post("api/v1/lists/{id}/accounts".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -789,6 +797,7 @@ public class DefaultListsClient(
   override suspend fun deleteListAccounts(request: ListsClient.DeleteListAccountsRequest, id: String): ListsClient.DeleteListAccountsResponse {
     try {
       val response = configuration.client.delete("api/v1/lists/{id}/accounts".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -807,5 +816,10 @@ public class DefaultListsClient(
       configuration.exceptionLogger(e)
       return ListsClient.DeleteListAccountsResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: CollectionsList<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

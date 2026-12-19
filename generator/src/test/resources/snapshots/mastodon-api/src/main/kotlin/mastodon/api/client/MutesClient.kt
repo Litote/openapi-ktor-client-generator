@@ -8,6 +8,7 @@ import kotlin.Long
 import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -121,6 +122,7 @@ public class DefaultMutesClient(
             parameters.append("since_id", sinceId)
           }
         }
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> MutesClient.GetMutesResponseSuccess(response.body<List<Account>>(), response.headers)
@@ -137,5 +139,10 @@ public class DefaultMutesClient(
       configuration.exceptionLogger(e)
       return MutesClient.GetMutesResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

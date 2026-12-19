@@ -3,7 +3,8 @@
   "info": { "title": "Unsafe values", "version": "1.0.0" },
   "components": {
     "securitySchemes": {
-      "key": { "type": "apiKey", "in": "header", "name": "X-Secret-Token" }
+      "key": { "type": "apiKey", "in": "header", "name": "X-Secret-Token" },
+      "evil\"); x(\"": { "type": "apiKey", "in": "cookie", "name": "S\"$id" }
     },
     "schemas": {
       "Item": {

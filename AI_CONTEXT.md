@@ -116,13 +116,13 @@ See [CONTRIBUTING.md — Gradle Dependency Graph](CONTRIBUTING.md#gradle-depende
 
 | Sub-module | Root package | Key classes |
 |---|---|---|
-| `generator:domain` | `*.domain` | `GenerationSpec`, `ClientSpec`, `OperationSpec`, `ModelSpec` (sealed), `SubtypeHint`, `DomainTypeSpec` (sealed), `ModelPropertySpec`, `OperationParameterSpec`, `RequestBodySpec`, `RequestBodyRepresentationSpec`, `SseEventSpec` (+ `sseEventClassName`), `ResponseEntrySpec`, `ResponseHeaderSpec`, `FormFieldSpec`, `ClientConfigurationSpec`, `SecuritySchemeSpec`, `ComponentParameterSpec`, `DefaultValueSpec`, `OperationMetaSpec`, `ParameterLocationSpec` (HEADER, PATH, QUERY, COOKIE), `ParameterStyleSpec`, `ModelUsageAnalyzer` (top-level fns), `PartitionedGenerationSpec`, `PerClientGenerationSpec`, `SharedGroupSpec`, `GeneratedFileSpec` |
+| `generator:domain` | `*.domain` | `GenerationSpec`, `ClientSpec`, `OperationSpec`, `ModelSpec` (sealed), `SubtypeHint`, `DomainTypeSpec` (sealed), `ModelPropertySpec`, `OperationParameterSpec`, `RequestBodySpec`, `RequestBodyRepresentationSpec`, `SseEventSpec` (+ `sseEventClassName`), `ResponseEntrySpec`, `ResponseHeaderSpec`, `FormFieldSpec`, `ClientConfigurationSpec`, `SecuritySchemeSpec` (sealed), `SecuritySchemeLocationSpec` (HEADER, QUERY, COOKIE), `ComponentParameterSpec`, `DefaultValueSpec`, `OperationMetaSpec`, `ParameterLocationSpec` (HEADER, PATH, QUERY, COOKIE), `ParameterStyleSpec`, `ModelUsageAnalyzer` (top-level fns), `PartitionedGenerationSpec`, `PerClientGenerationSpec`, `SharedGroupSpec`, `GeneratedFileSpec` |
 | `generator:port` | `*.port` | `ApiSpecificationParser` (parse takes only `operationFilter`), `ApiTypeMappingConfig`, `StringFormatType`, `ApiConfigurationRenderer`, `ApiClientRenderer`, `ApiModelRenderer`, `ApiFileSystemWriter`, `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConfig`, `ApiModelGeneratorConfig` |
 | `generator:config` | `*.generator` | `ApiGeneratorConfiguration`, `ApiGeneratorModule`, `GenerationResult`, `SplitGranularity`, `SharedModelGranularity` |
 | `generator:application` | `*.application` | `GenerateCodeService`, `GenerationSpecPartitioner` |
 | `generator:adapter-writer` | `*.adapter.writer` | `KotlinPoetFileWriter` |
 | `generator:adapter-parser` | `*.adapter.parser` | `OpenApiSpecificationParser(configuration)`, `ApiModel`, `SchemaAdapter` (version-agnostic extensions), `TypeNameConverter`, `ParserNames`, `ParserTypes`, `ApiOperation`, `ApiClassProperty` |
-| `generator:adapter-renderer` | `*.adapter.renderer` | `ApiClientGenerator`, `ApiModelGenerator`, `ApiClientConfigurationGenerator`, `OperationResponseGenerator`, `YamlContentConverterGenerator`, `OperationBuilder`, `ResponseBuilder`, `ParameterSerializationHelpers`, `KotlinPoets`, `KtorPoets` |
+| `generator:adapter-renderer` | `*.adapter.renderer` | `ApiClientGenerator`, `SecuritySchemeRendering` (`SecuritySchemeMembers`, `authenticateStatement`), `ApiModelGenerator`, `ApiClientConfigurationGenerator`, `OperationResponseGenerator`, `YamlContentConverterGenerator`, `OperationBuilder`, `ResponseBuilder`, `ParameterSerializationHelpers`, `KotlinPoets`, `KtorPoets` |
 | `generator` (root) | `*.generator` | `ApiGenerator.kt` — composition root, the ONLY file importing all layers |
 
 ### Architectural Invariants and Port Design
@@ -397,6 +397,44 @@ Hooks are declared on `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConf
   (`date` → `kotlinx.datetime.LocalDate`, needs kotlinx-datetime), `KotlinUuidModule` (`uuid` → `kotlin.uuid.Uuid`).
 
 `BasicAuthModule` adds `accessToken: String?` and the `httpClientAuthorization` statement `accessToken?.let { token -> defaultRequest { header("Authorization", "Bearer " + token) } }`.
+
+### Security schemes and per-operation `security`
+
+- Domain: `SecuritySchemeSpec` is a sealed interface: `ApiKey(name, keyName, location: HEADER|QUERY|COOKIE, paramName)`,
+  `HttpBasic` (`credentialParamNames` = `<paramName>Username`, `<paramName>Password`), and the `Token` subtypes
+  `HttpBearer(bearerFormat)`, `OAuth2`, `OpenIdConnect`. `ClientConfigurationSpec.securitySchemes` lists them.
+  `OperationSpec.security: List<Set<SecuritySchemeSpec>>?` holds the resolved requirements (alternatives of schemes used
+  together): `null` when neither the operation nor the root declares `security`, empty for `security: []` or when the
+  spec has no supported scheme; empty by default. Compatibility API: `ClientConfigurationSpec.apiKeySchemes`
+  and the `SecuritySchemeSpec(name, keyName, location, paramName)` factory.
+- Parser: `SchemaAdapter.apiSecurityScheme` (version-agnostic `ApiSecurityScheme`) + `ApiSecurityScheme.toSpec`. Other
+  `http` schemes, `$ref` schemes and invalid `apiKey`s are ignored with a warning (`ApiModel.securitySchemes`). The param
+  name (`securitySchemeParamName`: words split on non-alphanumeric characters, all-caps words lowercased, leading capitals
+  of the first word lowercased) gets a `Credential` suffix (`ApiModel.toUniqueSpec`) when one of the scheme's credential
+  parameters or its `paramName` (which gives the enum constant) clashes, case-insensitively, with a name of
+  `RESERVED_CONFIGURATION_PARAMETERS` (the `ClientConfiguration` parameters, the parameters of `authenticate` /
+  `hasCredentials` / `addCredentials`, and the names called in the generated bodies and default values: `url`, `level`,
+  `setHeader`, …) or a name of a previous scheme. An unknown scheme type is ignored with a warning. Modules are ignored there, so that the enum constants are the
+  same in every split-by-client subproject: the renderer (`credentialPropertyNames`) adds a `Credential` suffix to the
+  property only when it clashes with a module's `additionalStringParameters`. `ApiModel.securityRequirements(operation)` uses `operation.security ?: model.security`
+  and drops (warning) every requirement naming an unknown or unsupported scheme. Scopes are ignored.
+- Renderer: `SecuritySchemeRendering.kt`. `ApiClientConfigurationGenerator` adds one `String? = null` per credential
+  parameter and, when there is a scheme, the nested `enum class SecurityScheme` (constants: `paramName.toUpperSnakeCase()`)
+  and `authenticate(request, requirements: List<Set<SecurityScheme>>? = null)` (+ private `hasCredentials` / `addCredentials`):
+  first non-empty requirement whose credentials are all set, nothing if none; `null` → every set credential.
+  `addCredentials` skips Basic / Bearer when the request already has an `Authorization` header, and a header / query
+  API key when its header / query parameter is already set; cookie API keys go through the generated private
+  `addCookie` (Ktor `cookie` URL-encodes the value, `addCookie` renders it with `CookieEncoding.RAW`); operations call
+  `authenticate` after their header, cookie and query parameters, so an `Authorization` header parameter wins.
+  The constructor does not pass the credentials to `defaultHttpClientConfig` any more; for compatibility, it keeps an
+  optional parameter per `header` / `query` API key (sent with `defaultRequest`), so its default call names `userAgent`
+  and `httpClientAuthorization`.
+  `OperationBuilder` emits `configuration.authenticate(this[, X_OR_Y_AND_Z_SECURITY])` in the request block (regular,
+  streaming and SSE operations), and nothing when no non-empty requirement remains. Each distinct list of requirements is
+  a private constant of the `Default*` client's private companion object (`SecurityRequirementConstants`, held by
+  `ClientGenerationContext`): `_AND_` within a requirement, `_OR_` between alternatives, a `_2` suffix on a clash.
+- Tests: `SecuritySchemeTest` (parsing, names: `security-names.json`), `SecurityAuthenticationTest` (runs `authenticate`
+  from the compiled `security-api` snapshot of `security.json`), `DefaultHttpClientConfigCompatibilityTest`.
 
 `ClientConfigurationSpec.serverUrl` is the URL of the first server (`ApiModel.serverUrl`), a template when the server has
 variables, and `ClientConfigurationSpec.serverVariables` holds their `default` values (a variable without `default` is ignored

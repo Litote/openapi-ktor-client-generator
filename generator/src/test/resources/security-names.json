@@ -1,0 +1,138 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Security scheme names",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://names.example.com/"
+    }
+  ],
+  "paths": {
+    "/both": {
+      "get": {
+        "tags": ["names"],
+        "operationId": "getBoth",
+        "security": [
+          {
+            "a": [],
+            "b": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/combined": {
+      "get": {
+        "tags": ["names"],
+        "operationId": "getCombined",
+        "security": [
+          {
+            "a_and_b": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/combined-again": {
+      "get": {
+        "tags": ["names"],
+        "operationId": "getCombinedAgain",
+        "security": [
+          {
+            "a_and_b": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "basic_username": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-User"
+      },
+      "basic": {
+        "type": "http",
+        "scheme": "basic"
+      },
+      "request": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Request"
+      },
+      "scheme": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "scheme"
+      },
+      "requirements": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "REQUIREMENTS"
+      },
+      "access_token": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://names.example.com/oauth/token",
+            "scopes": {}
+          }
+        }
+      },
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "OAuth2": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://names.example.com/oauth/token",
+            "scopes": {}
+          }
+        }
+      },
+      "APIKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Key"
+      },
+      "API_KEY_ID": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Key-Id"
+      },
+      "a": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-A"
+      },
+      "b": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-B"
+      },
+      "a_and_b": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-A-And-B"
+      }
+    }
+  }
+}

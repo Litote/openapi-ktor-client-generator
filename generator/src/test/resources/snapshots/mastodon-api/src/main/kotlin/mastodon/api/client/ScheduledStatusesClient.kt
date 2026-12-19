@@ -14,6 +14,7 @@ import kotlin.Long
 import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -343,6 +344,7 @@ public class DefaultScheduledStatusesClient(
             parameters.append("since_id", sinceId)
           }
         }
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> ScheduledStatusesClient.GetScheduledStatusesResponseSuccess(response.body<List<ScheduledStatus>>(), response.headers)
@@ -364,6 +366,7 @@ public class DefaultScheduledStatusesClient(
   override suspend fun getScheduledStatus(id: String): ScheduledStatusesClient.GetScheduledStatusResponse {
     try {
       val response = configuration.client.`get`("api/v1/scheduled_statuses/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> ScheduledStatusesClient.GetScheduledStatusResponseSuccess(response.body<ScheduledStatus>(), response.headers)
@@ -385,6 +388,7 @@ public class DefaultScheduledStatusesClient(
   override suspend fun updateScheduledStatus(request: ScheduledStatusesClient.UpdateScheduledStatusRequest?, id: String): ScheduledStatusesClient.UpdateScheduledStatusResponse {
     try {
       val response = configuration.client.put("api/v1/scheduled_statuses/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)
@@ -409,6 +413,7 @@ public class DefaultScheduledStatusesClient(
   override suspend fun deleteScheduledStatus(id: String): ScheduledStatusesClient.DeleteScheduledStatusResponse {
     try {
       val response = configuration.client.delete("api/v1/scheduled_statuses/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> ScheduledStatusesClient.DeleteScheduledStatusResponseSuccess(response.headers)
@@ -425,5 +430,10 @@ public class DefaultScheduledStatusesClient(
       configuration.exceptionLogger(e)
       return ScheduledStatusesClient.DeleteScheduledStatusResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

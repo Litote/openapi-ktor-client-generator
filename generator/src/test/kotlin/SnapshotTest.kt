@@ -48,6 +48,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN security schemes and requirements WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "security-api",
+            openApiFile = "src/test/resources/security.json",
+        )
+    }
+
+    @Test
     fun `GIVEN sample spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "sample-api",

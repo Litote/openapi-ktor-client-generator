@@ -13,6 +13,7 @@ import kotlin.Int
 import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -311,6 +312,7 @@ public class DefaultFeaturedTagsClient(
   override suspend fun getFeaturedTags(): FeaturedTagsClient.GetFeaturedTagsResponse {
     try {
       val response = configuration.client.`get`("api/v1/featured_tags") {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> FeaturedTagsClient.GetFeaturedTagsResponseSuccess(response.body<List<FeaturedTag>>(), response.headers)
@@ -332,6 +334,7 @@ public class DefaultFeaturedTagsClient(
   override suspend fun createFeaturedTag(request: FeaturedTagsClient.CreateFeaturedTagRequest): FeaturedTagsClient.CreateFeaturedTagResponse {
     try {
       val response = configuration.client.post("api/v1/featured_tags") {
+        configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -354,6 +357,7 @@ public class DefaultFeaturedTagsClient(
   override suspend fun deleteFeaturedTag(id: String): FeaturedTagsClient.DeleteFeaturedTagResponse {
     try {
       val response = configuration.client.delete("api/v1/featured_tags/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> FeaturedTagsClient.DeleteFeaturedTagResponseSuccess(response.headers)
@@ -375,6 +379,7 @@ public class DefaultFeaturedTagsClient(
   override suspend fun getFeaturedTagSuggestions(): FeaturedTagsClient.GetFeaturedTagSuggestionsResponse {
     try {
       val response = configuration.client.`get`("api/v1/featured_tags/suggestions") {
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> FeaturedTagsClient.GetFeaturedTagSuggestionsResponseSuccess(response.body<List<Tag>>(), response.headers)
@@ -391,5 +396,10 @@ public class DefaultFeaturedTagsClient(
       configuration.exceptionLogger(e)
       return FeaturedTagsClient.GetFeaturedTagSuggestionsResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

@@ -13,7 +13,6 @@ import community.flock.kotlinx.openapi.bindings.OpenAPIV30RequestBody
 import community.flock.kotlinx.openapi.bindings.OpenAPIV30Response
 import community.flock.kotlinx.openapi.bindings.OpenAPIV30Schema
 import community.flock.kotlinx.openapi.bindings.OpenAPIV30SecurityScheme
-import community.flock.kotlinx.openapi.bindings.OpenAPIV30SecuritySchemeType
 import community.flock.kotlinx.openapi.bindings.OpenAPIV30SingleType
 import community.flock.kotlinx.openapi.bindings.OpenAPIV30Style
 import community.flock.kotlinx.openapi.bindings.OpenAPIV30Type
@@ -26,7 +25,6 @@ import community.flock.kotlinx.openapi.bindings.OpenAPIV31RequestBody
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31Response
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31Schema
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31SecurityScheme
-import community.flock.kotlinx.openapi.bindings.OpenAPIV31SecuritySchemeType
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31SingleType
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31Style
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31Type
@@ -40,7 +38,6 @@ import community.flock.kotlinx.openapi.bindings.OpenAPIV32RequestBody
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Response
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Schema
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32SecurityScheme
-import community.flock.kotlinx.openapi.bindings.OpenAPIV32SecuritySchemeType
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32SingleType
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Style
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Type
@@ -384,36 +381,44 @@ internal val OpenAPIV3Model.componentSecuritySchemes: Map<String, SecurityScheme
             is OpenAPIV32Model -> components?.securitySchemes
         }
 
-internal data class ApiKeySchemeData(
-    val keyName: String,
-    val location: SecuritySchemeLocationSpec,
+/** The type of a security scheme, independent of the OpenAPI version. */
+internal enum class ApiSecuritySchemeType { API_KEY, HTTP, OAUTH2, OPEN_ID_CONNECT }
+
+/** The fields of a security scheme used by the generator, independent of the OpenAPI version. */
+internal data class ApiSecurityScheme(
+    val type: ApiSecuritySchemeType,
+    val keyName: String?,
+    val location: String?,
+    val scheme: String?,
+    val bearerFormat: String?,
 )
 
-internal val SecuritySchemeOrReference.apiKeySchemeData: ApiKeySchemeData?
+/** The security scheme of type [typeName], or null when the type is unknown (e.g. added by a later OpenAPI version). */
+private fun apiSecurityScheme(
+    typeName: String,
+    keyName: String?,
+    location: String?,
+    scheme: String?,
+    bearerFormat: String?,
+): ApiSecurityScheme? =
+    ApiSecuritySchemeType.entries
+        .firstOrNull { it.name == typeName }
+        ?.let { ApiSecurityScheme(it, keyName, location, scheme, bearerFormat) }
+
+/** The security scheme, or null for a reference or an unknown type. */
+internal val SecuritySchemeOrReference.apiSecurityScheme: ApiSecurityScheme?
     get() =
         when (this) {
             is OpenAPIV30SecurityScheme -> {
-                if (type != OpenAPIV30SecuritySchemeType.API_KEY) return null
-                val keyName = name ?: return null
-                val inValue = `in` ?: return null
-                val location = inValue.toSecuritySchemeLocation() ?: return null
-                ApiKeySchemeData(keyName, location)
+                apiSecurityScheme(type.name, name, `in`, scheme, bearerFormat)
             }
 
             is OpenAPIV31SecurityScheme -> {
-                if (type != OpenAPIV31SecuritySchemeType.API_KEY) return null
-                val keyName = name ?: return null
-                val inValue = `in` ?: return null
-                val location = inValue.toSecuritySchemeLocation() ?: return null
-                ApiKeySchemeData(keyName, location)
+                apiSecurityScheme(type.name, name, `in`, scheme, bearerFormat)
             }
 
             is OpenAPIV32SecurityScheme -> {
-                if (type != OpenAPIV32SecuritySchemeType.API_KEY) return null
-                val keyName = name ?: return null
-                val inValue = `in` ?: return null
-                val location = inValue.toSecuritySchemeLocation() ?: return null
-                ApiKeySchemeData(keyName, location)
+                apiSecurityScheme(type.name, name, `in`, scheme, bearerFormat)
             }
 
             else -> {
@@ -421,23 +426,72 @@ internal val SecuritySchemeOrReference.apiKeySchemeData: ApiKeySchemeData?
             }
         }
 
-internal fun ApiKeySchemeData.toSpec(schemeName: String): SecuritySchemeSpec =
-    SecuritySchemeSpec(
-        name = schemeName,
-        keyName = keyName,
-        location = location,
-        paramName =
-            schemeName
-                .replace("_", " ")
-                .split(" ")
-                .mapIndexed { i, w -> if (i == 0) w.lowercase() else w.replaceFirstChar { it.uppercase() } }
-                .joinToString(""),
-    )
+/**
+ * The [SecuritySchemeSpec] of this scheme, or null when the generator does not support it
+ * (an `http` scheme other than `basic` and `bearer`, an `apiKey` without `name` or with an unknown `in`).
+ */
+internal fun ApiSecurityScheme.toSpec(
+    schemeName: String,
+    paramName: String,
+): SecuritySchemeSpec? =
+    when (type) {
+        ApiSecuritySchemeType.API_KEY -> {
+            val location = location?.toSecuritySchemeLocation()
+            if (keyName == null || location == null) {
+                null
+            } else {
+                SecuritySchemeSpec.ApiKey(schemeName, keyName, location, paramName)
+            }
+        }
+
+        ApiSecuritySchemeType.HTTP -> {
+            // the HTTP authentication scheme names are case-insensitive (RFC 7235)
+            when (scheme?.lowercase()) {
+                "basic" -> SecuritySchemeSpec.HttpBasic(schemeName, paramName)
+                "bearer" -> SecuritySchemeSpec.HttpBearer(schemeName, paramName, bearerFormat)
+                else -> null
+            }
+        }
+
+        ApiSecuritySchemeType.OAUTH2 -> {
+            SecuritySchemeSpec.OAuth2(schemeName, paramName)
+        }
+
+        ApiSecuritySchemeType.OPEN_ID_CONNECT -> {
+            SecuritySchemeSpec.OpenIdConnect(schemeName, paramName)
+        }
+    }
+
+private val securitySchemeNameSeparatorRegex = "[^a-zA-Z0-9]+".toRegex()
+
+/**
+ * The camelCase Kotlin parameter name of a security scheme: `api_key_header` gives `apiKeyHeader`, `BearerAuth`
+ * gives `bearerAuth`, `OAuth2` gives `oauth2`, `APIKey` gives `apiKey` and `API_KEY` gives `apiKey`.
+ */
+internal fun securitySchemeParamName(schemeName: String): String =
+    schemeName
+        .split(securitySchemeNameSeparatorRegex)
+        .filter { it.isNotEmpty() }
+        .map { word -> if (word.none { it.isLowerCase() }) word.lowercase() else word }
+        .mapIndexed { i, word -> if (i == 0) word.lowercaseLeadingCapitals() else word.replaceFirstChar { it.uppercase() } }
+        .joinToString("")
+        .ifEmpty { "credential" }
+
+/**
+ * Lowercases the capitals at the start of a word, except the last one of a run of three or more followed by a lowercase
+ * letter, which starts the next word: `BearerAuth` gives `bearerAuth`, `OAuth` gives `oauth`, `APIKey` gives `apiKey`.
+ */
+private fun String.lowercaseLeadingCapitals(): String {
+    val capitals = takeWhile { it.isUpperCase() }.length
+    val lowercased = if (capitals >= 3 && capitals < length && this[capitals].isLowerCase()) capitals - 1 else capitals
+    return take(lowercased).lowercase() + drop(lowercased)
+}
 
 private fun String.toSecuritySchemeLocation(): SecuritySchemeLocationSpec? =
     when (this) {
         "header" -> SecuritySchemeLocationSpec.HEADER
         "query" -> SecuritySchemeLocationSpec.QUERY
+        "cookie" -> SecuritySchemeLocationSpec.COOKIE
         else -> null
     }
 
