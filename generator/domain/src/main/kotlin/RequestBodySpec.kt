@@ -11,6 +11,8 @@ package org.litote.openapi.ktor.client.generator.domain
  * @param isJsonSequence True when the body is a sequence of JSON items (`application/x-ndjson`, `application/jsonl`,
  *   `application/json-seq`, ...): [type] is then a [DomainTypeSpec.ListTypeSpec] of the item type, each item being
  *   sent as one record of the first media type of [contentTypes].
+ * @param representations The media types in which the body can be sent with the same [type] (JSON, YAML, JSON
+ *   sequences), the default one first. Empty when there is only one: the client then always sends the body the same way.
  */
 public data class RequestBodySpec(
     val parameterName: String,
@@ -22,4 +24,5 @@ public data class RequestBodySpec(
     val inlineModels: List<ModelSpec> = emptyList(),
     val isRequired: Boolean = true,
     val isJsonSequence: Boolean = false,
+    val representations: List<RequestBodyRepresentationSpec> = emptyList(),
 )

@@ -214,7 +214,19 @@ client.listEventsStreaming { response ->
 - The flow can only be collected inside `block`, like the channel of a binary response. An item that cannot be decoded
   makes the collection throw a `SerializationException`.
 - A request body with such a media type is a `List<Item>` parameter, sent as one line per item (preceded by the record
-  separator for `json-seq`).
+  separator for `json-seq`). When the body also declares `application/json` (or YAML) with a schema, that representation
+  is the default, whatever the order of the media types, as for responses.
+- When several media types of a request body (JSON, YAML, JSON sequences) give the same Kotlin type, for example
+  `application/json` with an array of `Event` and `application/x-ndjson` with an `Event` item schema, the method gets a
+  `requestContentType` parameter, typed with a nested `<Operation>RequestContentType` enum (one constant per media type,
+  e.g. `APPLICATION_X_NDJSON`), whose default is the JSON (or YAML) one:
+
+```kotlin
+client.importEvents(events) // sent as application/json
+client.importEvents(events, requestContentType = EventsClient.ImportEventsRequestContentType.APPLICATION_X_NDJSON)
+```
+
+  When their types differ, only the default representation is generated.
 - Without any schema, the media type is read as a binary body.
 - Media types declared as `$ref: "#/components/mediaTypes/..."` (OpenAPI 3.2) are resolved.
 

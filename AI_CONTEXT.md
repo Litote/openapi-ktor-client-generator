@@ -116,7 +116,7 @@ See [CONTRIBUTING.md — Gradle Dependency Graph](CONTRIBUTING.md#gradle-depende
 
 | Sub-module | Root package | Key classes |
 |---|---|---|
-| `generator:domain` | `*.domain` | `GenerationSpec`, `ClientSpec`, `OperationSpec`, `ModelSpec` (sealed), `SubtypeHint`, `DomainTypeSpec` (sealed), `ModelPropertySpec`, `OperationParameterSpec`, `RequestBodySpec`, `ResponseEntrySpec`, `ResponseHeaderSpec`, `FormFieldSpec`, `ClientConfigurationSpec`, `SecuritySchemeSpec`, `ComponentParameterSpec`, `DefaultValueSpec`, `OperationMetaSpec`, `ParameterLocationSpec` (HEADER, PATH, QUERY, COOKIE), `ParameterStyleSpec`, `ModelUsageAnalyzer` (top-level fns), `PartitionedGenerationSpec`, `PerClientGenerationSpec`, `SharedGroupSpec`, `GeneratedFileSpec` |
+| `generator:domain` | `*.domain` | `GenerationSpec`, `ClientSpec`, `OperationSpec`, `ModelSpec` (sealed), `SubtypeHint`, `DomainTypeSpec` (sealed), `ModelPropertySpec`, `OperationParameterSpec`, `RequestBodySpec`, `RequestBodyRepresentationSpec`, `ResponseEntrySpec`, `ResponseHeaderSpec`, `FormFieldSpec`, `ClientConfigurationSpec`, `SecuritySchemeSpec`, `ComponentParameterSpec`, `DefaultValueSpec`, `OperationMetaSpec`, `ParameterLocationSpec` (HEADER, PATH, QUERY, COOKIE), `ParameterStyleSpec`, `ModelUsageAnalyzer` (top-level fns), `PartitionedGenerationSpec`, `PerClientGenerationSpec`, `SharedGroupSpec`, `GeneratedFileSpec` |
 | `generator:port` | `*.port` | `ApiSpecificationParser` (parse takes only `operationFilter`), `ApiTypeMappingConfig`, `StringFormatType`, `ApiConfigurationRenderer`, `ApiClientRenderer`, `ApiModelRenderer`, `ApiFileSystemWriter`, `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConfig`, `ApiModelGeneratorConfig` |
 | `generator:config` | `*.generator` | `ApiGeneratorConfiguration`, `ApiGeneratorModule`, `GenerationResult`, `SplitGranularity`, `SharedModelGranularity` |
 | `generator:application` | `*.application` | `GenerateCodeService`, `GenerationSpecPartitioner` |
@@ -607,9 +607,16 @@ Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, 
 - Response: checked after the JSON/YAML schemas, before the raw media types. `ResponseEntrySpec.isJsonSequence = true`,
   `bodyType = ListTypeSpec(item)`, `contentTypes = [media type]` (sent as `Accept`). An inline object item becomes
   `<Op>ResponseItem` (or `<Op>Response<status>Item`) in `OperationSpec.inlineModels`.
-- Request: when the **first** media type of the body is a JSON sequence, `RequestBodySpec.isJsonSequence = true`,
+- Request: when the **first** media type of the body is a JSON sequence and no plain JSON/YAML media type with a schema is
+  declared (in any order, as for responses; otherwise that representation is used), `RequestBodySpec.isJsonSequence = true`,
   `type = ListTypeSpec(item)` (inline item: `<Op>RequestItem`); `OperationBuilder.addJsonSequenceBody` sends a
   `TextContent` with one `json.encodeToString(item) + "\n"` per item (prefixed by RS for `json-seq`).
+- Several request representations: `OpenApiSpecificationParser.requestBodyRepresentations` fills
+  `RequestBodySpec.representations` (default first) when at least two JSON / YAML / JSON sequence media types without
+  inline object schema give the same `type`. `OperationBuilder` then generates the nested enum
+  `<Op>RequestContentType(mediaType)` in the interface, a `requestContentType` parameter (not `contentType`, which would
+  shadow Ktor's `contentType()`) defaulting to the first constant, and a `when` sending each representation
+  (`addRepresentationsBody`).
 - Rendering: `DefaultXClient` gets a private `inline fun <reified T> decodeJsonSequence(channel): Flow<T>`
   (`JsonSequenceHelpers.kt`, flag `ClientGenerationContext.hasJsonSequenceResponses`), which decodes each non-blank line
   read with Ktor `readLine()`, and/or, for `json-seq` (renderer extension `ResponseEntrySpec.isJsonTextSequence`, from

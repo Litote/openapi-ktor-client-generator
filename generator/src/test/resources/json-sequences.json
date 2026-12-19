@@ -130,6 +130,61 @@
         }
       }
     },
+    "/batch": {
+      "post": {
+        "operationId": "importBatchSequenceFirst",
+        "tags": ["Events"],
+        "requestBody": {
+          "content": {
+            "application/x-ndjson": {
+              "itemSchema": { "$ref": "#/components/schemas/Event" }
+            },
+            "application/json": {
+              "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Event" } }
+            }
+          }
+        },
+        "responses": {
+          "202": { "description": "Accepted" }
+        }
+      },
+      "put": {
+        "operationId": "importBatchJsonFirst",
+        "tags": ["Events"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Event" } }
+            },
+            "application/x-ndjson": {
+              "itemSchema": { "$ref": "#/components/schemas/Event" }
+            }
+          }
+        },
+        "responses": {
+          "202": { "description": "Accepted" }
+        }
+      }
+    },
+    "/single": {
+      "post": {
+        "operationId": "importSingleOrSequence",
+        "tags": ["Events"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Event" }
+            },
+            "application/x-ndjson": {
+              "itemSchema": { "$ref": "#/components/schemas/Event" }
+            }
+          }
+        },
+        "responses": {
+          "202": { "description": "Accepted" }
+        }
+      }
+    },
     "/legacy": {
       "get": {
         "operationId": "listLegacyEvents",

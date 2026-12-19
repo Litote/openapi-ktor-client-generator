@@ -13,6 +13,7 @@ import org.litote.openapi.ktor.client.generator.adapter.parser.OpenApiSpecificat
 import org.litote.openapi.ktor.client.generator.domain.DomainTypeSpec
 import org.litote.openapi.ktor.client.generator.domain.GenerationSpec
 import org.litote.openapi.ktor.client.generator.domain.OperationSpec
+import org.litote.openapi.ktor.client.generator.domain.RequestBodyRepresentationSpec
 import org.litote.openapi.ktor.client.generator.domain.ResponseEntrySpec
 import org.litote.openapi.ktor.client.generator.domain.analyzeModelUsage
 import java.net.InetSocketAddress
@@ -121,6 +122,48 @@ class JsonSequenceTest {
         assertFalse(requestBody.isRequired)
     }
 
+    @Test
+    fun `GIVEN request body declaring ndjson before json WHEN parsing THEN the json representation is used`() {
+        val requestBody = operation("ImportBatchSequenceFirst").requestBody
+
+        assertFalse(requestBody?.isJsonSequence == true)
+        assertEquals(eventList, requestBody?.type)
+        assertTrue(requestBody?.contentTypes?.contains("application/json") == true)
+    }
+
+    @Test
+    fun `GIVEN request body declaring json before ndjson WHEN parsing THEN the json representation is used`() {
+        val requestBody = operation("ImportBatchJsonFirst").requestBody
+
+        assertFalse(requestBody?.isJsonSequence == true)
+        assertEquals(eventList, requestBody?.type)
+    }
+
+    @Test
+    fun `GIVEN request body declaring ndjson and json of the same type WHEN parsing THEN both representations are kept json first`() {
+        val expected =
+            listOf(
+                RequestBodyRepresentationSpec("application/json"),
+                RequestBodyRepresentationSpec("application/x-ndjson", isJsonSequence = true),
+            )
+
+        assertEquals(expected, operation("ImportBatchSequenceFirst").requestBody?.representations)
+        assertEquals(expected, operation("ImportBatchJsonFirst").requestBody?.representations)
+    }
+
+    @Test
+    fun `GIVEN request body with a single media type WHEN parsing THEN no representation is listed`() {
+        assertEquals(emptyList(), operation("ImportEvents").requestBody?.representations)
+    }
+
+    @Test
+    fun `GIVEN request body whose representations have different types WHEN parsing THEN no representation is listed`() {
+        val requestBody = operation("ImportSingleOrSequence").requestBody
+
+        assertEquals(DomainTypeSpec.ModelReferenceSpec("Event"), requestBody?.type)
+        assertEquals(emptyList(), requestBody?.representations)
+    }
+
     // Runtime tests of the generated snapshot clients (json-sequence-api), against a local HTTP server.
 
     private lateinit var server: HttpServer
@@ -151,6 +194,10 @@ class JsonSequenceTest {
                 "application/json-seq",
                 "\u001E{\n  \"id\": 5,\n  \"type\": \"e\"\n}\n\u001E\n{\"id\":6,\n\"type\":\"f\"}\u001E{\"id\":7,\"type\":\"g\"}",
             )
+        }
+        server.createContext("/batch") { exchange ->
+            receivedBodies.add(exchange.requestHeaders.getFirst("Content-Type") + " " + exchange.requestBody.readBytes().decodeToString())
+            exchange.respond(202, null, "")
         }
         server.createContext("/logs") { exchange ->
             exchange.respond(200, "application/jsonl", "{\"level\":\"INFO\",\"message\":\"started\"}")
@@ -243,6 +290,28 @@ class JsonSequenceTest {
 
             assertIs<EventsClient.ImportEventsResponseSuccess>(response)
             assertEquals(listOf("{\"id\":1,\"type\":\"a\"}\n{\"id\":2,\"type\":\"b\"}\n"), receivedBodies)
+        }
+
+    @Test
+    fun `GIVEN request body with json and ndjson representations WHEN calling without content type THEN json is sent`() =
+        runTest {
+            val response = EventsClient(clientConfiguration()).importBatchSequenceFirst(listOf(Event(id = 1, type = "a")))
+
+            assertIs<EventsClient.ImportBatchSequenceFirstResponseSuccess>(response)
+            assertEquals(listOf("application/json [{\"id\":1,\"type\":\"a\"}]"), receivedBodies)
+        }
+
+    @Test
+    fun `GIVEN request body with json and ndjson representations WHEN choosing ndjson THEN one json line is sent per item`() =
+        runTest {
+            val response =
+                EventsClient(clientConfiguration()).importBatchJsonFirst(
+                    listOf(Event(id = 1, type = "a"), Event(id = 2, type = "b")),
+                    requestContentType = EventsClient.ImportBatchJsonFirstRequestContentType.APPLICATION_X_NDJSON,
+                )
+
+            assertIs<EventsClient.ImportBatchJsonFirstResponseSuccess>(response)
+            assertEquals(listOf("application/x-ndjson {\"id\":1,\"type\":\"a\"}\n{\"id\":2,\"type\":\"b\"}\n"), receivedBodies)
         }
 
     @Test

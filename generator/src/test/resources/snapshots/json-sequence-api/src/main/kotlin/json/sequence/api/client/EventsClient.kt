@@ -11,6 +11,7 @@ import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.content.TextContent
+import io.ktor.http.contentType
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readLine
 import json.sequence.api.client.ClientConfiguration.Companion.defaultClientConfiguration
@@ -18,6 +19,7 @@ import json.sequence.api.model.Error
 import json.sequence.api.model.Event
 import kotlin.Int
 import kotlin.Long
+import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.coroutines.cancellation.CancellationException
@@ -52,6 +54,12 @@ public interface EventsClient {
   public suspend fun listPrettyRecords(): ListPrettyRecordsResponse
 
   public suspend fun <T> listPrettyRecordsStreaming(block: suspend (ListPrettyRecordsStreamingResponse) -> T): T
+
+  public suspend fun importBatchJsonFirst(request: List<Event>, requestContentType: ImportBatchJsonFirstRequestContentType = ImportBatchJsonFirstRequestContentType.APPLICATION_JSON): ImportBatchJsonFirstResponse
+
+  public suspend fun importBatchSequenceFirst(request: List<Event>, requestContentType: ImportBatchSequenceFirstRequestContentType = ImportBatchSequenceFirstRequestContentType.APPLICATION_JSON): ImportBatchSequenceFirstResponse
+
+  public suspend fun importSingleOrSequence(request: Event): ImportSingleOrSequenceResponse
 
   public suspend fun listLegacyEvents(): ListLegacyEventsResponse
 
@@ -226,6 +234,91 @@ public interface EventsClient {
     override val statusCode: Int,
     override val headers: Headers = Headers.Empty,
   ) : ListPrettyRecordsStreamingResponse(),
+      OperationResponseUnknownFailure
+
+  public enum class ImportBatchJsonFirstRequestContentType(
+    public val mediaType: String,
+  ) {
+    APPLICATION_JSON("application/json"),
+    APPLICATION_X_NDJSON("application/x-ndjson"),
+    ;
+  }
+
+  @Serializable
+  public sealed class ImportBatchJsonFirstResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class ImportBatchJsonFirstResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : ImportBatchJsonFirstResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class ImportBatchJsonFirstResponseUnknownFailure(
+    override val statusCode: Int,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : ImportBatchJsonFirstResponse(),
+      OperationResponseUnknownFailure
+
+  public enum class ImportBatchSequenceFirstRequestContentType(
+    public val mediaType: String,
+  ) {
+    APPLICATION_JSON("application/json"),
+    APPLICATION_X_NDJSON("application/x-ndjson"),
+    ;
+  }
+
+  @Serializable
+  public sealed class ImportBatchSequenceFirstResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class ImportBatchSequenceFirstResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : ImportBatchSequenceFirstResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class ImportBatchSequenceFirstResponseUnknownFailure(
+    override val statusCode: Int,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : ImportBatchSequenceFirstResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class ImportSingleOrSequenceResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class ImportSingleOrSequenceResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : ImportSingleOrSequenceResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class ImportSingleOrSequenceResponseUnknownFailure(
+    override val statusCode: Int,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : ImportSingleOrSequenceResponse(),
       OperationResponseUnknownFailure
 
   @Serializable
@@ -449,6 +542,80 @@ public class DefaultEventsClient(
       if (blockInvoked) throw e
       configuration.exceptionLogger(e)
       return block(EventsClient.ListPrettyRecordsStreamingResponseUnknownFailure(500))
+    }
+  }
+
+  override suspend fun importBatchJsonFirst(request: List<Event>, requestContentType: EventsClient.ImportBatchJsonFirstRequestContentType): EventsClient.ImportBatchJsonFirstResponse {
+    try {
+      val response = configuration.client.put("batch") {
+        when (requestContentType) {
+          EventsClient.ImportBatchJsonFirstRequestContentType.APPLICATION_JSON -> {
+            setBody(request)
+            contentType(ContentType.parse("application/json"))
+          }
+          EventsClient.ImportBatchJsonFirstRequestContentType.APPLICATION_X_NDJSON -> {
+            setBody(TextContent(request.joinToString(separator = "") { item -> configuration.json.encodeToString(item) + "\n" }, ContentType.parse("application/x-ndjson")))
+          }
+        }
+      }
+      return when (response.status.value) {
+        202 -> EventsClient.ImportBatchJsonFirstResponseSuccess(response.headers)
+        else -> EventsClient.ImportBatchJsonFirstResponseUnknownFailure(response.status.value, response.headers)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return EventsClient.ImportBatchJsonFirstResponseUnknownFailure(500)
+    }
+  }
+
+  override suspend fun importBatchSequenceFirst(request: List<Event>, requestContentType: EventsClient.ImportBatchSequenceFirstRequestContentType): EventsClient.ImportBatchSequenceFirstResponse {
+    try {
+      val response = configuration.client.post("batch") {
+        when (requestContentType) {
+          EventsClient.ImportBatchSequenceFirstRequestContentType.APPLICATION_JSON -> {
+            setBody(request)
+            contentType(ContentType.parse("application/json"))
+          }
+          EventsClient.ImportBatchSequenceFirstRequestContentType.APPLICATION_X_NDJSON -> {
+            setBody(TextContent(request.joinToString(separator = "") { item -> configuration.json.encodeToString(item) + "\n" }, ContentType.parse("application/x-ndjson")))
+          }
+        }
+      }
+      return when (response.status.value) {
+        202 -> EventsClient.ImportBatchSequenceFirstResponseSuccess(response.headers)
+        else -> EventsClient.ImportBatchSequenceFirstResponseUnknownFailure(response.status.value, response.headers)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return EventsClient.ImportBatchSequenceFirstResponseUnknownFailure(500)
+    }
+  }
+
+  override suspend fun importSingleOrSequence(request: Event): EventsClient.ImportSingleOrSequenceResponse {
+    try {
+      val response = configuration.client.post("single") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      return when (response.status.value) {
+        202 -> EventsClient.ImportSingleOrSequenceResponseSuccess(response.headers)
+        else -> EventsClient.ImportSingleOrSequenceResponseUnknownFailure(response.status.value, response.headers)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return EventsClient.ImportSingleOrSequenceResponseUnknownFailure(500)
     }
   }
 

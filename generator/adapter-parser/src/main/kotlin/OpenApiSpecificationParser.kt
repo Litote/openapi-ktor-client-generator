@@ -28,6 +28,7 @@ import org.litote.openapi.ktor.client.generator.domain.OperationParameterSpec
 import org.litote.openapi.ktor.client.generator.domain.OperationSpec
 import org.litote.openapi.ktor.client.generator.domain.ParameterLocationSpec
 import org.litote.openapi.ktor.client.generator.domain.ParameterStyleSpec
+import org.litote.openapi.ktor.client.generator.domain.RequestBodyRepresentationSpec
 import org.litote.openapi.ktor.client.generator.domain.RequestBodySpec
 import org.litote.openapi.ktor.client.generator.domain.ResponseEntrySpec
 import org.litote.openapi.ktor.client.generator.domain.ResponseHeaderSpec
@@ -49,8 +50,14 @@ public class OpenApiSpecificationParser(
         private const val DEFAULT_RESPONSE = "default"
         private val HTTP_STATUS_CODES = 100..599
         private val RESPONSE_STATUS_RANGE = Regex("([1-5])XX", RegexOption.IGNORE_CASE)
+        private const val JSON_MEDIA_TYPE = "application/json"
+        private const val YAML_MEDIA_TYPE = "application/yaml"
+        private const val X_YAML_MEDIA_TYPE = "application/x-yaml"
         private val STRUCTURED_RESPONSE_MEDIA_TYPES =
-            listOf("application/json", "application/yaml", "application/x-yaml", "*/*")
+            listOf(JSON_MEDIA_TYPE, YAML_MEDIA_TYPE, X_YAML_MEDIA_TYPE, "*/*")
+
+        /** Media types in which a request body is sent with a Ktor content converter, in order of preference. */
+        private val REQUEST_STRUCTURED_MEDIA_TYPES = listOf(JSON_MEDIA_TYPE, YAML_MEDIA_TYPE, X_YAML_MEDIA_TYPE)
 
         /** Sequential media types whose items are JSON values, one per line (`json-seq`: one per record). */
         private val JSON_SEQUENCE_MEDIA_TYPES =
@@ -113,7 +120,7 @@ public class OpenApiSpecificationParser(
     }
 
     private fun detectYamlContentType(apiModel: ApiModel): Boolean {
-        val yamlMimeTypes = setOf("application/yaml", "application/x-yaml")
+        val yamlMimeTypes = setOf(YAML_MEDIA_TYPE, X_YAML_MEDIA_TYPE)
         return apiModel.pathsByTags.values.flatten().any { apiOperation ->
             val requestYaml =
                 apiOperation.operation.requestBody
@@ -506,7 +513,73 @@ public class OpenApiSpecificationParser(
         modelPackage: String,
     ): RequestBodySpec? {
         val content = apiModel.resolveContent(requestBody.content) ?: return null
-        val requestSchema = content.values.firstOrNull()?.schema
+        val spec = buildMainRequestBodySpec(requestBody, content, operationName, apiModel, configuration, modelPackage)
+        if (spec == null || spec.isMultipartFormData || spec.isUrlEncodedForm) return spec
+        return spec.copy(representations = requestBodyRepresentations(spec, content, operationName, apiModel, modelPackage))
+    }
+
+    /**
+     * The media types in which [spec] can be sent with the same type, the default one (the one of [spec]) first:
+     * JSON, YAML and JSON sequences whose schema is not an inline object. Empty when there is only one.
+     */
+    private fun requestBodyRepresentations(
+        spec: RequestBodySpec,
+        content: Map<MediaType, MediaTypeObject>,
+        operationName: String,
+        apiModel: ApiModel,
+        modelPackage: String,
+    ): List<RequestBodyRepresentationSpec> {
+        val representations =
+            content.entries
+                .mapNotNull { (mediaType, mediaTypeObject) ->
+                    val normalized = mediaType.value.normalizedMediaType()
+                    val schema = mediaTypeObject.schema
+                    val sequence = apiModel.jsonSequenceItem(mediaType, mediaTypeObject)
+                    when {
+                        sequence != null && sequence.itemSchema.inlineObject() == null -> {
+                            val itemType =
+                                apiModel.getClassName("${operationName}RequestItem", sequence.itemSchema).toDomainType(modelPackage)
+                            RequestBodyRepresentationSpec(normalized, isJsonSequence = true)
+                                .takeIf { DomainTypeSpec.ListTypeSpec(itemType) == spec.type }
+                        }
+
+                        normalized in REQUEST_STRUCTURED_MEDIA_TYPES && schema != null && schema.inlineObject() == null -> {
+                            val type = apiModel.getClassName("${operationName}Request", schema).toDomainType(modelPackage)
+                            RequestBodyRepresentationSpec(normalized).takeIf { type == spec.type }
+                        }
+
+                        else -> {
+                            null
+                        }
+                    }
+                }.distinct()
+        val defaultMediaType =
+            if (spec.isJsonSequence) {
+                spec.contentTypes.first()
+            } else {
+                REQUEST_STRUCTURED_MEDIA_TYPES.firstOrNull { mediaType -> representations.any { it.mediaType == mediaType } }
+            }
+        val default = representations.firstOrNull { it.mediaType == defaultMediaType }
+        return if (default == null || representations.size < 2) emptyList() else listOf(default) + (representations - default)
+    }
+
+    private fun buildMainRequestBodySpec(
+        requestBody: RequestBody,
+        content: Map<MediaType, MediaTypeObject>,
+        operationName: String,
+        apiModel: ApiModel,
+        configuration: ApiGeneratorConfiguration,
+        modelPackage: String,
+    ): RequestBodySpec? {
+        // Like for the responses, a plain JSON/YAML representation is preferred to a JSON sequence, whatever the order.
+        val bodyContent =
+            content.entries
+                .firstOrNull {
+                    !it.key.value
+                        .normalizedMediaType()
+                        .isJsonSequenceMediaType()
+                }?.takeIf { content.hasStructuredSchema() }
+        val requestSchema = (bodyContent ?: content.entries.firstOrNull())?.value?.schema
         val contentTypes = content.keys.map { it.value }.toSet()
         // OpenAPI defaults `required` to false, but most specs omit it for mandatory bodies: only an explicit false is optional.
         val isRequired = requestBody.required != false
@@ -515,11 +588,8 @@ public class OpenApiSpecificationParser(
         val parameterName = if (isMultipartFormData || isUrlEncodedForm) "form" else "request"
 
         val sequence =
-            content.entries.firstOrNull()?.let { (mediaType, mediaTypeObject) ->
-                apiModel.jsonSequenceItem(
-                    mediaType,
-                    mediaTypeObject,
-                )
+            content.entries.firstOrNull()?.takeIf { bodyContent == null }?.let { (mediaType, mediaTypeObject) ->
+                apiModel.jsonSequenceItem(mediaType, mediaTypeObject)
             }
         if (sequence != null) {
             val item = buildSequenceItemType(sequence.itemSchema, "${operationName}RequestItem", apiModel, configuration)
@@ -814,6 +884,12 @@ public class OpenApiSpecificationParser(
     private fun Response.jsonSequenceItem(apiModel: ApiModel): JsonSequenceItem? =
         apiModel.resolveContent(responseContent)?.entries?.firstNotNullOfOrNull { (mediaType, mediaTypeObject) ->
             apiModel.jsonSequenceItem(mediaType, mediaTypeObject)
+        }
+
+    /** True when this content declares a plain JSON or YAML media type with a schema. */
+    private fun Map<MediaType, MediaTypeObject>.hasStructuredSchema(): Boolean =
+        any { (mediaType, mediaTypeObject) ->
+            mediaType.value.normalizedMediaType() in STRUCTURED_RESPONSE_MEDIA_TYPES && mediaTypeObject.schema != null
         }
 
     private fun String.isJsonSequenceMediaType(): Boolean = this in JSON_SEQUENCE_MEDIA_TYPES || endsWith("+json-seq")

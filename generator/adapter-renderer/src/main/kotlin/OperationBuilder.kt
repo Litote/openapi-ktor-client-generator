@@ -48,6 +48,8 @@ internal class OperationBuilder(
         val requestBody: RequestBodySpec?,
         val hasJsonContentType: Boolean,
         val hasYamlContentType: Boolean,
+        /** The enum of the media types of the body, when it can be sent in several ones (`RequestBodySpec.representations`). */
+        val contentTypeEnum: ClassName? = null,
     )
 
     private data class ResponseBuildContext(
@@ -87,6 +89,12 @@ internal class OperationBuilder(
         const val STREAMING_SUFFIX = "Streaming"
         const val CATCH_EXCEPTION = "catch(e: Exception)"
         const val BLOCK_INVOKED = "blockInvoked"
+        const val REQUEST_CONTENT_TYPE = "requestContentType"
+        const val MEDIA_TYPE_PROPERTY = "mediaType"
+        private val nonIdentifierChars = Regex("[^A-Za-z0-9]+")
+
+        /** The enum constant of a media type: `application/x-ndjson` -> `APPLICATION_X_NDJSON`. */
+        fun mediaTypeConstantName(mediaType: String): String = mediaType.replace(nonIdentifierChars, "_").uppercase()
     }
 
     /**
@@ -150,7 +158,10 @@ internal class OperationBuilder(
             return
         }
 
-        val requestBodyCtx = requestBodyContext(requestBody)
+        val requestBodyCtx = requestBodyContext(requestBody, interfaceClass, operationInfo)
+        requestBodyCtx.contentTypeEnum?.let { enumClass ->
+            requestBody?.let { interfaceBuilder.addType(buildRequestContentTypeEnum(enumClass, it)) }
+        }
         val acceptContentTypes = operationInfo.successContentTypes()
         operationInfo.responses.filter { it.isJsonSequence }.forEach { entry ->
             if (entry.isJsonTextSequence) context.hasJsonTextSequenceResponses = true else context.hasJsonSequenceResponses = true
@@ -212,10 +223,15 @@ internal class OperationBuilder(
 
     private fun OperationSpec.hasStreamableSuccessBody(): Boolean = responses.any { it.isSuccess && it.isStreamable }
 
-    private fun requestBodyContext(requestBody: RequestBodySpec?): RequestBodyContext {
+    private fun requestBodyContext(
+        requestBody: RequestBodySpec?,
+        interfaceClass: ClassName,
+        operationInfo: OperationSpec,
+    ): RequestBodyContext {
         val requestContentTypes = requestBody?.contentTypes
         return RequestBodyContext(
             requestBody = requestBody,
+            contentTypeEnum = requestContentTypeClass(interfaceClass, operationInfo),
             hasJsonContentType = requestContentTypes?.any { it.equals("application/json", ignoreCase = true) } == true,
             hasYamlContentType =
                 requestContentTypes?.any {
@@ -362,6 +378,63 @@ internal class OperationBuilder(
                     .build(),
             ).build()
 
+    /** The enum of the media types of the request body, null when it can be sent in only one. */
+    private fun requestContentTypeClass(
+        interfaceClass: ClassName,
+        operationInfo: OperationSpec,
+    ): ClassName? =
+        operationInfo.requestBody
+            ?.takeIf { it.representations.size > 1 }
+            ?.let { interfaceClass.nestedClass("${operationInfo.name}RequestContentType") }
+
+    /** `enum class <Operation>RequestContentType(val mediaType: String)`, one constant per representation of the body. */
+    private fun buildRequestContentTypeEnum(
+        enumClass: ClassName,
+        requestBody: RequestBodySpec,
+    ): TypeSpec =
+        TypeSpec
+            .enumBuilder(enumClass)
+            .primaryConstructor(FunSpec.constructorBuilder().addParameter(MEDIA_TYPE_PROPERTY, STRING).build())
+            .addProperty(PropertySpec.builder(MEDIA_TYPE_PROPERTY, STRING).initializer(MEDIA_TYPE_PROPERTY).build())
+            .apply {
+                requestBody.representations.forEach { representation ->
+                    addEnumConstant(
+                        mediaTypeConstantName(representation.mediaType),
+                        TypeSpec.anonymousClassBuilder().addSuperclassConstructorParameter("%S", representation.mediaType).build(),
+                    )
+                }
+            }.build()
+
+    /** Adds the request body parameter and, when the body can be sent in several media types, `requestContentType`. */
+    private fun addRequestBodyParameters(
+        builder: FunSpec.Builder,
+        operationInfo: OperationSpec,
+        interfaceClass: ClassName,
+        withDefaults: Boolean,
+    ) {
+        val requestBody = operationInfo.requestBody ?: return
+        val requestTypeName = requestBody.type.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes, interfaceClass)
+        if (requestBody.isRequired) {
+            builder.addParameter(requestBody.parameterName, requestTypeName)
+        } else {
+            builder.addParameter(
+                ParameterSpec
+                    .builder(requestBody.parameterName, requestTypeName.copy(nullable = true))
+                    .apply { if (withDefaults) defaultValue("null") }
+                    .build(),
+            )
+        }
+        requestContentTypeClass(interfaceClass, operationInfo)?.let { enumClass ->
+            val default = mediaTypeConstantName(requestBody.representations.first().mediaType)
+            builder.addParameter(
+                ParameterSpec
+                    .builder(REQUEST_CONTENT_TYPE, enumClass)
+                    .apply { if (withDefaults) defaultValue("%T.%N", enumClass, default) }
+                    .build(),
+            )
+        }
+    }
+
     /**
      * Adds the abstract declaration of the operation to the client interface, with the KDoc and the default values,
      * and returns the builder of its override, whose parameters have no default values.
@@ -379,19 +452,7 @@ internal class OperationBuilder(
                 .builder(functionName)
                 .addModifiers(KModifier.SUSPEND)
                 .apply {
-                    operationInfo.requestBody?.let {
-                        val requestTypeName = it.type.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes, interfaceClass)
-                        if (it.isRequired) {
-                            addParameter(it.parameterName, requestTypeName)
-                        } else {
-                            addParameter(
-                                ParameterSpec
-                                    .builder(it.parameterName, requestTypeName.copy(nullable = true))
-                                    .apply { if (withDefaults) defaultValue("null") }
-                                    .build(),
-                            )
-                        }
-                    }
+                    addRequestBodyParameters(this, operationInfo, interfaceClass, withDefaults)
                     addParameters(this, params.pathParameters, withDefaults, interfaceClass)
                     addParameters(this, params.queryParameters, withDefaults, interfaceClass)
                     addParameters(this, params.headerParameters, withDefaults, interfaceClass)
@@ -781,8 +842,12 @@ internal class OperationBuilder(
                 )
             }
 
+            requestBodyCtx.contentTypeEnum != null -> {
+                addRepresentationsBody(builder, requestBody, requestBodyCtx.contentTypeEnum)
+            }
+
             requestBody.isJsonSequence -> {
-                addJsonSequenceBody(builder, requestBody)
+                addJsonSequenceBody(builder, requestBody, requestBody.contentTypes.first())
             }
 
             else -> {
@@ -807,12 +872,32 @@ internal class OperationBuilder(
         if (!requestBody.isRequired) builder.endControlFlow()
     }
 
+    /** Sends the body in the media type chosen with the `requestContentType` parameter. */
+    private fun addRepresentationsBody(
+        builder: CodeBlock.Builder,
+        requestBody: RequestBodySpec,
+        contentTypeEnum: ClassName,
+    ) {
+        builder.beginControlFlow("when (%N)", REQUEST_CONTENT_TYPE)
+        requestBody.representations.forEach { representation ->
+            builder.beginControlFlow("%T.%N ->", contentTypeEnum, mediaTypeConstantName(representation.mediaType))
+            if (representation.isJsonSequence) {
+                addJsonSequenceBody(builder, requestBody, representation.mediaType)
+            } else {
+                builder.addStatement("%M(%N)", setBodyMember, requestBody.parameterName)
+                builder.addStatement("%M(%T.parse(%S))", contentTypeMember, contentTypeClass, representation.mediaType)
+            }
+            builder.endControlFlow()
+        }
+        builder.endControlFlow()
+    }
+
     /** Sends each item of the list as one record of the JSON sequence: a line, preceded by RS for `json-seq`. */
     private fun addJsonSequenceBody(
         builder: CodeBlock.Builder,
         requestBody: RequestBodySpec,
+        mediaType: String,
     ) {
-        val mediaType = requestBody.contentTypes.first()
         // The line feed is written as is: KotlinPoet would render it with %S as a multiline raw string.
         val record =
             if (mediaType.isJsonTextSequenceMediaType()) {
