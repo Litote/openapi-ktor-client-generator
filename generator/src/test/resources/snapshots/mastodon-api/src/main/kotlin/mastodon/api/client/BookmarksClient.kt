@@ -112,6 +112,7 @@ public class DefaultBookmarksClient(
   ): BookmarksClient.GetBookmarksResponse {
     try {
       val response = configuration.client.`get`("api/v1/bookmarks") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (limit != null) {
             parameters.append("limit", limit.toString())

@@ -112,6 +112,7 @@ public class DefaultBlocksClient(
   ): BlocksClient.GetBlocksResponse {
     try {
       val response = configuration.client.`get`("api/v1/blocks") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (limit != null) {
             parameters.append("limit", limit.toString())

@@ -566,6 +566,7 @@ public class DefaultTimelinesClient(
   ): TimelinesClient.GetTimelineDirectResponse {
     try {
       val response = configuration.client.`get`("api/v1/timelines/direct") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (limit != null) {
             parameters.append("limit", limit.toString())
@@ -606,6 +607,7 @@ public class DefaultTimelinesClient(
   ): TimelinesClient.GetTimelineHomeResponse {
     try {
       val response = configuration.client.`get`("api/v1/timelines/home") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (limit != null) {
             parameters.append("limit", limit.toString())
@@ -648,6 +650,7 @@ public class DefaultTimelinesClient(
   ): TimelinesClient.GetTimelineLinkResponse {
     try {
       val response = configuration.client.`get`("api/v1/timelines/link") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           parameters.append("url", url)
           if (limit != null) {
@@ -690,6 +693,7 @@ public class DefaultTimelinesClient(
   ): TimelinesClient.GetTimelinesListByListIdResponse {
     try {
       val response = configuration.client.`get`("api/v1/timelines/list/{list_id}".replace("/{list_id}", "/${listId.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (limit != null) {
             parameters.append("limit", limit.toString())
@@ -733,6 +737,7 @@ public class DefaultTimelinesClient(
   ): TimelinesClient.GetTimelinePublicResponse {
     try {
       val response = configuration.client.`get`("api/v1/timelines/public") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (limit != null) {
             parameters.append("limit", limit.toString())
@@ -789,6 +794,7 @@ public class DefaultTimelinesClient(
   ): TimelinesClient.GetTimelinesTagByHashtagResponse {
     try {
       val response = configuration.client.`get`("api/v1/timelines/tag/{hashtag}".replace("/{hashtag}", "/${hashtag.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (all != null) {
             parameters.appendAll("all", all)

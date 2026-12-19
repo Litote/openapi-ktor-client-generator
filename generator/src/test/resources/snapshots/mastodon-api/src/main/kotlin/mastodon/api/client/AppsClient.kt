@@ -195,6 +195,7 @@ public class DefaultAppsClient(
   override suspend fun getAppsVerifyCredentials(): AppsClient.GetAppsVerifyCredentialsResponse {
     try {
       val response = configuration.client.`get`("api/v1/apps/verify_credentials") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> AppsClient.GetAppsVerifyCredentialsResponseSuccess(response.body<Application>(), response.headers)

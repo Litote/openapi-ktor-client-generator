@@ -101,6 +101,10 @@
         "type": "apiKey",
         "in": "header",
         "name": "X-API-KEY"
+      },
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
       }
     },
     "schemas": {

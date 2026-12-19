@@ -387,6 +387,7 @@ public class DefaultPushClient(
   override suspend fun getPushSubscription(): PushClient.GetPushSubscriptionResponse {
     try {
       val response = configuration.client.`get`("api/v1/push/subscription") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> PushClient.GetPushSubscriptionResponseSuccess(response.body<WebPushSubscription>(), response.headers)
@@ -408,6 +409,7 @@ public class DefaultPushClient(
   override suspend fun putPushSubscription(request: PushClient.PutPushSubscriptionRequest?): PushClient.PutPushSubscriptionResponse {
     try {
       val response = configuration.client.put("api/v1/push/subscription") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)
@@ -433,6 +435,7 @@ public class DefaultPushClient(
   override suspend fun createPushSubscription(request: PushClient.CreatePushSubscriptionRequest): PushClient.CreatePushSubscriptionResponse {
     try {
       val response = configuration.client.post("api/v1/push/subscription") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -456,6 +459,7 @@ public class DefaultPushClient(
   override suspend fun deletePushSubscription(): PushClient.DeletePushSubscriptionResponse {
     try {
       val response = configuration.client.delete("api/v1/push/subscription") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> PushClient.DeletePushSubscriptionResponseSuccess(response.headers)

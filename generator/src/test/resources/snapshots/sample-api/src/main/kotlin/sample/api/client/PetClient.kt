@@ -215,6 +215,7 @@ public class DefaultPetClient(
   override suspend fun addPet(request: Pet): PetClient.AddPetResponse {
     try {
       val response = configuration.client.post("pet") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.API_KEY_HEADER), setOf(ClientConfiguration.SecurityScheme.API_KEY_QUERY_PARAM)))
         setBody(request)
         contentType(ContentType.Application.Json)
       }

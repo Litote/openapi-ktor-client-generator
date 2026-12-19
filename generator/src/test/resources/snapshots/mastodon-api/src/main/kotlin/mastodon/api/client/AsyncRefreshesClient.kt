@@ -95,6 +95,7 @@ public class DefaultAsyncRefreshesClient(
   override suspend fun getAsyncRefreshV1Alpha(id: String): AsyncRefreshesClient.GetAsyncRefreshV1AlphaResponse {
     try {
       val response = configuration.client.`get`("api/v1_alpha/async_refreshes/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> AsyncRefreshesClient.GetAsyncRefreshV1AlphaResponseSuccess(response.body<AsyncRefreshResponse>(), response.headers)

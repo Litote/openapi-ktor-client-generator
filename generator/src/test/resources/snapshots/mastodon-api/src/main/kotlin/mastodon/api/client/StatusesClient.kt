@@ -1782,6 +1782,7 @@ public class DefaultStatusesClient(
   override suspend fun getStatuses(id: List<String>?): StatusesClient.GetStatusesResponse {
     try {
       val response = configuration.client.`get`("api/v1/statuses") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (id != null) {
             parameters.appendAll("id", id)
@@ -1808,6 +1809,7 @@ public class DefaultStatusesClient(
   override suspend fun createStatus(request: CreateStatusRequest, idempotencyKey: JsonElement?): StatusesClient.CreateStatusResponse {
     try {
       val response = configuration.client.post("api/v1/statuses") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         if (idempotencyKey != null) {
           setHeader("Idempotency-Key", idempotencyKey)
         }
@@ -1833,6 +1835,7 @@ public class DefaultStatusesClient(
   override suspend fun getStatus(id: String): StatusesClient.GetStatusResponse {
     try {
       val response = configuration.client.`get`("api/v1/statuses/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> StatusesClient.GetStatusResponseSuccess(response.body<Status>(), response.headers)
@@ -1854,6 +1857,7 @@ public class DefaultStatusesClient(
   override suspend fun updateStatus(request: StatusesClient.UpdateStatusRequest?, id: String): StatusesClient.UpdateStatusResponse {
     try {
       val response = configuration.client.put("api/v1/statuses/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)
@@ -1878,6 +1882,7 @@ public class DefaultStatusesClient(
   override suspend fun deleteStatus(id: String, deleteMedia: Boolean?): StatusesClient.DeleteStatusResponse {
     try {
       val response = configuration.client.delete("api/v1/statuses/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (deleteMedia != null) {
             parameters.append("delete_media", deleteMedia.toString())
@@ -1904,6 +1909,7 @@ public class DefaultStatusesClient(
   override suspend fun postStatusBookmark(id: String): StatusesClient.PostStatusBookmarkResponse {
     try {
       val response = configuration.client.post("api/v1/statuses/{id}/bookmark".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> StatusesClient.PostStatusBookmarkResponseSuccess(response.body<Status>(), response.headers)
@@ -1925,6 +1931,7 @@ public class DefaultStatusesClient(
   override suspend fun getStatusContext(id: String): StatusesClient.GetStatusContextResponse {
     try {
       val response = configuration.client.`get`("api/v1/statuses/{id}/context".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> StatusesClient.GetStatusContextResponseSuccess(response.body<Context>(), response.headers)
@@ -1946,6 +1953,7 @@ public class DefaultStatusesClient(
   override suspend fun postStatusFavourite(id: String): StatusesClient.PostStatusFavouriteResponse {
     try {
       val response = configuration.client.post("api/v1/statuses/{id}/favourite".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> StatusesClient.PostStatusFavouriteResponseSuccess(response.body<Status>(), response.headers)
@@ -1972,6 +1980,7 @@ public class DefaultStatusesClient(
   ): StatusesClient.GetStatusFavouritedByResponse {
     try {
       val response = configuration.client.`get`("api/v1/statuses/{id}/favourited_by".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (limit != null) {
             parameters.append("limit", limit.toString())
@@ -2004,6 +2013,7 @@ public class DefaultStatusesClient(
   override suspend fun getStatusHistory(id: String): StatusesClient.GetStatusHistoryResponse {
     try {
       val response = configuration.client.`get`("api/v1/statuses/{id}/history".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> StatusesClient.GetStatusHistoryResponseSuccess(response.body<List<StatusEdit>>(), response.headers)
@@ -2025,6 +2035,7 @@ public class DefaultStatusesClient(
   override suspend fun updateStatusInteractionPolicy(request: StatusesClient.UpdateStatusInteractionPolicyRequest?, id: String): StatusesClient.UpdateStatusInteractionPolicyResponse {
     try {
       val response = configuration.client.put("api/v1/statuses/{id}/interaction_policy".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)
@@ -2050,6 +2061,7 @@ public class DefaultStatusesClient(
   override suspend fun postStatusMute(id: String): StatusesClient.PostStatusMuteResponse {
     try {
       val response = configuration.client.post("api/v1/statuses/{id}/mute".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> StatusesClient.PostStatusMuteResponseSuccess(response.body<Status>(), response.headers)
@@ -2071,6 +2083,7 @@ public class DefaultStatusesClient(
   override suspend fun postStatusPin(id: String): StatusesClient.PostStatusPinResponse {
     try {
       val response = configuration.client.post("api/v1/statuses/{id}/pin".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> StatusesClient.PostStatusPinResponseSuccess(response.body<Status>(), response.headers)
@@ -2096,6 +2109,7 @@ public class DefaultStatusesClient(
   ): StatusesClient.GetStatusQuotesResponse {
     try {
       val response = configuration.client.`get`("api/v1/statuses/{id}/quotes".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (limit != null) {
             parameters.append("limit", limit.toString())
@@ -2128,6 +2142,7 @@ public class DefaultStatusesClient(
   override suspend fun postStatusesByIdQuotesByQuotingStatusIdRevoke(id: String, quotingStatusId: String): StatusesClient.PostStatusesByIdQuotesByQuotingStatusIdRevokeResponse {
     try {
       val response = configuration.client.post("api/v1/statuses/{id}/quotes/{quoting_status_id}/revoke".replace("/{id}", "/${id.encodeURLPathPart()}").replace("/{quoting_status_id}", "/${quotingStatusId.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> StatusesClient.PostStatusesByIdQuotesByQuotingStatusIdRevokeResponseSuccess(response.body<Status>(), response.headers)
@@ -2149,6 +2164,7 @@ public class DefaultStatusesClient(
   override suspend fun postStatusReblog(request: StatusesClient.PostStatusReblogRequest?, id: String): StatusesClient.PostStatusReblogResponse {
     try {
       val response = configuration.client.post("api/v1/statuses/{id}/reblog".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)
@@ -2179,6 +2195,7 @@ public class DefaultStatusesClient(
   ): StatusesClient.GetStatusRebloggedByResponse {
     try {
       val response = configuration.client.`get`("api/v1/statuses/{id}/reblogged_by".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (limit != null) {
             parameters.append("limit", limit.toString())
@@ -2211,6 +2228,7 @@ public class DefaultStatusesClient(
   override suspend fun getStatusSource(id: String): StatusesClient.GetStatusSourceResponse {
     try {
       val response = configuration.client.`get`("api/v1/statuses/{id}/source".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> StatusesClient.GetStatusSourceResponseSuccess(response.body<StatusSource>(), response.headers)
@@ -2232,6 +2250,7 @@ public class DefaultStatusesClient(
   override suspend fun postStatusTranslate(request: StatusesClient.PostStatusTranslateRequest?, id: String): StatusesClient.PostStatusTranslateResponse {
     try {
       val response = configuration.client.post("api/v1/statuses/{id}/translate".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)
@@ -2257,6 +2276,7 @@ public class DefaultStatusesClient(
   override suspend fun postStatusUnbookmark(id: String): StatusesClient.PostStatusUnbookmarkResponse {
     try {
       val response = configuration.client.post("api/v1/statuses/{id}/unbookmark".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> StatusesClient.PostStatusUnbookmarkResponseSuccess(response.body<Status>(), response.headers)
@@ -2278,6 +2298,7 @@ public class DefaultStatusesClient(
   override suspend fun postStatusUnfavourite(id: String): StatusesClient.PostStatusUnfavouriteResponse {
     try {
       val response = configuration.client.post("api/v1/statuses/{id}/unfavourite".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> StatusesClient.PostStatusUnfavouriteResponseSuccess(response.body<Status>(), response.headers)
@@ -2299,6 +2320,7 @@ public class DefaultStatusesClient(
   override suspend fun postStatusUnmute(id: String): StatusesClient.PostStatusUnmuteResponse {
     try {
       val response = configuration.client.post("api/v1/statuses/{id}/unmute".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> StatusesClient.PostStatusUnmuteResponseSuccess(response.body<Status>(), response.headers)
@@ -2320,6 +2342,7 @@ public class DefaultStatusesClient(
   override suspend fun postStatusUnpin(id: String): StatusesClient.PostStatusUnpinResponse {
     try {
       val response = configuration.client.post("api/v1/statuses/{id}/unpin".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> StatusesClient.PostStatusUnpinResponseSuccess(response.body<Status>(), response.headers)
@@ -2341,6 +2364,7 @@ public class DefaultStatusesClient(
   override suspend fun postStatusUnreblog(id: String): StatusesClient.PostStatusUnreblogResponse {
     try {
       val response = configuration.client.post("api/v1/statuses/{id}/unreblog".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> StatusesClient.PostStatusUnreblogResponseSuccess(response.body<Status>(), response.headers)

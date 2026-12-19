@@ -1373,6 +1373,7 @@ public class DefaultNotificationsClient(
   ): NotificationsClient.GetNotificationsResponse {
     try {
       val response = configuration.client.`get`("api/v1/notifications") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (accountId != null) {
             parameters.append("account_id", accountId)
@@ -1420,6 +1421,7 @@ public class DefaultNotificationsClient(
   override suspend fun getNotification(id: String): NotificationsClient.GetNotificationResponse {
     try {
       val response = configuration.client.`get`("api/v1/notifications/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationResponseSuccess(response.body<Notification>(), response.headers)
@@ -1441,6 +1443,7 @@ public class DefaultNotificationsClient(
   override suspend fun postNotificationDismiss(id: String): NotificationsClient.PostNotificationDismissResponse {
     try {
       val response = configuration.client.post("api/v1/notifications/{id}/dismiss".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> NotificationsClient.PostNotificationDismissResponseSuccess(response.headers)
@@ -1462,6 +1465,7 @@ public class DefaultNotificationsClient(
   override suspend fun createNotificationClear(): NotificationsClient.CreateNotificationClearResponse {
     try {
       val response = configuration.client.post("api/v1/notifications/clear") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> NotificationsClient.CreateNotificationClearResponseSuccess(response.headers)
@@ -1488,6 +1492,7 @@ public class DefaultNotificationsClient(
   ): NotificationsClient.GetNotificationRequestsResponse {
     try {
       val response = configuration.client.`get`("api/v1/notifications/requests") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (limit != null) {
             parameters.append("limit", limit.toString())
@@ -1523,6 +1528,7 @@ public class DefaultNotificationsClient(
   override suspend fun getNotificationsRequestsById(id: String): NotificationsClient.GetNotificationsRequestsByIdResponse {
     try {
       val response = configuration.client.`get`("api/v1/notifications/requests/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationsRequestsByIdResponseSuccess(response.body<NotificationRequest>(), response.headers)
@@ -1544,6 +1550,7 @@ public class DefaultNotificationsClient(
   override suspend fun postNotificationsRequestsByIdAccept(id: String): NotificationsClient.PostNotificationsRequestsByIdAcceptResponse {
     try {
       val response = configuration.client.post("api/v1/notifications/requests/{id}/accept".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> NotificationsClient.PostNotificationsRequestsByIdAcceptResponseSuccess(response.headers)
@@ -1565,6 +1572,7 @@ public class DefaultNotificationsClient(
   override suspend fun postNotificationsRequestsByIdDismiss(id: String): NotificationsClient.PostNotificationsRequestsByIdDismissResponse {
     try {
       val response = configuration.client.post("api/v1/notifications/requests/{id}/dismiss".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> NotificationsClient.PostNotificationsRequestsByIdDismissResponseSuccess(response.headers)
@@ -1586,6 +1594,7 @@ public class DefaultNotificationsClient(
   override suspend fun createNotificationsRequestsAccept(): NotificationsClient.CreateNotificationsRequestsAcceptResponse {
     try {
       val response = configuration.client.post("api/v1/notifications/requests/accept") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> NotificationsClient.CreateNotificationsRequestsAcceptResponseSuccess(response.headers)
@@ -1607,6 +1616,7 @@ public class DefaultNotificationsClient(
   override suspend fun createNotificationsRequestsDismiss(): NotificationsClient.CreateNotificationsRequestsDismissResponse {
     try {
       val response = configuration.client.post("api/v1/notifications/requests/dismiss") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> NotificationsClient.CreateNotificationsRequestsDismissResponseSuccess(response.headers)
@@ -1628,6 +1638,7 @@ public class DefaultNotificationsClient(
   override suspend fun getNotificationsRequestsMerged(): NotificationsClient.GetNotificationsRequestsMergedResponse {
     try {
       val response = configuration.client.`get`("api/v1/notifications/requests/merged") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationsRequestsMergedResponseSuccess(response.body<MergedResponse>(), response.headers)
@@ -1654,6 +1665,7 @@ public class DefaultNotificationsClient(
   ): NotificationsClient.GetNotificationsUnreadCountResponse {
     try {
       val response = configuration.client.`get`("api/v1/notifications/unread_count") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (accountId != null) {
             parameters.append("account_id", accountId)
@@ -1700,6 +1712,7 @@ public class DefaultNotificationsClient(
   ): NotificationsClient.GetNotificationsV2Response {
     try {
       val response = configuration.client.`get`("api/v2/notifications") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (accountId != null) {
             parameters.append("account_id", accountId)
@@ -1753,6 +1766,7 @@ public class DefaultNotificationsClient(
   override suspend fun getNotificationsByGroupKeyV2(groupKey: String): NotificationsClient.GetNotificationsByGroupKeyV2Response {
     try {
       val response = configuration.client.`get`("api/v2/notifications/{group_key}".replace("/{group_key}", "/${groupKey.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationsByGroupKeyV2ResponseSuccess(response.body<GroupedNotificationsResults>(), response.headers)
@@ -1774,6 +1788,7 @@ public class DefaultNotificationsClient(
   override suspend fun getNotificationAccountsV2(groupKey: String): NotificationsClient.GetNotificationAccountsV2Response {
     try {
       val response = configuration.client.`get`("api/v2/notifications/{group_key}/accounts".replace("/{group_key}", "/${groupKey.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationAccountsV2ResponseSuccess(response.body<List<Account>>(), response.headers)
@@ -1795,6 +1810,7 @@ public class DefaultNotificationsClient(
   override suspend fun postNotificationDismissV2(groupKey: String): NotificationsClient.PostNotificationDismissV2Response {
     try {
       val response = configuration.client.post("api/v2/notifications/{group_key}/dismiss".replace("/{group_key}", "/${groupKey.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> NotificationsClient.PostNotificationDismissV2ResponseSuccess(response.headers)
@@ -1816,6 +1832,7 @@ public class DefaultNotificationsClient(
   override suspend fun getNotificationPolicyV2(): NotificationsClient.GetNotificationPolicyV2Response {
     try {
       val response = configuration.client.`get`("api/v2/notifications/policy") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationPolicyV2ResponseSuccess(response.body<NotificationPolicy>(), response.headers)
@@ -1843,6 +1860,7 @@ public class DefaultNotificationsClient(
   ): NotificationsClient.GetNotificationsUnreadCountV2Response {
     try {
       val response = configuration.client.`get`("api/v2/notifications/unread_count") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (accountId != null) {
             parameters.append("account_id", accountId)

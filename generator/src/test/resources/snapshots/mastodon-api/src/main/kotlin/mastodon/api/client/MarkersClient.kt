@@ -190,6 +190,7 @@ public class DefaultMarkersClient(
   override suspend fun getMarkers(timeline: List<FilterContextEnum>?): MarkersClient.GetMarkersResponse {
     try {
       val response = configuration.client.`get`("api/v1/markers") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (timeline != null) {
             parameters.appendAll("timeline", timeline.map { it.serialName() })
@@ -216,6 +217,7 @@ public class DefaultMarkersClient(
   override suspend fun createMarker(request: MarkersClient.CreateMarkerRequest?): MarkersClient.CreateMarkerResponse {
     try {
       val response = configuration.client.post("api/v1/markers") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)

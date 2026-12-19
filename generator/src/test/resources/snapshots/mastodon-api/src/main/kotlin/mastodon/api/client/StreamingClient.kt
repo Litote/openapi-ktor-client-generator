@@ -142,7 +142,10 @@ public class DefaultStreamingClient(
 ) : StreamingClient {
   override suspend fun getStreamingDirect(block: suspend ClientSSESession.() -> Unit) {
     try {
-      configuration.client.sse(urlString = "api/v1/streaming/direct") {
+      configuration.client.sse(urlString = "api/v1/streaming/direct", request = {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+      }
+      ) {
         block()
       }
     }
@@ -157,6 +160,7 @@ public class DefaultStreamingClient(
   override suspend fun getStreamingHashtag(tag: String, block: suspend ClientSSESession.() -> Unit) {
     try {
       configuration.client.sse(urlString = "api/v1/streaming/hashtag", request = {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           parameters.append("tag", tag)
         }
@@ -176,6 +180,7 @@ public class DefaultStreamingClient(
   override suspend fun getStreamingHashtagLocal(tag: String, block: suspend ClientSSESession.() -> Unit) {
     try {
       configuration.client.sse(urlString = "api/v1/streaming/hashtag/local", request = {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           parameters.append("tag", tag)
         }
@@ -216,6 +221,7 @@ public class DefaultStreamingClient(
   override suspend fun getStreamingList(list: String, block: suspend ClientSSESession.() -> Unit) {
     try {
       configuration.client.sse(urlString = "api/v1/streaming/list", request = {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           parameters.append("list", list)
         }
@@ -235,6 +241,7 @@ public class DefaultStreamingClient(
   override suspend fun getStreamingPublic(onlyMedia: Boolean?, block: suspend ClientSSESession.() -> Unit) {
     try {
       configuration.client.sse(urlString = "api/v1/streaming/public", request = {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (onlyMedia != null) {
             parameters.append("only_media", onlyMedia.toString())
@@ -256,6 +263,7 @@ public class DefaultStreamingClient(
   override suspend fun getStreamingPublicLocal(onlyMedia: Boolean?, block: suspend ClientSSESession.() -> Unit) {
     try {
       configuration.client.sse(urlString = "api/v1/streaming/public/local", request = {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (onlyMedia != null) {
             parameters.append("only_media", onlyMedia.toString())
@@ -277,6 +285,7 @@ public class DefaultStreamingClient(
   override suspend fun getStreamingPublicRemote(onlyMedia: Boolean?, block: suspend ClientSSESession.() -> Unit) {
     try {
       configuration.client.sse(urlString = "api/v1/streaming/public/remote", request = {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (onlyMedia != null) {
             parameters.append("only_media", onlyMedia.toString())
@@ -297,7 +306,10 @@ public class DefaultStreamingClient(
 
   override suspend fun getStreamingUser(block: suspend ClientSSESession.() -> Unit) {
     try {
-      configuration.client.sse(urlString = "api/v1/streaming/user") {
+      configuration.client.sse(urlString = "api/v1/streaming/user", request = {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+      }
+      ) {
         block()
       }
     }
@@ -311,7 +323,10 @@ public class DefaultStreamingClient(
 
   override suspend fun getStreamingUserNotification(block: suspend ClientSSESession.() -> Unit) {
     try {
-      configuration.client.sse(urlString = "api/v1/streaming/user/notification") {
+      configuration.client.sse(urlString = "api/v1/streaming/user/notification", request = {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+      }
+      ) {
         block()
       }
     }

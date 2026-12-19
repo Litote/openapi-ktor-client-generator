@@ -168,6 +168,7 @@ public class DefaultPollsClient(
   override suspend fun getPoll(id: String): PollsClient.GetPollResponse {
     try {
       val response = configuration.client.`get`("api/v1/polls/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> PollsClient.GetPollResponseSuccess(response.body<Poll>(), response.headers)
@@ -189,6 +190,7 @@ public class DefaultPollsClient(
   override suspend fun postPollVotes(request: PollsClient.PostPollVotesRequest, id: String): PollsClient.PostPollVotesResponse {
     try {
       val response = configuration.client.post("api/v1/polls/{id}/votes".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         setBody(request)
         contentType(ContentType.Application.Json)
       }

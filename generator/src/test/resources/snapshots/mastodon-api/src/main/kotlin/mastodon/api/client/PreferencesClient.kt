@@ -95,6 +95,7 @@ public class DefaultPreferencesClient(
   override suspend fun getPreferences(): PreferencesClient.GetPreferencesResponse {
     try {
       val response = configuration.client.`get`("api/v1/preferences") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> PreferencesClient.GetPreferencesResponseSuccess(response.headers)

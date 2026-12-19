@@ -92,7 +92,7 @@ class BinaryResponseTest {
                 clientConfiguration =
                     ClientConfigurationSpec(
                         serverUrl = "https://example.com",
-                        apiKeySchemes = emptyList(),
+                        securitySchemes = emptyList(),
                         componentParameters = emptyList(),
                     ),
                 clients =

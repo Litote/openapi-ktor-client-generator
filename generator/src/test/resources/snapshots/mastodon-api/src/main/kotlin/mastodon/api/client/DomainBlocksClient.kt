@@ -254,6 +254,7 @@ public class DefaultDomainBlocksClient(
   ): DomainBlocksClient.GetDomainBlocksResponse {
     try {
       val response = configuration.client.`get`("api/v1/domain_blocks") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (limit != null) {
             parameters.append("limit", limit.toString())
@@ -289,6 +290,7 @@ public class DefaultDomainBlocksClient(
   override suspend fun createDomainBlock(request: DomainBlocksClient.CreateDomainBlockRequest): DomainBlocksClient.CreateDomainBlockResponse {
     try {
       val response = configuration.client.post("api/v1/domain_blocks") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -311,6 +313,7 @@ public class DefaultDomainBlocksClient(
   override suspend fun deleteDomainBlocks(request: DomainBlocksClient.DeleteDomainBlocksRequest): DomainBlocksClient.DeleteDomainBlocksResponse {
     try {
       val response = configuration.client.delete("api/v1/domain_blocks") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         setBody(request)
         contentType(ContentType.Application.Json)
       }

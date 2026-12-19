@@ -112,6 +112,7 @@ public class DefaultFollowedTagsClient(
   ): FollowedTagsClient.GetFollowedTagsResponse {
     try {
       val response = configuration.client.`get`("api/v1/followed_tags") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (limit != null) {
             parameters.append("limit", limit.toString())

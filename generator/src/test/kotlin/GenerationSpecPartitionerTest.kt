@@ -17,7 +17,7 @@ class GenerationSpecPartitionerTest {
     private fun minimalConfig() =
         ClientConfigurationSpec(
             serverUrl = "https://example.com",
-            apiKeySchemes = emptyList(),
+            securitySchemes = emptyList(),
             componentParameters = emptyList(),
         )
 

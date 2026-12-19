@@ -241,6 +241,7 @@ public class DefaultSuggestionsClient(
   override suspend fun getSuggestions(limit: Long?): SuggestionsClient.GetSuggestionsResponse {
     try {
       val response = configuration.client.`get`("api/v1/suggestions") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (limit != null) {
             parameters.append("limit", limit.toString())
@@ -267,6 +268,7 @@ public class DefaultSuggestionsClient(
   override suspend fun deleteSuggestionsByAccountId(accountId: String): SuggestionsClient.DeleteSuggestionsByAccountIdResponse {
     try {
       val response = configuration.client.delete("api/v1/suggestions/{account_id}".replace("/{account_id}", "/${accountId.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> SuggestionsClient.DeleteSuggestionsByAccountIdResponseSuccess(response.headers)
@@ -288,6 +290,7 @@ public class DefaultSuggestionsClient(
   override suspend fun getSuggestionsV2(limit: Long?): SuggestionsClient.GetSuggestionsV2Response {
     try {
       val response = configuration.client.`get`("api/v2/suggestions") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (limit != null) {
             parameters.append("limit", limit.toString())

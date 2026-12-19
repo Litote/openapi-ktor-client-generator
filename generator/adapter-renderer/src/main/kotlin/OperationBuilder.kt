@@ -42,6 +42,8 @@ internal class OperationBuilder(
         val headerParameters: List<OperationParameterSpec>,
         val cookieParameters: List<OperationParameterSpec>,
         val trimmedPath: CodeBlock,
+        /** The statement that adds the credentials to the request, or null when the operation needs none. */
+        val authentication: CodeBlock?,
     )
 
     private data class RequestBodyContext(
@@ -133,6 +135,7 @@ internal class OperationBuilder(
                 headerParameters = headerParameters,
                 cookieParameters = cookieParameters,
                 trimmedPath = trimmedPath,
+                authentication = authenticateStatement(operationInfo.security, clientConfigurationClass),
             )
 
         val interfaceClass = ClassName(clientPackage, clientName)
@@ -433,7 +436,10 @@ internal class OperationBuilder(
     private fun buildSseFunctionBody(params: OperationParameters): CodeBlock {
         val trimmedPath = params.trimmedPath
         val hasRequestConfig =
-            params.headerParameters.isNotEmpty() || params.queryParameters.isNotEmpty() || params.cookieParameters.isNotEmpty()
+            params.authentication != null ||
+                params.headerParameters.isNotEmpty() ||
+                params.queryParameters.isNotEmpty() ||
+                params.cookieParameters.isNotEmpty()
         val builder = CodeBlock.builder()
         builder.beginControlFlow("try")
 
@@ -443,6 +449,7 @@ internal class OperationBuilder(
                 sseMember,
                 trimmedPath,
             )
+            params.authentication?.let(builder::add)
             addRegularHeaderParams(builder, params.headerParameters)
             addCookieParams(builder, params.cookieParameters)
             addQueryParams(builder, params.queryParameters)
@@ -718,6 +725,7 @@ internal class OperationBuilder(
         acceptContentTypes.forEach { contentType ->
             builder.addStatement("%M(%T.parse(%S))", acceptMember, contentTypeClass, contentType)
         }
+        operationParams.authentication?.let(builder::add)
         addRegularHeaderParams(builder, operationParams.headerParameters)
         addCookieParams(builder, operationParams.cookieParameters)
         addQueryParams(builder, operationParams.queryParameters)

@@ -124,6 +124,7 @@ public class DefaultSearchClient(
   ): SearchClient.GetSearchV2Response {
     try {
       val response = configuration.client.`get`("api/v2/search") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           parameters.append("q", q)
           if (accountId != null) {

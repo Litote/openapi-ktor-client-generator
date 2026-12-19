@@ -57,6 +57,37 @@ internal class ApiModel private constructor(
         private const val DEFAULT_SERVER_URL = "http://localhost:8080/"
         private val openApiParser = OpenAPIV3(Json { ignoreUnknownKeys = true })
 
+        /** The parameters of the generated `ClientConfiguration` that a security scheme parameter must not shadow. */
+        private val RESERVED_CONFIGURATION_PARAMETERS: Set<String> =
+            setOf(
+                "serverVariables",
+                "baseUrl",
+                "logLevel",
+                "userAgent",
+                "engine",
+                "json",
+                "httpClientAuthorization",
+                "httpClientConfig",
+                "client",
+                "exceptionLogger",
+            )
+
+        /** The parameter name of [schemeName], with a `Credential` suffix (then a number) when it is already used. */
+        private fun uniqueParamName(
+            schemeName: String,
+            usedParamNames: Set<String>,
+        ): String {
+            val base = securitySchemeParamName(schemeName)
+            return generateSequence(1) { it + 1 }
+                .map { index ->
+                    when (index) {
+                        1 -> base
+                        2 -> "${base}Credential"
+                        else -> "${base}Credential$index"
+                    }
+                }.first { it.lowercase() !in usedParamNames }
+        }
+
         internal fun parseOpenApiFile(configuration: ApiGeneratorConfiguration): ApiModel {
             val openApiFile = configuration.openApiFile
             logger.debug { "Parsing $openApiFile" }
@@ -336,12 +367,50 @@ internal class ApiModel private constructor(
             ?.mapNotNull { resolveParameter(it) }
             .orEmpty()
 
-    val apiKeySecuritySchemes: List<SecuritySchemeSpec> =
-        model.componentSecuritySchemes
-            ?.entries
-            ?.mapNotNull { (schemeName, scheme) ->
-                scheme.apiKeySchemeData?.toSpec(schemeName)
-            }.orEmpty()
+    /** The supported security schemes of the spec; the other ones are ignored with a warning. */
+    val securitySchemes: List<SecuritySchemeSpec> =
+        buildList {
+            // compared in lowercase, so that the names of the generated enum constants are unique too
+            val usedParamNames = RESERVED_CONFIGURATION_PARAMETERS.mapTo(mutableSetOf()) { it.lowercase() }
+            model.componentSecuritySchemes?.forEach { (schemeName, scheme) ->
+                val spec = scheme.apiSecurityScheme?.toSpec(schemeName, uniqueParamName(schemeName, usedParamNames))
+                if (spec == null) {
+                    logger.warn { "Unsupported security scheme: $schemeName - ignored" }
+                } else {
+                    usedParamNames.add(spec.paramName.lowercase())
+                    add(spec)
+                }
+            }
+        }
+
+    private val securitySchemesByName: Map<String, SecuritySchemeSpec> = securitySchemes.associateBy { it.name }
+
+    /**
+     * The security requirements of [operation]: its own `security`, or the root one. Null when neither is declared,
+     * empty when the spec has no supported security scheme.
+     * A requirement that uses an unknown or unsupported scheme is removed with a warning, since the client cannot fulfill it.
+     */
+    fun securityRequirements(operation: Operation): List<Set<SecuritySchemeSpec>>? =
+        if (securitySchemes.isEmpty()) {
+            // no credential can be sent
+            emptyList()
+        } else {
+            resolveSecurityRequirements(operation)
+        }
+
+    private fun resolveSecurityRequirements(operation: Operation): List<Set<SecuritySchemeSpec>>? =
+        (operation.security ?: model.security)?.mapNotNull { requirement ->
+            val unknownSchemes = requirement.keys - securitySchemesByName.keys
+            if (unknownSchemes.isEmpty()) {
+                requirement.keys.mapNotNullTo(linkedSetOf()) { securitySchemesByName[it] }
+            } else {
+                logger.warn {
+                    "Security requirement of ${operation.operationId ?: "an operation"} uses unknown or unsupported " +
+                        "security schemes $unknownSchemes - ignored"
+                }
+                null
+            }
+        }
 
     internal fun isEnum(property: ApiClassProperty): Boolean =
         (!property.asSchema?.enum.isNullOrEmpty()) ||

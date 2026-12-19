@@ -110,6 +110,7 @@ public class DefaultEndorsementsClient(
   ): EndorsementsClient.GetEndorsementsResponse {
     try {
       val response = configuration.client.`get`("api/v1/endorsements") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         url {
           if (limit != null) {
             parameters.append("limit", limit.toString())

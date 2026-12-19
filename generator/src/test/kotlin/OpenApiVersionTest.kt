@@ -5,6 +5,7 @@ import org.litote.openapi.ktor.client.generator.domain.DomainTypeSpec
 import org.litote.openapi.ktor.client.generator.domain.ModelSpec
 import org.litote.openapi.ktor.client.generator.domain.ParameterLocationSpec
 import org.litote.openapi.ktor.client.generator.domain.ParameterStyleSpec
+import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeSpec
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -100,7 +101,7 @@ class OpenApiVersionTest {
     @Test
     fun `GIVEN openapi 3_1 spec with apiKey security scheme WHEN parsing THEN scheme is detected`() {
         val spec = parseSpec("openapi-31.json")
-        val schemes = spec.clientConfiguration.apiKeySchemes
+        val schemes = spec.clientConfiguration.securitySchemes.filterIsInstance<SecuritySchemeSpec.ApiKey>()
         assertEquals(1, schemes.size)
         assertEquals("X-API-KEY", schemes.first().keyName)
     }
@@ -108,9 +109,27 @@ class OpenApiVersionTest {
     @Test
     fun `GIVEN openapi 3_2 spec with apiKey security scheme WHEN parsing THEN scheme is detected`() {
         val spec = parseSpec("openapi-32.json")
-        val schemes = spec.clientConfiguration.apiKeySchemes
+        val schemes = spec.clientConfiguration.securitySchemes.filterIsInstance<SecuritySchemeSpec.ApiKey>()
         assertEquals(1, schemes.size)
         assertEquals("X-API-KEY", schemes.first().keyName)
+    }
+
+    @Test
+    fun `GIVEN openapi 3_1 spec with http bearer security scheme WHEN parsing THEN scheme is detected`() {
+        val spec = parseSpec("openapi-31.json")
+        assertEquals(
+            listOf(SecuritySchemeSpec.HttpBearer("BearerAuth", "bearerauth")),
+            spec.clientConfiguration.securitySchemes.filterIsInstance<SecuritySchemeSpec.HttpBearer>(),
+        )
+    }
+
+    @Test
+    fun `GIVEN openapi 3_2 spec with http bearer security scheme WHEN parsing THEN scheme is detected`() {
+        val spec = parseSpec("openapi-32.json")
+        assertEquals(
+            listOf(SecuritySchemeSpec.HttpBearer("BearerAuth", "bearerauth")),
+            spec.clientConfiguration.securitySchemes.filterIsInstance<SecuritySchemeSpec.HttpBearer>(),
+        )
     }
 
     @Test

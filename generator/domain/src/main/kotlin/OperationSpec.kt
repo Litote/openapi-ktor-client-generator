@@ -5,6 +5,9 @@ package org.litote.openapi.ktor.client.generator.domain
  *
  * @param inlineModels Additional inline models (e.g. for inline parameter types) to be
  *   generated as nested classes within the client class.
+ * @param security The security requirements of the operation (its own `security`, or the root one): alternatives,
+ *   each one a set of [SecuritySchemeSpec] to use together. `null` when the spec declares no `security`,
+ *   empty when the operation needs no authentication (`security: []`) or the spec has no supported security scheme.
  */
 public data class OperationSpec(
     /** The method name (camelCase). */
@@ -17,4 +20,5 @@ public data class OperationSpec(
     val isSse: Boolean = false,
     val summary: String? = null,
     val inlineModels: List<ModelSpec> = emptyList(),
+    val security: List<Set<SecuritySchemeSpec>>? = null,
 )

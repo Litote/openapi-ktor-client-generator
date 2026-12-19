@@ -299,6 +299,7 @@ public class DefaultAnnouncementsClient(
   override suspend fun getAnnouncements(): AnnouncementsClient.GetAnnouncementsResponse {
     try {
       val response = configuration.client.`get`("api/v1/announcements") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> AnnouncementsClient.GetAnnouncementsResponseSuccess(response.body<List<Announcement>>(), response.headers)
@@ -320,6 +321,7 @@ public class DefaultAnnouncementsClient(
   override suspend fun postAnnouncementDismiss(id: String): AnnouncementsClient.PostAnnouncementDismissResponse {
     try {
       val response = configuration.client.post("api/v1/announcements/{id}/dismiss".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> AnnouncementsClient.PostAnnouncementDismissResponseSuccess(response.headers)
@@ -341,6 +343,7 @@ public class DefaultAnnouncementsClient(
   override suspend fun updateAnnouncementReaction(id: String, name: String): AnnouncementsClient.UpdateAnnouncementReactionResponse {
     try {
       val response = configuration.client.put("api/v1/announcements/{id}/reactions/{name}".replace("/{id}", "/${id.encodeURLPathPart()}").replace("/{name}", "/${name.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> AnnouncementsClient.UpdateAnnouncementReactionResponseSuccess(response.headers)
@@ -361,6 +364,7 @@ public class DefaultAnnouncementsClient(
   override suspend fun deleteAnnouncementReaction(id: String, name: String): AnnouncementsClient.DeleteAnnouncementReactionResponse {
     try {
       val response = configuration.client.delete("api/v1/announcements/{id}/reactions/{name}".replace("/{id}", "/${id.encodeURLPathPart()}").replace("/{name}", "/${name.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> AnnouncementsClient.DeleteAnnouncementReactionResponseSuccess(response.headers)

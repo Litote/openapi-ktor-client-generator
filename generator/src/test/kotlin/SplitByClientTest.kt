@@ -255,6 +255,30 @@ class SplitByClientTest {
     }
 
     @Test
+    fun `GIVEN security schemes and client with distinct basePackage WHEN generating THEN security schemes come from sharedBasePackage`() {
+        generate(
+            ApiGeneratorConfiguration(
+                openApiFile = "src/test/resources/security.json",
+                outputDirectory = tempDir.absolutePath,
+                basePackage = "$BASE_PKG.items",
+                sharedBasePackage = BASE_PKG,
+                splitByClient = true,
+                targetClientName = "ItemsClient",
+            ),
+        )
+        val clientFile = tempDir.walkTopDown().first { it.name == "ItemsClient.kt" }.readText()
+
+        assertTrue(
+            clientFile.contains("import $BASE_PKG.client.ClientConfiguration\n"),
+            "ItemsClient should import ClientConfiguration from '$BASE_PKG.client', got:\n$clientFile",
+        )
+        assertTrue(
+            clientFile.contains("configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.BEARER)))"),
+            "ItemsClient should reference the security schemes of the shared ClientConfiguration, got:\n$clientFile",
+        )
+    }
+
+    @Test
     fun `GIVEN client with distinct basePackage WHEN generating THEN UserClient references shared model Address from sharedBasePackage`() {
         val clientFile = generateClientWithSharedPackage("UserClient").readText()
 
