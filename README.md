@@ -85,10 +85,6 @@ val client: UserClient = UserClient() // factory function returning a DefaultUse
 val users = client.getUsers() // returns a sealed class to manage errors
 ```
 
-The security schemes of the spec (API keys, HTTP Basic and Bearer, OAuth 2 and OpenID Connect tokens) become parameters
-of `ClientConfiguration`, sent according to the `security` of each operation, see
-[Authentication](ADVANCED_USAGE.md#authentication).
-
 ## Advanced usage and troubleshooting
 
 See [ADVANCED_USAGE.md](ADVANCED_USAGE.md), for testing, headers, configuration, etc.
