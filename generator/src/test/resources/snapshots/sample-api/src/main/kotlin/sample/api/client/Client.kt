@@ -5,6 +5,7 @@ import io.ktor.client.request.`get`
 import io.ktor.http.Headers
 import kotlin.Int
 import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -47,7 +48,7 @@ public class DefaultClient(
   override suspend fun getVehicles(): Client.GetVehiclesResponse {
     try {
       val response = configuration.client.`get`("vehicles") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.API_KEY_HEADER), setOf(ClientConfiguration.SecurityScheme.API_KEY_QUERY_PARAM)))
+        configuration.authenticate(this, API_KEY_HEADER_OR_API_KEY_QUERY_PARAM_SECURITY)
       }
       return when (response.status.value) {
         200 -> Client.GetVehiclesResponseSuccess(response.body<List<Vehicle>>(), response.headers)
@@ -61,5 +62,11 @@ public class DefaultClient(
       configuration.exceptionLogger(e)
       return Client.GetVehiclesResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val API_KEY_HEADER_OR_API_KEY_QUERY_PARAM_SECURITY:
+        List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.API_KEY_HEADER), setOf(ClientConfiguration.SecurityScheme.API_KEY_QUERY_PARAM))
   }
 }

@@ -258,4 +258,34 @@ class SecuritySchemeTest {
         assertEquals(SecuritySchemeSpec.ApiKey("key", "X-Key", SecuritySchemeLocationSpec.HEADER, "key"), apiKey)
         assertEquals(listOf(apiKey), configuration.apiKeySchemes)
     }
+
+    @Test
+    fun `GIVEN operations with security requirements WHEN generating THEN each distinct requirement is a constant of the client`() {
+        val outputDir = Files.createTempDirectory("security-constants-test").toFile()
+        try {
+            val result =
+                generate(
+                    ApiGeneratorConfiguration(
+                        openApiFile = "src/test/resources/security-names.json",
+                        outputDirectory = outputDir.absolutePath,
+                    ),
+                )
+            assertTrue(result.isSuccess)
+            val content = outputDir.walkTopDown().first { it.name == "NamesClient.kt" }.readText()
+
+            // `a` and `b` together, and `a_and_b` alone, give the same name: the second one gets a number
+            assertTrue(content.contains("configuration.authenticate(this, A_AND_B_SECURITY)"), content)
+            assertTrue(content.contains("configuration.authenticate(this, A_AND_B_SECURITY_2)"), content)
+            assertTrue(
+                content.contains("val A_AND_B_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =") &&
+                    content.contains("listOf(setOf(ClientConfiguration.SecurityScheme.A, ClientConfiguration.SecurityScheme.B))"),
+                content,
+            )
+            // the requirement of two operations is declared once
+            assertEquals(1, Regex("val A_AND_B_SECURITY_2\\b").findAll(content).count(), content)
+            assertEquals(2, Regex("authenticate\\(this, A_AND_B_SECURITY_2\\)").findAll(content).count(), content)
+        } finally {
+            outputDir.deleteRecursively()
+        }
+    }
 }

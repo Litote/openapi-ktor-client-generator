@@ -8,6 +8,8 @@ import io.ktor.http.encodeURLPathPart
 import kotlin.Int
 import kotlin.String
 import kotlin.Unit
+import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -368,7 +370,7 @@ public class DefaultTagsClient(
   override suspend fun postTagFeature(id: String): TagsClient.PostTagFeatureResponse {
     try {
       val response = configuration.client.post("api/v1/tags/{id}/feature".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> TagsClient.PostTagFeatureResponseSuccess(response.body<Tag>(), response.headers)
@@ -390,7 +392,7 @@ public class DefaultTagsClient(
   override suspend fun postTagUnfeature(id: String): TagsClient.PostTagUnfeatureResponse {
     try {
       val response = configuration.client.post("api/v1/tags/{id}/unfeature".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> TagsClient.PostTagUnfeatureResponseSuccess(response.body<Tag>(), response.headers)
@@ -412,7 +414,7 @@ public class DefaultTagsClient(
   override suspend fun getTagsByName(name: String): TagsClient.GetTagsByNameResponse {
     try {
       val response = configuration.client.`get`("api/v1/tags/{name}".replace("/{name}", "/${name.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> TagsClient.GetTagsByNameResponseSuccess(response.body<Tag>(), response.headers)
@@ -434,7 +436,7 @@ public class DefaultTagsClient(
   override suspend fun postTagFollow(name: String): TagsClient.PostTagFollowResponse {
     try {
       val response = configuration.client.post("api/v1/tags/{name}/follow".replace("/{name}", "/${name.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> TagsClient.PostTagFollowResponseSuccess(response.body<Tag>(), response.headers)
@@ -455,7 +457,7 @@ public class DefaultTagsClient(
   override suspend fun postTagUnfollow(name: String): TagsClient.PostTagUnfollowResponse {
     try {
       val response = configuration.client.post("api/v1/tags/{name}/unfollow".replace("/{name}", "/${name.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> TagsClient.PostTagUnfollowResponseSuccess(response.body<Tag>(), response.headers)
@@ -472,5 +474,10 @@ public class DefaultTagsClient(
       configuration.exceptionLogger(e)
       return TagsClient.PostTagUnfollowResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

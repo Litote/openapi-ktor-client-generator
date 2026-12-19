@@ -14,6 +14,7 @@ import kotlin.Int
 import kotlin.Long
 import kotlin.String
 import kotlin.Unit
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -2003,7 +2004,7 @@ public class DefaultAccountsClient(
   override suspend fun createAccount(request: AccountsClient.CreateAccountRequest): AccountsClient.CreateAccountResponse {
     try {
       val response = configuration.client.post("api/v1/accounts") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -2048,7 +2049,7 @@ public class DefaultAccountsClient(
   override suspend fun postAccountBlock(id: String): AccountsClient.PostAccountBlockResponse {
     try {
       val response = configuration.client.post("api/v1/accounts/{id}/block".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.PostAccountBlockResponseSuccess(response.body<Relationship>(), response.headers)
@@ -2069,7 +2070,7 @@ public class DefaultAccountsClient(
   override suspend fun postAccountEndorse(id: String): AccountsClient.PostAccountEndorseResponse {
     try {
       val response = configuration.client.post("api/v1/accounts/{id}/endorse".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.PostAccountEndorseResponseSuccess(response.body<Relationship>(), response.headers)
@@ -2148,7 +2149,7 @@ public class DefaultAccountsClient(
   override suspend fun postAccountFollow(request: AccountsClient.PostAccountFollowRequest?, id: String): AccountsClient.PostAccountFollowResponse {
     try {
       val response = configuration.client.post("api/v1/accounts/{id}/follow".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)
@@ -2255,7 +2256,7 @@ public class DefaultAccountsClient(
   override suspend fun getAccountIdentityProofs(id: String): AccountsClient.GetAccountIdentityProofsResponse {
     try {
       val response = configuration.client.`get`("api/v1/accounts/{id}/identity_proofs".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.GetAccountIdentityProofsResponseSuccess(response.body<CollectionsList<IdentityProof>>(), response.headers)
@@ -2276,7 +2277,7 @@ public class DefaultAccountsClient(
   override suspend fun getAccountLists(id: String): AccountsClient.GetAccountListsResponse {
     try {
       val response = configuration.client.`get`("api/v1/accounts/{id}/lists".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.GetAccountListsResponseSuccess(response.body<CollectionsList<ModelList>>(), response.headers)
@@ -2297,7 +2298,7 @@ public class DefaultAccountsClient(
   override suspend fun postAccountMute(request: AccountsClient.PostAccountMuteRequest?, id: String): AccountsClient.PostAccountMuteResponse {
     try {
       val response = configuration.client.post("api/v1/accounts/{id}/mute".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)
@@ -2322,7 +2323,7 @@ public class DefaultAccountsClient(
   override suspend fun postAccountNote(request: AccountsClient.PostAccountNoteRequest?, id: String): AccountsClient.PostAccountNoteResponse {
     try {
       val response = configuration.client.post("api/v1/accounts/{id}/note".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)
@@ -2347,7 +2348,7 @@ public class DefaultAccountsClient(
   override suspend fun postAccountPin(id: String): AccountsClient.PostAccountPinResponse {
     try {
       val response = configuration.client.post("api/v1/accounts/{id}/pin".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.PostAccountPinResponseSuccess(response.body<Relationship>(), response.headers)
@@ -2368,7 +2369,7 @@ public class DefaultAccountsClient(
   override suspend fun postAccountRemoveFromFollowers(id: String): AccountsClient.PostAccountRemoveFromFollowersResponse {
     try {
       val response = configuration.client.post("api/v1/accounts/{id}/remove_from_followers".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.PostAccountRemoveFromFollowersResponseSuccess(response.body<Relationship>(), response.headers)
@@ -2429,7 +2430,7 @@ public class DefaultAccountsClient(
             parameters.append("tagged", tagged)
           }
         }
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.GetAccountStatusesResponseSuccess(response.body<CollectionsList<Status>>(), response.headers)
@@ -2451,7 +2452,7 @@ public class DefaultAccountsClient(
   override suspend fun postAccountUnblock(id: String): AccountsClient.PostAccountUnblockResponse {
     try {
       val response = configuration.client.post("api/v1/accounts/{id}/unblock".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.PostAccountUnblockResponseSuccess(response.body<Relationship>(), response.headers)
@@ -2472,7 +2473,7 @@ public class DefaultAccountsClient(
   override suspend fun postAccountUnendorse(id: String): AccountsClient.PostAccountUnendorseResponse {
     try {
       val response = configuration.client.post("api/v1/accounts/{id}/unendorse".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.PostAccountUnendorseResponseSuccess(response.body<Relationship>(), response.headers)
@@ -2493,7 +2494,7 @@ public class DefaultAccountsClient(
   override suspend fun postAccountUnfollow(id: String): AccountsClient.PostAccountUnfollowResponse {
     try {
       val response = configuration.client.post("api/v1/accounts/{id}/unfollow".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.PostAccountUnfollowResponseSuccess(response.body<Relationship>(), response.headers)
@@ -2514,7 +2515,7 @@ public class DefaultAccountsClient(
   override suspend fun postAccountUnmute(id: String): AccountsClient.PostAccountUnmuteResponse {
     try {
       val response = configuration.client.post("api/v1/accounts/{id}/unmute".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.PostAccountUnmuteResponseSuccess(response.body<Relationship>(), response.headers)
@@ -2535,7 +2536,7 @@ public class DefaultAccountsClient(
   override suspend fun postAccountUnpin(id: String): AccountsClient.PostAccountUnpinResponse {
     try {
       val response = configuration.client.post("api/v1/accounts/{id}/unpin".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.PostAccountUnpinResponseSuccess(response.body<Relationship>(), response.headers)
@@ -2561,7 +2562,7 @@ public class DefaultAccountsClient(
             parameters.appendAll("id", id)
           }
         }
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.GetAccountsFamiliarFollowersResponseSuccess(response.body<CollectionsList<FamiliarFollowers>>(), response.headers)
@@ -2585,7 +2586,7 @@ public class DefaultAccountsClient(
         url {
           parameters.append("acct", acct)
         }
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.GetAccountLookupResponseSuccess(response.body<Account>(), response.headers)
@@ -2615,7 +2616,7 @@ public class DefaultAccountsClient(
             parameters.append("with_suspended", withSuspended.toString())
           }
         }
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.GetAccountRelationshipsResponseSuccess(response.body<CollectionsList<Relationship>>(), response.headers)
@@ -2657,7 +2658,7 @@ public class DefaultAccountsClient(
             parameters.append("resolve", resolve.toString())
           }
         }
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.GetAccountSearchResponseSuccess(response.body<CollectionsList<Account>>(), response.headers)
@@ -2679,7 +2680,7 @@ public class DefaultAccountsClient(
   override suspend fun patchAccountsUpdateCredentials(request: AccountsClient.PatchAccountsUpdateCredentialsRequest?): AccountsClient.PatchAccountsUpdateCredentialsResponse {
     try {
       val response = configuration.client.patch("api/v1/accounts/update_credentials") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)
@@ -2704,7 +2705,7 @@ public class DefaultAccountsClient(
   override suspend fun getAccountsVerifyCredentials(): AccountsClient.GetAccountsVerifyCredentialsResponse {
     try {
       val response = configuration.client.`get`("api/v1/accounts/verify_credentials") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AccountsClient.GetAccountsVerifyCredentialsResponseSuccess(response.body<CredentialAccount>(), response.headers)
@@ -2720,5 +2721,10 @@ public class DefaultAccountsClient(
       configuration.exceptionLogger(e)
       return AccountsClient.GetAccountsVerifyCredentialsResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: CollectionsList<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

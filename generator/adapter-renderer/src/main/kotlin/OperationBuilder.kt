@@ -170,7 +170,7 @@ internal class OperationBuilder(
                 headerParameters = headerParameters,
                 cookieParameters = cookieParameters,
                 trimmedPath = trimmedPath,
-                authentication = authenticateStatement(operationInfo.security, clientConfigurationClass),
+                authentication = authenticateStatement(operationInfo.security, context.securityRequirementConstants),
             )
 
         val interfaceClass = ClassName(clientPackage, clientName)

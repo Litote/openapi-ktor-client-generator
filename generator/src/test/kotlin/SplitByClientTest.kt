@@ -273,7 +273,8 @@ class SplitByClientTest {
             "ItemsClient should import ClientConfiguration from '$BASE_PKG.client', got:\n$clientFile",
         )
         assertTrue(
-            clientFile.contains("configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.BEARER)))"),
+            clientFile.contains("configuration.authenticate(this, BEARER_SECURITY)") &&
+                clientFile.contains("listOf(setOf(ClientConfiguration.SecurityScheme.BEARER))"),
             "ItemsClient should reference the security schemes of the shared ClientConfiguration, got:\n$clientFile",
         )
     }

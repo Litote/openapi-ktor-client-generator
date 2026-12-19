@@ -9,7 +9,57 @@
       "url": "https://names.example.com/"
     }
   ],
-  "paths": {},
+  "paths": {
+    "/both": {
+      "get": {
+        "tags": ["names"],
+        "operationId": "getBoth",
+        "security": [
+          {
+            "a": [],
+            "b": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/combined": {
+      "get": {
+        "tags": ["names"],
+        "operationId": "getCombined",
+        "security": [
+          {
+            "a_and_b": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/combined-again": {
+      "get": {
+        "tags": ["names"],
+        "operationId": "getCombinedAgain",
+        "security": [
+          {
+            "a_and_b": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
   "components": {
     "securitySchemes": {
       "basic_username": {
@@ -67,6 +117,21 @@
         "type": "apiKey",
         "in": "header",
         "name": "X-Key-Id"
+      },
+      "a": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-A"
+      },
+      "b": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-B"
+      },
+      "a_and_b": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-A-And-B"
       }
     }
   }

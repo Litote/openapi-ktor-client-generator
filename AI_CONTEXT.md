@@ -426,8 +426,10 @@ Hooks are declared on `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConf
   The constructor does not pass the credentials to `defaultHttpClientConfig` any more; for compatibility, it keeps an
   optional parameter per `header` / `query` API key (sent with `defaultRequest`), so its default call names `userAgent`
   and `httpClientAuthorization`.
-  `OperationBuilder` emits `configuration.authenticate(this[, listOf(setOf(ClientConfiguration.SecurityScheme.X), …)])`
-  in the request block (regular, streaming and SSE operations), and nothing when no non-empty requirement remains.
+  `OperationBuilder` emits `configuration.authenticate(this[, X_OR_Y_AND_Z_SECURITY])` in the request block (regular,
+  streaming and SSE operations), and nothing when no non-empty requirement remains. Each distinct list of requirements is
+  a private constant of the `Default*` client's private companion object (`SecurityRequirementConstants`, held by
+  `ClientGenerationContext`): `_AND_` within a requirement, `_OR_` between alternatives, a `_2` suffix on a clash.
 - Tests: `SecuritySchemeTest` (parsing, names: `security-names.json`), `SecurityAuthenticationTest` (runs `authenticate`
   from the compiled `security-api` snapshot of `security.json`), `DefaultHttpClientConfigCompatibilityTest`.
 

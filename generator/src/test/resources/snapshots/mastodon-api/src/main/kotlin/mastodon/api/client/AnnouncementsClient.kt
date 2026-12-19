@@ -11,6 +11,7 @@ import kotlin.Int
 import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -299,7 +300,7 @@ public class DefaultAnnouncementsClient(
   override suspend fun getAnnouncements(): AnnouncementsClient.GetAnnouncementsResponse {
     try {
       val response = configuration.client.`get`("api/v1/announcements") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AnnouncementsClient.GetAnnouncementsResponseSuccess(response.body<List<Announcement>>(), response.headers)
@@ -321,7 +322,7 @@ public class DefaultAnnouncementsClient(
   override suspend fun postAnnouncementDismiss(id: String): AnnouncementsClient.PostAnnouncementDismissResponse {
     try {
       val response = configuration.client.post("api/v1/announcements/{id}/dismiss".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AnnouncementsClient.PostAnnouncementDismissResponseSuccess(response.headers)
@@ -343,7 +344,7 @@ public class DefaultAnnouncementsClient(
   override suspend fun updateAnnouncementReaction(id: String, name: String): AnnouncementsClient.UpdateAnnouncementReactionResponse {
     try {
       val response = configuration.client.put("api/v1/announcements/{id}/reactions/{name}".replace("/{id}", "/${id.encodeURLPathPart()}").replace("/{name}", "/${name.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AnnouncementsClient.UpdateAnnouncementReactionResponseSuccess(response.headers)
@@ -364,7 +365,7 @@ public class DefaultAnnouncementsClient(
   override suspend fun deleteAnnouncementReaction(id: String, name: String): AnnouncementsClient.DeleteAnnouncementReactionResponse {
     try {
       val response = configuration.client.delete("api/v1/announcements/{id}/reactions/{name}".replace("/{id}", "/${id.encodeURLPathPart()}").replace("/{name}", "/${name.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> AnnouncementsClient.DeleteAnnouncementReactionResponseSuccess(response.headers)
@@ -380,5 +381,10 @@ public class DefaultAnnouncementsClient(
       configuration.exceptionLogger(e)
       return AnnouncementsClient.DeleteAnnouncementReactionResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

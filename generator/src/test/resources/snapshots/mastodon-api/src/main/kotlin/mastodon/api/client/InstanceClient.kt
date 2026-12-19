@@ -8,6 +8,7 @@ import kotlin.Int
 import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -847,7 +848,7 @@ public class DefaultInstanceClient(
   override suspend fun getInstanceDomainBlocks(): InstanceClient.GetInstanceDomainBlocksResponse {
     try {
       val response = configuration.client.`get`("api/v1/instance/domain_blocks") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> InstanceClient.GetInstanceDomainBlocksResponseSuccess(response.body<List<DomainBlock>>(), response.headers)
@@ -1032,5 +1033,10 @@ public class DefaultInstanceClient(
       configuration.exceptionLogger(e)
       return InstanceClient.GetInstanceV2ResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

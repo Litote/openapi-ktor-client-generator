@@ -17,6 +17,8 @@ import kotlin.ByteArray
 import kotlin.Int
 import kotlin.String
 import kotlin.Unit
+import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -421,7 +423,7 @@ public class DefaultMediaClient(
   override suspend fun createMedia(form: MediaClient.CreateMediaForm): MediaClient.CreateMediaResponse {
     try {
       val response = configuration.client.post("api/v1/media") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(MultiPartFormDataContent(formData {
         append("file", form.file.bytes, Headers.build {
           append(HttpHeaders.ContentType, form.file.contentType.toString())
@@ -460,7 +462,7 @@ public class DefaultMediaClient(
   override suspend fun getMedia(id: String): MediaClient.GetMediaResponse {
     try {
       val response = configuration.client.`get`("api/v1/media/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> MediaClient.GetMediaResponseSuccess200(response.body<MediaAttachment>(), response.headers)
@@ -482,7 +484,7 @@ public class DefaultMediaClient(
   override suspend fun updateMedia(form: MediaClient.UpdateMediaForm?, id: String): MediaClient.UpdateMediaResponse {
     try {
       val response = configuration.client.put("api/v1/media/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
         if (form != null) {
           setBody(MultiPartFormDataContent(formData {
           form.description?.let { value ->
@@ -519,7 +521,7 @@ public class DefaultMediaClient(
   override suspend fun deleteMedia(id: String): MediaClient.DeleteMediaResponse {
     try {
       val response = configuration.client.delete("api/v1/media/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> MediaClient.DeleteMediaResponseSuccess(response.headers)
@@ -541,7 +543,7 @@ public class DefaultMediaClient(
   override suspend fun createMediaV2(form: MediaClient.CreateMediaV2Form): MediaClient.CreateMediaV2Response {
     try {
       val response = configuration.client.post("api/v2/media") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(MultiPartFormDataContent(formData {
         append("file", form.file.bytes, Headers.build {
           append(HttpHeaders.ContentType, form.file.contentType.toString())
@@ -575,5 +577,10 @@ public class DefaultMediaClient(
       configuration.exceptionLogger(e)
       return MediaClient.CreateMediaV2ResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

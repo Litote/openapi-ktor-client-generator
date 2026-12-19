@@ -9,6 +9,8 @@ import io.ktor.http.contentType
 import kotlin.Int
 import kotlin.String
 import kotlin.Unit
+import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -103,7 +105,7 @@ public class DefaultEmailsClient(
   override suspend fun createEmailConfirmations(request: EmailsClient.CreateEmailConfirmationsRequest?): EmailsClient.CreateEmailConfirmationsResponse {
     try {
       val response = configuration.client.post("api/v1/emails/confirmations") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)
@@ -124,5 +126,10 @@ public class DefaultEmailsClient(
       configuration.exceptionLogger(e)
       return EmailsClient.CreateEmailConfirmationsResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

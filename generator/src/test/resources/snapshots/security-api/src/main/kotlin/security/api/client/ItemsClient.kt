@@ -10,6 +10,7 @@ import kotlin.Int
 import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -253,7 +254,7 @@ public class DefaultItemsClient(
   override suspend fun listItems(): ItemsClient.ListItemsResponse {
     try {
       val response = configuration.client.`get`("items") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.BEARER)))
+        configuration.authenticate(this, BEARER_SECURITY)
       }
       return when (response.status.value) {
         200 -> ItemsClient.ListItemsResponseSuccess(response.body<List<String>>(), response.headers)
@@ -272,7 +273,7 @@ public class DefaultItemsClient(
   override suspend fun createItem(): ItemsClient.CreateItemResponse {
     try {
       val response = configuration.client.post("items") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.API_KEY_HEADER, ClientConfiguration.SecurityScheme.SESSION), setOf(ClientConfiguration.SecurityScheme.BASIC)))
+        configuration.authenticate(this, API_KEY_HEADER_AND_SESSION_OR_BASIC_SECURITY)
       }
       return when (response.status.value) {
         204 -> ItemsClient.CreateItemResponseSuccess(response.headers)
@@ -309,7 +310,7 @@ public class DefaultItemsClient(
   override suspend fun getOptional(): ItemsClient.GetOptionalResponse {
     try {
       val response = configuration.client.`get`("optional") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.PETSTORE_AUTH)))
+        configuration.authenticate(this, PETSTORE_AUTH_SECURITY)
       }
       return when (response.status.value) {
         204 -> ItemsClient.GetOptionalResponseSuccess(response.headers)
@@ -328,7 +329,7 @@ public class DefaultItemsClient(
   override suspend fun getOidc(): ItemsClient.GetOidcResponse {
     try {
       val response = configuration.client.`get`("oidc") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OIDC), setOf(ClientConfiguration.SecurityScheme.API_KEY_QUERY)))
+        configuration.authenticate(this, OIDC_OR_API_KEY_QUERY_SECURITY)
       }
       return when (response.status.value) {
         204 -> ItemsClient.GetOidcResponseSuccess(response.headers)
@@ -365,7 +366,7 @@ public class DefaultItemsClient(
   override suspend fun getClient(): ItemsClient.GetClientResponse {
     try {
       val response = configuration.client.`get`("client") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.CLIENT_CREDENTIAL)))
+        configuration.authenticate(this, CLIENT_CREDENTIAL_SECURITY)
       }
       return when (response.status.value) {
         204 -> ItemsClient.GetClientResponseSuccess(response.headers)
@@ -387,7 +388,7 @@ public class DefaultItemsClient(
         if (authorization != null) {
           setHeader("Authorization", authorization)
         }
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.BEARER)))
+        configuration.authenticate(this, BEARER_SECURITY)
       }
       return when (response.status.value) {
         204 -> ItemsClient.GetWithHeaderResponseSuccess(response.headers)
@@ -406,7 +407,7 @@ public class DefaultItemsClient(
   override suspend fun streamEvents(block: suspend ClientSSESession.() -> Unit) {
     try {
       configuration.client.sse(urlString = "events", request = {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.BEARER)))
+        configuration.authenticate(this, BEARER_SECURITY)
       }
       ) {
         block()
@@ -418,5 +419,23 @@ public class DefaultItemsClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
     }
+  }
+
+  private companion object {
+    private val BEARER_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.BEARER))
+
+    private val API_KEY_HEADER_AND_SESSION_OR_BASIC_SECURITY:
+        List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.API_KEY_HEADER, ClientConfiguration.SecurityScheme.SESSION), setOf(ClientConfiguration.SecurityScheme.BASIC))
+
+    private val PETSTORE_AUTH_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.PETSTORE_AUTH))
+
+    private val OIDC_OR_API_KEY_QUERY_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OIDC), setOf(ClientConfiguration.SecurityScheme.API_KEY_QUERY))
+
+    private val CLIENT_CREDENTIAL_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.CLIENT_CREDENTIAL))
   }
 }

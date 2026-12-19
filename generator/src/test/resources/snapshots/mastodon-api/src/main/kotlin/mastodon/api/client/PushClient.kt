@@ -13,6 +13,8 @@ import kotlin.Boolean
 import kotlin.Int
 import kotlin.String
 import kotlin.Unit
+import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -387,7 +389,7 @@ public class DefaultPushClient(
   override suspend fun getPushSubscription(): PushClient.GetPushSubscriptionResponse {
     try {
       val response = configuration.client.`get`("api/v1/push/subscription") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> PushClient.GetPushSubscriptionResponseSuccess(response.body<WebPushSubscription>(), response.headers)
@@ -409,7 +411,7 @@ public class DefaultPushClient(
   override suspend fun putPushSubscription(request: PushClient.PutPushSubscriptionRequest?): PushClient.PutPushSubscriptionResponse {
     try {
       val response = configuration.client.put("api/v1/push/subscription") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)
@@ -435,7 +437,7 @@ public class DefaultPushClient(
   override suspend fun createPushSubscription(request: PushClient.CreatePushSubscriptionRequest): PushClient.CreatePushSubscriptionResponse {
     try {
       val response = configuration.client.post("api/v1/push/subscription") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -459,7 +461,7 @@ public class DefaultPushClient(
   override suspend fun deletePushSubscription(): PushClient.DeletePushSubscriptionResponse {
     try {
       val response = configuration.client.delete("api/v1/push/subscription") {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> PushClient.DeletePushSubscriptionResponseSuccess(response.headers)
@@ -476,5 +478,10 @@ public class DefaultPushClient(
       configuration.exceptionLogger(e)
       return PushClient.DeletePushSubscriptionResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

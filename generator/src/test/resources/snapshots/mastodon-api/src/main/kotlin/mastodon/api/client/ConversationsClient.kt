@@ -11,6 +11,7 @@ import kotlin.Long
 import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -271,7 +272,7 @@ public class DefaultConversationsClient(
             parameters.append("since_id", sinceId)
           }
         }
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> ConversationsClient.GetConversationsResponseSuccess(response.body<List<Conversation>>(), response.headers)
@@ -293,7 +294,7 @@ public class DefaultConversationsClient(
   override suspend fun deleteConversation(id: String): ConversationsClient.DeleteConversationResponse {
     try {
       val response = configuration.client.delete("api/v1/conversations/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> ConversationsClient.DeleteConversationResponseSuccess(response.headers)
@@ -315,7 +316,7 @@ public class DefaultConversationsClient(
   override suspend fun postConversationRead(id: String): ConversationsClient.PostConversationReadResponse {
     try {
       val response = configuration.client.post("api/v1/conversations/{id}/read".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       return when (response.status.value) {
         200 -> ConversationsClient.PostConversationReadResponseSuccess(response.body<Conversation>(), response.headers)
@@ -332,5 +333,10 @@ public class DefaultConversationsClient(
       configuration.exceptionLogger(e)
       return ConversationsClient.PostConversationReadResponseUnknownFailure(500)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

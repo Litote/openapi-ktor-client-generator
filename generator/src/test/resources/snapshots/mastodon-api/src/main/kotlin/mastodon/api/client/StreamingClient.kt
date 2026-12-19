@@ -9,6 +9,8 @@ import kotlin.Boolean
 import kotlin.Int
 import kotlin.String
 import kotlin.Unit
+import kotlin.collections.List
+import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -143,7 +145,7 @@ public class DefaultStreamingClient(
   override suspend fun getStreamingDirect(block: suspend ClientSSESession.() -> Unit) {
     try {
       configuration.client.sse(urlString = "api/v1/streaming/direct", request = {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       ) {
         block()
@@ -163,7 +165,7 @@ public class DefaultStreamingClient(
         url {
           parameters.append("tag", tag)
         }
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       ) {
         block()
@@ -183,7 +185,7 @@ public class DefaultStreamingClient(
         url {
           parameters.append("tag", tag)
         }
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       ) {
         block()
@@ -224,7 +226,7 @@ public class DefaultStreamingClient(
         url {
           parameters.append("list", list)
         }
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       ) {
         block()
@@ -246,7 +248,7 @@ public class DefaultStreamingClient(
             parameters.append("only_media", onlyMedia.toString())
           }
         }
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       ) {
         block()
@@ -268,7 +270,7 @@ public class DefaultStreamingClient(
             parameters.append("only_media", onlyMedia.toString())
           }
         }
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       ) {
         block()
@@ -290,7 +292,7 @@ public class DefaultStreamingClient(
             parameters.append("only_media", onlyMedia.toString())
           }
         }
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       ) {
         block()
@@ -307,7 +309,7 @@ public class DefaultStreamingClient(
   override suspend fun getStreamingUser(block: suspend ClientSSESession.() -> Unit) {
     try {
       configuration.client.sse(urlString = "api/v1/streaming/user", request = {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       ) {
         block()
@@ -324,7 +326,7 @@ public class DefaultStreamingClient(
   override suspend fun getStreamingUserNotification(block: suspend ClientSSESession.() -> Unit) {
     try {
       configuration.client.sse(urlString = "api/v1/streaming/user/notification", request = {
-        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+        configuration.authenticate(this, OAUTH2_SECURITY)
       }
       ) {
         block()
@@ -336,5 +338,10 @@ public class DefaultStreamingClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
     }
+  }
+
+  private companion object {
+    private val OAUTH2_SECURITY: List<Set<ClientConfiguration.SecurityScheme>> =
+        listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2))
   }
 }

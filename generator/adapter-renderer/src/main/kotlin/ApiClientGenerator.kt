@@ -84,6 +84,7 @@ public class ApiClientGenerator public constructor(
             ClientGenerationContext(
                 name = clientName,
                 operations = transformedSpec.operations,
+                securityRequirementConstants = SecurityRequirementConstants(clientConfigurationClass),
             )
 
         val modelGenerator =
@@ -135,6 +136,7 @@ public class ApiClientGenerator public constructor(
         buildParameterSerializationHelpers(context.parameterHelpers).forEach { clientBuilder.addFunction(it) }
         if (context.hasJsonSequenceResponses) clientBuilder.addFunction(buildDecodeJsonSequenceFun())
         if (context.hasJsonTextSequenceResponses) clientBuilder.addFunction(buildDecodeJsonTextSequenceFun())
+        context.securityRequirementConstants.companionObject()?.let { clientBuilder.addType(it) }
 
         return ClientFileContext(context, interfaceBuilder.build(), factory, clientBuilder.build())
     }

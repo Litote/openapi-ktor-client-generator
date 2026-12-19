@@ -9,6 +9,7 @@ import com.squareup.kotlinpoet.LIST
 import com.squareup.kotlinpoet.MemberName
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
+import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.SET
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
@@ -45,24 +46,71 @@ internal fun securitySchemeEnumClass(clientConfigurationClass: ClassName): Class
 /**
  * The statement of an operation that adds the credentials of its [security] requirements to the request
  * (the receiver of the request builder lambda), or null when the operation needs no credentials.
+ * The requirements are referenced through a constant of [requirementConstants].
  */
 internal fun authenticateStatement(
     security: List<Set<SecuritySchemeSpec>>?,
-    clientConfigurationClass: ClassName,
+    requirementConstants: SecurityRequirementConstants,
 ): CodeBlock? {
     if (security == null) return CodeBlock.of("configuration.%N(this)\n", AUTHENTICATE_FUNCTION)
     // an empty requirement (optional authentication) adds no credential
     val credentialRequirements = security.filter { it.isNotEmpty() }
     if (credentialRequirements.isEmpty()) return null
-    val enumClass = securitySchemeEnumClass(clientConfigurationClass)
-    val requirements =
-        credentialRequirements.map { requirement ->
-            CodeBlock.of(
-                "setOf(%L)",
-                requirement.map { CodeBlock.of("%T.%N", enumClass, it.constantName) }.joinToCode(),
-            )
+    return CodeBlock.of(
+        "configuration.%N(this, %N)\n",
+        AUTHENTICATE_FUNCTION,
+        requirementConstants.constantName(credentialRequirements),
+    )
+}
+
+/**
+ * The constants of a client class holding the security requirements of its operations: one per distinct list of
+ * requirements, named after its schemes (`[{api_key_header, session}, {basic}]` gives
+ * `API_KEY_HEADER_AND_SESSION_OR_BASIC_SECURITY`), so that a request does not build the list again.
+ */
+internal class SecurityRequirementConstants(
+    clientConfigurationClass: ClassName,
+) {
+    private val enumClass: ClassName = securitySchemeEnumClass(clientConfigurationClass)
+    private val constantNames: MutableMap<List<Set<SecuritySchemeSpec>>, String> = linkedMapOf()
+
+    /** The name of the constant holding [requirements], added on first use. */
+    fun constantName(requirements: List<Set<SecuritySchemeSpec>>): String =
+        constantNames.getOrPut(requirements) {
+            val base =
+                requirements.joinToString("_OR_") { requirement ->
+                    requirement.joinToString("_AND_") { it.constantName }
+                } + "_SECURITY"
+            val usedNames = constantNames.values.toSet()
+            generateSequence(1) { it + 1 }
+                .map { index -> if (index == 1) base else "${base}_$index" }
+                .first { it !in usedNames }
         }
-    return CodeBlock.of("configuration.%N(this, listOf(%L))\n", AUTHENTICATE_FUNCTION, requirements.joinToCode())
+
+    /** The private companion object declaring the constants, or null when no operation uses one. */
+    fun companionObject(): TypeSpec? {
+        if (constantNames.isEmpty()) return null
+        val type = LIST.parameterizedBy(SET.parameterizedBy(enumClass))
+        return TypeSpec
+            .companionObjectBuilder()
+            .addModifiers(KModifier.PRIVATE)
+            .addProperties(
+                constantNames.map { (requirements, name) ->
+                    val value =
+                        requirements
+                            .map { requirement ->
+                                CodeBlock.of(
+                                    "setOf(%L)",
+                                    requirement.map { CodeBlock.of("%T.%N", enumClass, it.constantName) }.joinToCode(),
+                                )
+                            }.joinToCode()
+                    PropertySpec
+                        .builder(name, type, KModifier.PRIVATE)
+                        .initializer("listOf(%L)", value)
+                        .build()
+                },
+            ).build()
+    }
 }
 
 /**
