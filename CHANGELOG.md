@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/Litote/openapi-ktor-client-generator/compare/v0.11.0...v0.12.0) (2026-12-19)
+
+
+### Features
+
+* support NDJSON, JSON Lines and json-seq with OpenAPI 3.2 itemSchema ([#164](https://github.com/Litote/openapi-ktor-client-generator/issues/164)) ([a086cd8](https://github.com/Litote/openapi-ktor-client-generator/commit/a086cd8743c2b6f0c681606679a3aabc5e71e96f))
+
 ## [0.11.0](https://github.com/Litote/openapi-ktor-client-generator/compare/v0.10.1...v0.11.0) (2026-12-12)
 
 
