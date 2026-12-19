@@ -16,6 +16,9 @@ import com.squareup.kotlinpoet.asClassName
 import community.flock.kotlinx.openapi.bindings.BooleanValue
 import community.flock.kotlinx.openapi.bindings.Header
 import community.flock.kotlinx.openapi.bindings.HeaderOrReference
+import community.flock.kotlinx.openapi.bindings.MediaType
+import community.flock.kotlinx.openapi.bindings.MediaTypeObject
+import community.flock.kotlinx.openapi.bindings.MediaTypeObjectOrReference
 import community.flock.kotlinx.openapi.bindings.OpenAPIV3
 import community.flock.kotlinx.openapi.bindings.OpenAPIV3Model
 import community.flock.kotlinx.openapi.bindings.Operation
@@ -206,7 +209,7 @@ internal class ApiModel private constructor(
                 val schema =
                     op.requestBody
                         ?.let(::resolveRequestBody)
-                        ?.content
+                        ?.let { resolveContent(it.content) }
                         ?.values
                         ?.firstOrNull()
                         ?.schema as? Schema
@@ -224,7 +227,7 @@ internal class ApiModel private constructor(
                 val refs =
                     op.responses?.values?.firstNotNullOfOrNull { responseOrRef ->
                         val response = resolveResponse(responseOrRef) ?: return@firstNotNullOfOrNull null
-                        response.responseContent?.values?.firstNotNullOfOrNull { mediaType ->
+                        resolveContent(response.responseContent)?.values?.firstNotNullOfOrNull { mediaType ->
                             val schema = mediaType.schema as? Schema ?: return@firstNotNullOfOrNull null
                             val oneOfRefs =
                                 schema.oneOfSchemas?.filterIsInstance<Reference>()
@@ -365,9 +368,9 @@ internal class ApiModel private constructor(
         (
             requestBody
                 ?.let(::resolveRequestBody)
-                ?.content
+                ?.let { resolveContent(it.content) }
                 ?.values
-                ?.flatMap { it.schema.allReferences() }
+                ?.flatMap { it.allReferences() }
                 ?.toSet()
                 ?: emptySet()
         ) +
@@ -376,7 +379,7 @@ internal class ApiModel private constructor(
                 parameters?.flatMap {
                     val parameter = it as? Parameter
                     parameter?.schema.allReferences() +
-                        (parameter?.parameterContent?.values?.flatMap { v -> v.schema.allReferences() } ?: emptyList())
+                        (resolveContent(parameter?.parameterContent)?.values?.flatMap { v -> v.allReferences() } ?: emptyList())
                 }
                     ?: emptyList()
             ) +
@@ -384,10 +387,16 @@ internal class ApiModel private constructor(
                 responses
                     ?.values
                     ?.flatMap {
-                        resolveResponse(it)?.responseContent?.values?.flatMap { v -> v.schema.allReferences() }
+                        resolveResponse(it)
+                            ?.let { response -> resolveContent(response.responseContent) }
+                            ?.values
+                            ?.flatMap { v -> v.allReferences() }
                             ?: emptyList()
                     } ?: emptyList()
             )
+
+    /** The references of the `schema` and of the `itemSchema` of this media type. */
+    private fun MediaTypeObject.allReferences(): Set<Reference> = schema.allReferences() + itemSchema.allReferences()
 
     private fun SchemaOrReference?.allReferences(): Set<Reference> =
         when (this) {
@@ -450,6 +459,29 @@ internal class ApiModel private constructor(
                 requestBodyOrReference.asRequestBody
             }
         }
+
+    /** Resolves a media type object, following `#/components/mediaTypes/...` references (OpenAPI 3.2). */
+    internal fun resolveMediaType(mediaTypeOrReference: MediaTypeObjectOrReference): MediaTypeObject? =
+        when (mediaTypeOrReference) {
+            is MediaTypeObject -> {
+                mediaTypeOrReference
+            }
+
+            is Reference -> {
+                val resolved = model.componentMediaTypes?.get(mediaTypeOrReference.refClassName)
+                if (resolved == null || resolved === mediaTypeOrReference) null else resolveMediaType(resolved)
+            }
+
+            else -> {
+                null
+            }
+        }
+
+    /** Resolves the media type objects of a `content` map; an unresolved reference is dropped. */
+    internal fun resolveContent(content: Map<MediaType, MediaTypeObjectOrReference>?): Map<MediaType, MediaTypeObject>? =
+        content
+            ?.mapNotNull { (mediaType, mediaTypeOrReference) -> resolveMediaType(mediaTypeOrReference)?.let { mediaType to it } }
+            ?.toMap()
 
     /** Resolves a response, following `#/components/responses/...` references. */
     internal fun resolveResponse(responseOrReference: ResponseOrReference): Response? =

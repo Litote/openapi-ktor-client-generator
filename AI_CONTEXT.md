@@ -131,7 +131,8 @@ See [CONTRIBUTING.md — Key Architectural Invariants](CONTRIBUTING.md#key-archi
 
 ### OpenAPI Version Support
 
-The parser supports **OpenAPI 3.0, 3.1, and 3.2** via `kotlin-openapi-bindings` (version in `gradle/libs.versions.toml`).
+The parser supports **OpenAPI 3.0, 3.1, and 3.2** via `kotlin-openapi-bindings-core` (version in `gradle/libs.versions.toml`;
+the artifact was named `kotlin-openapi-bindings` up to 0.3.x).
 
 - `ApiModel.parseOpenApiFile()` uses `OpenAPIV3(Json { ignoreUnknownKeys = true }).decodeFromString(content)` which dispatches to `OpenAPIV30Model`, `OpenAPIV31Model`, or `OpenAPIV32Model` based on the `openapi` field.
 - `SchemaAdapter.kt` provides version-agnostic extension properties on `Schema`, `Reference`, `OpenAPIV3Model`, etc. to abstract the V30/V31/V32 type differences. All parser code works exclusively through these extensions and the library's common interfaces (`Schema`, `Operation`, `Parameter`, `RequestBody`, `Response`, `Reference`).
@@ -579,6 +580,7 @@ sanitized name. `GeneratedCodeSafetyTest` covers the paths, the defaults and the
 | only `text/*` types | `PrimitiveSpec(STRING)` | normalized types (parameters stripped, lowercase) |
 | any other type (`application/octet-stream`, `image/*`, `application/pdf`, …) | `BinaryTypeSpec` (+ a `<op>Streaming` variant reading a `ByteReadChannel`, see below) | normalized types |
 | `text/event-stream` | `null` (SSE operation, see `OperationSpec.isSse`) | empty |
+| JSON sequence (`application/x-ndjson`, `application/jsonl`, `application/json-seq`, …) with an item schema, without a plain JSON/YAML entry | `ListTypeSpec(item)` + `isJsonSequence` (see JSON sequences below) | the sequence media type |
 | `application/*+json` with a schema (e.g. `application/problem+json`), without a plain JSON/YAML entry | schema type (read by the Ktor JSON converter, whose `JsonContentTypeMatcher` accepts `+json`) | empty |
 | `*+yaml` without a plain JSON/YAML entry | `null` + "Unknown media type" warning | empty |
 
@@ -589,13 +591,32 @@ Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, 
 
 - Renderer only: every non-SSE operation with a success entry whose `bodyType` is `BinaryTypeSpec` also gets
   `suspend fun <T> <op>Streaming(..., block: suspend (<Op>StreamingResponse) -> T): T`. No `x-*` extension, no option:
-  detection by media type only. NDJSON / JSONL / OpenAPI 3.2 `itemSchema` are not supported (kotlin-openapi-bindings 0.3.1 drops `itemSchema`).
+  detection by media type only. JSON sequences also get this variant (see below).
 - Types: `ResponseBuilder.buildResponseTypes(..., streaming = true)` with base name `<Op>Streaming`. Binary success bodies
   become `io.ktor.utils.io.ByteReadChannel` (`RenderedResponseEntry.isStreamedBody`); the classes have no `@Serializable`,
   no `@Transient`, no `data` modifier. Other bodies keep their type and are read with `body<T>()`.
 - Body: `configuration.client.prepare<Method>(path) { …same request configuration… }.execute { response -> … block(result) }`
   (`bodyAsChannel()` for streamed entries). A `var blockInvoked` guard: exceptions before `block` → `exceptionLogger` +
   `block(UnknownFailure(500))`; after → rethrown, so `block` is never invoked twice.
+
+### JSON sequences — NDJSON, JSON Lines, json-seq (`OpenApiSpecificationParser.jsonSequenceItem`)
+
+- Media types: `JSON_SEQUENCE_MEDIA_TYPES` (`application/x-ndjson`, `ndjson`, `jsonl`, `jsonlines`, `x-jsonlines`,
+  `json-seq`) and `*+json-seq`. Item schema: `itemSchema` (3.2, `MediaTypeObject.itemSchema` in `SchemaAdapter.kt`), else
+  the `items` of an array `schema`, else the `schema` itself. Without schema, the body stays `BinaryTypeSpec`.
+- Response: checked after the JSON/YAML schemas, before the raw media types. `ResponseEntrySpec.isJsonSequence = true`,
+  `bodyType = ListTypeSpec(item)`, `contentTypes = [media type]` (sent as `Accept`). An inline object item becomes
+  `<Op>ResponseItem` (or `<Op>Response<status>Item`) in `OperationSpec.inlineModels`.
+- Request: when the **first** media type of the body is a JSON sequence, `RequestBodySpec.isJsonSequence = true`,
+  `type = ListTypeSpec(item)` (inline item: `<Op>RequestItem`); `OperationBuilder.addJsonSequenceBody` sends a
+  `TextContent` with one `json.encodeToString(item) + "\n"` per item (prefixed by RS for `json-seq`).
+- Rendering: `DefaultXClient` gets a private `inline fun <reified T> decodeJsonSequence(channel): Flow<T>`
+  (`JsonSequenceHelpers.kt`, flag `ClientGenerationContext.hasJsonSequenceResponses`), which reads lines with Ktor
+  `readLine()`. The regular method uses `.toList()`; the streaming variant types the success body `Flow<Item>`
+  (`RenderedResponseEntry.jsonSequenceItemTypeName`, `ResponseEntrySpec.isStreamable`).
+- `content` maps hold `MediaTypeObjectOrReference` since kotlin-openapi-bindings 0.4: always read them through
+  `ApiModel.resolveContent` / `resolveMediaType`, which follow `#/components/mediaTypes/...` references (3.2).
+  `ApiModel.allReferences` also collects the `itemSchema` references.
 
 ### Common response interfaces (`OperationResponseGenerator`, `ResponseBuilder`)
 

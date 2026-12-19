@@ -14,6 +14,10 @@ package org.litote.openapi.ktor.client.generator.domain
  * of a binary or text body, without parameters. It is empty for JSON/YAML bodies.
  *
  * [headers] lists the response headers declared for these responses (union over the grouped responses).
+ *
+ * [isJsonSequence] is true for a sequence of JSON items (`application/x-ndjson`, `application/jsonl`,
+ * `application/json-seq`, ...): [bodyType] is then a [DomainTypeSpec.ListTypeSpec] of the item type (from the
+ * OpenAPI 3.2 `itemSchema`) and [contentTypes] holds the sequential media type.
  */
 public data class ResponseEntrySpec(
     val statusCodes: List<Int>,
@@ -23,4 +27,5 @@ public data class ResponseEntrySpec(
     val headers: List<ResponseHeaderSpec> = emptyList(),
     val statusRanges: List<Int> = emptyList(),
     val isDefault: Boolean = false,
+    val isJsonSequence: Boolean = false,
 )

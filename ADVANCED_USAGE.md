@@ -133,6 +133,7 @@ The type of the `body` property of each generated response class depends on the 
 | Response media type | Generated `body` type |
 |---|---|
 | `application/json`, `application/yaml`, `*/*` with a schema | The schema type (`ByteArray` for a `type: string, format: binary` schema) |
+| `application/x-ndjson`, `application/jsonl`, `application/json-seq`, … with an item schema | `List<Item>` (see [JSON sequences](#json-sequences-ndjson-json-lines)) |
 | `text/plain`, `text/csv`, … (any `text/*`) | `String` |
 | `application/octet-stream`, `image/png`, `application/pdf`, … (any other non-JSON type) | `ByteArray` |
 | `text/event-stream` | SSE operation (a `block: suspend ClientSSESession.() -> Unit` callback) |
@@ -174,8 +175,47 @@ client.downloadFileStreaming("42") { response ->
 - The streaming response classes are neither serializable nor data classes.
 - With the Logging plugin, `LogLevel.BODY` (or `ALL`) reads the body to log it: keep the default `LogLevel.HEADERS` for
   large files.
-- Streams of JSON items (`application/x-ndjson`, `application/jsonl`, OpenAPI 3.2 `itemSchema`) are not supported yet:
-  they are read as binary bodies.
+
+#### JSON sequences (NDJSON, JSON Lines)
+
+A response whose media type is a sequence of JSON items (`application/x-ndjson`, `application/ndjson`,
+`application/jsonl`, `application/jsonlines`, `application/x-jsonlines`, `application/json-seq` or `*+json-seq`) is read
+item by item. The item type comes from:
+
+1. the OpenAPI 3.2 `itemSchema` of the media type;
+2. otherwise the `items` of an array `schema` (the 3.2 way to describe the whole sequence);
+3. otherwise the `schema` itself (as specifications written before 3.2 usually do).
+
+```yaml
+responses:
+  "200":
+    content:
+      application/x-ndjson:
+        itemSchema:
+          $ref: "#/components/schemas/Event"
+```
+
+The method reads the whole body into a `List<Event>`, and the streaming variant `<operation>Streaming(..., block)`
+gives a `Flow<Event>`, decoded while the body is received:
+
+```kotlin
+client.listEventsStreaming { response ->
+    when (response) {
+        is EventsClient.ListEventsStreamingResponseSuccess -> response.body.collect { event -> println(event) }
+        else -> error("failed: $response")
+    }
+}
+```
+
+- Each non-blank line is one item (a leading `json-seq` record separator is removed). A JSON value written on several
+  lines is not supported.
+- An inline object item schema is generated as a nested `<Operation>ResponseItem` class.
+- The flow can only be collected inside `block`, like the channel of a binary response. A line that cannot be decoded
+  makes the collection throw a `SerializationException`.
+- A request body with such a media type is a `List<Item>` parameter, sent as one line per item (preceded by the record
+  separator for `json-seq`).
+- Without any schema, the media type is read as a binary body.
+- Media types declared as `$ref: "#/components/mediaTypes/..."` (OpenAPI 3.2) are resolved.
 
 ### Inline response schemas
 

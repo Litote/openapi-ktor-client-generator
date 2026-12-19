@@ -76,6 +76,7 @@ internal class OperationBuilder(
         val formDataMember = MemberName(KTOR_FORMS, "formData")
         val formDataContentClass = ClassName(KTOR_FORMS, "FormDataContent")
         val multiPartFormDataContentClass = ClassName(KTOR_FORMS, "MultiPartFormDataContent")
+        val textContentClass = ClassName("io.ktor.http.content", "TextContent")
         val parametersClass = ClassName(KTOR_HTTP, "Parameters")
         val headersClass = ClassName(KTOR_HTTP, "Headers")
         val httpHeadersClass = ClassName(KTOR_HTTP, "HttpHeaders")
@@ -151,6 +152,7 @@ internal class OperationBuilder(
 
         val requestBodyCtx = requestBodyContext(requestBody)
         val acceptContentTypes = operationInfo.successContentTypes()
+        if (operationInfo.responses.any { it.isJsonSequence }) context.hasJsonSequenceResponses = true
 
         val responseSealedName = "${responseBaseName}Response"
         val responseSealedClass = interfaceClass.nestedClass(responseSealedName)
@@ -187,7 +189,7 @@ internal class OperationBuilder(
 
         clientBuilder.addFunction(funBuilder.build())
 
-        if (operationInfo.hasBinarySuccessBody()) {
+        if (operationInfo.hasStreamableSuccessBody()) {
             buildStreamingOperation(
                 operationInfo = operationInfo,
                 interfaceBuilder = interfaceBuilder,
@@ -206,8 +208,7 @@ internal class OperationBuilder(
             .flatMap { it.contentTypes }
             .distinct()
 
-    private fun OperationSpec.hasBinarySuccessBody(): Boolean =
-        responses.any { it.isSuccess && it.bodyType is DomainTypeSpec.BinaryTypeSpec }
+    private fun OperationSpec.hasStreamableSuccessBody(): Boolean = responses.any { it.isSuccess && it.isStreamable }
 
     private fun requestBodyContext(requestBody: RequestBodySpec?): RequestBodyContext {
         val requestContentTypes = requestBody?.contentTypes
@@ -222,9 +223,9 @@ internal class OperationBuilder(
     }
 
     /**
-     * Builds the streaming variant of an operation with a binary success body: `<operation>Streaming(..., block)`
-     * reads that body as a `ByteReadChannel`, which is only valid inside `block`
-     * (Ktor `prepare<Method>(...).execute { }`).
+     * Builds the streaming variant of an operation with a binary or JSON sequence success body:
+     * `<operation>Streaming(..., block)` reads that body as a `ByteReadChannel` or as a `Flow` of its items,
+     * which are only valid inside `block` (Ktor `prepare<Method>(...).execute { }`).
      */
     private fun buildStreamingOperation(
         operationInfo: OperationSpec,
@@ -778,6 +779,10 @@ internal class OperationBuilder(
                 )
             }
 
+            requestBody.isJsonSequence -> {
+                addJsonSequenceBody(builder, requestBody)
+            }
+
             else -> {
                 builder.addStatement("%M(%N)", setBodyMember, requestBody.parameterName)
                 when {
@@ -798,6 +803,31 @@ internal class OperationBuilder(
             }
         }
         if (!requestBody.isRequired) builder.endControlFlow()
+    }
+
+    /** Sends each item of the list as one record of the JSON sequence: a line, preceded by RS for `json-seq`. */
+    private fun addJsonSequenceBody(
+        builder: CodeBlock.Builder,
+        requestBody: RequestBodySpec,
+    ) {
+        val mediaType = requestBody.contentTypes.first()
+        // The line feed is written as is: KotlinPoet would render it with %S as a multiline raw string.
+        val record =
+            if (mediaType.endsWith("json-seq")) {
+                CodeBlock.of("%S + configuration.json.encodeToString(item) + \"\\n\"", JSON_SEQUENCE_RECORD_SEPARATOR)
+            } else {
+                CodeBlock.of("configuration.json.encodeToString(item) + \"\\n\"")
+            }
+        builder.addStatement(
+            "%M(%T(%N.joinToString(separator = %S) { item -> %L }, %T.parse(%S)))",
+            setBodyMember,
+            textContentClass,
+            requestBody.parameterName,
+            "",
+            record,
+            contentTypeClass,
+            mediaType,
+        )
     }
 
     private fun addResponseCases(
@@ -836,8 +866,18 @@ internal class OperationBuilder(
         condition: String,
         entry: RenderedResponseEntry,
     ) {
+        val jsonSequenceItemTypeName = entry.jsonSequenceItemTypeName
         if (entry.bodyTypeName == null) {
             builder.addStatement("%L -> %T(response.headers)", condition, entry.className)
+        } else if (jsonSequenceItemTypeName != null) {
+            builder.addStatement(
+                "%L -> %T($DECODE_JSON_SEQUENCE<%T>(response.%M())%L, response.headers)",
+                condition,
+                entry.className,
+                jsonSequenceItemTypeName,
+                bodyAsChannelMember,
+                if (entry.isStreamedBody) CodeBlock.of("") else CodeBlock.of(".%M()", flowToListMember),
+            )
         } else if (entry.isStreamedBody) {
             builder.addStatement("%L -> %T(response.%M(), response.headers)", condition, entry.className, bodyAsChannelMember)
         } else {
