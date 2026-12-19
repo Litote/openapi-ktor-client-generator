@@ -264,6 +264,7 @@ public class DefaultFollowRequestsClient(
             parameters.append("since_id", sinceId)
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> FollowRequestsClient.GetFollowRequestsResponseSuccess(response.body<List<Account>>(), response.headers)
@@ -285,6 +286,7 @@ public class DefaultFollowRequestsClient(
   override suspend fun postFollowRequestAuthorize(accountId: String): FollowRequestsClient.PostFollowRequestAuthorizeResponse {
     try {
       val response = configuration.client.post("api/v1/follow_requests/{account_id}/authorize".replace("/{account_id}", "/${accountId.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> FollowRequestsClient.PostFollowRequestAuthorizeResponseSuccess(response.body<Relationship>(), response.headers)
@@ -306,6 +308,7 @@ public class DefaultFollowRequestsClient(
   override suspend fun postFollowRequestReject(accountId: String): FollowRequestsClient.PostFollowRequestRejectResponse {
     try {
       val response = configuration.client.post("api/v1/follow_requests/{account_id}/reject".replace("/{account_id}", "/${accountId.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> FollowRequestsClient.PostFollowRequestRejectResponseSuccess(response.body<Relationship>(), response.headers)

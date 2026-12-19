@@ -103,6 +103,7 @@ public class DefaultEmailsClient(
   override suspend fun createEmailConfirmations(request: EmailsClient.CreateEmailConfirmationsRequest?): EmailsClient.CreateEmailConfirmationsResponse {
     try {
       val response = configuration.client.post("api/v1/emails/confirmations") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)

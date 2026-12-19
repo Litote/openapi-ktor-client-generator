@@ -126,6 +126,7 @@ public class DefaultBookmarksClient(
             parameters.append("since_id", sinceId)
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> BookmarksClient.GetBookmarksResponseSuccess(response.body<List<Status>>(), response.headers)

@@ -1,0 +1,258 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Security API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://security.example.com/"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/items": {
+      "get": {
+        "tags": ["items"],
+        "operationId": "listItems",
+        "summary": "Inherits the root security",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["items"],
+        "operationId": "createItem",
+        "summary": "An API key in a header and a cookie, or HTTP Basic",
+        "security": [
+          {
+            "api_key_header": [],
+            "session": []
+          },
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/public": {
+      "get": {
+        "tags": ["items"],
+        "operationId": "getPublic",
+        "summary": "No authentication",
+        "security": [],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/optional": {
+      "get": {
+        "tags": ["items"],
+        "operationId": "getOptional",
+        "summary": "Optional OAuth 2 authentication",
+        "security": [
+          {},
+          {
+            "petstore_auth": ["read"]
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oidc": {
+      "get": {
+        "tags": ["items"],
+        "operationId": "getOidc",
+        "summary": "OpenID Connect or an API key in the query",
+        "security": [
+          {
+            "oidc": ["openid"]
+          },
+          {
+            "api_key_query": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/digest": {
+      "get": {
+        "tags": ["items"],
+        "operationId": "getDigest",
+        "summary": "Unsupported HTTP Digest authentication",
+        "security": [
+          {
+            "digest": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/client": {
+      "get": {
+        "tags": ["items"],
+        "operationId": "getClient",
+        "summary": "A scheme whose name clashes with a ClientConfiguration parameter",
+        "security": [
+          {
+            "client": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/header": {
+      "get": {
+        "tags": ["items"],
+        "operationId": "getWithHeader",
+        "summary": "An Authorization header parameter, and the root security",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/events": {
+      "get": {
+        "tags": ["items"],
+        "operationId": "streamEvents",
+        "summary": "Server-sent events with the root security",
+        "responses": {
+          "200": {
+            "description": "Events",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "api_key_header": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key"
+      },
+      "api_key_query": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "api_key"
+      },
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "SESSION"
+      },
+      "basic": {
+        "type": "http",
+        "scheme": "basic"
+      },
+      "bearer": {
+        "type": "http",
+        "scheme": "Bearer",
+        "bearerFormat": "JWT"
+      },
+      "petstore_auth": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://security.example.com/oauth/token",
+            "scopes": {
+              "read": "Read access"
+            }
+          }
+        }
+      },
+      "oidc": {
+        "type": "openIdConnect",
+        "openIdConnectUrl": "https://security.example.com/.well-known/openid-configuration"
+      },
+      "digest": {
+        "type": "http",
+        "scheme": "digest"
+      },
+      "client": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Client"
+      },
+      "request": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Request"
+      },
+      "scheme": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "SCHEME"
+      },
+      "basic_password": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Basic-Password"
+      },
+      "BASIC": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Basic"
+      }
+    }
+  }
+}

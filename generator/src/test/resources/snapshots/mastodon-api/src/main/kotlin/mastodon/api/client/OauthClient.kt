@@ -451,6 +451,7 @@ public class DefaultOauthClient(
   override suspend fun getOauthUserinfo(): OauthClient.GetOauthUserinfoResponse {
     try {
       val response = configuration.client.`get`("oauth/userinfo") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> OauthClient.GetOauthUserinfoResponseSuccess(response.headers)

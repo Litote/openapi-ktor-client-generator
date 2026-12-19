@@ -126,6 +126,7 @@ public class DefaultFavouritesClient(
             parameters.append("since_id", sinceId)
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> FavouritesClient.GetFavouritesResponseSuccess(response.body<List<Status>>(), response.headers)

@@ -39,6 +39,7 @@ kotlin {
         "src/test/resources/snapshots/range-response-api/src/main/kotlin",
         "src/test/resources/snapshots/json-sequence-api/src/main/kotlin",
         "src/test/resources/snapshots/sse-api/src/main/kotlin",
+        "src/test/resources/snapshots/security-api/src/main/kotlin",
     )
 }
 

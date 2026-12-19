@@ -25,6 +25,7 @@ import org.litote.openapi.ktor.client.generator.ApiGeneratorConfiguration
 import org.litote.openapi.ktor.client.generator.adapter.writer.KotlinPoetFileWriter
 import org.litote.openapi.ktor.client.generator.domain.ClientConfigurationSpec
 import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeLocationSpec
+import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeSpec
 import org.litote.openapi.ktor.client.generator.port.ApiConfigurationGeneratorConfig
 import org.litote.openapi.ktor.client.generator.port.ApiConfigurationRenderer
 import org.litote.openapi.ktor.client.generator.port.ApiFileSystemWriter
@@ -83,25 +84,38 @@ public class ApiClientConfigurationGenerator public constructor(
         }
     private val engineType: TypeName = engineFactoryType.copy(nullable = engineMember == null)
 
-    private val hasApiKeys: Boolean = clientConfiguration.apiKeySchemes.isNotEmpty()
+    private val securitySchemes: List<SecuritySchemeSpec> = clientConfiguration.securitySchemes
     private val hasServerVariables: Boolean = clientConfiguration.serverVariables.isNotEmpty()
-    private val headerApiKeys =
-        clientConfiguration.apiKeySchemes.filter {
+    private val headerApiKeys: List<SecuritySchemeSpec.ApiKey> =
+        securitySchemes.filterIsInstance<SecuritySchemeSpec.ApiKey>().filter {
             it.location == SecuritySchemeLocationSpec.HEADER
         }
-    private val queryApiKeys =
-        clientConfiguration.apiKeySchemes.filter {
-            it.location == SecuritySchemeLocationSpec.QUERY
+
+    /**
+     * The API keys sent in a header or the query: `defaultHttpClientConfig` keeps a parameter for each of them, as in the
+     * previous versions, so that the existing calls still compile and still send the keys.
+     */
+    private val defaultConfigApiKeys: List<SecuritySchemeSpec.ApiKey> =
+        securitySchemes.filterIsInstance<SecuritySchemeSpec.ApiKey>().filter {
+            it.location != SecuritySchemeLocationSpec.COOKIE
         }
 
     /** Lowercase names of the headers that carry credentials: masked in the logs. */
     private val sensitiveHeaders: List<String> =
-        (
-            listOf("authorization", "cookie", "set-cookie") +
-                clientConfiguration.apiKeySchemes
-                    .filter { it.location == SecuritySchemeLocationSpec.HEADER }
-                    .map { it.keyName.lowercase() }
-        ).distinct()
+        (listOf("authorization", "cookie", "set-cookie") + headerApiKeys.map { it.keyName.lowercase() }).distinct()
+
+    /**
+     * The property of each credential parameter of the [securitySchemes]: computed once the modules have added their
+     * [additionalStringParameters].
+     */
+    private val credentialPropertyNames: Map<String, String> by lazy {
+        credentialPropertyNames(securitySchemes, additionalStringParameters)
+    }
+
+    /** The constructor parameters holding the credentials of the [securitySchemes]. */
+    private val credentialParameters: List<Pair<String, String>> by lazy {
+        securitySchemes.flatMap { it.credentialParameters(credentialPropertyNames) }
+    }
 
     private fun buildDefaultConfigLambda(): CodeBlock {
         val builder =
@@ -143,24 +157,13 @@ public class ApiClientConfigurationGenerator public constructor(
         builder
             .beginControlFlow("%M", MemberName("io.ktor.client.plugins", "defaultRequest"))
             .addStatement("url(%N)", "baseUrl")
-
-        headerApiKeys.forEach { scheme ->
-            builder.addStatement(
-                "%N?.let { %L(%S, it) }",
-                scheme.paramName,
-                ALIAS_HEADER,
-                scheme.keyName,
-            )
+        defaultConfigApiKeys.forEach { scheme ->
+            if (scheme.location == SecuritySchemeLocationSpec.HEADER) {
+                builder.addStatement("%N?.let { %L(%S, it) }", scheme.paramName, ALIAS_HEADER, scheme.keyName)
+            } else {
+                builder.addStatement("%N?.let { url.parameters.append(%S, it) }", scheme.paramName, scheme.keyName)
+            }
         }
-
-        queryApiKeys.forEach { scheme ->
-            builder.addStatement(
-                "%N?.let { url.parameters.append(%S, it) }",
-                scheme.paramName,
-                scheme.keyName,
-            )
-        }
-
         builder
             .endControlFlow()
             .beginControlFlow("if (%N != null)", "userAgent")
@@ -182,10 +185,18 @@ public class ApiClientConfigurationGenerator public constructor(
                 .addParameter("json", Json::class)
                 .addParameter("logLevel", logLevelClass)
 
-        clientConfiguration.apiKeySchemes.forEach { scheme ->
+        if (defaultConfigApiKeys.isNotEmpty()) {
+            funBuilder.addKdoc(
+                "%L\n",
+                "The API key parameters are kept for compatibility: a key passed here is added to every request.\n" +
+                    "Prefer the properties of ClientConfiguration, sent according to the security of each operation.",
+            )
+        }
+        defaultConfigApiKeys.forEach { scheme ->
             funBuilder.addParameter(
                 ParameterSpec
-                    .builder(scheme.paramName, String::class.asTypeName().copy(nullable = true))
+                    .builder(scheme.paramName, nullableStringType)
+                    .defaultValue("null")
                     .build(),
             )
         }
@@ -284,10 +295,10 @@ public class ApiClientConfigurationGenerator public constructor(
                         .build(),
                 )
 
-        clientConfiguration.apiKeySchemes.forEach { scheme ->
+        credentialParameters.forEach { (paramName, _) ->
             builder.addParameter(
                 ParameterSpec
-                    .builder(scheme.paramName, String::class.asTypeName().copy(nullable = true))
+                    .builder(paramName, nullableStringType)
                     .defaultValue("null")
                     .build(),
             )
@@ -326,17 +337,14 @@ public class ApiClientConfigurationGenerator public constructor(
                     .build(),
             )
 
-        val extraParams =
-            buildString {
-                if (hasApiKeys) {
-                    append(clientConfiguration.apiKeySchemes.joinToString(", ") { it.paramName })
-                    append(", ")
-                }
-                append("%N, %N")
-            }
         val httpClientConfigDefaultValue =
             CodeBlock.of(
-                "%N(%N, %N, %N, $extraParams)",
+                // after the API key parameters of defaultHttpClientConfig, the arguments are named
+                if (defaultConfigApiKeys.isEmpty()) {
+                    "%N(%N, %N, %N, %N, %N)"
+                } else {
+                    "%N(%N, %N, %N, userAgent = %N, httpClientAuthorization = %N)"
+                },
                 "defaultHttpClientConfig",
                 "baseUrl",
                 "json",
@@ -486,11 +494,12 @@ public class ApiClientConfigurationGenerator public constructor(
                         .build(),
                 )
 
-        clientConfiguration.apiKeySchemes.forEach { scheme ->
+        credentialParameters.forEach { (paramName, kdoc) ->
             builder.addProperty(
                 PropertySpec
-                    .builder(scheme.paramName, String::class.asTypeName().copy(nullable = true))
-                    .initializer(scheme.paramName)
+                    .builder(paramName, nullableStringType)
+                    .initializer(paramName)
+                    .addKdoc("%L\n", kdoc)
                     .build(),
             )
         }
@@ -540,9 +549,19 @@ public class ApiClientConfigurationGenerator public constructor(
                     .builder("exceptionLogger", exceptionLoggerType)
                     .initializer("exceptionLogger")
                     .build(),
-            ).addType(companion)
+            )
 
-        return builder.build()
+        if (securitySchemes.isNotEmpty()) {
+            val members =
+                SecuritySchemeMembers(
+                    securitySchemes,
+                    ClassName(configuration.clientPackage, "ClientConfiguration"),
+                    credentialPropertyNames,
+                )
+            builder.addType(members.enumType()).addFunctions(members.functions())
+        }
+
+        return builder.addType(companion).build()
     }
 
     internal fun writeFile(clientConfiguration: TypeSpec) {

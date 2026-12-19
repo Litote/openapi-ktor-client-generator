@@ -43,6 +43,8 @@ internal class OperationBuilder(
         val headerParameters: List<OperationParameterSpec>,
         val cookieParameters: List<OperationParameterSpec>,
         val trimmedPath: CodeBlock,
+        /** The statement that adds the credentials to the request, or null when the operation needs none. */
+        val authentication: CodeBlock?,
     )
 
     /**
@@ -168,6 +170,7 @@ internal class OperationBuilder(
                 headerParameters = headerParameters,
                 cookieParameters = cookieParameters,
                 trimmedPath = trimmedPath,
+                authentication = authenticateStatement(operationInfo.security, clientConfigurationClass),
             )
 
         val interfaceClass = ClassName(clientPackage, clientName)
@@ -636,6 +639,7 @@ internal class OperationBuilder(
         val isGet = method.equals("get", ignoreCase = true)
         val hasRequestConfig =
             !isGet ||
+                params.authentication != null ||
                 requestBodyCtx.requestBody != null ||
                 params.headerParameters.isNotEmpty() ||
                 params.queryParameters.isNotEmpty() ||
@@ -650,6 +654,7 @@ internal class OperationBuilder(
             addRegularHeaderParams(builder, params.headerParameters)
             addCookieParams(builder, params.cookieParameters)
             addQueryParams(builder, params.queryParameters)
+            params.authentication?.let(builder::add)
             addRequestBodyCode(builder, requestBodyCtx)
             builder.endControlFlow()
             builder.beginControlFlow(")")
@@ -917,6 +922,8 @@ internal class OperationBuilder(
         addRegularHeaderParams(builder, operationParams.headerParameters)
         addCookieParams(builder, operationParams.cookieParameters)
         addQueryParams(builder, operationParams.queryParameters)
+        // after the parameters, so that an Authorization header parameter is not sent twice
+        operationParams.authentication?.let(builder::add)
         addRequestBodyCode(builder, requestBodyCtx)
     }
 

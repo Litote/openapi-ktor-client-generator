@@ -55,6 +55,14 @@ class GeneratedCodeSafetyTest {
     }
 
     @Test
+    fun `GIVEN security scheme with quotes and dollar WHEN generating THEN its names stay identifiers and literals`() {
+        val configuration = generatedFile("client/ClientConfiguration.kt")
+        assertFalse(configuration.contains("x(\""), "a scheme name must not be rendered as code:\n$configuration")
+        assertContains(configuration, "public val evilX: String? = null")
+        assertContains(configuration, """request.cookie("S\"${'$'}{'${'$'}'}id", it)""")
+    }
+
+    @Test
     fun `GIVEN path with quotes and dollar WHEN generating THEN the path stays a string literal`() {
         val client = generatedFile("client/UnsafeClient.kt")
 

@@ -154,6 +154,7 @@ public class DefaultSearchClient(
             parameters.append("type", type)
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> SearchClient.GetSearchV2ResponseSuccess(response.body<Search>(), response.headers)

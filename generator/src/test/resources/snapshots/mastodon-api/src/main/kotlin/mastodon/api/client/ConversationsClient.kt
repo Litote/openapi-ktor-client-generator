@@ -271,6 +271,7 @@ public class DefaultConversationsClient(
             parameters.append("since_id", sinceId)
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> ConversationsClient.GetConversationsResponseSuccess(response.body<List<Conversation>>(), response.headers)
@@ -292,6 +293,7 @@ public class DefaultConversationsClient(
   override suspend fun deleteConversation(id: String): ConversationsClient.DeleteConversationResponse {
     try {
       val response = configuration.client.delete("api/v1/conversations/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> ConversationsClient.DeleteConversationResponseSuccess(response.headers)
@@ -313,6 +315,7 @@ public class DefaultConversationsClient(
   override suspend fun postConversationRead(id: String): ConversationsClient.PostConversationReadResponse {
     try {
       val response = configuration.client.post("api/v1/conversations/{id}/read".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> ConversationsClient.PostConversationReadResponseSuccess(response.body<Conversation>(), response.headers)

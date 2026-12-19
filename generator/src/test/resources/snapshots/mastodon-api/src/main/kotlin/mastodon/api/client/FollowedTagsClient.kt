@@ -126,6 +126,7 @@ public class DefaultFollowedTagsClient(
             parameters.append("since_id", sinceId)
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> FollowedTagsClient.GetFollowedTagsResponseSuccess(response.body<List<Tag>>(), response.headers)

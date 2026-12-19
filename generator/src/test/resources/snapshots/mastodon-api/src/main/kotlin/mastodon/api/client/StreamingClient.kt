@@ -142,7 +142,10 @@ public class DefaultStreamingClient(
 ) : StreamingClient {
   override suspend fun getStreamingDirect(block: suspend ClientSSESession.() -> Unit) {
     try {
-      configuration.client.sse(urlString = "api/v1/streaming/direct") {
+      configuration.client.sse(urlString = "api/v1/streaming/direct", request = {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+      }
+      ) {
         block()
       }
     }
@@ -160,6 +163,7 @@ public class DefaultStreamingClient(
         url {
           parameters.append("tag", tag)
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       ) {
         block()
@@ -179,6 +183,7 @@ public class DefaultStreamingClient(
         url {
           parameters.append("tag", tag)
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       ) {
         block()
@@ -219,6 +224,7 @@ public class DefaultStreamingClient(
         url {
           parameters.append("list", list)
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       ) {
         block()
@@ -240,6 +246,7 @@ public class DefaultStreamingClient(
             parameters.append("only_media", onlyMedia.toString())
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       ) {
         block()
@@ -261,6 +268,7 @@ public class DefaultStreamingClient(
             parameters.append("only_media", onlyMedia.toString())
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       ) {
         block()
@@ -282,6 +290,7 @@ public class DefaultStreamingClient(
             parameters.append("only_media", onlyMedia.toString())
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       ) {
         block()
@@ -297,7 +306,10 @@ public class DefaultStreamingClient(
 
   override suspend fun getStreamingUser(block: suspend ClientSSESession.() -> Unit) {
     try {
-      configuration.client.sse(urlString = "api/v1/streaming/user") {
+      configuration.client.sse(urlString = "api/v1/streaming/user", request = {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+      }
+      ) {
         block()
       }
     }
@@ -311,7 +323,10 @@ public class DefaultStreamingClient(
 
   override suspend fun getStreamingUserNotification(block: suspend ClientSSESession.() -> Unit) {
     try {
-      configuration.client.sse(urlString = "api/v1/streaming/user/notification") {
+      configuration.client.sse(urlString = "api/v1/streaming/user/notification", request = {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
+      }
+      ) {
         block()
       }
     }

@@ -105,6 +105,7 @@ public class DefaultReportsClient(
   override suspend fun createReport(request: ReportsClient.CreateReportRequest): ReportsClient.CreateReportResponse {
     try {
       val response = configuration.client.post("api/v1/reports") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         setBody(request)
         contentType(ContentType.Application.Json)
       }

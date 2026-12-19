@@ -580,6 +580,7 @@ public class DefaultTimelinesClient(
             parameters.append("since_id", sinceId)
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> TimelinesClient.GetTimelineDirectResponseSuccess(response.body<List<Status>>(), response.headers)
@@ -620,6 +621,7 @@ public class DefaultTimelinesClient(
             parameters.append("since_id", sinceId)
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> TimelinesClient.GetTimelineHomeResponseSuccess200(response.body<List<Status>>(), response.headers)
@@ -663,6 +665,7 @@ public class DefaultTimelinesClient(
             parameters.append("since_id", sinceId)
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> TimelinesClient.GetTimelineLinkResponseSuccess(response.body<List<Status>>(), response.headers)
@@ -704,6 +707,7 @@ public class DefaultTimelinesClient(
             parameters.append("since_id", sinceId)
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> TimelinesClient.GetTimelinesListByListIdResponseSuccess(response.body<List<Status>>(), response.headers)
@@ -756,6 +760,7 @@ public class DefaultTimelinesClient(
             parameters.append("since_id", sinceId)
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> TimelinesClient.GetTimelinePublicResponseSuccess(response.body<List<Status>>(), response.headers)
@@ -821,6 +826,7 @@ public class DefaultTimelinesClient(
             parameters.append("since_id", sinceId)
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> TimelinesClient.GetTimelinesTagByHashtagResponseSuccess(response.body<List<Status>>(), response.headers)

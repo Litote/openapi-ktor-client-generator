@@ -311,6 +311,7 @@ public class DefaultFeaturedTagsClient(
   override suspend fun getFeaturedTags(): FeaturedTagsClient.GetFeaturedTagsResponse {
     try {
       val response = configuration.client.`get`("api/v1/featured_tags") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> FeaturedTagsClient.GetFeaturedTagsResponseSuccess(response.body<List<FeaturedTag>>(), response.headers)
@@ -332,6 +333,7 @@ public class DefaultFeaturedTagsClient(
   override suspend fun createFeaturedTag(request: FeaturedTagsClient.CreateFeaturedTagRequest): FeaturedTagsClient.CreateFeaturedTagResponse {
     try {
       val response = configuration.client.post("api/v1/featured_tags") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -354,6 +356,7 @@ public class DefaultFeaturedTagsClient(
   override suspend fun deleteFeaturedTag(id: String): FeaturedTagsClient.DeleteFeaturedTagResponse {
     try {
       val response = configuration.client.delete("api/v1/featured_tags/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> FeaturedTagsClient.DeleteFeaturedTagResponseSuccess(response.headers)
@@ -375,6 +378,7 @@ public class DefaultFeaturedTagsClient(
   override suspend fun getFeaturedTagSuggestions(): FeaturedTagsClient.GetFeaturedTagSuggestionsResponse {
     try {
       val response = configuration.client.`get`("api/v1/featured_tags/suggestions") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> FeaturedTagsClient.GetFeaturedTagSuggestionsResponseSuccess(response.body<List<Tag>>(), response.headers)

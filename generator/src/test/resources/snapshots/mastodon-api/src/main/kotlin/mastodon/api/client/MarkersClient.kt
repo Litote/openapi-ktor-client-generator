@@ -195,6 +195,7 @@ public class DefaultMarkersClient(
             parameters.appendAll("timeline", timeline.map { it.serialName() })
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> MarkersClient.GetMarkersResponseSuccess(response.body<Map<String, Marker>>(), response.headers)
@@ -216,6 +217,7 @@ public class DefaultMarkersClient(
   override suspend fun createMarker(request: MarkersClient.CreateMarkerRequest?): MarkersClient.CreateMarkerResponse {
     try {
       val response = configuration.client.post("api/v1/markers") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
         if (request != null) {
           setBody(request)
           contentType(ContentType.Application.Json)

@@ -126,6 +126,7 @@ public class DefaultBlocksClient(
             parameters.append("since_id", sinceId)
           }
         }
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.OAUTH2)))
       }
       return when (response.status.value) {
         200 -> BlocksClient.GetBlocksResponseSuccess(response.body<List<Account>>(), response.headers)

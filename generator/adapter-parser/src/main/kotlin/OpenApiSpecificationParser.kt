@@ -94,8 +94,6 @@ public class OpenApiSpecificationParser(
         apiModel: ApiModel,
         configuration: ApiGeneratorConfiguration,
     ): ClientConfigurationSpec {
-        val apiKeySchemes = apiModel.apiKeySecuritySchemes
-
         val componentParams =
             apiModel.componentParameters.map { param ->
                 val typeName =
@@ -116,7 +114,7 @@ public class OpenApiSpecificationParser(
 
         return ClientConfigurationSpec(
             serverUrl = apiModel.serverUrl,
-            apiKeySchemes = apiKeySchemes,
+            securitySchemes = apiModel.securitySchemes,
             componentParameters = componentParams,
             hasYamlContentType = detectYamlContentType(apiModel),
             serverVariables = apiModel.serverVariables,
@@ -322,6 +320,7 @@ public class OpenApiSpecificationParser(
             summary = operation.summary,
             inlineModels = inlineModels,
             sseEvents = sseEvents.map { it.event },
+            security = apiModel.securityRequirements(operation),
         )
     }
 

@@ -47,6 +47,7 @@ public class DefaultClient(
   override suspend fun getVehicles(): Client.GetVehiclesResponse {
     try {
       val response = configuration.client.`get`("vehicles") {
+        configuration.authenticate(this, listOf(setOf(ClientConfiguration.SecurityScheme.API_KEY_HEADER), setOf(ClientConfiguration.SecurityScheme.API_KEY_QUERY_PARAM)))
       }
       return when (response.status.value) {
         200 -> Client.GetVehiclesResponseSuccess(response.body<List<Vehicle>>(), response.headers)

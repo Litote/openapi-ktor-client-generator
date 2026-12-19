@@ -1,0 +1,73 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Security scheme names",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://names.example.com/"
+    }
+  ],
+  "paths": {},
+  "components": {
+    "securitySchemes": {
+      "basic_username": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-User"
+      },
+      "basic": {
+        "type": "http",
+        "scheme": "basic"
+      },
+      "request": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Request"
+      },
+      "scheme": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "scheme"
+      },
+      "requirements": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "REQUIREMENTS"
+      },
+      "access_token": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://names.example.com/oauth/token",
+            "scopes": {}
+          }
+        }
+      },
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "OAuth2": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://names.example.com/oauth/token",
+            "scopes": {}
+          }
+        }
+      },
+      "APIKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Key"
+      },
+      "API_KEY_ID": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Key-Id"
+      }
+    }
+  }
+}

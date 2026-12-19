@@ -9,6 +9,7 @@ All parameters have sensible defaults — only override what you need.
 | `serverVariables` | `Map<String, String>` | `DEFAULT_SERVER_VARIABLES` | Only when the server URL of the spec has variables, see [Server variables](#server-variables) |
 | `baseUrl` | `String` | URL of the first server of the spec | Base URL prepended to every request |
 | `logLevel` | `LogLevel` | `LogLevel.HEADERS` | Ktor logging verbosity (`ALL`, `HEADERS`, `BODY`, `INFO`, `NONE`). `Authorization`, `Cookie`, `Set-Cookie` and the header API keys are masked. An API key sent in the query stays visible in the logged URL |
+| credentials | `String?` | `null` | One parameter per security scheme of the spec (two for HTTP Basic), see [Authentication](#authentication) |
 | `userAgent` | `String?` | `userAgent` generator property, or `null` | `User-Agent` header sent with every request (see [User-Agent](#user-agent)). `null` keeps the Ktor default |
 | `engine` | `HttpClientEngineFactory<*>` (`HttpClientEngineFactory<*>?` with `engine = "platform"`) | `engine` generator property (`CIO`) | Ktor engine (swap for `MockEngine` in tests, `OkHttp` on Android, etc.), see [HTTP engine](#http-engine) |
 | `json` | `Json` | `Json { ignoreUnknownKeys = true }` | kotlinx.serialization `Json` instance |
@@ -39,6 +40,47 @@ does not compile for such a spec.
 
 A relative server URL (`/api/v1`) is not supported: Ktor would send the requests to `http://localhost`. The generator
 logs a warning and uses `http://localhost:8080/`, so pass `baseUrl` explicitly.
+
+### Authentication
+
+Each security scheme of the spec (`components.securitySchemes`) adds `String? = null` parameters to `ClientConfiguration`,
+named after the scheme in camelCase (`api_key_header` → `apiKeyHeader`, `BearerAuth` → `bearerAuth`, `OAuth2` → `oauth2`,
+`API_KEY` → `apiKey`). A name already used by another parameter (`client`, `json`, a parameter of another scheme, …) gets
+a `Credential` suffix (`clientCredential`), as does a name used by a module parameter such as `accessToken` (the
+`SecurityScheme` enum constant keeps the name of the scheme: `ACCESS_TOKEN`).
+
+| Scheme | Parameters | Sent as |
+|---|---|---|
+| `type: apiKey`, `in: header` | `<scheme>` | the header `name` |
+| `type: apiKey`, `in: query` | `<scheme>` | the query parameter `name` |
+| `type: apiKey`, `in: cookie` | `<scheme>` | the cookie `name` |
+| `type: http`, `scheme: basic` | `<scheme>Username`, `<scheme>Password` | `Authorization: Basic …` |
+| `type: http`, `scheme: bearer` | `<scheme>` | `Authorization: Bearer <token>` |
+| `type: oauth2`, `type: openIdConnect` | `<scheme>` (the access token, obtained by your own code) | `Authorization: Bearer <token>` |
+
+Other `http` schemes (`digest`, …) are ignored with a warning.
+
+```kotlin
+val client = PetClient(ClientConfiguration(bearer = token))
+```
+
+The credentials are added to each request according to the `security` of its operation, or the root `security` of the spec:
+
+- the first requirement whose credentials are all set is used (`[{apiKey: [], session: []}, {basic: []}]`: the API key
+  and the session cookie when both are set, else the user name and the password);
+- when no requirement can be fulfilled, or for `security: []`, no credential is sent;
+- a requirement that uses an unsupported scheme is ignored;
+- when the spec declares no `security`, every credential that is set is sent;
+- a single credential is sent in the `Authorization` header (HTTP Basic, Bearer, OAuth 2, OpenID Connect): the first one.
+
+The credentials are added by the generated operations only: a request sent directly with `configuration.client` carries
+none (call `configuration.authenticate(this)` in its request block to add them).
+`ClientConfiguration.defaultHttpClientConfig` keeps, for compatibility, a parameter for each API key sent in a header or
+the query: a key passed there is added to every request.
+
+The token of OAuth 2 and OpenID Connect is not refreshed: build a new `ClientConfiguration`, or install the Ktor `Auth`
+plugin with `httpClientAuthorization`. `ClientConfiguration` also exposes the generated `SecurityScheme` enum and
+`authenticate(request, requirements)`, which adds the credentials to a request.
 
 ### User-Agent
 
@@ -505,7 +547,7 @@ apiClientGenerator {
 | `UnknownEnumValueModule` | Adds an `UNKNOWN_` fallback constant to every generated enum and enables `coerceInputValues = true` in the Json configuration, so unknown server values never cause a deserialization error |
 | `LoggingSl4jModule` | Configures the `ClientConfiguration` exception logger to use SLF4J (`LoggerFactory.getLogger(…).error(…)`). **JVM-only** — do not use in KMP projects targeting non-JVM platforms |
 | `LoggingKotlinModule` | Configures the `ClientConfiguration` exception logger to use kotlin-logging / oshai (`KotlinLogging.logger(…).error(…)`) |
-| `BasicAuthModule` | Adds an `accessToken: String?` parameter to `ClientConfiguration` and adds a statement to the default `httpClientAuthorization` to inject an `Authorization: Bearer <token>` header on every request |
+| `BasicAuthModule` | Adds an `accessToken: String?` parameter to `ClientConfiguration` and adds a statement to the default `httpClientAuthorization` to inject an `Authorization: Bearer <token>` header on every request. Only for a spec that does not declare its security scheme: a declared `http` / `bearer` scheme is already supported (see [Authentication](#authentication)), and setting both tokens sends two `Authorization` headers |
 | `KotlinTimeInstantModule` | Maps `type: string, format: date-time` to `kotlin.time.Instant` (stdlib, no extra dependency) |
 | `KotlinxDateTimeLocalDateModule` | Maps `type: string, format: date` to `kotlinx.datetime.LocalDate`. **Requires** `org.jetbrains.kotlinx:kotlinx-datetime` in the project compiling the generated code |
 | `KotlinUuidModule` | Maps `type: string, format: uuid` to `kotlin.uuid.Uuid` (stdlib, no extra dependency) |

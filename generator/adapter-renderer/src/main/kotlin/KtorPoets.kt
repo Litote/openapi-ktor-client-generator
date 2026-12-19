@@ -3,5 +3,6 @@ package org.litote.openapi.ktor.client.generator.adapter.renderer
 import com.squareup.kotlinpoet.MemberName
 
 internal const val ALIAS_HEADER = "setHeader"
-internal val headerMember = MemberName("io.ktor.client.request", "header")
-internal val cookieMember = MemberName("io.ktor.client.request", "cookie")
+internal const val KTOR_CLIENT_REQUEST = "io.ktor.client.request"
+internal val headerMember = MemberName(KTOR_CLIENT_REQUEST, "header")
+internal val cookieMember = MemberName(KTOR_CLIENT_REQUEST, "cookie")

@@ -7,6 +7,7 @@ import org.litote.openapi.ktor.client.generator.domain.GenerationSpec
 import org.litote.openapi.ktor.client.generator.domain.ModelSpec
 import org.litote.openapi.ktor.client.generator.domain.ParameterLocationSpec
 import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeLocationSpec
+import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeSpec
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -65,22 +66,24 @@ class GenerationSpecTest {
     }
 
     @Test
-    fun `GIVEN minimal openapi WHEN parsing THEN clientConfiguration has no apiKeySchemes`() {
+    fun `GIVEN minimal openapi WHEN parsing THEN clientConfiguration has no securitySchemes`() {
         val spec = parse("openapi.json")
-        assertTrue(spec.clientConfiguration.apiKeySchemes.isEmpty())
+        assertTrue(spec.clientConfiguration.securitySchemes.isEmpty())
     }
 
     @Test
-    fun `GIVEN sample openapi with security WHEN parsing THEN clientConfiguration has two apiKeySchemes`() {
+    fun `GIVEN sample openapi with security WHEN parsing THEN clientConfiguration has two api key schemes`() {
         val spec = parse("sample.json")
 
-        assertEquals(2, spec.clientConfiguration.apiKeySchemes.size)
+        val apiKeySchemes = spec.clientConfiguration.securitySchemes.filterIsInstance<SecuritySchemeSpec.ApiKey>()
+        assertEquals(2, spec.clientConfiguration.securitySchemes.size)
+        assertEquals(2, apiKeySchemes.size)
 
-        val headerScheme = spec.clientConfiguration.apiKeySchemes.first { it.location == SecuritySchemeLocationSpec.HEADER }
+        val headerScheme = apiKeySchemes.first { it.location == SecuritySchemeLocationSpec.HEADER }
         assertEquals("api_key_header", headerScheme.name)
         assertEquals("X-Api-Key", headerScheme.keyName)
 
-        val queryScheme = spec.clientConfiguration.apiKeySchemes.first { it.location == SecuritySchemeLocationSpec.QUERY }
+        val queryScheme = apiKeySchemes.first { it.location == SecuritySchemeLocationSpec.QUERY }
         assertEquals("api_key_query_param", queryScheme.name)
         assertEquals("api_key", queryScheme.keyName)
     }
@@ -210,12 +213,12 @@ class GenerationSpecTest {
         val spec =
             ClientConfigurationSpec(
                 serverUrl = "https://api.example.com/",
-                apiKeySchemes = emptyList(),
+                securitySchemes = emptyList(),
                 componentParameters = emptyList(),
             )
 
         assertEquals("https://api.example.com/", spec.serverUrl)
-        assertTrue(spec.apiKeySchemes.isEmpty())
+        assertTrue(spec.securitySchemes.isEmpty())
     }
 
     @Test
