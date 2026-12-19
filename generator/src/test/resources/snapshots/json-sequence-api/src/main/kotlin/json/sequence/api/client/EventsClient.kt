@@ -10,10 +10,12 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
+import io.ktor.http.content.ChannelWriterContent
 import io.ktor.http.content.TextContent
 import io.ktor.http.contentType
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readLine
+import io.ktor.utils.io.writeStringUtf8
 import json.sequence.api.client.ClientConfiguration.Companion.defaultClientConfiguration
 import json.sequence.api.model.Error
 import json.sequence.api.model.Event
@@ -45,11 +47,24 @@ public interface EventsClient {
    */
   public suspend fun importEvents(request: List<Event>): ImportEventsResponse
 
+  /**
+   * Import events sent as NDJSON
+   *
+   * Sends each item of [request] as soon as it is emitted. The flow is collected again if the request is sent again (retry, redirect).
+   */
+  public suspend fun importEvents(request: Flow<Event>): ImportEventsResponse
+
   public suspend fun listRecords(): ListRecordsResponse
 
   public suspend fun <T> listRecordsStreaming(block: suspend (ListRecordsStreamingResponse) -> T): T
 
   public suspend fun replaceRecords(request: List<Event>? = null): ReplaceRecordsResponse
+
+  /**
+   *
+   * Sends each item of [request] as soon as it is emitted. The flow is collected again if the request is sent again (retry, redirect).
+   */
+  public suspend fun replaceRecords(request: Flow<Event>): ReplaceRecordsResponse
 
   public suspend fun listPrettyRecords(): ListPrettyRecordsResponse
 
@@ -57,7 +72,19 @@ public interface EventsClient {
 
   public suspend fun importBatchJsonFirst(request: List<Event>, requestContentType: ImportBatchJsonFirstRequestContentType = ImportBatchJsonFirstRequestContentType.APPLICATION_JSON): ImportBatchJsonFirstResponse
 
+  /**
+   *
+   * Sends each item of [request] as soon as it is emitted. The flow is collected again if the request is sent again (retry, redirect).
+   */
+  public suspend fun importBatchJsonFirst(request: Flow<Event>): ImportBatchJsonFirstResponse
+
   public suspend fun importBatchSequenceFirst(request: List<Event>, requestContentType: ImportBatchSequenceFirstRequestContentType = ImportBatchSequenceFirstRequestContentType.APPLICATION_JSON): ImportBatchSequenceFirstResponse
+
+  /**
+   *
+   * Sends each item of [request] as soon as it is emitted. The flow is collected again if the request is sent again (retry, redirect).
+   */
+  public suspend fun importBatchSequenceFirst(request: Flow<Event>): ImportBatchSequenceFirstResponse
 
   public suspend fun importSingleOrSequence(request: Event): ImportSingleOrSequenceResponse
 
@@ -438,6 +465,30 @@ public class DefaultEventsClient(
     }
   }
 
+  override suspend fun importEvents(request: Flow<Event>): EventsClient.ImportEventsResponse {
+    try {
+      val response = configuration.client.post("events") {
+        setBody(ChannelWriterContent(body = {
+          request.collect { item ->
+            writeStringUtf8(configuration.json.encodeToString(item) + "\n")
+            flush()
+          }
+        }, contentType = ContentType.parse("application/x-ndjson")))
+      }
+      return when (response.status.value) {
+        202 -> EventsClient.ImportEventsResponseSuccess(response.headers)
+        else -> EventsClient.ImportEventsResponseUnknownFailure(response.status.value, response.headers)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return EventsClient.ImportEventsResponseUnknownFailure(500)
+    }
+  }
+
   override suspend fun listRecords(): EventsClient.ListRecordsResponse {
     try {
       val response = configuration.client.`get`("records") {
@@ -487,6 +538,30 @@ public class DefaultEventsClient(
         if (request != null) {
           setBody(TextContent(request.joinToString(separator = "") { item -> "\u001e" + configuration.json.encodeToString(item) + "\n" }, ContentType.parse("application/json-seq")))
         }
+      }
+      return when (response.status.value) {
+        204 -> EventsClient.ReplaceRecordsResponseSuccess(response.headers)
+        else -> EventsClient.ReplaceRecordsResponseUnknownFailure(response.status.value, response.headers)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return EventsClient.ReplaceRecordsResponseUnknownFailure(500)
+    }
+  }
+
+  override suspend fun replaceRecords(request: Flow<Event>): EventsClient.ReplaceRecordsResponse {
+    try {
+      val response = configuration.client.put("records") {
+        setBody(ChannelWriterContent(body = {
+          request.collect { item ->
+            writeStringUtf8("\u001e" + configuration.json.encodeToString(item) + "\n")
+            flush()
+          }
+        }, contentType = ContentType.parse("application/json-seq")))
       }
       return when (response.status.value) {
         204 -> EventsClient.ReplaceRecordsResponseSuccess(response.headers)
@@ -572,6 +647,30 @@ public class DefaultEventsClient(
     }
   }
 
+  override suspend fun importBatchJsonFirst(request: Flow<Event>): EventsClient.ImportBatchJsonFirstResponse {
+    try {
+      val response = configuration.client.put("batch") {
+        setBody(ChannelWriterContent(body = {
+          request.collect { item ->
+            writeStringUtf8(configuration.json.encodeToString(item) + "\n")
+            flush()
+          }
+        }, contentType = ContentType.parse("application/x-ndjson")))
+      }
+      return when (response.status.value) {
+        202 -> EventsClient.ImportBatchJsonFirstResponseSuccess(response.headers)
+        else -> EventsClient.ImportBatchJsonFirstResponseUnknownFailure(response.status.value, response.headers)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return EventsClient.ImportBatchJsonFirstResponseUnknownFailure(500)
+    }
+  }
+
   override suspend fun importBatchSequenceFirst(request: List<Event>, requestContentType: EventsClient.ImportBatchSequenceFirstRequestContentType): EventsClient.ImportBatchSequenceFirstResponse {
     try {
       val response = configuration.client.post("batch") {
@@ -584,6 +683,30 @@ public class DefaultEventsClient(
             setBody(TextContent(request.joinToString(separator = "") { item -> configuration.json.encodeToString(item) + "\n" }, ContentType.parse("application/x-ndjson")))
           }
         }
+      }
+      return when (response.status.value) {
+        202 -> EventsClient.ImportBatchSequenceFirstResponseSuccess(response.headers)
+        else -> EventsClient.ImportBatchSequenceFirstResponseUnknownFailure(response.status.value, response.headers)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return EventsClient.ImportBatchSequenceFirstResponseUnknownFailure(500)
+    }
+  }
+
+  override suspend fun importBatchSequenceFirst(request: Flow<Event>): EventsClient.ImportBatchSequenceFirstResponse {
+    try {
+      val response = configuration.client.post("batch") {
+        setBody(ChannelWriterContent(body = {
+          request.collect { item ->
+            writeStringUtf8(configuration.json.encodeToString(item) + "\n")
+            flush()
+          }
+        }, contentType = ContentType.parse("application/x-ndjson")))
       }
       return when (response.status.value) {
         202 -> EventsClient.ImportBatchSequenceFirstResponseSuccess(response.headers)

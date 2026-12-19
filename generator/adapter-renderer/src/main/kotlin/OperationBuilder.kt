@@ -8,6 +8,7 @@ import com.squareup.kotlinpoet.KModifier
 import com.squareup.kotlinpoet.LambdaTypeName
 import com.squareup.kotlinpoet.MemberName
 import com.squareup.kotlinpoet.ParameterSpec
+import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeSpec
@@ -50,6 +51,8 @@ internal class OperationBuilder(
         val hasYamlContentType: Boolean,
         /** The enum of the media types of the body, when it can be sent in several ones (`RequestBodySpec.representations`). */
         val contentTypeEnum: ClassName? = null,
+        /** The JSON sequence media type of a body given as a `Flow` of items, null when the body is not a `Flow`. */
+        val flowMediaType: String? = null,
     )
 
     private data class ResponseBuildContext(
@@ -79,6 +82,9 @@ internal class OperationBuilder(
         val formDataContentClass = ClassName(KTOR_FORMS, "FormDataContent")
         val multiPartFormDataContentClass = ClassName(KTOR_FORMS, "MultiPartFormDataContent")
         val textContentClass = ClassName("io.ktor.http.content", "TextContent")
+        val channelWriterContentClass = ClassName("io.ktor.http.content", "ChannelWriterContent")
+        val writeStringUtf8Member = MemberName("io.ktor.utils.io", "writeStringUtf8")
+        val flowClass = ClassName("kotlinx.coroutines.flow", "Flow")
         val parametersClass = ClassName(KTOR_HTTP, "Parameters")
         val headersClass = ClassName(KTOR_HTTP, "Headers")
         val httpHeadersClass = ClassName(KTOR_HTTP, "HttpHeaders")
@@ -90,6 +96,9 @@ internal class OperationBuilder(
         const val CATCH_EXCEPTION = "catch(e: Exception)"
         const val BLOCK_INVOKED = "blockInvoked"
         const val REQUEST_CONTENT_TYPE = "requestContentType"
+        const val FLOW_REQUEST_KDOC =
+            "\nSends each item of [request] as soon as it is emitted. The flow is collected again if the request is sent again " +
+                "(retry, redirect).\n"
         const val MEDIA_TYPE_PROPERTY = "mediaType"
         private val nonIdentifierChars = Regex("[^A-Za-z0-9]+")
 
@@ -202,6 +211,29 @@ internal class OperationBuilder(
 
         clientBuilder.addFunction(funBuilder.build())
 
+        requestBody?.jsonSequenceMediaType()?.let { mediaType ->
+            val flowRequestBodyCtx = RequestBodyContext(requestBody, false, false, flowMediaType = mediaType)
+            val flowFunBuilder =
+                declareOperation(interfaceBuilder, interfaceClass, operationInfo, functionName, operationParams, flowRequestBody = true) {
+                    returns(responseSealedClass)
+                }
+            flowFunBuilder.addCode(
+                buildFunctionBody(
+                    methodMember = methodMember,
+                    operationParams = operationParams,
+                    requestBodyCtx = flowRequestBodyCtx,
+                    responseCtx =
+                        ResponseBuildContext(
+                            sealedClass = responseSealedClass,
+                            entries = responseEntries,
+                            baseName = responseBaseName,
+                            acceptContentTypes = acceptContentTypes,
+                        ),
+                ),
+            )
+            clientBuilder.addFunction(flowFunBuilder.build())
+        }
+
         if (operationInfo.hasStreamableSuccessBody()) {
             buildStreamingOperation(
                 operationInfo = operationInfo,
@@ -220,6 +252,10 @@ internal class OperationBuilder(
             .filter { it.isSuccess }
             .flatMap { it.contentTypes }
             .distinct()
+
+    /** The media type of the JSON sequence in which the body can be sent: its own, else its first such representation. */
+    private fun RequestBodySpec.jsonSequenceMediaType(): String? =
+        if (isJsonSequence) contentTypes.first() else representations.firstOrNull { it.isJsonSequence }?.mediaType
 
     private fun OperationSpec.hasStreamableSuccessBody(): Boolean = responses.any { it.isSuccess && it.isStreamable }
 
@@ -411,9 +447,16 @@ internal class OperationBuilder(
         operationInfo: OperationSpec,
         interfaceClass: ClassName,
         withDefaults: Boolean,
+        flowRequestBody: Boolean,
     ) {
         val requestBody = operationInfo.requestBody ?: return
         val requestTypeName = requestBody.type.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes, interfaceClass)
+        val flowItemType = (requestBody.type as? DomainTypeSpec.ListTypeSpec)?.element?.takeIf { flowRequestBody }
+        if (flowItemType != null) {
+            val itemTypeName = flowItemType.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes, interfaceClass)
+            builder.addParameter(requestBody.parameterName, flowClass.parameterizedBy(itemTypeName))
+            return
+        }
         if (requestBody.isRequired) {
             builder.addParameter(requestBody.parameterName, requestTypeName)
         } else {
@@ -445,6 +488,7 @@ internal class OperationBuilder(
         operationInfo: OperationSpec,
         functionName: String,
         params: OperationParameters,
+        flowRequestBody: Boolean = false,
         configure: FunSpec.Builder.() -> Unit,
     ): FunSpec.Builder {
         fun signature(withDefaults: Boolean): FunSpec.Builder =
@@ -452,7 +496,7 @@ internal class OperationBuilder(
                 .builder(functionName)
                 .addModifiers(KModifier.SUSPEND)
                 .apply {
-                    addRequestBodyParameters(this, operationInfo, interfaceClass, withDefaults)
+                    addRequestBodyParameters(this, operationInfo, interfaceClass, withDefaults, flowRequestBody)
                     addParameters(this, params.pathParameters, withDefaults, interfaceClass)
                     addParameters(this, params.queryParameters, withDefaults, interfaceClass)
                     addParameters(this, params.headerParameters, withDefaults, interfaceClass)
@@ -463,8 +507,10 @@ internal class OperationBuilder(
         interfaceBuilder.addFunction(
             signature(withDefaults = true)
                 .addModifiers(KModifier.ABSTRACT)
-                .apply { operationInfo.summary?.let { addKdoc("%L\n", it) } }
-                .build(),
+                .apply {
+                    operationInfo.summary?.let { addKdoc("%L\n", it) }
+                    if (flowRequestBody) addKdoc(FLOW_REQUEST_KDOC)
+                }.build(),
         )
         return signature(withDefaults = false).addModifiers(KModifier.OVERRIDE)
     }
@@ -818,6 +864,10 @@ internal class OperationBuilder(
         requestBodyCtx: RequestBodyContext,
     ) {
         val requestBody = requestBodyCtx.requestBody ?: return
+        if (requestBodyCtx.flowMediaType != null) {
+            addJsonSequenceFlowBody(builder, requestBody, requestBodyCtx.flowMediaType)
+            return
+        }
         if (!requestBody.isRequired) builder.beginControlFlow(IF_NOT_NULL, requestBody.parameterName)
         when {
             requestBody.isMultipartFormData -> {
@@ -892,19 +942,37 @@ internal class OperationBuilder(
         builder.endControlFlow()
     }
 
+    /** Writes each item of the flow as one record of the JSON sequence as soon as it is emitted, flushing after it. */
+    private fun addJsonSequenceFlowBody(
+        builder: CodeBlock.Builder,
+        requestBody: RequestBodySpec,
+        mediaType: String,
+    ) {
+        builder.beginControlFlow("%M(%T(body = {", setBodyMember, channelWriterContentClass)
+        builder.beginControlFlow("%N.collect { item ->", requestBody.parameterName)
+        builder.addStatement("%M(%L)", writeStringUtf8Member, jsonSequenceRecord(mediaType))
+        builder.addStatement("flush()")
+        builder.endControlFlow()
+        builder.unindent()
+        builder.add("}, contentType = %T.parse(%S)))\n", contentTypeClass, mediaType)
+    }
+
+    /** The text of one record of the JSON sequence for `item`: a line, preceded by RS for `json-seq`. */
+    private fun jsonSequenceRecord(mediaType: String): CodeBlock =
+        // The line feed is written as is: KotlinPoet would render it with %S as a multiline raw string.
+        if (mediaType.isJsonTextSequenceMediaType()) {
+            CodeBlock.of("%S + configuration.json.encodeToString(item) + \"\\n\"", JSON_SEQUENCE_RECORD_SEPARATOR)
+        } else {
+            CodeBlock.of("configuration.json.encodeToString(item) + \"\\n\"")
+        }
+
     /** Sends each item of the list as one record of the JSON sequence: a line, preceded by RS for `json-seq`. */
     private fun addJsonSequenceBody(
         builder: CodeBlock.Builder,
         requestBody: RequestBodySpec,
         mediaType: String,
     ) {
-        // The line feed is written as is: KotlinPoet would render it with %S as a multiline raw string.
-        val record =
-            if (mediaType.isJsonTextSequenceMediaType()) {
-                CodeBlock.of("%S + configuration.json.encodeToString(item) + \"\\n\"", JSON_SEQUENCE_RECORD_SEPARATOR)
-            } else {
-                CodeBlock.of("configuration.json.encodeToString(item) + \"\\n\"")
-            }
+        val record = jsonSequenceRecord(mediaType)
         builder.addStatement(
             "%M(%T(%N.joinToString(separator = %S) { item -> %L }, %T.parse(%S)))",
             setBodyMember,

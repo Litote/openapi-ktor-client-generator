@@ -227,6 +227,17 @@ client.importEvents(events, requestContentType = EventsClient.ImportEventsReques
 ```
 
   When their types differ, only the default representation is generated.
+- When the request body can be sent as a JSON sequence (its own media type, or one of the representations above), the
+  method also gets an overload taking a `Flow<Item>`, sent in that JSON sequence media type. Each item is written and
+  flushed as soon as it is emitted, so the sequence is never held in memory:
+
+```kotlin
+client.importEvents(flow { events.forEach { emit(it) } })
+```
+
+  The body is required in this overload. If the request is sent again (retry, redirect), the flow is collected again.
+  With `LogLevel.BODY`, the Ktor logging plugin reads the body to log it. Only the regular method has this overload, not
+  its `Streaming` variant.
 - Without any schema, the media type is read as a binary body.
 - Media types declared as `$ref: "#/components/mediaTypes/..."` (OpenAPI 3.2) are resolved.
 

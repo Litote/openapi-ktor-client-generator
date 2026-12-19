@@ -617,6 +617,11 @@ Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, 
   `<Op>RequestContentType(mediaType)` in the interface, a `requestContentType` parameter (not `contentType`, which would
   shadow Ktor's `contentType()`) defaulting to the first constant, and a `when` sending each representation
   (`addRepresentationsBody`).
+- `Flow` request overload: when `RequestBodySpec.isJsonSequence`, or one of its `representations` is a JSON sequence,
+  `OperationBuilder.buildOperation` adds an overload with the same name whose body parameter is `Flow<Item>` (non-null,
+  no `requestContentType`): `declareOperation(..., flowRequestBody = true)`, `RequestBodyContext.flowMediaType`,
+  `addJsonSequenceFlowBody` (`ChannelWriterContent`, `writeStringUtf8` + `flush()` per item). Same response types as the
+  regular method; the `Streaming` variant has no such overload.
 - Rendering: `DefaultXClient` gets a private `inline fun <reified T> decodeJsonSequence(channel): Flow<T>`
   (`JsonSequenceHelpers.kt`, flag `ClientGenerationContext.hasJsonSequenceResponses`), which decodes each non-blank line
   read with Ktor `readLine()`, and/or, for `json-seq` (renderer extension `ResponseEntrySpec.isJsonTextSequence`, from
