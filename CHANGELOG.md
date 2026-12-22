@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.12.0](https://github.com/Litote/openapi-ktor-client-generator/compare/v0.11.0...v0.12.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* support every OpenAPI security scheme and per-operation security ([#166](https://github.com/Litote/openapi-ktor-client-generator/issues/166))
+
+### Features
+
+* JSON sequence request options and typed server-sent events ([#167](https://github.com/Litote/openapi-ktor-client-generator/issues/167)) ([3bee3f0](https://github.com/Litote/openapi-ktor-client-generator/commit/3bee3f03463991044fde24a1b761b9e8c2d10ecd))
+* support every OpenAPI security scheme and per-operation security ([#166](https://github.com/Litote/openapi-ktor-client-generator/issues/166)) ([62220a4](https://github.com/Litote/openapi-ktor-client-generator/commit/62220a442cc9ba5be6ee515df545e7ea5d20eb70))
+* support NDJSON, JSON Lines and json-seq with OpenAPI 3.2 itemSchema ([#164](https://github.com/Litote/openapi-ktor-client-generator/issues/164)) ([a086cd8](https://github.com/Litote/openapi-ktor-client-generator/commit/a086cd8743c2b6f0c681606679a3aabc5e71e96f))
+
 ## [0.11.0](https://github.com/Litote/openapi-ktor-client-generator/compare/v0.10.1...v0.11.0) (2026-12-12)
 
 
