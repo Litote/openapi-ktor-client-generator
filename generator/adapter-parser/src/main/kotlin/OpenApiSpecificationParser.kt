@@ -623,7 +623,7 @@ public class OpenApiSpecificationParser(
         if (isMultipartFormData || isUrlEncodedForm) {
             val formSchema =
                 apiModel.resolveSchema(requestSchema) ?: requestSchema as? Schema ?: return null
-            val formFields = buildFormFields(formSchema, operationName, apiModel, modelPackage)
+            (val formFields = fields, val formEnums = enums) = buildFormFields(formSchema, operationName, apiModel, modelPackage)
             val domainType = DomainTypeSpec.InlineTypeSpec("${operationName}Form")
             return RequestBodySpec(
                 parameterName = parameterName,
@@ -632,7 +632,7 @@ public class OpenApiSpecificationParser(
                 isMultipartFormData = isMultipartFormData,
                 isUrlEncodedForm = isUrlEncodedForm,
                 formFields = formFields,
-                inlineModels = emptyList(),
+                inlineModels = formEnums,
                 isRequired = isRequired,
             )
         }
@@ -654,6 +654,7 @@ public class OpenApiSpecificationParser(
 
                 requestSchema != null -> {
                     val typeName = apiModel.getClassName("${operationName}Request", requestSchema)
+                    requestSchema.inlineEnum("${operationName}Request")?.let { inlineModels.add(it) }
                     typeName.toDomainType(modelPackage)
                 }
 
@@ -674,24 +675,40 @@ public class OpenApiSpecificationParser(
         )
     }
 
+    /** The fields of a form and the inline enums they use, generated next to the form class. */
+    private data class FormFields(
+        val fields: List<FormFieldSpec>,
+        val enums: List<ModelSpec.EnumSpec>,
+    )
+
     private fun buildFormFields(
         formSchema: Schema,
         operationName: String,
         apiModel: ApiModel,
         modelPackage: String,
-    ): List<FormFieldSpec> {
+    ): FormFields {
         val fileClassName = "${operationName}FormFile"
-        return formSchema.properties
-            ?.map { [name, propertySchema] ->
+        val enums = mutableListOf<ModelSpec.EnumSpec>()
+        val fields =
+            formSchema.properties.orEmpty().map { [name, propertySchema] ->
                 val property = apiModel.getClassProperty(name, propertySchema, formSchema)
                 val resolvedSchema = apiModel.resolveSchema(propertySchema) ?: propertySchema as? Schema
                 val isBinary =
                     resolvedSchema?.firstApiType == ApiSchemaType.STRING && resolvedSchema.format == "binary"
+                val enumName =
+                    "${operationName}Form${property.camelCaseName.capitalize()}".let { if (it == fileClassName) "${it}Enum" else it }
+                val inlineEnum = propertySchema.inlineEnum(enumName)?.also { enums.add(it) }
                 val fieldType =
-                    if (isBinary) {
-                        DomainTypeSpec.InlineTypeSpec(fileClassName)
-                    } else {
-                        property.type.toDomainType(modelPackage)
+                    when {
+                        isBinary -> DomainTypeSpec.InlineTypeSpec(fileClassName)
+                        inlineEnum != null -> apiModel.getClassName(enumName, propertySchema).toDomainType(modelPackage)
+                        else -> property.type.toDomainType(modelPackage)
+                    }
+                val valueType =
+                    when (fieldType) {
+                        is DomainTypeSpec.ListTypeSpec -> fieldType.element
+                        is DomainTypeSpec.SetTypeSpec -> fieldType.element
+                        else -> fieldType
                     }
                 val isOptional = property.type.isNullable
                 FormFieldSpec(
@@ -700,8 +717,12 @@ public class OpenApiSpecificationParser(
                     type = if (isOptional) fieldType.asNullable() else fieldType,
                     isBinary = isBinary,
                     isOptional = isOptional,
+                    isEnum =
+                        isEnumReference(propertySchema, apiModel) ||
+                            (inlineEnum != null && valueType is DomainTypeSpec.InlineTypeSpec),
                 )
-            }.orEmpty()
+            }
+        return FormFields(fields, enums)
     }
 
     private fun buildResponseEntries(
@@ -731,7 +752,7 @@ public class OpenApiSpecificationParser(
                     ParsedResponse(
                         status = status,
                         isSuccess = if (status == ResponseStatus.Default) !hasDeclaredSuccess else status.isDeclaredSuccess,
-                        body = resolveResponseBody(response, operationName, inlineModelName, apiModel, configuration),
+                        body = resolveResponseBody(response, inlineModelName, apiModel, configuration),
                         headers = buildResponseHeaders(response, apiModel),
                     )
                 }
@@ -913,9 +934,38 @@ public class OpenApiSpecificationParser(
     private fun SchemaOrReference.inlineObject(): Schema? =
         (this as? Schema)?.takeIf { it.oneOfSchemas.isNullOrEmpty() && !it.properties.isNullOrEmpty() }
 
-    /** True when the body of this response, or the items of its JSON sequence, are an inline object. */
+    /**
+     * The inline string enum of this schema, of its array items or of its map values, to generate as the class
+     * [ApiModel.getClassName] refers to when it is called with the same [name].
+     */
+    private fun SchemaOrReference.inlineEnum(name: String): ModelSpec.EnumSpec? {
+        val schema = this as? Schema ?: return null
+        return when (schema.firstApiType) {
+            ApiSchemaType.STRING -> {
+                schema.enum
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.let { values -> ModelSpec.EnumSpec(inlineTypeName(name), values.mapNotNull { it.contentOrNull }) }
+            }
+
+            ApiSchemaType.ARRAY -> {
+                schema.items?.inlineEnum(name)
+            }
+
+            ApiSchemaType.OBJECT -> {
+                (schema.additionalProperties as? SchemaOrReference)?.inlineEnum(name)
+            }
+
+            else -> {
+                null
+            }
+        }
+    }
+
+    /** True when the body of this response, or the items of its JSON sequence, are an inline object or enum. */
     private fun Response.hasInlineModel(apiModel: ApiModel): Boolean =
-        inlineObjectSchema(apiModel) != null || jsonSequenceItem(apiModel)?.itemSchema?.inlineObject() != null
+        (structuredSchema(apiModel) ?: jsonSequenceItem(apiModel)?.itemSchema)?.let {
+            it.inlineObject() != null || it.inlineEnum("") != null
+        } == true
 
     private fun buildNestedType(
         itemSchema: SchemaOrReference,
@@ -929,7 +979,7 @@ public class OpenApiSpecificationParser(
             NestedType(DomainTypeSpec.InlineTypeSpec(inlineModelName), inlineModel)
         } else {
             val typeName = apiModel.getClassName(inlineModelName, itemSchema)
-            NestedType(typeName.toDomainType(configuration.resolvedModelPackage), null)
+            NestedType(typeName.toDomainType(configuration.resolvedModelPackage), itemSchema.inlineEnum(inlineModelName))
         }
     }
 
@@ -958,10 +1008,9 @@ public class OpenApiSpecificationParser(
     // - JSON sequence (NDJSON, JSON Lines, json-seq) with an item schema -> a list of the item type
     // - text media types (text/plain, text/csv, ...) -> String
     // - any other non-JSON media type (application/octet-stream, images, application/pdf, ...) -> ByteArray
-    // - an inline object schema with properties -> a model nested in the client interface
+    // - an inline object schema with properties, or an inline enum -> a model nested in the client interface
     private fun resolveResponseBody(
         response: Response,
-        operationName: String,
         inlineModelName: String,
         apiModel: ApiModel,
         configuration: ApiGeneratorConfiguration,
@@ -981,9 +1030,9 @@ public class OpenApiSpecificationParser(
                 if (apiModel.isBinarySchema(schema)) {
                     DomainTypeSpec.BinaryTypeSpec()
                 } else {
-                    apiModel.getClassName("${operationName}ResponseBody", schema).toDomainType(modelPackage)
+                    apiModel.getClassName(inlineModelName, schema).toDomainType(modelPackage)
                 }
-            return ResponseBody(type)
+            return ResponseBody(type, inlineModel = schema.inlineEnum(inlineModelName))
         }
         val sequence = response.jsonSequenceItem(apiModel)
         if (sequence != null) {
@@ -1036,8 +1085,14 @@ public class OpenApiSpecificationParser(
         configuration: ApiGeneratorConfiguration,
     ): List<ModelSpec> {
         val specs = mutableListOf<ModelSpec>()
-        apiModel.schemas.filterValues { !apiModel.isInlinedSchema(it) }.forEach { [name, schema] ->
-            buildModelSpecFromSchema(name, schema, apiModel, configuration)?.let { specs.add(it) }
+        apiModel.schemas.forEach { [name, schema] ->
+            val spec =
+                when {
+                    apiModel.isMapSchema(name, schema) -> (schema as SchemaOrReference).inlineEnum(name)?.copy(name = name)
+                    apiModel.isInlinedSchema(name, schema) -> null
+                    else -> buildModelSpecFromSchema(name, schema, apiModel, configuration)
+                }
+            spec?.let { specs.add(it) }
         }
         apiModel.requestBodySealedParents.keys.forEach { name ->
             specs.add(ModelSpec.SealedClassSpec(name = name, discriminatorPropertyName = null))
@@ -1099,13 +1154,14 @@ public class OpenApiSpecificationParser(
                 }
                 ?: emptyList()
 
-        val interfacePropertyNames: Set<String> =
+        val interfaceProperties: Map<String, ModelPropertySpec> =
             interfaceParentNames
                 .flatMap { refName ->
-                    (apiModel.schemas[refName])
-                        ?.properties
-                        ?.keys ?: emptyList()
-                }.toSet()
+                    apiModel.schemas[refName]
+                        ?.let { buildModelProperties(it, apiModel, configuration) }
+                        .orEmpty()
+                        .map { it.copy(type = it.type.withInlineOwner(refName)) }
+                }.associateBy { it.originalName }
 
         val allOfParts: List<Schema> = schema.allOf?.mapNotNull { apiModel.resolveSchema(it) } ?: emptyList()
         val mergedProperties =
@@ -1122,9 +1178,7 @@ public class OpenApiSpecificationParser(
 
         val properties =
             buildModelProperties(effectiveSchema, apiModel, configuration)
-                .map { prop ->
-                    if (prop.originalName in interfacePropertyNames) prop.copy(isOverride = true) else prop
-                }
+                .map { prop -> interfaceProperties[prop.originalName]?.let { prop.overriding(it) } ?: prop }
 
         return when {
             properties.isEmpty() && effectiveSchema.enum.isNullOrEmpty() -> {
@@ -1164,6 +1218,42 @@ public class OpenApiSpecificationParser(
             }
         }
     }
+
+    /**
+     * This property as an override of [interfaceProperty]. A class nested in the implementation is not a subtype of the
+     * type of the interface: when one of them is an inline type, the type of the interface is used.
+     */
+    private fun ModelPropertySpec.overriding(interfaceProperty: ModelPropertySpec): ModelPropertySpec {
+        if (!type.hasInlineType() && !interfaceProperty.type.hasInlineType()) return copy(isOverride = true)
+        val isNullable = type.nullable && interfaceProperty.type.nullable
+        return copy(
+            type = if (isNullable) interfaceProperty.type else interfaceProperty.type.asNonNullable(),
+            isEnum = interfaceProperty.isEnum,
+            schemaDefaultValue =
+                if (isEnum == interfaceProperty.isEnum) schemaDefaultValue else interfaceProperty.schemaDefaultValue,
+            nestedModels = emptyList(),
+            isOverride = true,
+        )
+    }
+
+    private fun DomainTypeSpec.hasInlineType(): Boolean =
+        when (this) {
+            is DomainTypeSpec.InlineTypeSpec -> true
+            is DomainTypeSpec.ListTypeSpec -> element.hasInlineType()
+            is DomainTypeSpec.SetTypeSpec -> element.hasInlineType()
+            is DomainTypeSpec.MapTypeSpec -> value.hasInlineType()
+            else -> false
+        }
+
+    /** This type with its inline types declared by the model [owner], to reference them from another model. */
+    private fun DomainTypeSpec.withInlineOwner(owner: String): DomainTypeSpec =
+        when (this) {
+            is DomainTypeSpec.InlineTypeSpec -> copy(owner = owner)
+            is DomainTypeSpec.ListTypeSpec -> copy(element = element.withInlineOwner(owner))
+            is DomainTypeSpec.SetTypeSpec -> copy(element = element.withInlineOwner(owner))
+            is DomainTypeSpec.MapTypeSpec -> copy(value = value.withInlineOwner(owner))
+            else -> this
+        }
 
     @Suppress("UNCHECKED_CAST")
     private fun buildEffectiveSchema(
@@ -1220,9 +1310,9 @@ public class OpenApiSpecificationParser(
             val nestedModels = mutableListOf<ModelSpec>()
             val propSchema = property.asSchema
             val propRef = property.asReference
-            val enum = propSchema?.enum ?: (propSchema?.items as? Schema)?.enum
+            val inlineEnum = property.apiModel.inlineEnum(property.initialName)
             val isEnum =
-                !enum.isNullOrEmpty() || (propRef != null && apiModel.isEnum(property))
+                inlineEnum != null || (propRef != null && apiModel.isEnum(property))
 
             val finalType: DomainTypeSpec
             if (propSchema != null && propSchema.firstApiType == ApiSchemaType.OBJECT &&
@@ -1234,11 +1324,8 @@ public class OpenApiSpecificationParser(
                 }
                 val inlineType = DomainTypeSpec.InlineTypeSpec(nestedName, isEnum = false)
                 finalType = if (property.type.isNullable) inlineType.asNullable() else inlineType
-            } else if (!enum.isNullOrEmpty()) {
-                val enumName = property.camelCaseName.capitalize()
-                val enumValues =
-                    enum.mapNotNull { it.contentOrNull }
-                nestedModels.add(ModelSpec.EnumSpec(name = enumName, values = enumValues))
+            } else if (inlineEnum != null) {
+                nestedModels.add(inlineEnum)
                 finalType = property.type.toDomainType(modelPackage)
             } else {
                 finalType = property.type.toDomainType(modelPackage)
@@ -1246,7 +1333,7 @@ public class OpenApiSpecificationParser(
 
             val schemaDefaultValue =
                 propSchema?.default?.let { default ->
-                    (default as? JsonPrimitive)?.let { propertyDefaultLiteral(it, property.type, isEnum) }
+                    (default as? JsonPrimitive)?.let { propertyDefaultLiteral(it, property.type, isEnum, propSchema.enumValues) }
                 }
 
             ModelPropertySpec(

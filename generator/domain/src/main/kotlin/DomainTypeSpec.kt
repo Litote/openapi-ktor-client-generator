@@ -47,11 +47,15 @@ public sealed class DomainTypeSpec {
     /**
      * A class generated inline (no package prefix), such as an inline enum or
      * an inline nested object generated within a parent class.
+     *
+     * [owner] is the name of the model declaring the class when it is referenced from another model: a property
+     * overriding the one of an interface uses the type nested in this interface. `null` otherwise.
      */
     public data class InlineTypeSpec(
         val name: String,
         val isEnum: Boolean = false,
         override val nullable: Boolean = false,
+        val owner: String? = null,
     ) : DomainTypeSpec()
 
     /** Free-form JSON (`JsonElement`). */

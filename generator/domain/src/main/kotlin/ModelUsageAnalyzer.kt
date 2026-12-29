@@ -35,8 +35,9 @@ private fun collectModelRefs(type: DomainTypeSpec): Set<String> =
 
         is DomainTypeSpec.MapTypeSpec -> collectModelRefs(type.value)
 
+        is DomainTypeSpec.InlineTypeSpec -> setOfNotNull(type.owner)
+
         is DomainTypeSpec.PrimitiveSpec,
-        is DomainTypeSpec.InlineTypeSpec,
         is DomainTypeSpec.JsonTypeSpec,
         is DomainTypeSpec.BinaryTypeSpec,
         -> emptySet()

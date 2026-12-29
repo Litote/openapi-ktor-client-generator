@@ -8,6 +8,7 @@ import com.squareup.kotlinpoet.INT
 import com.squareup.kotlinpoet.LIST
 import com.squareup.kotlinpoet.LONG
 import com.squareup.kotlinpoet.MAP
+import com.squareup.kotlinpoet.ParameterizedTypeName
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.SET
 import com.squareup.kotlinpoet.TypeName
@@ -43,7 +44,6 @@ import org.litote.openapi.ktor.client.generator.domain.OperationMetaSpec
 import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeSpec
 import org.litote.openapi.ktor.client.generator.shared.capitalize
 import org.litote.openapi.ktor.client.generator.shared.ensureEndsWith
-import org.litote.openapi.ktor.client.generator.shared.sanitizeToIdentifier
 import org.litote.openapi.ktor.client.generator.shared.snakeToCamelCase
 import org.litote.openapi.ktor.client.generator.shared.toOrNull
 import java.nio.file.Files
@@ -520,6 +520,7 @@ internal class ApiModel private constructor(
             items as? Reference,
             additionalProperties as? Reference,
         ) +
+            ((additionalProperties as? Schema)?.schemaAllReferences() ?: emptyList()) +
             (oneOfSchemas?.filterIsInstance<Reference>() ?: emptyList()) +
             (anyOfSchemas?.filterIsInstance<Reference>() ?: emptyList()) +
             (allOf?.filterIsInstance<Reference>() ?: emptyList()) +
@@ -641,7 +642,7 @@ internal class ApiModel private constructor(
         when (type) {
             ApiSchemaType.STRING -> {
                 if (schema.enum?.isNotEmpty() == true) {
-                    ClassName("", name.sanitizeToIdentifier().snakeToCamelCase().capitalize())
+                    ClassName("", inlineTypeName(name))
                 } else {
                     stringTypeName(schema.format)
                 }
@@ -692,8 +693,9 @@ internal class ApiModel private constructor(
     ): TypeName =
         schema.additionalProperties?.let { additionalProp ->
             when (additionalProp) {
+                // `true` allows any value, like an empty schema; `false` only forbids undeclared properties.
                 is BooleanValue -> {
-                    error("boolean not allowed for $schema")
+                    if (additionalProp.value) MAP.parameterizedBy(String::class.asClassName(), JsonElement::class.asClassName()) else null
                 }
 
                 is Schema,
@@ -750,15 +752,37 @@ internal class ApiModel private constructor(
 
     /**
      * Returns true for a component schema that is not generated as a model class (array, number, integer,
-     * boolean or non-enum string): references to it are replaced by its Kotlin type.
+     * boolean, non-enum string or map): references to it are replaced by its Kotlin type.
      */
-    internal fun isInlinedSchema(schema: Schema): Boolean =
+    internal fun isInlinedSchema(
+        name: String,
+        schema: Schema,
+    ): Boolean =
         when (schema.firstApiType) {
+            ApiSchemaType.OBJECT -> isMapSchema(name, schema)
             ApiSchemaType.ARRAY -> !schema.hasInlineEnumItems()
             ApiSchemaType.NUMBER, ApiSchemaType.INTEGER, ApiSchemaType.BOOLEAN -> true
             ApiSchemaType.STRING -> schema.enum.isNullOrEmpty()
             else -> false
         }
+
+    /**
+     * Returns true for a component schema that only declares `additionalProperties`. The subtype of a sealed class, or a
+     * schema only used in `allOf`, stays a class. An inline enum of its values is generated as a model with its name.
+     */
+    internal fun isMapSchema(
+        name: String,
+        schema: Schema,
+    ): Boolean {
+        val additionalProperties = schema.additionalProperties
+        return schema.firstApiType == ApiSchemaType.OBJECT &&
+            additionalProperties != null &&
+            (additionalProperties as? BooleanValue)?.value != false &&
+            schema.properties.isNullOrEmpty() &&
+            listOf(schema.allOf, schema.oneOfSchemas, schema.anyOfSchemas).all { it.isNullOrEmpty() } &&
+            name !in sealedSubTypes &&
+            name !in allOfOnlySchemas
+    }
 
     private fun Schema.hasInlineEnumItems(): Boolean {
         val itemSchema = items as? Schema ?: return false
@@ -770,13 +794,30 @@ internal class ApiModel private constructor(
 
     private fun resolveInlinedReference(refName: String): TypeName? {
         val schema = model.componentSchemas?.get(refName) as? Schema ?: return null
-        if (!isInlinedSchema(schema) || !inliningSchemaNames.add(refName)) return null
+        if (!isInlinedSchema(refName, schema)) return null
+        if (!inliningSchemaNames.add(refName)) return JsonElement::class.asClassName()
         return try {
-            getClassName(refName, schema as SchemaOrReference)
+            getClassName(refName, schema as SchemaOrReference).withEnumModel(refName)
         } finally {
             inliningSchemaNames.remove(refName)
         }
     }
+
+    /** Replaces the inline enum of an inlined component schema by the model generated for it, named after the schema. */
+    private fun TypeName.withEnumModel(modelName: String): TypeName =
+        when (this) {
+            is ParameterizedTypeName -> {
+                rawType.parameterizedBy(typeArguments.map { it.withEnumModel(modelName) }).copy(nullable = isNullable)
+            }
+
+            is ClassName if packageName.isEmpty() -> {
+                ClassName(configuration.resolvedModelPackage, modelName).copy(nullable = isNullable)
+            }
+
+            else -> {
+                this
+            }
+        }
 
     fun getClassName(
         name: String,

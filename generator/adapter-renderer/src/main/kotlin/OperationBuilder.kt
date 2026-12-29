@@ -119,6 +119,7 @@ internal class OperationBuilder(
             "\nSends each item of [request] as soon as it is emitted. The flow is collected again if the request is sent again " +
                 "(retry, redirect).\n"
         const val MEDIA_TYPE_PROPERTY = "mediaType"
+        const val ENUM_VALUE_SUFFIX = ".serialName()"
         private val nonIdentifierChars = Regex("[^A-Za-z0-9]+")
 
         /** The enum constant of a media type: `application/x-ndjson` -> `APPLICATION_X_NDJSON`. */
@@ -1174,31 +1175,87 @@ internal class OperationBuilder(
         field: FormFieldSpec,
         valueReference: String,
     ) {
-        if (field.isBinary) {
-            builder
-                .add("append(%S, %L.bytes, %T.build {\n", field.originalName, valueReference, headersClass)
-                .indent()
-                .addStatement("append(%T.ContentType, %L.contentType.toString())", httpHeadersClass, valueReference)
-                .addStatement(
-                    "append(%T.ContentDisposition, %S + %L.filename.replace(%S, %S).replace(%S, %S) + %S)",
-                    httpHeadersClass,
-                    "form-data; name=\"${field.originalName}\"; filename=\"",
-                    valueReference,
-                    "\\",
-                    "\\\\",
-                    "\"",
-                    "\\\"",
-                    "\"",
-                ).unindent()
-                .add("})\n")
-        } else {
-            val typeName = field.type.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes)
-            if (typeName.isString()) {
-                builder.addStatement("append(%S, %L)", field.originalName, valueReference)
-            } else {
-                builder.addStatement("append(%S, %L%L)", field.originalName, valueReference, field.type.formatSuffix())
-            }
+        val isPlainString = field.type.isString && field.type.stringFormatType(stringFormatTypes) == null
+        when {
+            field.isBinary -> appendFilePart(builder, field, valueReference)
+            isPlainString -> appendFormValue(builder, field, valueReference, suffix = "")
+            else -> appendFormField(builder, field, valueReference)
         }
+    }
+
+    private fun appendFilePart(
+        builder: CodeBlock.Builder,
+        field: FormFieldSpec,
+        valueReference: String,
+    ) {
+        builder
+            .add("append(%S, %L.bytes, %T.build {\n", field.originalName, valueReference, headersClass)
+            .indent()
+            .addStatement("append(%T.ContentType, %L.contentType.toString())", httpHeadersClass, valueReference)
+            .addStatement(
+                "append(%T.ContentDisposition, %S + %L.filename.replace(%S, %S).replace(%S, %S) + %S)",
+                httpHeadersClass,
+                "form-data; name=\"${field.originalName}\"; filename=\"",
+                valueReference,
+                "\\",
+                "\\\\",
+                "\"",
+                "\\\"",
+                "\"",
+            ).unindent()
+            .add("})\n")
+    }
+
+    /** Sends a field that is not a file: one value per item for an array. */
+    private fun appendFormField(
+        builder: CodeBlock.Builder,
+        field: FormFieldSpec,
+        valueReference: String,
+    ) {
+        val itemType = field.itemType
+        when {
+            itemType != null -> appendArrayFormField(builder, field, itemType, valueReference)
+            field.isEnum -> appendFormValue(builder, field, valueReference, ENUM_VALUE_SUFFIX)
+            else -> appendFormValue(builder, field, valueReference, field.type.formatSuffix())
+        }
+    }
+
+    private fun appendFormValue(
+        builder: CodeBlock.Builder,
+        field: FormFieldSpec,
+        valueReference: String,
+        suffix: String,
+    ) {
+        builder.addStatement("append(%S, %L%L)", field.originalName, valueReference, suffix)
+    }
+
+    /** The type of the items of an array field, null for another field. */
+    private val FormFieldSpec.itemType: DomainTypeSpec?
+        get() =
+            when (val fieldType = type) {
+                is DomainTypeSpec.ListTypeSpec -> fieldType.element
+                is DomainTypeSpec.SetTypeSpec -> fieldType.element
+                else -> null
+            }
+
+    /**
+     * Sends one value per item of an array. The value of an enum is the one of the specification, not the name of its
+     * constant.
+     */
+    private fun appendArrayFormField(
+        builder: CodeBlock.Builder,
+        field: FormFieldSpec,
+        itemType: DomainTypeSpec,
+        valueReference: String,
+    ) {
+        val suffix =
+            when {
+                field.isEnum -> ENUM_VALUE_SUFFIX
+                itemType.isString && itemType.stringFormatType(stringFormatTypes) == null -> ""
+                else -> itemType.formatSuffix()
+            }
+        val nonNullItems = if (itemType.nullable) ".filterNotNull()" else ""
+        builder.addStatement("%L%L.forEach { item -> append(%S, item%L) }", valueReference, nonNullItems, field.originalName, suffix)
     }
 
     /** Suffix formatting a non-`String` value of this type, e.g. `.toString()`. */
@@ -1207,14 +1264,14 @@ internal class OperationBuilder(
 
     private fun buildUrlEncodedFormData(requestBody: RequestBodySpec): CodeBlock {
         val builder = CodeBlock.builder()
-        requestBody.formFields.forEach { (val parameterName, val isOptional, val originalName, val type) ->
-            val fieldAccess = "${requestBody.parameterName}.$parameterName"
-            if (isOptional) {
+        requestBody.formFields.forEach { field ->
+            val fieldAccess = "${requestBody.parameterName}.${field.parameterName}"
+            if (field.isOptional) {
                 builder.beginControlFlow("%L?.let { value ->", fieldAccess)
-                builder.addStatement("append(%S, value%L)", originalName, type.formatSuffix())
+                appendFormField(builder, field, "value")
                 builder.endControlFlow()
             } else {
-                builder.addStatement("append(%S, %L%L)", originalName, fieldAccess, type.formatSuffix())
+                appendFormField(builder, field, fieldAccess)
             }
         }
         return builder.build()

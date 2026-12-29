@@ -81,7 +81,7 @@ internal fun DefaultValueSpec.toCodeBlock(formatType: StringFormatType? = null):
         is DefaultValueSpec.LongDefaultSpec -> CodeBlock.of("%L", value)
         is DefaultValueSpec.DoubleDefaultSpec -> CodeBlock.of("%L", value)
         is DefaultValueSpec.FloatDefaultSpec -> CodeBlock.of("%LF", value)
-        is DefaultValueSpec.EnumDefaultSpec -> CodeBlock.of("%L.%L", typeName, enumValue)
+        is DefaultValueSpec.EnumDefaultSpec -> CodeBlock.of("%L.%N", typeName, enumValue)
     }
 
 /**
@@ -151,7 +151,9 @@ internal fun DomainTypeSpec.toTypeName(
             }
 
             is DomainTypeSpec.InlineTypeSpec -> {
-                inlineTypeOwner?.nestedClass(name) ?: ClassName("", name)
+                owner?.let { ClassName(modelPackageOverrides.getOrDefault(it, modelPackage), it, name) }
+                    ?: inlineTypeOwner?.nestedClass(name)
+                    ?: ClassName("", name)
             }
 
             is DomainTypeSpec.JsonTypeSpec -> {
