@@ -1516,7 +1516,6 @@ internal class SettingsUpdaterTest {
         val content =
             InitSubprojectTask.buildClientGradleKtsContent(
                 clientName = "UserClient",
-                subprojectDirName = "user-client",
                 spec =
                     InitSubprojectTask.SpecConfig(
                         nameWithoutExt = "spec",
@@ -1549,7 +1548,6 @@ internal class SettingsUpdaterTest {
         val content =
             InitSubprojectTask.buildClientGradleKtsContent(
                 clientName = "UserClient",
-                subprojectDirName = "user-client",
                 spec =
                     InitSubprojectTask.SpecConfig(
                         nameWithoutExt = "spec",
@@ -1578,7 +1576,6 @@ internal class SettingsUpdaterTest {
         val content =
             InitSubprojectTask.buildClientGradleKtsContent(
                 clientName = "UserClient",
-                subprojectDirName = "user-client",
                 spec =
                     InitSubprojectTask.SpecConfig(
                         nameWithoutExt = "spec",
@@ -1686,7 +1683,6 @@ internal class SettingsUpdaterTest {
         val content =
             InitSubprojectTask.buildClientPerGroupGradleKtsContent(
                 clientName = "UserClient",
-                subprojectDirName = "user-client",
                 spec =
                     InitSubprojectTask.SpecConfig(
                         nameWithoutExt = "spec",

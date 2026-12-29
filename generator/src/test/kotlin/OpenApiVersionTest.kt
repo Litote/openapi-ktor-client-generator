@@ -30,9 +30,9 @@ class OpenApiVersionTest {
                 ),
             )
         assertTrue(result.isSuccess, "Generation should succeed for OpenAPI 3.1")
-        val success = result.getOrThrow()
-        assertTrue(success.clientsGenerated > 0)
-        assertTrue(success.modelsGenerated > 0)
+        (val clientsGenerated, val modelsGenerated) = result.getOrThrow()
+        assertTrue(clientsGenerated > 0)
+        assertTrue(modelsGenerated > 0)
     }
 
     @Test
@@ -45,9 +45,9 @@ class OpenApiVersionTest {
                 ),
             )
         assertTrue(result.isSuccess, "Generation should succeed for OpenAPI 3.2")
-        val success = result.getOrThrow()
-        assertTrue(success.clientsGenerated > 0)
-        assertTrue(success.modelsGenerated > 0)
+        (val clientsGenerated, val modelsGenerated) = result.getOrThrow()
+        assertTrue(clientsGenerated > 0)
+        assertTrue(modelsGenerated > 0)
     }
 
     @Test
@@ -137,9 +137,9 @@ class OpenApiVersionTest {
         val spec = parseSpec("openapi-31.json")
         val client = spec.clients.first()
         val getItemOp = client.operations.first { it.name == "GetItem" }
-        val idParam = getItemOp.parameters.first { it.originalName == "id" }
-        assertEquals(ParameterLocationSpec.PATH, idParam.location)
-        assertTrue(idParam.required)
+        (val location, val required) = getItemOp.parameters.first { it.originalName == "id" }
+        assertEquals(ParameterLocationSpec.PATH, location)
+        assertTrue(required)
     }
 
     @Test
@@ -147,9 +147,9 @@ class OpenApiVersionTest {
         val spec = parseSpec("openapi-32.json")
         val client = spec.clients.first()
         val getItemOp = client.operations.first { it.name == "GetItem" }
-        val idParam = getItemOp.parameters.first { it.originalName == "id" }
-        assertEquals(ParameterLocationSpec.PATH, idParam.location)
-        assertTrue(idParam.required)
+        (val location, val required) = getItemOp.parameters.first { it.originalName == "id" }
+        assertEquals(ParameterLocationSpec.PATH, location)
+        assertTrue(required)
     }
 
     @Test
@@ -162,9 +162,9 @@ class OpenApiVersionTest {
                 .first { it.name == "ListItems" }
                 .parameters
         assertEquals(ParameterLocationSpec.COOKIE, parameters.first { it.originalName == "session" }.location)
-        val tags = parameters.first { it.originalName == "tags" }
-        assertEquals(ParameterStyleSpec.PIPE_DELIMITED, tags.style)
-        assertFalse(tags.explode)
+        (val style, val explode) = parameters.first { it.originalName == "tags" }
+        assertEquals(ParameterStyleSpec.PIPE_DELIMITED, style)
+        assertFalse(explode)
     }
 
     @Test
@@ -177,9 +177,9 @@ class OpenApiVersionTest {
                 .first { it.name == "ListItems" }
                 .parameters
         assertEquals(ParameterLocationSpec.COOKIE, parameters.first { it.originalName == "session" }.location)
-        val tags = parameters.first { it.originalName == "tags" }
-        assertEquals(ParameterStyleSpec.PIPE_DELIMITED, tags.style)
-        assertFalse(tags.explode)
+        (val style, val explode) = parameters.first { it.originalName == "tags" }
+        assertEquals(ParameterStyleSpec.PIPE_DELIMITED, style)
+        assertFalse(explode)
     }
 
     @Test

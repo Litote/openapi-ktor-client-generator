@@ -42,8 +42,7 @@ public class ApiClientGenerator public constructor(
      * Builds a client interface, its default implementation and its factory function for the given spec (name and operations).
      */
     public fun buildClient(spec: ClientSpec): ClientFileContext {
-        val transformedSpec = configuration.modules.fold(spec) { acc, m -> m.transformClientSpec(acc) }
-        val clientName = transformedSpec.name
+        (val clientName = name, val operations) = configuration.modules.fold(spec) { acc, m -> m.transformClientSpec(acc) }
 
         val interfaceClassName = ClassName(configuration.clientPackage, clientName)
         val configurationParameter =
@@ -83,7 +82,7 @@ public class ApiClientGenerator public constructor(
         val context =
             ClientGenerationContext(
                 name = clientName,
-                operations = transformedSpec.operations,
+                operations = operations,
                 securityRequirementConstants = SecurityRequirementConstants(clientConfigurationClass),
             )
 
@@ -112,25 +111,25 @@ public class ApiClientGenerator public constructor(
         // Group by base name (pre-rename) to preserve the old ordering where all types with the
         // same base name (e.g. "ExcludeTypes") were grouped together.
         val allParamsWithAdditionalModels =
-            transformedSpec.operations.flatMap { op ->
-                op.parameters.mapNotNull { p ->
-                    p.additionalModel?.let { Triple(p.additionalModelBaseName ?: it.name, it.name, it) }
+            operations.flatMap { op ->
+                op.parameters.mapNotNull { (val additionalModel, val additionalModelBaseName) ->
+                    additionalModel?.let { Triple(additionalModelBaseName ?: it.name, it.name, it) }
                 }
             }
         // Stable sort: group by base name (first occurrence order), then by model name within group
         val seenBaseNames = LinkedHashMap<String, MutableList<Pair<String, org.litote.openapi.ktor.client.generator.domain.ModelSpec>>>()
-        allParamsWithAdditionalModels.forEach { (baseName, modelName, model) ->
+        allParamsWithAdditionalModels.forEach { [baseName, modelName, model] ->
             seenBaseNames.getOrPut(baseName) { mutableListOf() }.also { list ->
                 if (list.none { it.first == modelName }) list.add(modelName to model)
             }
         }
         seenBaseNames.values
             .flatten()
-            .mapNotNull { (_, model) -> modelGenerator.buildModel(model) }
+            .mapNotNull { [_, model] -> modelGenerator.buildModel(model) }
             .forEach { interfaceBuilder.addType(it) }
 
         // Then build all operations
-        transformedSpec.operations.forEach { op ->
+        operations.forEach { op ->
             operationBuilder.buildOperation(context, op, interfaceBuilder, clientBuilder, clientName)
         }
         buildParameterSerializationHelpers(context.parameterHelpers).forEach { clientBuilder.addFunction(it) }

@@ -316,15 +316,15 @@ class SharedModelGranularityTest {
     fun `GIVEN mastodon spec WHEN partition THEN StatusVisibilityEnum is in a shared group (not per-client)`() {
         val config = ApiGeneratorConfiguration(openApiFile = "src/test/resources/mastodon.json")
         val spec = OpenApiSpecificationParser(config).parse(config.operationFilter)
-        val partitioned = GenerationSpecPartitioner().partition(spec)
+        (val sharedGroups, val perClient) = GenerationSpecPartitioner().partition(spec)
 
         val inShared =
-            partitioned.sharedGroups.any { group ->
+            sharedGroups.any { group ->
                 group.spec.models.any { it.name == "StatusVisibilityEnum" }
             }
         val inPerClient =
-            partitioned.perClient.any { perClient ->
-                perClient.spec.models.any { it.name == "StatusVisibilityEnum" }
+            perClient.any { client ->
+                client.spec.models.any { it.name == "StatusVisibilityEnum" }
             }
 
         assertTrue(inShared, "StatusVisibilityEnum must be in a shared group")
@@ -335,12 +335,12 @@ class SharedModelGranularityTest {
     fun `GIVEN mastodon spec WHEN partition THEN BaseStatus interface is co-located with StatusesClient`() {
         val config = ApiGeneratorConfiguration(openApiFile = "src/test/resources/mastodon.json")
         val spec = OpenApiSpecificationParser(config).parse(config.operationFilter)
-        val partitioned = GenerationSpecPartitioner().partition(spec)
+        (val sharedGroups, val perClient) = GenerationSpecPartitioner().partition(spec)
 
-        val inAnyGroup = partitioned.sharedGroups.any { group -> group.spec.models.any { it.name == "BaseStatus" } }
+        val inAnyGroup = sharedGroups.any { group -> group.spec.models.any { it.name == "BaseStatus" } }
         val inStatusesClient =
-            partitioned.perClient.any { client ->
-                client.clientName == "StatusesClient" && client.spec.models.any { it.name == "BaseStatus" }
+            perClient.any { (val clientName, val clientSpec = spec) ->
+                clientName == "StatusesClient" && clientSpec.models.any { it.name == "BaseStatus" }
             }
 
         assertFalse(inAnyGroup, "BaseStatus must not be in any shared group — it is private to StatusesClient")
@@ -383,12 +383,12 @@ class SharedModelGranularityTest {
     fun `GIVEN mastodon spec WHEN partition THEN ListRepliesPolicyEnum is reachable from List's group`() {
         val config = ApiGeneratorConfiguration(openApiFile = "src/test/resources/mastodon.json")
         val spec = OpenApiSpecificationParser(config).parse(config.operationFilter)
-        val partitioned = GenerationSpecPartitioner().partition(spec)
+        (val sharedGroups, val perClient) = GenerationSpecPartitioner().partition(spec)
 
         // Find the group containing List
-        val listGroup = partitioned.sharedGroups.find { g -> g.spec.models.any { it.name == "List" } }
-        val enumGroup = partitioned.sharedGroups.find { g -> g.spec.models.any { it.name == "ListRepliesPolicyEnum" } }
-        val inPerClient = partitioned.perClient.any { c -> c.spec.models.any { it.name == "ListRepliesPolicyEnum" } }
+        val listGroup = sharedGroups.find { g -> g.spec.models.any { it.name == "List" } }
+        val enumGroup = sharedGroups.find { g -> g.spec.models.any { it.name == "ListRepliesPolicyEnum" } }
+        val inPerClient = perClient.any { c -> c.spec.models.any { it.name == "ListRepliesPolicyEnum" } }
 
         assertFalse(
             listGroup == null && enumGroup == null && !inPerClient,
@@ -399,7 +399,7 @@ class SharedModelGranularityTest {
             val enumInSameGroup = enumGroup == listGroup
             val enumInSuperGroup =
                 enumGroup != null &&
-                    partitioned.sharedGroups.any { g ->
+                    sharedGroups.any { g ->
                         g == listGroup && g.spec.models.any { it.name == "List" }
                     }
             assertTrue(

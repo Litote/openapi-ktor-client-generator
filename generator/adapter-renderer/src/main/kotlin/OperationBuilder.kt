@@ -376,24 +376,24 @@ internal class OperationBuilder(
                     FunSpec
                         .constructorBuilder()
                         .apply {
-                            fields.forEach { field ->
-                                val fieldTypeName = field.type.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes)
+                            fields.forEach { (val type, val parameterName, val isOptional) ->
+                                val fieldTypeName = type.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes)
                                 addParameter(
                                     ParameterSpec
-                                        .builder(field.parameterName, fieldTypeName)
+                                        .builder(parameterName, fieldTypeName)
                                         .apply {
-                                            if (field.isOptional) defaultValue("null")
+                                            if (isOptional) defaultValue("null")
                                         }.build(),
                                 )
                             }
                         }.build(),
                 ).apply {
-                    fields.forEach { field ->
-                        val fieldTypeName = field.type.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes)
+                    fields.forEach { (val type, val parameterName) ->
+                        val fieldTypeName = type.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes)
                         addProperty(
                             PropertySpec
-                                .builder(field.parameterName, fieldTypeName)
-                                .initializer(field.parameterName)
+                                .builder(parameterName, fieldTypeName)
+                                .initializer(parameterName)
                                 .build(),
                         )
                     }
@@ -470,26 +470,26 @@ internal class OperationBuilder(
         withDefaults: Boolean,
         flowRequestBody: Boolean,
     ) {
-        val requestBody = operationInfo.requestBody ?: return
-        val requestTypeName = requestBody.type.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes, interfaceClass)
-        val flowItemType = (requestBody.type as? DomainTypeSpec.ListTypeSpec)?.element?.takeIf { flowRequestBody }
+        (val type, val parameterName, val isRequired, val representations) = operationInfo.requestBody ?: return
+        val requestTypeName = type.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes, interfaceClass)
+        val flowItemType = (type as? DomainTypeSpec.ListTypeSpec)?.element?.takeIf { flowRequestBody }
         if (flowItemType != null) {
             val itemTypeName = flowItemType.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes, interfaceClass)
-            builder.addParameter(requestBody.parameterName, flowClass.parameterizedBy(itemTypeName))
+            builder.addParameter(parameterName, flowClass.parameterizedBy(itemTypeName))
             return
         }
-        if (requestBody.isRequired) {
-            builder.addParameter(requestBody.parameterName, requestTypeName)
+        if (isRequired) {
+            builder.addParameter(parameterName, requestTypeName)
         } else {
             builder.addParameter(
                 ParameterSpec
-                    .builder(requestBody.parameterName, requestTypeName.copy(nullable = true))
+                    .builder(parameterName, requestTypeName.copy(nullable = true))
                     .apply { if (withDefaults) defaultValue("null") }
                     .build(),
             )
         }
         requestContentTypeClass(interfaceClass, operationInfo)?.let { enumClass ->
-            val default = mediaTypeConstantName(requestBody.representations.first().mediaType)
+            val default = mediaTypeConstantName(representations.first().mediaType)
             builder.addParameter(
                 ParameterSpec
                     .builder(REQUEST_CONTENT_TYPE, enumClass)
@@ -1022,13 +1022,13 @@ internal class OperationBuilder(
         contentTypeEnum: ClassName,
     ) {
         builder.beginControlFlow("when (%N)", REQUEST_CONTENT_TYPE)
-        requestBody.representations.forEach { representation ->
-            builder.beginControlFlow("%T.%N ->", contentTypeEnum, mediaTypeConstantName(representation.mediaType))
-            if (representation.isJsonSequence) {
-                addJsonSequenceBody(builder, requestBody, representation.mediaType)
+        requestBody.representations.forEach { (val mediaType, val isJsonSequence) ->
+            builder.beginControlFlow("%T.%N ->", contentTypeEnum, mediaTypeConstantName(mediaType))
+            if (isJsonSequence) {
+                addJsonSequenceBody(builder, requestBody, mediaType)
             } else {
                 builder.addStatement("%M(%N)", setBodyMember, requestBody.parameterName)
-                builder.addStatement("%M(%T.parse(%S))", contentTypeMember, contentTypeClass, representation.mediaType)
+                builder.addStatement("%M(%T.parse(%S))", contentTypeMember, contentTypeClass, mediaType)
             }
             builder.endControlFlow()
         }
@@ -1201,14 +1201,14 @@ internal class OperationBuilder(
 
     private fun buildUrlEncodedFormData(requestBody: RequestBodySpec): CodeBlock {
         val builder = CodeBlock.builder()
-        requestBody.formFields.forEach { field ->
-            val fieldAccess = "${requestBody.parameterName}.${field.parameterName}"
-            if (field.isOptional) {
+        requestBody.formFields.forEach { (val parameterName, val isOptional, val originalName, val type) ->
+            val fieldAccess = "${requestBody.parameterName}.$parameterName"
+            if (isOptional) {
                 builder.beginControlFlow("%L?.let { value ->", fieldAccess)
-                builder.addStatement("append(%S, value%L)", field.originalName, field.type.formatSuffix())
+                builder.addStatement("append(%S, value%L)", originalName, type.formatSuffix())
                 builder.endControlFlow()
             } else {
-                builder.addStatement("append(%S, %L%L)", field.originalName, fieldAccess, field.type.formatSuffix())
+                builder.addStatement("append(%S, %L%L)", originalName, fieldAccess, type.formatSuffix())
             }
         }
         return builder.build()

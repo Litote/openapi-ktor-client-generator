@@ -48,63 +48,63 @@ class JsonSequenceTest {
 
     @Test
     fun `GIVEN ndjson response with itemSchema WHEN parsing THEN body is a json sequence of the item type`() {
-        val entry = successEntry("ListEvents")
+        (val isJsonSequence, val bodyType, val contentTypes) = successEntry("ListEvents")
 
-        assertTrue(entry.isJsonSequence)
-        assertEquals(eventList, entry.bodyType)
-        assertEquals(listOf("application/x-ndjson"), entry.contentTypes)
+        assertTrue(isJsonSequence)
+        assertEquals(eventList, bodyType)
+        assertEquals(listOf("application/x-ndjson"), contentTypes)
     }
 
     @Test
     fun `GIVEN ndjson success and json failure WHEN parsing THEN failure keeps its json body`() {
-        val failure = operation("ListEvents").responses.first { !it.isSuccess }
+        (val isJsonSequence, val bodyType) = operation("ListEvents").responses.first { !it.isSuccess }
 
-        assertFalse(failure.isJsonSequence)
-        assertEquals(DomainTypeSpec.ModelReferenceSpec("Error"), failure.bodyType)
+        assertFalse(isJsonSequence)
+        assertEquals(DomainTypeSpec.ModelReferenceSpec("Error"), bodyType)
     }
 
     @Test
     fun `GIVEN jsonl response with inline itemSchema WHEN parsing THEN item is an inline model and content type is normalized`() {
-        val entry = successEntry("TailLogs")
+        (val isJsonSequence, val bodyType, val contentTypes) = successEntry("TailLogs")
 
-        assertTrue(entry.isJsonSequence)
-        assertEquals(DomainTypeSpec.ListTypeSpec(DomainTypeSpec.InlineTypeSpec("TailLogsResponseItem")), entry.bodyType)
-        assertEquals(listOf("application/jsonl"), entry.contentTypes)
+        assertTrue(isJsonSequence)
+        assertEquals(DomainTypeSpec.ListTypeSpec(DomainTypeSpec.InlineTypeSpec("TailLogsResponseItem")), bodyType)
+        assertEquals(listOf("application/jsonl"), contentTypes)
         assertEquals(listOf("TailLogsResponseItem"), operation("TailLogs").inlineModels.map { it.name })
     }
 
     @Test
     fun `GIVEN json-seq response with array schema WHEN parsing THEN item type is the array items`() {
-        val entry = successEntry("ListRecords")
+        (val isJsonSequence, val bodyType) = successEntry("ListRecords")
 
-        assertTrue(entry.isJsonSequence)
-        assertEquals(eventList, entry.bodyType)
+        assertTrue(isJsonSequence)
+        assertEquals(eventList, bodyType)
     }
 
     @Test
     fun `GIVEN ndjson response with a non array schema WHEN parsing THEN the schema is the item type`() {
-        val entry = successEntry("ListLegacyEvents")
+        (val isJsonSequence, val bodyType) = successEntry("ListLegacyEvents")
 
-        assertTrue(entry.isJsonSequence)
-        assertEquals(eventList, entry.bodyType)
+        assertTrue(isJsonSequence)
+        assertEquals(eventList, bodyType)
     }
 
     @Test
     fun `GIVEN media type reference to components mediaTypes WHEN parsing THEN it is resolved and its item model is used`() {
-        val entry = successEntry("StreamMetrics")
+        (val isJsonSequence, val bodyType) = successEntry("StreamMetrics")
 
-        assertTrue(entry.isJsonSequence)
-        assertEquals(DomainTypeSpec.ListTypeSpec(DomainTypeSpec.ModelReferenceSpec("Metric")), entry.bodyType)
+        assertTrue(isJsonSequence)
+        assertEquals(DomainTypeSpec.ListTypeSpec(DomainTypeSpec.ModelReferenceSpec("Metric")), bodyType)
         assertEquals(setOf("MetricsClient"), analyzeModelUsage(spec)["Metric"])
     }
 
     @Test
     fun `GIVEN ndjson response without schema WHEN parsing THEN body stays binary`() {
-        val entry = successEntry("DownloadRaw")
+        (val isJsonSequence, val bodyType, val contentTypes) = successEntry("DownloadRaw")
 
-        assertFalse(entry.isJsonSequence)
-        assertIs<DomainTypeSpec.BinaryTypeSpec>(entry.bodyType)
-        assertEquals(listOf("application/x-ndjson"), entry.contentTypes)
+        assertFalse(isJsonSequence)
+        assertIs<DomainTypeSpec.BinaryTypeSpec>(bodyType)
+        assertEquals(listOf("application/x-ndjson"), contentTypes)
     }
 
     @Test

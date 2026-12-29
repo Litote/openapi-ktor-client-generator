@@ -49,15 +49,15 @@ class SseEventsTest {
 
     @Test
     fun `GIVEN event stream without item schema WHEN parsing THEN no event kind is described`() {
-        val operation = operation("StreamRaw")
+        (val isSse, val sseEvents) = operation("StreamRaw")
 
-        assertTrue(operation.isSse)
-        assertEquals(emptyList(), operation.sseEvents)
+        assertTrue(isSse)
+        assertEquals(emptyList(), sseEvents)
     }
 
     @Test
     fun `GIVEN item schema with oneOf on event const WHEN parsing THEN each event kind has its data type`() {
-        val operation = operation("StreamNotifications")
+        (val sseEvents, val inlineModels) = operation("StreamNotifications")
 
         assertEquals(
             listOf(
@@ -65,9 +65,9 @@ class SseEventsTest {
                 SseEventSpec("deleted", DomainTypeSpec.InlineTypeSpec("StreamNotificationsDeletedData"), isJsonData = true),
                 SseEventSpec("ping", string, isJsonData = false),
             ),
-            operation.sseEvents,
+            sseEvents,
         )
-        assertEquals(listOf("StreamNotificationsDeletedData"), operation.inlineModels.map { it.name })
+        assertEquals(listOf("StreamNotificationsDeletedData"), inlineModels.map { it.name })
     }
 
     @Test

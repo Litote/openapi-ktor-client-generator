@@ -18,9 +18,9 @@ class GenerationTest {
 
         // Then
         assertTrue(result.isSuccess, "Generation should succeed")
-        val success = result.getOrThrow()
-        assertTrue(success.clientsGenerated > 0, "Should generate at least one client")
-        assertTrue(success.modelsGenerated > 0, "Should generate at least one model")
+        (val clientsGenerated, val modelsGenerated) = result.getOrThrow()
+        assertTrue(clientsGenerated > 0, "Should generate at least one client")
+        assertTrue(modelsGenerated > 0, "Should generate at least one model")
     }
 
     @Test
@@ -29,7 +29,7 @@ class GenerationTest {
             ApiGeneratorConfiguration(
                 openApiFile = "src/test/resources/mastodon.json",
                 outputDirectory = "build/openapi-multipart",
-                operationFilter = { it.path == "/api/v1/media" && it.method == "post" },
+                operationFilter = { (val path, val method) -> path == "/api/v1/media" && method == "post" },
             )
 
         // When

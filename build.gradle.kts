@@ -9,7 +9,7 @@ plugins {
     id("jacoco")
 }
 
-val jacocoAggregatedReport by tasks.registering(JacocoReport::class) {
+tasks.register<JacocoReport>("jacocoAggregatedReport") {
     dependsOn(subprojects.mapNotNull { it.tasks.findByName("test") })
 
     executionData.setFrom(

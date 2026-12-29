@@ -46,12 +46,12 @@ class ParameterStylesTest {
 
     @Test
     fun `GIVEN query array without style WHEN parsing THEN style is form and explode is true`() {
-        val ids = parameter("ids")
+        (val location, val style, val explode, val isObject) = parameter("ids")
 
-        assertEquals(ParameterLocationSpec.QUERY, ids.location)
-        assertEquals(ParameterStyleSpec.FORM, ids.style)
-        assertTrue(ids.explode)
-        assertFalse(ids.isObject)
+        assertEquals(ParameterLocationSpec.QUERY, location)
+        assertEquals(ParameterStyleSpec.FORM, style)
+        assertTrue(explode)
+        assertFalse(isObject)
     }
 
     @Test
@@ -125,10 +125,10 @@ class ParameterStylesTest {
 
     @Test
     fun `GIVEN header parameter WHEN parsing THEN style is simple and explode is false`() {
-        val header = parameter("X-Request-Ids")
+        (val style, val explode) = parameter("X-Request-Ids")
 
-        assertEquals(ParameterStyleSpec.SIMPLE, header.style)
-        assertFalse(header.explode)
+        assertEquals(ParameterStyleSpec.SIMPLE, style)
+        assertFalse(explode)
     }
 
     @Test

@@ -157,11 +157,11 @@ public class ApiClientConfigurationGenerator public constructor(
         builder
             .beginControlFlow("%M", MemberName("io.ktor.client.plugins", "defaultRequest"))
             .addStatement("url(%N)", "baseUrl")
-        defaultConfigApiKeys.forEach { scheme ->
-            if (scheme.location == SecuritySchemeLocationSpec.HEADER) {
-                builder.addStatement("%N?.let { %L(%S, it) }", scheme.paramName, ALIAS_HEADER, scheme.keyName)
+        defaultConfigApiKeys.forEach { (val location, val paramName, val keyName) ->
+            if (location == SecuritySchemeLocationSpec.HEADER) {
+                builder.addStatement("%N?.let { %L(%S, it) }", paramName, ALIAS_HEADER, keyName)
             } else {
-                builder.addStatement("%N?.let { url.parameters.append(%S, it) }", scheme.paramName, scheme.keyName)
+                builder.addStatement("%N?.let { url.parameters.append(%S, it) }", paramName, keyName)
             }
         }
         builder
@@ -295,7 +295,7 @@ public class ApiClientConfigurationGenerator public constructor(
                         .build(),
                 )
 
-        credentialParameters.forEach { (paramName, _) ->
+        credentialParameters.forEach { [paramName, _] ->
             builder.addParameter(
                 ParameterSpec
                     .builder(paramName, nullableStringType)
@@ -396,19 +396,18 @@ public class ApiClientConfigurationGenerator public constructor(
                 .build(),
         )
 
-        clientConfiguration.componentParameters.forEach { spec ->
-            val specDefaultValue = spec.defaultValue
-            if (specDefaultValue != null) {
+        clientConfiguration.componentParameters.forEach { (val defaultValue, val type, val constName) ->
+            if (defaultValue != null) {
                 val typeName =
-                    spec.type.toTypeName(configuration.resolvedModelPackage, configuration.modelPackageOverrides, stringFormatTypes)
-                val formatType = spec.type.stringFormatType(stringFormatTypes)
+                    type.toTypeName(configuration.resolvedModelPackage, configuration.modelPackageOverrides, stringFormatTypes)
+                val formatType = type.stringFormatType(stringFormatTypes)
                 // Only add const if the type supports it (primitives); mapped string formats get a parsed val
                 if (isConstSupported(typeName) || formatType != null) {
                     companionBuilder.addProperty(
                         PropertySpec
-                            .builder("${spec.constName}_DEFAULT_VALUE", typeName)
+                            .builder("${constName}_DEFAULT_VALUE", typeName)
                             .apply { if (formatType == null) addModifiers(KModifier.CONST) }
-                            .initializer(specDefaultValue.toCodeBlock(formatType))
+                            .initializer(defaultValue.toCodeBlock(formatType))
                             .build(),
                     )
                 }
@@ -438,7 +437,7 @@ public class ApiClientConfigurationGenerator public constructor(
                     .initializer(
                         "mapOf(%L)",
                         clientConfiguration.serverVariables
-                            .map { (name, value) -> CodeBlock.of("%S to %S", name, value) }
+                            .map { [name, value] -> CodeBlock.of("%S to %S", name, value) }
                             .joinToCode(),
                     ).build(),
             ).addFunction(
@@ -494,7 +493,7 @@ public class ApiClientConfigurationGenerator public constructor(
                         .build(),
                 )
 
-        credentialParameters.forEach { (paramName, kdoc) ->
+        credentialParameters.forEach { [paramName, kdoc] ->
             builder.addProperty(
                 PropertySpec
                     .builder(paramName, nullableStringType)
@@ -572,7 +571,7 @@ public class ApiClientConfigurationGenerator public constructor(
                     if (headerApiKeys.isNotEmpty()) {
                         addAliasedImport(headerMember, ALIAS_HEADER)
                     }
-                    additionalImports.forEach { (packageName, simpleName) ->
+                    additionalImports.forEach { [packageName, simpleName] ->
                         addImport(packageName, simpleName)
                     }
                 }.addType(clientConfiguration)

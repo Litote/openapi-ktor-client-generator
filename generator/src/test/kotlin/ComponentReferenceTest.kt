@@ -43,11 +43,11 @@ class ComponentReferenceTest {
 
     @Test
     fun `GIVEN request body reference WHEN parsing THEN the operation has the body of the component`() {
-        val requestBody = assertNotNull(parse().operation("CreatePet").requestBody)
+        (val type, val parameterName, val contentTypes) = assertNotNull(parse().operation("CreatePet").requestBody)
 
-        assertEquals(modelType("NewPet"), requestBody.type)
-        assertEquals("request", requestBody.parameterName)
-        assertEquals(setOf("application/json"), requestBody.contentTypes)
+        assertEquals(modelType("NewPet"), type)
+        assertEquals("request", parameterName)
+        assertEquals(setOf("application/json"), contentTypes)
     }
 
     @Test
@@ -61,10 +61,10 @@ class ComponentReferenceTest {
     fun `GIVEN response references WHEN parsing THEN the entries have the body and headers of the components`() {
         val responses = parse().operation("CreatePet").responses
 
-        val created = responses.single { it.statusCodes == listOf(201) }
-        assertTrue(created.isSuccess)
-        assertEquals(modelType("Pet"), created.bodyType)
-        assertEquals(listOf("Location"), created.headers.map { it.originalName })
+        (val isSuccess, val bodyType, val headers) = responses.single { it.statusCodes == listOf(201) }
+        assertTrue(isSuccess)
+        assertEquals(modelType("Pet"), bodyType)
+        assertEquals(listOf("Location"), headers.map { it.originalName })
 
         val notFound = responses.single { it.statusCodes == listOf(404) }
         assertEquals(modelType("Error"), notFound.bodyType)
@@ -72,14 +72,14 @@ class ComponentReferenceTest {
 
     @Test
     fun `GIVEN problem json response WHEN parsing THEN the body is read as JSON`() {
-        val invalid =
+        (val bodyType, val contentTypes) =
             parse()
                 .operation("UpdatePet")
                 .responses
                 .single { it.statusCodes == listOf(400) }
 
-        assertEquals(modelType("Problem"), invalid.bodyType)
-        assertTrue(invalid.contentTypes.isEmpty())
+        assertEquals(modelType("Problem"), bodyType)
+        assertTrue(contentTypes.isEmpty())
     }
 
     @Test
@@ -93,12 +93,12 @@ class ComponentReferenceTest {
     fun `GIVEN OpenAPI 3_1 and 3_2 specs WHEN parsing component references THEN they are resolved`() {
         listOf("3.1.0", "3.2.0").forEach { version ->
             val spec = parse(specFile(version))
-            val createPet = spec.operation("CreatePet")
+            (val requestBody, val responses) = spec.operation("CreatePet")
 
-            assertEquals(modelType("NewPet"), createPet.requestBody?.type, version)
+            assertEquals(modelType("NewPet"), requestBody?.type, version)
             assertEquals(
                 listOf(modelType("Pet"), modelType("Error")),
-                createPet.responses.map { it.bodyType },
+                responses.map { it.bodyType },
                 version,
             )
             assertEquals(modelType("NewPet"), spec.operation("UpdatePet").requestBody?.type, version)

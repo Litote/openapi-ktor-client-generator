@@ -85,9 +85,9 @@ class ApiModelTest {
                 .first()
                 .operations
                 .first()
-        val intParam = operation.parameters.first { it.originalName == "intParam" }
+        (val constName, val constDefaultName) = operation.parameters.first { it.originalName == "intParam" }
 
-        assertEquals("PARAMETER_INTPARAM", intParam.constName)
-        assertEquals("PARAMETER_INTPARAM_DEFAULT_VALUE", intParam.constDefaultName)
+        assertEquals("PARAMETER_INTPARAM", constName)
+        assertEquals("PARAMETER_INTPARAM_DEFAULT_VALUE", constDefaultName)
     }
 }

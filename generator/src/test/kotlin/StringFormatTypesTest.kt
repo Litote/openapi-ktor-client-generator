@@ -65,7 +65,7 @@ class StringFormatTypesTest {
         val spec = OpenApiSpecificationParser(configuration).parse { true }
 
         val event = spec.models.filterIsInstance<ModelSpec.DataClassSpec>().first { it.name == "Event" }
-        val types = event.properties.associate { it.originalName to it.type }
+        val types = event.properties.associate { (val originalName, val type) -> originalName to type }
         assertEquals(DomainTypeSpec.PrimitiveSpec(DomainTypeSpec.PrimitiveSpec.KindSpec.STRING, format = "uuid"), types["id"])
         assertEquals(
             DomainTypeSpec.PrimitiveSpec(DomainTypeSpec.PrimitiveSpec.KindSpec.STRING, nullable = true, format = "date-time"),
