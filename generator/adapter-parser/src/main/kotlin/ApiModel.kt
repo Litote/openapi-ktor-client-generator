@@ -146,7 +146,7 @@ internal class ApiModel private constructor(
                     rawContent
                 }
 
-            return ApiModel(openApiParser.decodeFromString(resolveSchemaAliases(jsonContent)), configuration)
+            return ApiModel(openApiParser.decodeFromString(normalizeSchemaReferences(jsonContent)), configuration)
         }
 
         private fun yamlToJson(yamlContent: String): String {
@@ -275,7 +275,7 @@ internal class ApiModel private constructor(
     internal val requestBodySealedParents: Map<String, List<String>> =
         filteredOperations
             .mapNotNull { op ->
-                val opId = op.operationId ?: return@mapNotNull null
+                val opId = op.operationId?.toKotlinName() ?: return@mapNotNull null
                 val schema =
                     op.requestBody
                         ?.let(::resolveRequestBody)
@@ -293,7 +293,7 @@ internal class ApiModel private constructor(
     internal val responseSealedParents: Map<String, List<String>> =
         filteredOperations
             .mapNotNull { op ->
-                val opId = op.operationId ?: return@mapNotNull null
+                val opId = op.operationId?.toKotlinName() ?: return@mapNotNull null
                 val refs =
                     op.responses?.values?.firstNotNullOfOrNull { responseOrRef ->
                         val response = resolveResponse(responseOrRef) ?: return@firstNotNullOfOrNull null

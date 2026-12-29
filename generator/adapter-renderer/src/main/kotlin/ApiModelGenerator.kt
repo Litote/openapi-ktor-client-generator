@@ -357,7 +357,7 @@ public class ApiModelGenerator public constructor(
         FunSpec
             .builder("serialName")
             .returns(STRING)
-            .addStatement("return $enumName.%M().descriptor.getElementName(this.ordinal)", serializerName)
+            .addStatement("return %N.%M().descriptor.getElementName(this.ordinal)", enumName, serializerName)
             .build()
 
     public fun writeFile(

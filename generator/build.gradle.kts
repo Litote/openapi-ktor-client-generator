@@ -36,6 +36,7 @@ kotlin {
         "src/test/resources/snapshots/binary-api/src/main/kotlin",
         "src/test/resources/snapshots/inline-response-api/src/main/kotlin",
         "src/test/resources/snapshots/inline-enums-api/src/main/kotlin",
+        "src/test/resources/snapshots/invalid-names-api/src/main/kotlin",
         "src/test/resources/snapshots/string-format-api/src/main/kotlin",
         "src/test/resources/snapshots/range-response-api/src/main/kotlin",
         "src/test/resources/snapshots/json-sequence-api/src/main/kotlin",
