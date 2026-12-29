@@ -33,7 +33,6 @@ import org.litote.openapi.ktor.client.generator.domain.RequestBodySpec
 import org.litote.openapi.ktor.client.generator.domain.ResponseEntrySpec
 import org.litote.openapi.ktor.client.generator.domain.ResponseHeaderSpec
 import org.litote.openapi.ktor.client.generator.domain.SseEventSpec
-import org.litote.openapi.ktor.client.generator.domain.SubtypeHint
 import org.litote.openapi.ktor.client.generator.domain.propertyFieldNames
 import org.litote.openapi.ktor.client.generator.domain.sseEventClassName
 import org.litote.openapi.ktor.client.generator.port.ApiSpecificationParser
@@ -1125,36 +1124,15 @@ public class OpenApiSpecificationParser(
                 }
             spec?.let { specs.add(it) }
         }
-        apiModel.requestBodySealedParents.keys.forEach { name ->
-            specs.add(ModelSpec.SealedClassSpec(name = name, discriminatorPropertyName = null))
+        (apiModel.requestBodySealedParents.keys + apiModel.responseSealedParents.keys).forEach { name ->
+            specs.add(
+                ModelSpec.SealedClassSpec(
+                    name = name,
+                    discriminatorPropertyName = apiModel.sealedSchema(name)?.discriminatorPropertyName,
+                ),
+            )
         }
-        apiModel.responseSealedParents.forEach { [name, subtypeNames] ->
-            val subtypeHints =
-                subtypeNames.map { subtypeName ->
-                    val resolvedRequired = resolveRequiredProperties(subtypeName, apiModel)
-                    SubtypeHint(subtypeName = subtypeName, requiredSerialNames = resolvedRequired)
-                }
-            specs.add(ModelSpec.SealedClassSpec(name = name, discriminatorPropertyName = null, subtypeHints = subtypeHints))
-        }
-        return specs.toList()
-    }
-
-    private fun resolveRequiredProperties(
-        name: String,
-        apiModel: ApiModel,
-    ): List<String> {
-        val schema = apiModel.schemas[name] ?: return emptyList()
-        val allOfParts = schema.allOf?.mapNotNull { apiModel.resolveSchema(it) } ?: emptyList()
-        val writeOnlyNames =
-            (listOf(schema) + allOfParts)
-                .flatMap { it.properties?.entries ?: emptyList() }
-                .filter { [_, property] -> (property as? Schema)?.isWriteOnly == true }
-                .map { it.key }
-                .toSet()
-        // A writeOnly property is absent from responses: it cannot identify the subtype of a response.
-        return ((schema.required ?: emptyList()) + allOfParts.flatMap { it.required ?: emptyList() })
-            .distinct()
-            .filterNot { it in writeOnlyNames }
+        return apiModel.withSubtypeHints(specs)
     }
 
     internal fun buildModelSpecFromSchema(
@@ -1173,6 +1151,7 @@ public class OpenApiSpecificationParser(
             return ModelSpec.SealedClassSpec(
                 name = name,
                 discriminatorPropertyName = schema.discriminatorPropertyName,
+                sealedParentNames = apiModel.sealedSubTypes[name].orEmpty().filter { it != name },
             )
         }
 
@@ -1214,7 +1193,7 @@ public class OpenApiSpecificationParser(
         return when {
             properties.isEmpty() && effectiveSchema.enum.isNullOrEmpty() -> {
                 val sealedParentNames = apiModel.sealedSubTypes[name].orEmpty()
-                val discriminatorValue = sealedParentNames.firstNotNullOfOrNull { resolveDiscriminatorValue(name, it, apiModel) }
+                val discriminatorValue = apiModel.discriminatorValue(name)
                 ModelSpec.ObjectSpec(
                     name = name,
                     sealedParentNames = sealedParentNames,
@@ -1236,7 +1215,7 @@ public class OpenApiSpecificationParser(
 
             else -> {
                 val sealedParentNames = apiModel.sealedSubTypes[name].orEmpty()
-                val discriminatorValue = sealedParentNames.firstNotNullOfOrNull { resolveDiscriminatorValue(name, it, apiModel) }
+                val discriminatorValue = apiModel.discriminatorValue(name)
                 ModelSpec.DataClassSpec(
                     name = name,
                     properties = properties,
@@ -1365,25 +1344,6 @@ public class OpenApiSpecificationParser(
             schemaDefaultValue = defaultValue?.let { propertyDefaultLiteral(it, property.type, schema.enumValues) },
             nestedModels = listOfNotNull(nestedModel),
         )
-    }
-
-    private fun resolveDiscriminatorValue(
-        subName: String,
-        parentName: String,
-        apiModel: ApiModel,
-    ): String? {
-        val parentSchema = apiModel.schemas[parentName] ?: return null
-        val discriminatorPropName = parentSchema.discriminatorPropertyName ?: return null
-        val mapping = parentSchema.discriminatorMapping
-
-        mapping
-            ?.entries
-            ?.firstOrNull { it.value.substringAfterLast("/") == subName }
-            ?.let { return it.key }
-
-        val subSchema = apiModel.schemas[subName] ?: return null
-        val discriminatorProp = subSchema.properties?.get(discriminatorPropName) as? Schema
-        return discriminatorProp?.enum?.firstOrNull()?.contentOrNull
     }
 
     private data class ParsedSseEvent(

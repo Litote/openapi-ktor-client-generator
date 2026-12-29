@@ -136,6 +136,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN request oneOf spec WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "request-one-of-api",
+            openApiFile = "src/test/resources/request-one-of.json",
+        )
+    }
+
+    @Test
     fun `GIVEN schemas used in several oneOf spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "shared-one-of-api",

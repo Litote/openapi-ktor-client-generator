@@ -27,9 +27,9 @@ class InheritanceTest {
     }
 
     @Test
-    fun `GIVEN openapi with oneOf WHEN building model THEN sealed interface has JsonClassDiscriminator annotation`() {
-        val [config, generationSpec] = loadSpec("inheritance.json")
-        val modelSpec = generationSpec.models.first { it.name == "Status" }
+    fun `GIVEN discriminator not declared by the subtypes WHEN building model THEN it has a JsonClassDiscriminator annotation`() {
+        val [config, generationSpec] = loadSpec("request-one-of.json")
+        val modelSpec = generationSpec.models.first { it.name == "Shape" }
         val generator = ApiModelGenerator(config.modelPackage, "build/openapi-test")
 
         val typeSpec = generator.buildModel(modelSpec)

@@ -66,8 +66,11 @@ public fun collectModelRefs(model: ModelSpec): Set<String> =
             refs
         }
 
+        is ModelSpec.SealedClassSpec -> {
+            model.sealedParentNames.toSet()
+        }
+
         is ModelSpec.EnumSpec,
-        is ModelSpec.SealedClassSpec,
         is ModelSpec.AliasSpec,
         -> {
             emptySet()
@@ -140,6 +143,7 @@ private fun ModelSpec.sealedParents(): List<String> =
     when (this) {
         is ModelSpec.DataClassSpec -> sealedParentNames
         is ModelSpec.ObjectSpec -> sealedParentNames
+        is ModelSpec.SealedClassSpec -> sealedParentNames
         else -> emptyList()
     }
 

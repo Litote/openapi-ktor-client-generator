@@ -296,9 +296,13 @@ sealed interface CreateStatusResponse {
 }
 ```
 
+The same serializer is used for the `oneOf` of request bodies and component schemas. When all the subtypes declare the
+discriminator as a property, its value selects the subtype.
+
 ### Domain
 
-- `SubtypeHint(subtypeName, requiredSerialNames)` — carries required property names for each subtype
+- `SubtypeHint` — carries, for each subtype, its required property names, the value of the ones that only accept one, and the
+  values of the discriminator
 - `ModelSpec.SealedClassSpec.subtypeHints: List<SubtypeHint>?` — when non-null, triggers companion generation
 
 ---

@@ -273,7 +273,8 @@ internal class ApiModel private constructor(
             ?.mapValues { [_, v] -> v.allReferences().map { it.refClassName }.toSet() }
             ?: emptyMap()
 
-    internal val requestBodySealedParents: Map<String, List<String>> =
+    /** The inline `oneOf` schemas of the request bodies, by name of the sealed interface generated for them. */
+    private val requestBodySealedSchemas: Map<String, Schema> =
         filteredOperations
             .mapNotNull { op ->
                 val opId = op.operationId?.toKotlinName() ?: return@mapNotNull null
@@ -288,8 +289,16 @@ internal class ApiModel private constructor(
                 val refs = schema.oneOfSchemas?.filterIsInstance<Reference>() ?: return@mapNotNull null
                 if (refs.size < 2) return@mapNotNull null
                 val sealedName = "${opId.snakeToCamelCase().capitalize()}Request"
-                sealedName to refs.map { it.refClassName }
+                sealedName to schema
             }.toMap()
+
+    internal val requestBodySealedParents: Map<String, List<String>> =
+        requestBodySealedSchemas.mapValues { [_, schema] ->
+            schema.oneOfSchemas
+                .orEmpty()
+                .filterIsInstance<Reference>()
+                .map { it.refClassName }
+        }
 
     internal val responseSealedParents: Map<String, List<String>> =
         filteredOperations
@@ -323,11 +332,8 @@ internal class ApiModel private constructor(
                 ?: emptyMap()
         ) + requestBodySealedParents + responseSealedParents
 
-    /** The sealed parents of each subtype. */
-    val sealedSubTypes: Map<String, List<String>> =
-        sealedParents
-            .flatMap { [parent, children] -> children.distinct().map { it to parent } }
-            .groupBy({ [subtype, _] -> subtype }, { [_, parent] -> parent })
+    /** The `oneOf` schema of a sealed interface: a component, or the body of a request. */
+    internal fun sealedSchema(name: String): Schema? = schemas[name] ?: requestBodySealedSchemas[name]
 
     val schemas: Map<String, Schema> =
         (
@@ -351,6 +357,13 @@ internal class ApiModel private constructor(
                     ?: emptyMap()
             ).filterKeys { set.contains(it) }
         }
+
+    /** The sealed parents of each subtype, without the ones that no operation uses: they are not generated. */
+    val sealedSubTypes: Map<String, List<String>> =
+        sealedParents
+            .filterKeys { it in schemas || it in requestBodySealedParents || it in responseSealedParents }
+            .flatMap { [parent, children] -> children.distinct().map { it to parent } }
+            .groupBy({ [subtype, _] -> subtype }, { [_, parent] -> parent })
 
     internal val allOfOnlySchemas: Set<String> =
         run {
