@@ -868,22 +868,21 @@ internal class ApiModel private constructor(
             }
         }
 
+    /** The Kotlin type of a reference to the component schema [refName]. */
+    internal fun referencedType(refName: String): TypeName =
+        resolveInlinedReference(refName)
+            ?: ClassName(
+                configuration.resolvedModelPackage,
+                if (refName == "Companion") "${configuration.resolvedModelPackage}.$refName" else refName,
+            )
+
     fun getClassName(
         name: String,
         schemaOrReference: SchemaOrReference,
     ): TypeName =
         when (schemaOrReference) {
             is Reference -> {
-                resolveInlinedReference(schemaOrReference.refClassName) ?: ClassName(
-                    configuration.resolvedModelPackage,
-                    schemaOrReference.refClassName.let {
-                        if (it == "Companion") {
-                            "${configuration.resolvedModelPackage}.$it"
-                        } else {
-                            it
-                        }
-                    },
-                )
+                referencedType(schemaOrReference.refClassName)
             }
 
             is Schema -> {

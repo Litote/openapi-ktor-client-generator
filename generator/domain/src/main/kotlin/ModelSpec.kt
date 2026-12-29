@@ -16,6 +16,30 @@ public data class SubtypeHint(
     val discriminatorValues: List<String> = emptyList(),
 )
 
+/** The kind of JSON value that selects a [ValueSubtypeSpec]. */
+public enum class JsonValueKind {
+    ARRAY,
+    STRING,
+    NUMBER,
+    BOOLEAN,
+}
+
+/**
+ * A variant of a `oneOf` that is not an object, such as an array: as its Kotlin type cannot implement the sealed interface, it
+ * is wrapped in a `value class` nested in this interface.
+ *
+ * @param name name of the generated class
+ * @param type type of the wrapped value
+ * @param kind kind of JSON value that is read as this subtype
+ * @param owner name of the sealed interface that contains the class
+ */
+public data class ValueSubtypeSpec(
+    val name: String,
+    val type: DomainTypeSpec,
+    val kind: JsonValueKind,
+    val owner: String,
+)
+
 /**
  * Domain representation of a generated model class.
  *
@@ -57,6 +81,8 @@ public sealed class ModelSpec {
          * When null, kotlinx.serialization adds the discriminator to the JSON.
          */
         val subtypeHints: List<SubtypeHint>? = null,
+        /** The variants that are not objects, including the ones of the `oneOf` that are subtypes of this one. */
+        val valueSubtypes: List<ValueSubtypeSpec> = emptyList(),
         /** Names of the sealed parents: one for each `oneOf` that contains this schema. */
         val sealedParentNames: List<String> = emptyList(),
     ) : ModelSpec()
