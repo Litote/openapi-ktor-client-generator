@@ -1,6 +1,8 @@
 package org.litote.openapi.ktor.client.generator.domain
 
+import org.litote.openapi.ktor.client.generator.shared.capitalize
 import org.litote.openapi.ktor.client.generator.shared.sanitizeToIdentifier
+import org.litote.openapi.ktor.client.generator.shared.snakeToCamelCase
 import org.litote.openapi.ktor.client.generator.shared.toUpperSnakeCase
 
 private const val EMPTY_VALUE_NAME = "EMPTY"
@@ -28,21 +30,47 @@ public val String.enumFieldName: String
  * The constant name of each of the [values] of an enum. Values that would have the same [enumFieldName] are told apart by
  * the name of their symbols (`+1` -> `PLUS_1`, `-1` -> `MINUS_1`), then by a `_2`, `_3`… suffix (`asc`, `ASC`).
  */
-public fun enumFieldNames(values: List<String>): Map<String, String> {
+public fun enumFieldNames(values: List<String>): Map<String, String> = uniqueNames(values, { it.enumFieldName }, { it.spelledFieldName() })
+
+/**
+ * The camelCase name of each of the [properties] of a model. Like for [enumFieldNames], the names that would be the same or
+ * empty are replaced by the name of their symbols (`+1` -> `plus1`, `-1` -> `minus1`). Two names that only differ by the case
+ * of their first letter (`Id`, `id`) are the same: their JVM getters clash.
+ */
+public fun propertyFieldNames(properties: Collection<String>): Map<String, String> =
+    uniqueNames(
+        properties,
+        { it.sanitizeToIdentifier().snakeToCamelCase() },
+        { it.spelledFieldName().lowercase().snakeToCamelCase() },
+        clashKey = { it.capitalize() },
+    )
+
+/** [clashKey] is the same for two names that cannot be used together. */
+private fun uniqueNames(
+    values: Collection<String>,
+    defaultName: (String) -> String,
+    spelledName: (String) -> String,
+    clashKey: (String) -> String = { it },
+): Map<String, String> {
     val [unique, ambiguous] =
         values
             .distinct()
-            .groupBy { it.enumFieldName }
-            .values
-            .partition { it.size == 1 }
-    val names = unique.flatten().associateWith { it.enumFieldName }.toMutableMap()
-    val usedNames = names.values.toMutableSet()
-    ambiguous.flatten().forEach { value ->
-        val name = value.spelledFieldName()
-        names[value] = (sequenceOf(name) + generateSequence(2) { it + 1 }.map { "${name}_$it" }).first(usedNames::add)
+            .groupBy { clashKey(defaultName(it)) }
+            .entries
+            .partition { [key, sameNameValues] -> key.isNotEmpty() && sameNameValues.size == 1 }
+    val names = unique.map { it.value.single() }.associateWith(defaultName).toMutableMap()
+    val usedKeys = unique.map { it.key }.toMutableSet()
+    ambiguous.flatMap { it.value }.forEach { value ->
+        names[value] = spelledName(value).withSuffixUntil { usedKeys.add(clashKey(it)) }
     }
     return values.distinct().associateWith(names::getValue)
 }
+
+/** This name, with a `_2`, `_3`… suffix when it is in [usedNames], to which the result is added. */
+public fun String.uniqueIn(usedNames: MutableSet<String>): String = withSuffixUntil(usedNames::add)
+
+private fun String.withSuffixUntil(isAccepted: (String) -> Boolean): String =
+    (sequenceOf(this) + generateSequence(2) { it + 1 }.map { "${this}_$it" }).first(isAccepted)
 
 /** The name of this value with its symbols replaced by their name. */
 private fun String.spelledFieldName(): String =

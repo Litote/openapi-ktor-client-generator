@@ -1,0 +1,295 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Invalid names and empty forms",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com"
+    }
+  ],
+  "paths": {
+    "/alerts": {
+      "get": {
+        "operationId": "alerts/list-all",
+        "tags": [
+          "Alert"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/billing.alert"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "alerts/create",
+        "tags": [
+          "Alert"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/alert.alias"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/billing.alert"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Plain"
+                  }
+                ]
+              }
+            },
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/billing.alert"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Plain"
+                  }
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/billing.alert"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Plain"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alerts/metadata": {
+      "put": {
+        "operationId": "alerts.metadata",
+        "tags": [
+          "Alert"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alerts/any": {
+      "get": {
+        "operationId": "alerts/any",
+        "tags": [
+          "Alert"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/billing.alert"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Plain"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "configuration",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/a": {
+      "get": {
+        "operationId": "same/name",
+        "tags": [
+          "Alert"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/b": {
+      "get": {
+        "operationId": "same.name",
+        "tags": [
+          "Alert"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "billing.alert": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/billing.alert.kind"
+          },
+          "reactions": {
+            "$ref": "#/components/schemas/Reactions"
+          },
+          "other": {
+            "$ref": "#/components/schemas/BillingAlert"
+          },
+          "level": {
+            "$ref": "#/components/schemas/alert-level"
+          },
+          "_links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "BillingAlert": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "billing.alert.kind": {
+        "type": "string",
+        "enum": [
+          "a",
+          "b"
+        ]
+      },
+      "alert.alias": {
+        "$ref": "#/components/schemas/billing.alert"
+      },
+      "Plain": {
+        "type": "object",
+        "required": [
+          "label",
+          "size"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
+          }
+        }
+      },
+      "Reactions": {
+        "type": "object",
+        "required": [
+          "+1",
+          "-1"
+        ],
+        "properties": {
+          "+1": {
+            "type": "integer"
+          },
+          "-1": {
+            "type": "integer"
+          },
+          "heart": {
+            "type": "integer"
+          },
+          "@id": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "*": {
+            "type": "string"
+          }
+        }
+      },
+      "alert-level": {
+        "type": "string",
+        "enum": [
+          "low",
+          "high"
+        ]
+      }
+    }
+  }
+}

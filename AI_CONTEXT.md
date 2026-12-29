@@ -599,9 +599,18 @@ A default of an enum becomes the name of its constant (`enumFieldNames`). A defa
 e.g. `anyOf` or no `type`) is kept as JSON text and rendered as `JsonPrimitive("auto")`. A default that is not a value of the
 type (string on a number, a boolean, a list or a model, unknown enum value, `null` on a non-nullable type) is ignored.
 
-**Component schemas that are only a `$ref`** (`"PetAlias": { "$ref": ".../Pet" }`): `resolveSchemaAliases` (`SchemaAliases.kt`)
-replaces the references to them by references to their final target in the JSON document, before it is decoded. No model
-is generated for the alias.
+**Schema references** (`normalizeSchemaReferences`, `SchemaReferences.kt`): the JSON document is rewritten before it is decoded.
+- The references to a component schema that is only a `$ref` (`"PetAlias": { "$ref": ".../Pet" }`) lead to its final target. No
+  model is generated for the alias.
+- A schema whose name is not a valid class name is renamed: `billing.alert` → `BillingAlert` (`_2` suffix on a clash).
+
+**Names** (`String.toKotlinName`): only the characters refused between backticks (`.`, `/`, `:`, …) are removed, so the names that
+already compile do not change (`simple-user` keeps its backticks: render the names with `%N`). It applies to the schemas and to
+the `operationId`s (`orgs/update` → `orgsUpdate`). `propertyFieldNames` tells apart the properties of a model with the same
+name or JVM getter (`+1` / `-1` → `plus1` / `minus1`). A parameter named `configuration` becomes `configurationParameter`.
+
+**Forms without field** (`buildBodyWithoutForm`): the other media types of the request are used (e.g. JSON), else the operation
+has no request body, with a warning when the form accepts undeclared fields (`additionalProperties`, `anyOf`, …).
 
 **Boolean `additionalProperties`** (`ApiModel.resolveObjectType`): `true` gives `Map<String, JsonElement>`, like an empty
 schema; `false` is ignored.

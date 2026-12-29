@@ -23,6 +23,18 @@ import org.litote.openapi.ktor.client.generator.shared.snakeToCamelCase
 private const val NULL_LITERAL = "null"
 private val nameRegex = "[^A-Za-z0-9]+".toRegex()
 
+/** The characters that a Kotlin/JVM name or a file name cannot contain, even between backticks. */
+private val illegalKotlinNameChars = """[.;:/\\\[\]<>`\r\n]+""".toRegex()
+
+/**
+ * This name without the characters that Kotlin does not accept, in camel case: `orgs/update` -> `orgsUpdate`. The other
+ * characters are kept (`simple-user`), so that valid names do not change.
+ */
+internal fun String.toKotlinName(): String {
+    val parts = split(illegalKotlinNameChars).filter { it.isNotEmpty() }
+    return parts.firstOrNull().orEmpty() + parts.drop(1).joinToString("") { it.capitalize() }
+}
+
 internal fun constName(name: String): String = name.replace(nameRegex, "_").trim('_').uppercase()
 
 /** Name of the class generated for the inline enum called [name] in the specification. */

@@ -136,6 +136,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN invalid names and empty forms spec WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "invalid-names-api",
+            openApiFile = "src/test/resources/invalid-names.json",
+        )
+    }
+
+    @Test
     fun `GIVEN inline response schemas spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "inline-response-api",
