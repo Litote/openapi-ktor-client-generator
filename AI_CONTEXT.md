@@ -816,6 +816,18 @@ See [CONTRIBUTING.md — Response oneOf — Polymorphic Sealed Interfaces](CONTR
 `ApiModel.resolveMultiRefUnionType` chooses the type of an inline `oneOf`: a component schema with the same subtypes and a
 discriminator, else the parent generated for the operation.
 
+`ApiModel.withSubtypeHints` (`SealedModels.kt`) chooses the serializer of each sealed interface:
+- no discriminator (requests, responses and component schemas): `JsonContentPolymorphicSerializer`, which selects the subtype from
+  its required properties, and from their value when only one is allowed (`SubtypeHint.constantValues`). A `oneOf` in a `oneOf` is
+  replaced by its own subtypes;
+- discriminator declared as a property by all the subtypes: same serializer, which reads the value of the property
+  (`SubtypeHint.discriminatorValues`). The polymorphic serializer of kotlinx.serialization would fail when encoding, because
+  of the property with the name of the discriminator;
+- else `subtypeHints` is null: `@JsonClassDiscriminator`, with the name of the schema when the mapping does not give the value.
+
+The discriminator of an inline response `oneOf` is ignored: the subtype is selected from its required properties.
+A subtype that is not an object (array, string, ...) is ignored with a warning.
+
 Key classes: `SubtypeHint` (domain), `ApiModel.responseSealedParents`, `ApiModelGenerator.buildPolymorphicSerializerCompanion`.
 
 `ApiModel.requestBodySealedParents` / `responseSealedParents` only consider the operations kept by `operationFilter`

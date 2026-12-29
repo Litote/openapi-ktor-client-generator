@@ -1,0 +1,367 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Request oneOf",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080"
+    }
+  ],
+  "paths": {
+    "/inline": {
+      "post": {
+        "operationId": "sendInline",
+        "tags": [
+          "Rule"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Creation"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Deletion"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Creation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rule": {
+      "post": {
+        "operationId": "sendRule",
+        "tags": [
+          "Rule"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Rule"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rule"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pet": {
+      "post": {
+        "operationId": "sendPet",
+        "tags": [
+          "Rule"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Pet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pet"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shape": {
+      "post": {
+        "operationId": "sendShape",
+        "tags": [
+          "Rule"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Shape"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shape"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/item": {
+      "post": {
+        "operationId": "sendItem",
+        "tags": [
+          "Rule"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Item"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Rule": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Creation"
+          },
+          {
+            "$ref": "#/components/schemas/Deletion"
+          },
+          {
+            "$ref": "#/components/schemas/NamePattern"
+          }
+        ]
+      },
+      "Creation": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "creation"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "Deletion": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "deletion"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "NamePattern": {
+        "allOf": [
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "name_pattern"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "pattern"
+            ],
+            "properties": {
+              "pattern": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "Pet": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Cat"
+          },
+          {
+            "$ref": "#/components/schemas/Dog"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "petType",
+          "mapping": {
+            "cat": "#/components/schemas/Cat",
+            "dog": "#/components/schemas/Dog"
+          }
+        }
+      },
+      "Cat": {
+        "type": "object",
+        "required": [
+          "petType",
+          "lives"
+        ],
+        "properties": {
+          "petType": {
+            "type": "string"
+          },
+          "lives": {
+            "type": "integer"
+          }
+        }
+      },
+      "Dog": {
+        "type": "object",
+        "required": [
+          "petType",
+          "bark"
+        ],
+        "properties": {
+          "petType": {
+            "type": "string",
+            "enum": [
+              "dog"
+            ]
+          },
+          "bark": {
+            "type": "string"
+          }
+        }
+      },
+      "Shape": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Circle"
+          },
+          {
+            "$ref": "#/components/schemas/Square"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind"
+        }
+      },
+      "Circle": {
+        "type": "object",
+        "required": [
+          "radius"
+        ],
+        "properties": {
+          "radius": {
+            "type": "integer"
+          }
+        }
+      },
+      "Square": {
+        "type": "object",
+        "required": [
+          "side"
+        ],
+        "properties": {
+          "side": {
+            "type": "integer"
+          }
+        }
+      },
+      "Item": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Rule"
+          },
+          {
+            "$ref": "#/components/schemas/Note"
+          }
+        ]
+      },
+      "Note": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "Unused": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Creation"
+          },
+          {
+            "$ref": "#/components/schemas/Rule"
+          }
+        ]
+      }
+    }
+  }
+}

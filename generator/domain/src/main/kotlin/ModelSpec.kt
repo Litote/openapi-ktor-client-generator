@@ -2,14 +2,18 @@ package org.litote.openapi.ktor.client.generator.domain
 
 /**
  * Hints used by a [ModelSpec.SealedClassSpec] to generate a `JsonContentPolymorphicSerializer`
- * that selects the correct subtype based on JSON key presence.
+ * that selects the correct subtype from the content of the JSON.
  *
  * @param subtypeName name of the sealed subtype class
  * @param requiredSerialNames JSON property names that are required in the subtype's schema
+ * @param constantValues value of the required JSON properties that only accept one, by name
+ * @param discriminatorValues values of the discriminator property that identify the subtype, when the parent has a discriminator
  */
 public data class SubtypeHint(
     val subtypeName: String,
     val requiredSerialNames: List<String>,
+    val constantValues: Map<String, String> = emptyMap(),
+    val discriminatorValues: List<String> = emptyList(),
 )
 
 /**
@@ -48,11 +52,13 @@ public sealed class ModelSpec {
         /** Property name used as the JSON discriminator key. */
         val discriminatorPropertyName: String? = null,
         /**
-         * When non-null, a `JsonContentPolymorphicSerializer` companion is generated that selects
-         * the correct subtype by inspecting which required JSON properties are present.
-         * Used for response bodies with inline `oneOf` that have no discriminator property.
+         * When non-null, a `JsonContentPolymorphicSerializer` companion is generated: it selects the subtype from the value of
+         * [discriminatorPropertyName], else from the required JSON properties, and writes a subtype as it is.
+         * When null, kotlinx.serialization adds the discriminator to the JSON.
          */
         val subtypeHints: List<SubtypeHint>? = null,
+        /** Names of the sealed parents: one for each `oneOf` that contains this schema. */
+        val sealedParentNames: List<String> = emptyList(),
     ) : ModelSpec()
 
     public data class ObjectSpec(
