@@ -107,7 +107,7 @@ class GenerationSpecTest {
     fun `GIVEN inheritance openapi WHEN parsing THEN subtypes reference sealed parent`() {
         val spec = parse("inheritance.json")
         val textStatus = spec.models.filterIsInstance<ModelSpec.DataClassSpec>().first { it.name == "TextStatus" }
-        assertEquals("Status", textStatus.sealedParentName)
+        assertEquals(listOf("Status"), textStatus.sealedParentNames)
     }
 
     @Test
@@ -236,8 +236,8 @@ class GenerationSpecTest {
 
         assertTrue("CreateStatusRequest" !in modelNames, "Request oneOf of a filtered-out path must not be generated")
         assertTrue("CreateStatusResponse" !in modelNames, "Response oneOf of a filtered-out path must not be generated")
-        spec.models.filterIsInstance<ModelSpec.DataClassSpec>().forEach { (val sealedParentName, val name) ->
-            sealedParentName?.let { parent ->
+        spec.models.filterIsInstance<ModelSpec.DataClassSpec>().forEach { (val sealedParentNames, val name) ->
+            sealedParentNames.forEach { parent ->
                 assertTrue(parent in modelNames, "Sealed parent $parent of $name must be generated")
             }
         }

@@ -218,7 +218,8 @@ Model placement rules:
 - Used by 2+ clients → shared (SHARED_ALL) or per-group subproject (SHARED_PER_GROUP)
 - Used by exactly 1 client → that client's subproject
 - Used by 0 clients (orphan) → global shared
-- If a SealedClass is shared → all its subtypes are shared too (propagated)
+- A sealed parent (`oneOf`) and its subtypes must be in the same module: `ModelUsageAnalyzer.propagateUsage` gives the same
+  clients to all the models linked by parent relationships, even indirectly (a subtype can have several parents)
 
 ### `modelPackageOverrides`
 
@@ -622,7 +623,7 @@ schema; `false` is ignored.
 
 **Map component schemas** (`ApiModel.isMapSchema`: an object with `additionalProperties` and no properties nor composition)
 are inlined like the non-object schemas: a `$ref` becomes `Map<String, T>`. An inline enum of the values is generated as a
-model named after the schema. The subtypes of a sealed class and the schemas only used in `allOf` stay classes. An
+model named after the schema. The subtypes of a sealed interface and the schemas only used in `allOf` stay classes. An
 object without properties nor `additionalProperties` is still generated as an empty `object`.
 
 **Inline enums** (`OpenApiSpecificationParser.inlineEnum`): only `string` enums, found through array items and map values.
@@ -796,7 +797,7 @@ See [CONTRIBUTING.md — allOf-only schemas → Kotlin interface](CONTRIBUTING.m
 > Every relationship stored in `DataClassSpec` that points to another named model **must** be listed in `collectModelRefs(DataClassSpec)` (in `ModelUsageAnalyzer.kt`). If a new field referencing another model is added to `DataClassSpec`, add it here too — otherwise the referenced model will have an empty client set, be treated as an orphan, and never generated in split-by-client mode, causing "Unresolved reference" compile errors.
 >
 > Current relationships collected:
-> - `sealedParentName` — the sealed class this data class extends
+> - `sealedParentNames` — the sealed interfaces this data class implements (one per `oneOf`)
 > - `interfaceParentNames` — the interfaces this data class implements (via `allOf $ref`)
 > - property types (via `collectModelRefs(DomainTypeSpec)`)
 > - nested model types inside properties
@@ -806,14 +807,19 @@ See [CONTRIBUTING.md — allOf-only schemas → Kotlin interface](CONTRIBUTING.m
 
 ---
 
-## Response `oneOf` — Polymorphic Sealed Classes
+## `oneOf` — Sealed Interfaces
 
-See [CONTRIBUTING.md — Response oneOf — Polymorphic Sealed Classes](CONTRIBUTING.md#response-oneOf--polymorphic-sealed-classes).
+See [CONTRIBUTING.md — Response oneOf — Polymorphic Sealed Interfaces](CONTRIBUTING.md#response-oneof--polymorphic-sealed-interfaces).
+
+`ModelSpec.SealedClassSpec` is rendered as a `sealed interface`, so that a schema can be in several `oneOf`
+(`sealedParentNames` of `DataClassSpec` / `ObjectSpec`, from `ApiModel.sealedSubTypes`).
+`ApiModel.resolveMultiRefUnionType` chooses the type of an inline `oneOf`: a component schema with the same subtypes and a
+discriminator, else the parent generated for the operation.
 
 Key classes: `SubtypeHint` (domain), `ApiModel.responseSealedParents`, `ApiModelGenerator.buildPolymorphicSerializerCompanion`.
 
 `ApiModel.requestBodySealedParents` / `responseSealedParents` only consider the operations kept by `operationFilter`
-(`ApiModel.filteredOperations`): the `<Op>Request` / `<Op>Response` sealed classes of a filtered-out operation are not
+(`ApiModel.filteredOperations`): the `<Op>Request` / `<Op>Response` sealed interfaces of a filtered-out operation are not
 generated, since their subtypes would not be either.
 
 ---

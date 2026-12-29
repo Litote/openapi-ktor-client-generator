@@ -24,5 +24,5 @@ public data class MediaStatus(
   override val spoilerText: String? = null,
   public val status: String? = null,
   override val visibility: StatusVisibilityEnum? = null,
-) : CreateStatusRequest(),
+) : CreateStatusRequest,
     BaseStatus

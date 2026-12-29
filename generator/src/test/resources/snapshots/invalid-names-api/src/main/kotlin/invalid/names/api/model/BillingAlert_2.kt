@@ -13,7 +13,7 @@ public data class BillingAlert_2(
   public val level: `alert-level`? = null,
   public val other: BillingAlert? = null,
   public val reactions: Reactions? = null,
-) : AlertsAnyResponse() {
+) : AlertsAnyResponse {
   @Serializable
   public data class Links(
     public val self: String? = null,

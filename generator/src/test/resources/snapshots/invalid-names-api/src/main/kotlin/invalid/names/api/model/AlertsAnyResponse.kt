@@ -11,7 +11,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 @Serializable(with = AlertsAnyResponse.Companion::class)
-public sealed class AlertsAnyResponse {
+public sealed interface AlertsAnyResponse {
   public companion object : JsonContentPolymorphicSerializer<AlertsAnyResponse>(AlertsAnyResponse::class) {
     override fun selectDeserializer(element: JsonElement): DeserializationStrategy<AlertsAnyResponse> {
       val keys = (element as? JsonObject)?.keys ?: emptySet()

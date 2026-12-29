@@ -8,4 +8,4 @@ import kotlinx.serialization.Serializable
 public data class Plain(
   public val label: String,
   public val size: Long,
-) : AlertsAnyResponse()
+) : AlertsAnyResponse

@@ -66,7 +66,7 @@ class ComponentReferenceTest {
     fun `GIVEN oneOf and mapping with a schema that is a reference WHEN parsing THEN the target is the subtype`() {
         val cat = parse().models.filterIsInstance<ModelSpec.DataClassSpec>().first { it.name == "Cat" }
 
-        assertEquals("Animal", cat.sealedParentName)
+        assertEquals(listOf("Animal"), cat.sealedParentNames)
         assertEquals("cat", cat.discriminatorValue)
         assertEquals(modelType("Pet").asNullable(), cat.properties.first { it.originalName == "friend" }.type)
     }

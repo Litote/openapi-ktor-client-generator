@@ -1,0 +1,404 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Schemas used in several oneOf",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com"
+    }
+  ],
+  "paths": {
+    "/channel": {
+      "get": {
+        "operationId": "getChannel",
+        "tags": [
+          "Channel"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/GuildChannel"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DmChannel"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ThreadChannel"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "update-channel",
+        "tags": [
+          "Channel"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/GuildChannel"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DmChannel"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ThreadChannel"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "replaceChannel",
+        "tags": [
+          "Channel"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/GuildChannel"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DmChannel"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ThreadChannel"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/GuildChannel"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DmChannel"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ThreadChannel"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dms": {
+      "post": {
+        "operationId": "createDm",
+        "tags": [
+          "Dm"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DmChannel"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GroupChannel"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shape": {
+      "get": {
+        "operationId": "getShape",
+        "tags": [
+          "Shape"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shape"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/round-shape": {
+      "get": {
+        "operationId": "getRoundShape",
+        "tags": [
+          "Shape"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoundShape"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inline-shape": {
+      "get": {
+        "operationId": "getInlineShape",
+        "tags": [
+          "Shape"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Circle"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Square"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/error": {
+      "get": {
+        "operationId": "getError",
+        "tags": [
+          "Shape"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BasicError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RuleError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GuildChannel": {
+        "type": "object",
+        "required": [
+          "id",
+          "guild"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "guild": {
+            "type": "string"
+          },
+          "topic": {
+            "$ref": "#/components/schemas/Topic"
+          }
+        }
+      },
+      "DmChannel": {
+        "type": "object",
+        "required": [
+          "id",
+          "recipient"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "recipient": {
+            "type": "string"
+          }
+        }
+      },
+      "ThreadChannel": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "GroupChannel": {
+        "type": "object",
+        "required": [
+          "id",
+          "recipients"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Topic": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "Shape": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Circle"
+          },
+          {
+            "$ref": "#/components/schemas/Square"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "circle": "#/components/schemas/Circle",
+            "square": "#/components/schemas/Square"
+          }
+        }
+      },
+      "RoundShape": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Circle"
+          },
+          {
+            "$ref": "#/components/schemas/Ball"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "circle": "#/components/schemas/Circle",
+            "ball": "#/components/schemas/Ball"
+          }
+        }
+      },
+      "Circle": {
+        "type": "object",
+        "required": [
+          "radius"
+        ],
+        "properties": {
+          "radius": {
+            "type": "integer"
+          }
+        }
+      },
+      "Square": {
+        "type": "object",
+        "required": [
+          "side"
+        ],
+        "properties": {
+          "side": {
+            "type": "integer"
+          }
+        }
+      },
+      "Ball": {
+        "type": "object",
+        "required": [
+          "volume"
+        ],
+        "properties": {
+          "volume": {
+            "type": "integer"
+          }
+        }
+      },
+      "BasicError": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "RuleError": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

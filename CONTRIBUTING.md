@@ -235,15 +235,14 @@ and merges their properties into the current schema (property flattening):
 ```
 
 Generates a `TextStatus` data class that includes both its own properties **and** all properties
-from `BaseStatus`. If `TextStatus` is also a sealed class subtype (via a `oneOf` request body),
-it still extends the sealed parent — Kotlin single-inheritance is respected via flattening rather
-than class inheritance from the `$ref` target.
+from `BaseStatus`. If `TextStatus` is also in a `oneOf` (e.g. of a request body), it implements the sealed
+interface of this `oneOf` too.
 
 ### allOf-only schemas → Kotlin `interface`
 
 A schema referenced **exclusively via `allOf`** in other schemas (never as a standalone type, property, `oneOf` member,
 or request/response body) is generated as a Kotlin `interface` instead of a `data class`.
-This preserves the composition relationship while allowing implementing classes to also extend a sealed class from `oneOf`.
+This preserves the composition relationship. The implementing classes can also implement the sealed interfaces of `oneOf`.
 
 - Detection: `ApiModel.allOfOnlySchemas` (set difference of allOf refs minus direct refs)
 - Domain: `ModelSpec.InterfaceSpec`
@@ -258,23 +257,24 @@ public data class TextStatus(
     override val language: String? = null,
     override val sensitive: Boolean? = false,
     val status: String,
-) : CreateStatusRequest(), BaseStatus
+) : CreateStatusRequest, BaseStatus
 ```
 
 ---
 
-## Response `oneOf` — Polymorphic Sealed Classes
+## Response `oneOf` — Polymorphic Sealed Interfaces
 
 When an operation response body contains an inline `oneOf` with 2+ `$ref` entries, the generator synthesises
-a virtual sealed class `{OperationId}Response`:
+a virtual sealed interface `{OperationId}Response`:
 
-- The sealed class is created, and each `$ref` subtype extends it
+- The sealed interface is created, and each `$ref` subtype implements it. A schema used in several `oneOf` implements the
+  interface of each one (`sealedParentNames`)
 - A `JsonContentPolymorphicSerializer` companion object is generated to select the correct subtype at runtime by inspecting which required JSON properties are present
 
 ### Detection
 
 `ApiModel.responseSealedParents` scans all operations and collects response bodies with inline `oneOf` with 2+ refs.
-The map key is the synthesised sealed class name (e.g. `createStatus` → `CreateStatusResponse`).
+The map key is the synthesised sealed interface name (e.g. `createStatus` → `CreateStatusResponse`).
 
 ### Subtype selection logic
 
@@ -283,7 +283,7 @@ The first subtype whose entire `required` list is present in the JSON keys is se
 
 ```kotlin
 @Serializable(with = CreateStatusResponse.Companion::class)
-sealed class CreateStatusResponse {
+sealed interface CreateStatusResponse {
     companion object : JsonContentPolymorphicSerializer<CreateStatusResponse>(CreateStatusResponse::class) {
         override fun selectDeserializer(element: JsonElement): DeserializationStrategy<CreateStatusResponse> {
             val keys = (element as? JsonObject)?.keys ?: emptySet()

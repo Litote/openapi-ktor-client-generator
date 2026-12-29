@@ -9,4 +9,4 @@ import kotlinx.serialization.json.JsonClassDiscriminator
 
 @Serializable
 @JsonClassDiscriminator("type")
-public sealed class StatusCreated
+public sealed interface StatusCreated

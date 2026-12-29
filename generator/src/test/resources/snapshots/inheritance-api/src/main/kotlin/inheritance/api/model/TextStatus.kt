@@ -10,7 +10,7 @@ import kotlinx.serialization.builtins.serializer
 public data class TextStatus(
   public val text: String,
   public val type: Type,
-) : Status() {
+) : Status {
   @Serializable
   public enum class Type {
     @SerialName("text")
