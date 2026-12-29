@@ -7,8 +7,10 @@
       "evil\"); x(\"": { "type": "apiKey", "in": "cookie", "name": "S\"$id" }
     },
     "schemas": {
+      "Owner": { "type": "object", "properties": { "name": { "type": "string" } } },
       "Item": {
         "type": "object",
+        "required": ["required_name"],
         "properties": {
           "count": { "type": "integer", "default": "1 + evil()" },
           "ratio": { "type": "number", "default": "evil()" },
@@ -16,7 +18,16 @@
           "size": { "type": "integer", "default": 3 },
           "status": { "type": "string", "enum": ["ON", "OFF"], "default": "ON.also { evil() }" },
           "mode": { "type": "string", "enum": ["fast", "slow"], "default": "slow" },
-          "label": { "type": "string", "default": "a \"quoted\" $value" }
+          "label": { "type": "string", "default": "a \"quoted\" $value" },
+          "model": { "anyOf": [{ "type": "string" }, { "type": "string", "enum": ["dall-e-2"] }], "default": "dall-e-2\" + code() + \"$x" },
+          "epochs": { "oneOf": [{ "type": "string", "enum": ["auto"] }, { "type": "integer" }], "default": 3 },
+          "flag": { "default": true },
+          "nothing": { "default": null },
+          "tags": { "type": "array", "items": { "type": "string" }, "default": "evil()" },
+          "modes": { "type": "array", "items": { "type": "string", "enum": ["fast"] }, "default": "fast" },
+          "owner": { "oneOf": [{ "$ref": "#/components/schemas/Owner" }], "default": "evil()" },
+          "required_name": { "type": "string", "default": null },
+          "level": { "type": "integer", "enum": [1, 2], "default": 2 }
         }
       }
     }
@@ -27,7 +38,9 @@
         "tags": ["unsafe"],
         "operationId": "getItem",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "level", "in": "query", "schema": { "type": "integer", "enum": [1, 2], "default": 1 } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["asc", "desc"], "default": "unknown" } }
         ],
         "responses": {
           "200": {

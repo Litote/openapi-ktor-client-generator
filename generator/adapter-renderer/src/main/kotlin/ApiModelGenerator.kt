@@ -17,8 +17,11 @@ import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.TypeSpec.Companion.anonymousClassBuilder
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonPrimitive
 import org.litote.openapi.ktor.client.generator.ApiGeneratorModule
 import org.litote.openapi.ktor.client.generator.adapter.writer.KotlinPoetFileWriter
+import org.litote.openapi.ktor.client.generator.domain.DomainTypeSpec
 import org.litote.openapi.ktor.client.generator.domain.ModelPropertySpec
 import org.litote.openapi.ktor.client.generator.domain.ModelSpec
 import org.litote.openapi.ktor.client.generator.domain.SubtypeHint
@@ -58,6 +61,7 @@ public class ApiModelGenerator public constructor(
         val experimentalSerializationApi: ClassName = ClassName("kotlinx.serialization", "ExperimentalSerializationApi")
         val optIn: ClassName = ClassName("kotlin", "OptIn")
         val jsonContentPolymorphicSerializer: ClassName = ClassName(KSJ_PACKAGE, "JsonContentPolymorphicSerializer")
+        val jsonPrimitiveFunction: MemberName = MemberName(KSJ_PACKAGE, "JsonPrimitive")
         val jsonElement: ClassName = ClassName(KSJ_PACKAGE, "JsonElement")
         val deserializationStrategy: ClassName = ClassName("kotlinx.serialization", "DeserializationStrategy")
     }
@@ -272,12 +276,22 @@ public class ApiModelGenerator public constructor(
                 builder.defaultValue(stringLiteralCodeBlock(defaultValueString, formatType))
             }
 
+            property.type is DomainTypeSpec.JsonTypeSpec && defaultValueString != "null" -> {
+                builder.defaultValue(jsonLiteralCodeBlock(defaultValueString))
+            }
+
             else -> {
                 val format = computeDefaultValueFormat(property, defaultValueString)
                 builder.defaultValue(format, defaultValueString)
             }
         }
         return builder.build()
+    }
+
+    /** The `JsonPrimitive(…)` call creating the string, number or boolean of this [jsonText]. */
+    private fun jsonLiteralCodeBlock(jsonText: String): CodeBlock {
+        val value = Json.parseToJsonElement(jsonText).jsonPrimitive
+        return CodeBlock.of(if (value.isString) "%M(%S)" else "%M(%L)", jsonPrimitiveFunction, value.content)
     }
 
     private fun computePropertyDefaultValue(property: ModelPropertySpec): String? =

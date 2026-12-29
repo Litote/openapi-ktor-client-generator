@@ -1333,7 +1333,7 @@ public class OpenApiSpecificationParser(
 
             val schemaDefaultValue =
                 propSchema?.default?.let { default ->
-                    (default as? JsonPrimitive)?.let { propertyDefaultLiteral(it, property.type, isEnum, propSchema.enumValues) }
+                    (default as? JsonPrimitive)?.let { propertyDefaultLiteral(it, property.type, propSchema.enumValues) }
                 }
 
             ModelPropertySpec(

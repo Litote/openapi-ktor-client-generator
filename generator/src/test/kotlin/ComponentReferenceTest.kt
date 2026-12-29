@@ -3,6 +3,7 @@ package org.litote.openapi.ktor.client.generator
 import org.litote.openapi.ktor.client.generator.adapter.parser.OpenApiSpecificationParser
 import org.litote.openapi.ktor.client.generator.domain.DomainTypeSpec
 import org.litote.openapi.ktor.client.generator.domain.GenerationSpec
+import org.litote.openapi.ktor.client.generator.domain.ModelSpec
 import org.litote.openapi.ktor.client.generator.domain.OperationSpec
 import java.io.File
 import java.nio.file.Files
@@ -40,6 +41,35 @@ class ComponentReferenceTest {
     private fun GenerationSpec.operation(name: String): OperationSpec = clients.flatMap { it.operations }.first { it.name == name }
 
     private fun modelType(name: String): DomainTypeSpec = DomainTypeSpec.ModelReferenceSpec(name)
+
+    @Test
+    fun `GIVEN component schema that is a reference WHEN parsing THEN the target schema is used`() {
+        listOf("3.0.3", "3.1.0", "3.2.0").forEach { version ->
+            val spec = parse(specFile(version))
+            val modelNames = spec.models.map { it.name }
+
+            assertEquals(
+                modelType("Pet"),
+                spec
+                    .operation("GetFavorite")
+                    .responses
+                    .first()
+                    .bodyType,
+                version,
+            )
+            assertTrue("Pet" in modelNames, "$version: $modelNames")
+            assertTrue(modelNames.none { it in setOf("PetAlias", "PetAlias2", "CatAlias") }, "$version: $modelNames")
+        }
+    }
+
+    @Test
+    fun `GIVEN oneOf and mapping with a schema that is a reference WHEN parsing THEN the target is the subtype`() {
+        val cat = parse().models.filterIsInstance<ModelSpec.DataClassSpec>().first { it.name == "Cat" }
+
+        assertEquals("Animal", cat.sealedParentName)
+        assertEquals("cat", cat.discriminatorValue)
+        assertEquals(modelType("Pet").asNullable(), cat.properties.first { it.originalName == "friend" }.type)
+    }
 
     @Test
     fun `GIVEN request body reference WHEN parsing THEN the operation has the body of the component`() {

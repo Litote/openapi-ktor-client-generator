@@ -89,6 +89,34 @@ class GeneratedCodeSafetyTest {
     }
 
     @Test
+    fun `GIVEN default on a property of any type WHEN generating THEN it is a JSON literal`() {
+        val model = generatedFile("model/Item.kt")
+
+        assertContains(model, """model: JsonElement? = JsonPrimitive("dall-e-2\" + code() + \"${'$'}{'${'$'}'}x")""")
+        assertContains(model, "epochs: JsonElement? = JsonPrimitive(3)")
+        assertContains(model, "flag: JsonElement? = JsonPrimitive(true)")
+        assertContains(model, "nothing: JsonElement? = null")
+    }
+
+    @Test
+    fun `GIVEN default that is not a value of the type WHEN generating THEN it is ignored`() {
+        val model = generatedFile("model/Item.kt")
+
+        assertContains(model, "tags: List<String>? = null")
+        assertContains(model, "modes: List<Modes>? = null")
+        assertContains(model, "owner: Owner? = null")
+        assertContains(model, "status: Status? = null")
+        assertContains(model, "requiredName: String,")
+        assertContains(generatedFile("client/UnsafeClient.kt"), "sort: Sort? = null")
+    }
+
+    @Test
+    fun `GIVEN default on an integer enum WHEN generating THEN it is a number`() {
+        assertContains(generatedFile("model/Item.kt"), "level: Long? = 2")
+        assertContains(generatedFile("client/UnsafeClient.kt"), "level: Long? = 1")
+    }
+
+    @Test
     fun `GIVEN binary form field WHEN generating THEN the filename is escaped in Content-Disposition`() {
         assertContains(generatedFile("client/UnsafeClient.kt"), """.filename.replace("\\", "\\\\").replace("\"", "\\\"")""")
     }

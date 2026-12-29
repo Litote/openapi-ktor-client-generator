@@ -595,7 +595,13 @@ excluded and keep the previous behavior. Recursive definitions stop on `JsonElem
 
 **Model property defaults**: `propertyDefaultLiteral` (`ParserNames.kt`) converts numeric defaults to the property
 type (`default: 25` on a `number` → `25.0`, on a `float` → `25.0F`), like `parameterDefaultLiteral` does for parameters.
-A string default of an enum becomes the name of its constant (`enumFieldName`). On a number or a boolean, it is ignored.
+A default of an enum becomes the name of its constant (`enumFieldNames`). A default of an untyped property (`JsonElement`,
+e.g. `anyOf` or no `type`) is kept as JSON text and rendered as `JsonPrimitive("auto")`. A default that is not a value of the
+type (string on a number, a boolean, a list or a model, unknown enum value, `null` on a non-nullable type) is ignored.
+
+**Component schemas that are only a `$ref`** (`"PetAlias": { "$ref": ".../Pet" }`): `resolveSchemaAliases` (`SchemaAliases.kt`)
+replaces the references to them by references to their final target in the JSON document, before it is decoded. No model
+is generated for the alias.
 
 **Boolean `additionalProperties`** (`ApiModel.resolveObjectType`): `true` gives `Map<String, JsonElement>`, like an empty
 schema; `false` is ignored.
