@@ -3,8 +3,11 @@ package org.litote.openapi.ktor.client.generator.adapter.parser
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.TypeName
+import com.squareup.kotlinpoet.asClassName
 import community.flock.kotlinx.openapi.bindings.Schema
 import community.flock.kotlinx.openapi.bindings.SchemaOrReference
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
@@ -12,12 +15,12 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
-import org.litote.openapi.ktor.client.generator.domain.enumFieldName
 import org.litote.openapi.ktor.client.generator.domain.enumFieldNames
 import org.litote.openapi.ktor.client.generator.shared.capitalize
 import org.litote.openapi.ktor.client.generator.shared.sanitizeToIdentifier
 import org.litote.openapi.ktor.client.generator.shared.snakeToCamelCase
 
+private const val NULL_LITERAL = "null"
 private val nameRegex = "[^A-Za-z0-9]+".toRegex()
 
 internal fun constName(name: String): String = name.replace(nameRegex, "_").trim('_').uppercase()
@@ -35,10 +38,11 @@ internal fun parameterVariableName(name: String): String {
 /** The string values of the `enum` of this schema. */
 internal val Schema.enumValues: List<String> get() = enum.orEmpty().mapNotNull { it.contentOrNull }
 
+/** The constant of this [value] of an enum, null when the enum does not have it. */
 private fun enumConstantName(
     value: String,
     enumValues: List<String>,
-): String = enumFieldNames(enumValues)[value] ?: value.enumFieldName
+): String? = enumFieldNames(enumValues)[value]
 
 internal fun parameterDefaultLiteral(
     schemaOrReference: SchemaOrReference?,
@@ -46,12 +50,9 @@ internal fun parameterDefaultLiteral(
 ): CodeBlock? {
     val schema = schemaOrReference as? Schema ?: return null
     val defaultValue = schema.default as? JsonPrimitive ?: return null
-    val isEnum = !schema.enum.isNullOrEmpty()
     return when {
-        isEnum -> {
-            defaultValue.contentOrNull?.let {
-                CodeBlock.of("%L.%N", (typeName as ClassName).simpleName, enumConstantName(it, schema.enumValues))
-            }
+        typeName is ClassName && typeName.isInlineEnum() -> {
+            enumConstantName(defaultValue.content, schema.enumValues)?.let { CodeBlock.of("%L.%N", typeName.simpleName, it) }
         }
 
         typeName.isString() -> {
@@ -85,24 +86,29 @@ internal fun parameterDefaultLiteral(
 }
 
 /**
- * Raw default value of a model property, converted to a valid Kotlin literal for numeric types
- * (e.g. `default: 25` on a `number` property becomes `25.0`). Other values are returned as declared.
- * A string default of an enum becomes the name of its constant. On a number or a boolean, it has no value: `null`,
- * since it would otherwise be rendered as code.
+ * Default value of a model property, as stored in `ModelPropertySpec.schemaDefaultValue`: a Kotlin literal for numbers and
+ * booleans (e.g. `default: 25` on a `number` property becomes `25.0`), the raw text for strings, the name of the constant
+ * for enums and the JSON text for untyped properties.
+ * Null when the default is not a value of the type: it would otherwise be rendered as code.
  */
 internal fun propertyDefaultLiteral(
     defaultValue: JsonPrimitive,
     typeName: TypeName,
-    isEnum: Boolean,
     enumValues: List<String> = emptyList(),
 ): String? =
     when {
-        defaultValue.isString && isEnum -> enumConstantName(defaultValue.content, enumValues)
-        defaultValue.isString && (typeName.isNumeric() || typeName.isBoolean()) -> null
-        defaultValue.isString -> defaultValue.content
-        typeName.isDouble() -> defaultValue.doubleOrNull?.toString() ?: defaultValue.content
-        typeName.isFloat() -> defaultValue.floatOrNull?.let { "${it}F" } ?: defaultValue.content
-        else -> defaultValue.content
+        defaultValue is JsonNull -> NULL_LITERAL.takeIf { typeName.isNullable }
+        typeName.isInlineEnum() -> enumConstantName(defaultValue.content, enumValues)
+        typeName.copy(nullable = false) == JsonElement::class.asClassName() -> defaultValue.toString()
+        typeName.isString() -> defaultValue.content.takeIf { it != NULL_LITERAL }
+        defaultValue.isString -> null
+        typeName.isBoolean() -> defaultValue.booleanOrNull?.toString()
+        typeName.isInt() -> defaultValue.intOrNull?.toString()
+        typeName.isLong() -> defaultValue.longOrNull?.toString()
+        typeName.isDouble() -> defaultValue.doubleOrNull?.toString()
+        typeName.isFloat() -> defaultValue.floatOrNull?.let { "${it}F" }
+        else -> null
     }
 
-private fun TypeName.isNumeric(): Boolean = isInt() || isLong() || isDouble() || isFloat()
+/** True for the class of an inline enum, the only inline class with a default value. */
+private fun TypeName.isInlineEnum(): Boolean = this is ClassName && packageName.isEmpty()

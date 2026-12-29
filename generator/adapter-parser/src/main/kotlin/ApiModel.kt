@@ -146,7 +146,7 @@ internal class ApiModel private constructor(
                     rawContent
                 }
 
-            return ApiModel(openApiParser.decodeFromString(jsonContent), configuration)
+            return ApiModel(openApiParser.decodeFromString(resolveSchemaAliases(jsonContent)), configuration)
         }
 
         private fun yamlToJson(yamlContent: String): String {
