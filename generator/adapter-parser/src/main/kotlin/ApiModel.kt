@@ -10,7 +10,6 @@ import com.squareup.kotlinpoet.LONG
 import com.squareup.kotlinpoet.MAP
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.SET
-import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.asClassName
 import community.flock.kotlinx.openapi.bindings.BooleanValue
@@ -164,7 +163,7 @@ internal class ApiModel private constructor(
 
                 is Map<*, *> -> {
                     kotlinx.serialization.json.JsonObject(
-                        obj.entries.associate { (k, v) -> k.toString() to anyToJsonElement(v) },
+                        obj.entries.associate { [k, v] -> k.toString() to anyToJsonElement(v) },
                     )
                 }
 
@@ -210,7 +209,7 @@ internal class ApiModel private constructor(
         firstServer
             ?.variables
             .orEmpty()
-            .mapNotNull { (name, variable) ->
+            .mapNotNull { [name, variable] ->
                 val defaultValue = (variable.default as? JsonPrimitive)?.contentOrNull
                 if (defaultValue == null) {
                     logger.warn { "Server variable without default value: $name - ignored" }
@@ -225,7 +224,7 @@ internal class ApiModel private constructor(
             .orEmpty()
             .entries
             .asSequence()
-            .flatMap { (path, item) ->
+            .flatMap { [path, item] ->
                 listOfNotNull(
                     "get" toOrNull item.get,
                     "put" toOrNull item.put,
@@ -236,7 +235,7 @@ internal class ApiModel private constructor(
                     "patch" toOrNull item.patch,
                     "trace" toOrNull item.trace,
                 ).asSequence()
-                    .flatMap { (method, operation) ->
+                    .flatMap { [method, operation] ->
                         (
                             operation
                                 .tags
@@ -247,7 +246,7 @@ internal class ApiModel private constructor(
                             .distinct()
                             .map { it to ApiOperation(path.value, method, operation) }
                     }
-            }.filter { (_, operation) ->
+            }.filter { [_, operation] ->
                 val meta =
                     OperationMetaSpec(
                         path = operation.path,
@@ -265,12 +264,12 @@ internal class ApiModel private constructor(
         pathsByTags
             .values
             .flatten()
-            .distinctBy { it.path to it.method }
+            .distinctBy { (val path, val method) -> path to method }
             .map { it.operation }
 
     val schemaParentMap: Map<String, Set<String>> =
         model.componentSchemas
-            ?.mapValues { (_, v) -> v.allReferences().map { it.refClassName }.toSet() }
+            ?.mapValues { [_, v] -> v.allReferences().map { it.refClassName }.toSet() }
             ?: emptyMap()
 
     internal val requestBodySealedParents: Map<String, List<String>> =
@@ -314,7 +313,7 @@ internal class ApiModel private constructor(
         (
             model.componentSchemas
                 ?.entries
-                ?.mapNotNull { (name, schemaOrRef) ->
+                ?.mapNotNull { [name, schemaOrRef] ->
                     val schema = schemaOrRef as? Schema ?: return@mapNotNull null
                     val refs = schema.oneOfSchemas?.filterIsInstance<Reference>() ?: return@mapNotNull null
                     if (refs.size < 2) return@mapNotNull null
@@ -325,7 +324,7 @@ internal class ApiModel private constructor(
 
     val sealedSubTypes: Map<String, String> =
         sealedParents
-            .flatMap { (parent, children) -> children.map { it to parent } }
+            .flatMap { [parent, children] -> children.map { it to parent } }
             .toMap()
 
     val schemas: Map<String, Schema> =
@@ -345,7 +344,7 @@ internal class ApiModel private constructor(
         ).let { set ->
             (
                 model.componentSchemas
-                    ?.mapNotNull { (k, v) -> (v as? Schema)?.let { k to it } }
+                    ?.mapNotNull { [k, v] -> (v as? Schema)?.let { k to it } }
                     ?.toMap()
                     ?: emptyMap()
             ).filterKeys { set.contains(it) }
@@ -416,7 +415,7 @@ internal class ApiModel private constructor(
             // compared in lowercase, so that the names of the generated enum constants are unique too
             val usedParamNames =
                 RESERVED_CONFIGURATION_PARAMETERS.mapTo(mutableSetOf()) { it.lowercase() }
-            model.componentSecuritySchemes?.forEach { (schemeName, scheme) ->
+            model.componentSecuritySchemes?.forEach { [schemeName, scheme] ->
                 val spec = scheme.apiSecurityScheme?.toUniqueSpec(schemeName, usedParamNames)
                 if (spec == null) {
                     logger.warn { "Unsupported security scheme: $schemeName - ignored" }
@@ -484,7 +483,7 @@ internal class ApiModel private constructor(
                 ?.toSet()
                 ?: emptySet()
         ) +
-            (parameters?.mapNotNull { it as? Reference } ?: emptyList()) +
+            (parameters?.filterIsInstance<Reference>() ?: emptyList()) +
             (
                 parameters?.flatMap {
                     val parameter = it as? Parameter
@@ -521,10 +520,10 @@ internal class ApiModel private constructor(
             items as? Reference,
             additionalProperties as? Reference,
         ) +
-            (oneOfSchemas?.mapNotNull { it as? Reference } ?: emptyList()) +
-            (anyOfSchemas?.mapNotNull { it as? Reference } ?: emptyList()) +
-            (allOf?.mapNotNull { it as? Reference } ?: emptyList()) +
-            (properties?.values?.mapNotNull { it as? Reference } ?: emptyList()) +
+            (oneOfSchemas?.filterIsInstance<Reference>() ?: emptyList()) +
+            (anyOfSchemas?.filterIsInstance<Reference>() ?: emptyList()) +
+            (allOf?.filterIsInstance<Reference>() ?: emptyList()) +
+            (properties?.values?.filterIsInstance<Reference>() ?: emptyList()) +
             (
                 properties?.values?.flatMap { (it as? Schema)?.schemaAllReferences() ?: emptyList() }
                     ?: emptyList()
@@ -584,16 +583,12 @@ internal class ApiModel private constructor(
                 val resolved = model.componentMediaTypes?.get(mediaTypeOrReference.refClassName)
                 if (resolved == null || resolved === mediaTypeOrReference) null else resolveMediaType(resolved)
             }
-
-            else -> {
-                null
-            }
         }
 
     /** Resolves the media type objects of a `content` map; an unresolved reference is dropped. */
     internal fun resolveContent(content: Map<MediaType, MediaTypeObjectOrReference>?): Map<MediaType, MediaTypeObject>? =
         content
-            ?.mapNotNull { (mediaType, mediaTypeOrReference) -> resolveMediaType(mediaTypeOrReference)?.let { mediaType to it } }
+            ?.mapNotNull { [mediaType, mediaTypeOrReference] -> resolveMediaType(mediaTypeOrReference)?.let { mediaType to it } }
             ?.toMap()
 
     /** Resolves a response, following `#/components/responses/...` references. */

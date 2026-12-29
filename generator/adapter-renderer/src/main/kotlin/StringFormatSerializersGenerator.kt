@@ -39,7 +39,7 @@ internal class StringFormatSerializersGenerator(
             stringFormatTypes
                 .filterValues { it.needsSerializer }
                 .toSortedMap()
-                .map { (format, formatType) -> buildSerializer(format, formatType) }
+                .map { [format, formatType] -> buildSerializer(format, formatType) }
         if (serializers.isEmpty()) return
         val fileSpec =
             FileSpec

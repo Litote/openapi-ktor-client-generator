@@ -133,9 +133,9 @@ public class ApiModelGenerator public constructor(
         TypeSpec
             .interfaceBuilder(spec.name)
             .apply {
-                spec.properties.forEach { property ->
-                    val typeName = property.type.toTypeName(fallbackModelPackage, modelPackageOverrides, stringFormatTypes)
-                    addProperty(PropertySpec.builder(property.camelCaseName, typeName).build())
+                spec.properties.forEach { (val type, val camelCaseName) ->
+                    val typeName = type.toTypeName(fallbackModelPackage, modelPackageOverrides, stringFormatTypes)
+                    addProperty(PropertySpec.builder(camelCaseName, typeName).build())
                 }
             }.build()
 
@@ -195,12 +195,12 @@ public class ApiModelGenerator public constructor(
         code.addStatement("val keys = (element as? %T)?.keys ?: emptySet()", jsonObject)
         code.beginControlFlow("return when")
         for (i in sorted.indices) {
-            val hint = sorted[i]
+            (val subtypeName, val requiredSerialNames) = sorted[i]
             val subtypeClass =
-                ClassName(modelPackageOverrides.getOrDefault(hint.subtypeName, fallbackModelPackage), hint.subtypeName)
+                ClassName(modelPackageOverrides.getOrDefault(subtypeName, fallbackModelPackage), subtypeName)
             if (i < sorted.size - 1) {
-                val placeholders = hint.requiredSerialNames.joinToString(", ") { "%S" }
-                val args: Array<Any> = (hint.requiredSerialNames + listOf(subtypeClass)).toTypedArray()
+                val placeholders = requiredSerialNames.joinToString(", ") { "%S" }
+                val args: Array<Any> = (requiredSerialNames + listOf(subtypeClass)).toTypedArray()
                 code.addStatement(
                     "listOf($placeholders).all·{·it·in·keys·}·->·%T.serializer()",
                     *args,
@@ -264,7 +264,7 @@ public class ApiModelGenerator public constructor(
         val formatType = property.type.stringFormatType(stringFormatTypes)
         when {
             defaultValueString == null -> {
-                Unit
+                // No default value: the constructor parameter is mandatory
             }
 
             formatType != null && defaultValueString != "null" -> {

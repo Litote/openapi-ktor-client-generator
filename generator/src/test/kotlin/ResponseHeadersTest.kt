@@ -33,20 +33,20 @@ class ResponseHeadersTest {
 
     @Test
     fun `GIVEN inline integer header WHEN parsing THEN header is typed Int with description`() {
-        val header = entry("ListItems", 200).header("X-Total-Count")
+        (val propertyName, val type, val description) = entry("ListItems", 200).header("X-Total-Count")
 
-        assertEquals("xTotalCount", header.propertyName)
-        assertEquals(PrimitiveSpec(KindSpec.INT), header.type)
-        assertEquals("Total number of items", header.description)
+        assertEquals("xTotalCount", propertyName)
+        assertEquals(PrimitiveSpec(KindSpec.INT), type)
+        assertEquals("Total number of items", description)
     }
 
     @Test
     fun `GIVEN referenced component header WHEN parsing THEN header is resolved`() {
-        val header = entry("ListItems", 200).header("Link")
+        (val propertyName, val type, val description) = entry("ListItems", 200).header("Link")
 
-        assertEquals("link", header.propertyName)
-        assertEquals(PrimitiveSpec(KindSpec.STRING), header.type)
-        assertEquals("Pagination links", header.description)
+        assertEquals("link", propertyName)
+        assertEquals(PrimitiveSpec(KindSpec.STRING), type)
+        assertEquals("Pagination links", description)
     }
 
     @Test
@@ -81,18 +81,18 @@ class ResponseHeadersTest {
 
     @Test
     fun `GIVEN failure response with header WHEN parsing THEN failure entry exposes the header`() {
-        val header = entry("ListItems", 429).header("Retry-After")
+        (val propertyName, val type) = entry("ListItems", 429).header("Retry-After")
 
-        assertEquals("retryAfter", header.propertyName)
-        assertEquals(PrimitiveSpec(KindSpec.INT), header.type)
+        assertEquals("retryAfter", propertyName)
+        assertEquals(PrimitiveSpec(KindSpec.INT), type)
     }
 
     @Test
     fun `GIVEN grouped status codes with different headers WHEN parsing THEN headers are merged and sorted`() {
-        val entry = entry("CreateItem", 201)
+        (val statusCodes, val headers) = entry("CreateItem", 201)
 
-        assertEquals(listOf(201, 202), entry.statusCodes)
-        assertEquals(listOf("ETag", "Location"), entry.headers.map { it.originalName })
+        assertEquals(listOf(201, 202), statusCodes)
+        assertEquals(listOf("ETag", "Location"), headers.map { it.originalName })
     }
 
     @Test

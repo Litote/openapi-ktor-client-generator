@@ -30,10 +30,10 @@ class GenerationSpecTest {
 
     @Test
     fun `GIVEN minimal openapi WHEN parsing THEN GenerationSpec has expected client and models`() {
-        val spec = parse("openapi.json")
+        (val clients, val models) = parse("openapi.json")
 
-        assertEquals(1, spec.clients.size, "Should have one client (untagged)")
-        assertTrue(spec.models.isNotEmpty(), "Should have models")
+        assertEquals(1, clients.size, "Should have one client (untagged)")
+        assertTrue(models.isNotEmpty(), "Should have models")
     }
 
     @Test
@@ -79,13 +79,15 @@ class GenerationSpecTest {
         assertEquals(2, spec.clientConfiguration.securitySchemes.size)
         assertEquals(2, apiKeySchemes.size)
 
-        val headerScheme = apiKeySchemes.first { it.location == SecuritySchemeLocationSpec.HEADER }
-        assertEquals("api_key_header", headerScheme.name)
-        assertEquals("X-Api-Key", headerScheme.keyName)
+        (val headerSchemeName = name, val headerKeyName = keyName) =
+            apiKeySchemes.first { it.location == SecuritySchemeLocationSpec.HEADER }
+        assertEquals("api_key_header", headerSchemeName)
+        assertEquals("X-Api-Key", headerKeyName)
 
-        val queryScheme = apiKeySchemes.first { it.location == SecuritySchemeLocationSpec.QUERY }
-        assertEquals("api_key_query_param", queryScheme.name)
-        assertEquals("api_key", queryScheme.keyName)
+        (val querySchemeName = name, val queryKeyName = keyName) =
+            apiKeySchemes.first { it.location == SecuritySchemeLocationSpec.QUERY }
+        assertEquals("api_key_query_param", querySchemeName)
+        assertEquals("api_key", queryKeyName)
     }
 
     @Test
@@ -210,15 +212,15 @@ class GenerationSpecTest {
 
     @Test
     fun `GIVEN ClientConfigurationSpec WHEN created THEN holds correct data`() {
-        val spec =
+        (val serverUrl, val securitySchemes) =
             ClientConfigurationSpec(
                 serverUrl = "https://api.example.com/",
                 securitySchemes = emptyList(),
                 componentParameters = emptyList(),
             )
 
-        assertEquals("https://api.example.com/", spec.serverUrl)
-        assertTrue(spec.securitySchemes.isEmpty())
+        assertEquals("https://api.example.com/", serverUrl)
+        assertTrue(securitySchemes.isEmpty())
     }
 
     @Test
@@ -234,9 +236,9 @@ class GenerationSpecTest {
 
         assertTrue("CreateStatusRequest" !in modelNames, "Request oneOf of a filtered-out path must not be generated")
         assertTrue("CreateStatusResponse" !in modelNames, "Response oneOf of a filtered-out path must not be generated")
-        spec.models.filterIsInstance<ModelSpec.DataClassSpec>().forEach { model ->
-            model.sealedParentName?.let { parent ->
-                assertTrue(parent in modelNames, "Sealed parent $parent of ${model.name} must be generated")
+        spec.models.filterIsInstance<ModelSpec.DataClassSpec>().forEach { (val sealedParentName, val name) ->
+            sealedParentName?.let { parent ->
+                assertTrue(parent in modelNames, "Sealed parent $parent of $name must be generated")
             }
         }
     }
@@ -247,7 +249,7 @@ class GenerationSpecTest {
             ApiGeneratorConfiguration(
                 openApiFile = "src/test/resources/mastodon.json",
                 outputDirectory = "build/openapi-spec-test",
-                operationFilter = { it.path == "/api/v1/statuses" && it.method == "post" },
+                operationFilter = { (val path, val method) -> path == "/api/v1/statuses" && method == "post" },
             )
         val spec = OpenApiSpecificationParser(config).parse(config.operationFilter)
         val modelNames = spec.models.map { it.name }.toSet()

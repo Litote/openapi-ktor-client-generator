@@ -50,11 +50,11 @@ class InlineResponseTest {
 
     @Test
     fun `GIVEN inline object response schema WHEN parsing THEN body type is an inline model`() {
-        val plan = operation("Plan")
-        val success = plan.responses.first { it.isSuccess }
+        (val responses, val inlineModels) = operation("Plan")
+        val success = responses.first { it.isSuccess }
 
         assertEquals(DomainTypeSpec.InlineTypeSpec("PlanResponseBody"), success.bodyType)
-        val model = plan.inlineModels.single { it.name == "PlanResponseBody" }
+        val model = inlineModels.single { it.name == "PlanResponseBody" }
         assertIs<ModelSpec.DataClassSpec>(model)
         assertEquals(listOf("debug", "itineraries", "nextPageCursor"), model.properties.map { it.originalName })
         assertEquals(
@@ -72,21 +72,21 @@ class InlineResponseTest {
 
     @Test
     fun `GIVEN several inline response schemas WHEN parsing THEN each model name contains its status code`() {
-        val stops = operation("Stops")
+        (val responses, val inlineModels) = operation("Stops")
 
         assertEquals(
             listOf(DomainTypeSpec.InlineTypeSpec("StopsResponse200Body"), DomainTypeSpec.InlineTypeSpec("StopsResponse404Body")),
-            stops.responses.map { it.bodyType },
+            responses.map { it.bodyType },
         )
-        assertEquals(listOf("StopsResponse200Body", "StopsResponse404Body"), stops.inlineModels.map { it.name })
+        assertEquals(listOf("StopsResponse200Body", "StopsResponse404Body"), inlineModels.map { it.name })
     }
 
     @Test
     fun `GIVEN free-form object response schema WHEN parsing THEN body type stays JsonElement`() {
-        val raw = operation("Raw")
+        (val responses, val inlineModels) = operation("Raw")
 
-        assertIs<DomainTypeSpec.JsonTypeSpec>(raw.responses.single().bodyType)
-        assertTrue(raw.inlineModels.isEmpty())
+        assertIs<DomainTypeSpec.JsonTypeSpec>(responses.single().bodyType)
+        assertTrue(inlineModels.isEmpty())
     }
 
     @Test

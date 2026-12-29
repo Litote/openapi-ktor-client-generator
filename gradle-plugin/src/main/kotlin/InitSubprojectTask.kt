@@ -315,13 +315,11 @@ public abstract class InitSubprojectTask : DefaultTask() {
         sharedDir.resolve(BUILD_GRADLE_KTS).writeText(buildSharedGradleKtsContent(ctx.spec, ctx.versions, ctx.options))
 
         clientNames.forEach { clientName ->
-            val subprojectDirName = clientName.toKebabCase()
-            val clientDir = ctx.resolveModuleDir(subprojectDirName)
+            val clientDir = ctx.resolveModuleDir(clientName.toKebabCase())
             clientDir.mkdirs()
             clientDir.resolve(BUILD_GRADLE_KTS).writeText(
                 buildClientGradleKtsContent(
                     clientName = clientName,
-                    subprojectDirName = subprojectDirName,
                     spec = ctx.spec,
                     versions = ctx.versions,
                     options = ctx.options,
@@ -371,7 +369,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
         val groupDepsMap =
             computeSharedGroupDependencies(openApiSourceFile.absolutePath, granularity)
                 .entries
-                .associate { (group, deps) ->
+                .associate { [group, deps] ->
                     group.clientGroup.toTargetSharedGroupString() to
                         deps.map { it.clientGroup.toSharedGroupDirName() }
                 }
@@ -404,15 +402,13 @@ public abstract class InitSubprojectTask : DefaultTask() {
 
         // Generate client projects with references to their shared group dependencies
         clientNames.forEach { clientName ->
-            val subprojectDirName = clientName.toKebabCase()
-            val clientDir = ctx.resolveModuleDir(subprojectDirName)
+            val clientDir = ctx.resolveModuleDir(clientName.toKebabCase())
             clientDir.mkdirs()
             // Find groups this client belongs to
             val clientGroups = sharedGroups.filter { it.clientGroup.contains(clientName) }
             clientDir.resolve(BUILD_GRADLE_KTS).writeText(
                 buildClientPerGroupGradleKtsContent(
                     clientName = clientName,
-                    subprojectDirName = subprojectDirName,
                     spec = ctx.spec,
                     clientGroups =
                         clientGroups.associate { group ->
@@ -574,7 +570,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                     add("""targetSharedGroup.set("${groupConfig.targetSharedGroup}")""")
                     if (groupConfig.additionalSharedGroupPackages.isNotEmpty()) {
                         val mapEntries =
-                            groupConfig.additionalSharedGroupPackages.entries.joinToString(", ") { (k, v) ->
+                            groupConfig.additionalSharedGroupPackages.entries.joinToString(", ") { [k, v] ->
                                 """"$k" to "$v""""
                             }
                         add("""additionalSharedGroupPackages.set(mapOf($mapEntries))""")
@@ -595,7 +591,6 @@ public abstract class InitSubprojectTask : DefaultTask() {
 
         internal fun buildClientGradleKtsContent(
             clientName: String,
-            subprojectDirName: String,
             spec: SpecConfig,
             versions: DependencyVersions,
             options: GeneratorOptions = GeneratorOptions(),
@@ -644,7 +639,6 @@ public abstract class InitSubprojectTask : DefaultTask() {
          */
         internal fun buildClientPerGroupGradleKtsContent(
             clientName: String,
-            subprojectDirName: String,
             spec: SpecConfig,
             clientGroups: Map<String, String>,
             versions: DependencyVersions,
@@ -683,7 +677,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                     )
                 }
             val additionalGroupPackages =
-                clientGroups.entries.joinToString(",\n") { (groupKey, pkg) ->
+                clientGroups.entries.joinToString(",\n") { [groupKey, pkg] ->
                     "                \"$groupKey\" to \"$pkg\""
                 }
             val properties =

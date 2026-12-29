@@ -25,8 +25,8 @@ public class GenerationSpecPartitioner {
         val sharedGroups =
             spec.models
                 .groupBy { model -> usage[model.name] ?: emptySet() }
-                .filter { (clientGroup, _) -> clientGroup.size >= 2 }
-                .map { (clientGroup, models) ->
+                .filter { [clientGroup, _] -> clientGroup.size >= 2 }
+                .map { [clientGroup, models] ->
                     SharedGroupSpec(
                         clientGroup = clientGroup,
                         spec =

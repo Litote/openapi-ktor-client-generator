@@ -48,9 +48,9 @@ public fun collectModelRefs(model: ModelSpec): Set<String> =
             val refs = mutableSetOf<String>()
             model.sealedParentName?.let { refs.add(it) }
             refs.addAll(model.interfaceParentNames)
-            model.properties.forEach { prop ->
-                refs.addAll(collectModelRefs(prop.type))
-                prop.nestedModels.forEach { nested -> refs.addAll(collectModelRefs(nested)) }
+            model.properties.forEach { (val type, val nestedModels) ->
+                refs.addAll(collectModelRefs(type))
+                nestedModels.forEach { nested -> refs.addAll(collectModelRefs(nested)) }
             }
             refs
         }
@@ -63,9 +63,9 @@ public fun collectModelRefs(model: ModelSpec): Set<String> =
 
         is ModelSpec.InterfaceSpec -> {
             val refs = mutableSetOf<String>()
-            model.properties.forEach { prop ->
-                refs.addAll(collectModelRefs(prop.type))
-                prop.nestedModels.forEach { nested -> refs.addAll(collectModelRefs(nested)) }
+            model.properties.forEach { (val type, val nestedModels) ->
+                refs.addAll(collectModelRefs(type))
+                nestedModels.forEach { nested -> refs.addAll(collectModelRefs(nested)) }
             }
             refs
         }
@@ -80,15 +80,15 @@ public fun collectModelRefs(model: ModelSpec): Set<String> =
 
 private fun collectDirectRefs(client: ClientSpec): Set<String> {
     val refs = mutableSetOf<String>()
-    client.operations.forEach { op ->
-        op.parameters.forEach { param ->
-            refs.addAll(collectModelRefs(param.type))
-            param.additionalModel?.let { refs.addAll(collectModelRefs(it)) }
+    client.operations.forEach { (val parameters, val requestBody, val inlineModels, val responses, val sseEvents) ->
+        parameters.forEach { (val type, val additionalModel) ->
+            refs.addAll(collectModelRefs(type))
+            additionalModel?.let { refs.addAll(collectModelRefs(it)) }
         }
-        op.requestBody?.let { body -> refs.addAll(collectModelRefs(body.type)) }
-        op.inlineModels.forEach { model -> refs.addAll(collectModelRefs(model)) }
-        op.responses.forEach { response -> response.bodyType?.let { refs.addAll(collectModelRefs(it)) } }
-        op.sseEvents.forEach { event -> refs.addAll(collectModelRefs(event.dataType)) }
+        requestBody?.let { body -> refs.addAll(collectModelRefs(body.type)) }
+        inlineModels.forEach { model -> refs.addAll(collectModelRefs(model)) }
+        responses.forEach { response -> response.bodyType?.let { refs.addAll(collectModelRefs(it)) } }
+        sseEvents.forEach { event -> refs.addAll(collectModelRefs(event.dataType)) }
     }
     return refs
 }

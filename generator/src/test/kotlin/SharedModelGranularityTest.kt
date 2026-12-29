@@ -9,6 +9,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -56,7 +58,7 @@ class SharedModelGranularityTest {
     fun `GIVEN 3-client spec WHEN parseSharedClientGroups THEN group UserClient+OrderClient contains Address`() {
         val groups = parseSharedClientGroups(SPEC)
         val addressGroup = groups.find { "UserClient" in it.clientGroup && "OrderClient" in it.clientGroup }
-        assertFalse(addressGroup == null, "Expected group for UserClient+OrderClient, got $groups")
+        assertNotNull(addressGroup, "Expected group for UserClient+OrderClient, got $groups")
         assertTrue("Address" in addressGroup.modelNames, "Expected Address in group, got ${addressGroup.modelNames}")
     }
 
@@ -64,7 +66,7 @@ class SharedModelGranularityTest {
     fun `GIVEN 3-client spec WHEN parseSharedClientGroups THEN group OrderClient+ProductClient contains Category`() {
         val groups = parseSharedClientGroups(SPEC)
         val categoryGroup = groups.find { "OrderClient" in it.clientGroup && "ProductClient" in it.clientGroup }
-        assertFalse(categoryGroup == null, "Expected group for OrderClient+ProductClient, got $groups")
+        assertNotNull(categoryGroup, "Expected group for OrderClient+ProductClient, got $groups")
         assertTrue("Category" in categoryGroup.modelNames, "Expected Category in group, got ${categoryGroup.modelNames}")
     }
 
@@ -79,7 +81,7 @@ class SharedModelGranularityTest {
     fun `GIVEN 3-client spec WHEN parseSharedClientGroups THEN group UserClient+OrderClient has correct directoryName`() {
         val groups = parseSharedClientGroups(SPEC)
         val group = groups.find { "UserClient" in it.clientGroup && "OrderClient" in it.clientGroup }
-        assertFalse(group == null, "Expected group for UserClient+OrderClient")
+        assertNotNull(group, "Expected group for UserClient+OrderClient")
         assertEquals("shared-order-user", group.directoryName)
     }
 
@@ -87,7 +89,7 @@ class SharedModelGranularityTest {
     fun `GIVEN 3-client spec WHEN parseSharedClientGroups THEN group OrderClient+ProductClient has correct directoryName`() {
         val groups = parseSharedClientGroups(SPEC)
         val group = groups.find { "OrderClient" in it.clientGroup && "ProductClient" in it.clientGroup }
-        assertFalse(group == null, "Expected group for OrderClient+ProductClient")
+        assertNotNull(group, "Expected group for OrderClient+ProductClient")
         assertEquals("shared-order-product", group.directoryName)
     }
 
@@ -95,7 +97,7 @@ class SharedModelGranularityTest {
     fun `GIVEN 3-client spec WHEN parseSharedClientGroups THEN group UserClient+OrderClient has correct packageSuffix`() {
         val groups = parseSharedClientGroups(SPEC)
         val group = groups.find { "UserClient" in it.clientGroup && "OrderClient" in it.clientGroup }
-        assertFalse(group == null, "Expected group for UserClient+OrderClient")
+        assertNotNull(group, "Expected group for UserClient+OrderClient")
         assertEquals("sharedOrderUser", group.packageSuffix)
     }
 
@@ -103,7 +105,7 @@ class SharedModelGranularityTest {
     fun `GIVEN 3-client spec WHEN parseSharedClientGroups THEN group OrderClient+ProductClient has correct packageSuffix`() {
         val groups = parseSharedClientGroups(SPEC)
         val group = groups.find { "OrderClient" in it.clientGroup && "ProductClient" in it.clientGroup }
-        assertFalse(group == null, "Expected group for OrderClient+ProductClient")
+        assertNotNull(group, "Expected group for OrderClient+ProductClient")
         assertEquals("sharedOrderProduct", group.packageSuffix)
     }
 
@@ -316,15 +318,15 @@ class SharedModelGranularityTest {
     fun `GIVEN mastodon spec WHEN partition THEN StatusVisibilityEnum is in a shared group (not per-client)`() {
         val config = ApiGeneratorConfiguration(openApiFile = "src/test/resources/mastodon.json")
         val spec = OpenApiSpecificationParser(config).parse(config.operationFilter)
-        val partitioned = GenerationSpecPartitioner().partition(spec)
+        (val sharedGroups, val perClient) = GenerationSpecPartitioner().partition(spec)
 
         val inShared =
-            partitioned.sharedGroups.any { group ->
+            sharedGroups.any { group ->
                 group.spec.models.any { it.name == "StatusVisibilityEnum" }
             }
         val inPerClient =
-            partitioned.perClient.any { perClient ->
-                perClient.spec.models.any { it.name == "StatusVisibilityEnum" }
+            perClient.any { client ->
+                client.spec.models.any { it.name == "StatusVisibilityEnum" }
             }
 
         assertTrue(inShared, "StatusVisibilityEnum must be in a shared group")
@@ -335,12 +337,12 @@ class SharedModelGranularityTest {
     fun `GIVEN mastodon spec WHEN partition THEN BaseStatus interface is co-located with StatusesClient`() {
         val config = ApiGeneratorConfiguration(openApiFile = "src/test/resources/mastodon.json")
         val spec = OpenApiSpecificationParser(config).parse(config.operationFilter)
-        val partitioned = GenerationSpecPartitioner().partition(spec)
+        (val sharedGroups, val perClient) = GenerationSpecPartitioner().partition(spec)
 
-        val inAnyGroup = partitioned.sharedGroups.any { group -> group.spec.models.any { it.name == "BaseStatus" } }
+        val inAnyGroup = sharedGroups.any { group -> group.spec.models.any { it.name == "BaseStatus" } }
         val inStatusesClient =
-            partitioned.perClient.any { client ->
-                client.clientName == "StatusesClient" && client.spec.models.any { it.name == "BaseStatus" }
+            perClient.any { (val clientName, val clientSpec = spec) ->
+                clientName == "StatusesClient" && clientSpec.models.any { it.name == "BaseStatus" }
             }
 
         assertFalse(inAnyGroup, "BaseStatus must not be in any shared group — it is private to StatusesClient")
@@ -357,8 +359,8 @@ class SharedModelGranularityTest {
         val partitioned = GenerationSpecPartitioner().partition(spec)
 
         val orphanGroup = partitioned.sharedGroups.firstOrNull { it.clientGroup.isEmpty() }
-        assertTrue(
-            orphanGroup == null,
+        assertNull(
+            orphanGroup,
             "There must be no orphan group (empty clientGroup) — orphan models are excluded from generation",
         )
     }
@@ -383,12 +385,12 @@ class SharedModelGranularityTest {
     fun `GIVEN mastodon spec WHEN partition THEN ListRepliesPolicyEnum is reachable from List's group`() {
         val config = ApiGeneratorConfiguration(openApiFile = "src/test/resources/mastodon.json")
         val spec = OpenApiSpecificationParser(config).parse(config.operationFilter)
-        val partitioned = GenerationSpecPartitioner().partition(spec)
+        (val sharedGroups, val perClient) = GenerationSpecPartitioner().partition(spec)
 
         // Find the group containing List
-        val listGroup = partitioned.sharedGroups.find { g -> g.spec.models.any { it.name == "List" } }
-        val enumGroup = partitioned.sharedGroups.find { g -> g.spec.models.any { it.name == "ListRepliesPolicyEnum" } }
-        val inPerClient = partitioned.perClient.any { c -> c.spec.models.any { it.name == "ListRepliesPolicyEnum" } }
+        val listGroup = sharedGroups.find { g -> g.spec.models.any { it.name == "List" } }
+        val enumGroup = sharedGroups.find { g -> g.spec.models.any { it.name == "ListRepliesPolicyEnum" } }
+        val inPerClient = perClient.any { c -> c.spec.models.any { it.name == "ListRepliesPolicyEnum" } }
 
         assertFalse(
             listGroup == null && enumGroup == null && !inPerClient,
@@ -399,7 +401,7 @@ class SharedModelGranularityTest {
             val enumInSameGroup = enumGroup == listGroup
             val enumInSuperGroup =
                 enumGroup != null &&
-                    partitioned.sharedGroups.any { g ->
+                    sharedGroups.any { g ->
                         g == listGroup && g.spec.models.any { it.name == "List" }
                     }
             assertTrue(

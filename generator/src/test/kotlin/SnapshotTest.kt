@@ -291,7 +291,7 @@ class SnapshotTest {
 
         // Compare content of each file
         val differences = mutableListOf<String>()
-        for ((path, snapshotContent) in snapshotFiles) {
+        for ([path, snapshotContent] in snapshotFiles) {
             val generatedContent =
                 generatedFiles[path]
                     ?: error("Generated file not found for path: $path")

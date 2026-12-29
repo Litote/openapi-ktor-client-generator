@@ -11,6 +11,7 @@ import org.litote.openapi.ktor.client.generator.domain.OperationSpec
 import org.litote.openapi.ktor.client.generator.domain.ResponseEntrySpec
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class GenerationSpecPartitionerTest {
@@ -77,8 +78,8 @@ class GenerationSpecPartitionerTest {
 
         val result = GenerationSpecPartitioner().partition(spec)
 
-        val client1Spec = result.perClient.find { it.clientName == "Client1" }
-        assertTrue(client1Spec?.spec?.models?.any { it.name == "PrivateModel" } == true)
+        val client1Spec = assertNotNull(result.perClient.find { it.clientName == "Client1" })
+        assertTrue(client1Spec.spec.models.any { it.name == "PrivateModel" })
         val sharedModelNames = result.shared.models.map { it.name }
         assertTrue("PrivateModel" !in sharedModelNames)
     }
@@ -132,13 +133,13 @@ class GenerationSpecPartitionerTest {
                 models = listOf(unusedModel),
             )
 
-        val result = GenerationSpecPartitioner().partition(spec)
+        (val sharedGroups, val perClient) = GenerationSpecPartitioner().partition(spec)
 
-        result.sharedGroups.forEach { group ->
+        sharedGroups.forEach { group ->
             assertTrue(group.spec.models.none { it.name == "UnusedModel" }, "UnusedModel must not appear in any shared group")
         }
-        result.perClient.forEach { perClient ->
-            assertTrue(perClient.spec.models.none { it.name == "UnusedModel" }, "UnusedModel must not appear in any per-client module")
+        perClient.forEach { client ->
+            assertTrue(client.spec.models.none { it.name == "UnusedModel" }, "UnusedModel must not appear in any per-client module")
         }
     }
 

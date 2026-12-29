@@ -100,11 +100,11 @@ public fun parseSharedClientGroups(
     val partitioned = GenerationSpecPartitioner().partition(spec)
     return partitioned.sharedGroups
         .filter { it.clientGroup.size >= 2 }
-        .map { group ->
+        .map { (val clientGroup, val groupSpec = spec) ->
             SharedClientGroup(
-                clientGroup = group.clientGroup,
+                clientGroup = clientGroup,
                 modelNames =
-                    group.spec.models
+                    groupSpec.models
                         .map { it.name }
                         .toSet(),
             )
@@ -139,7 +139,7 @@ public fun computeSharedGroupDependencies(
 
     val rawDeps = computeGroupDeps(groups)
 
-    return rawDeps.entries.associate { (groupSpec, depSpecs) ->
+    return rawDeps.entries.associate { [groupSpec, depSpecs] ->
         val groupModelNames =
             groupSpec.spec.models
                 .map { it.name }
@@ -147,12 +147,12 @@ public fun computeSharedGroupDependencies(
         val group = SharedClientGroup(groupSpec.clientGroup, groupModelNames)
         val deps =
             depSpecs
-                .map { dep ->
+                .map { (val depSpec = spec, val clientGroup) ->
                     val depModelNames =
-                        dep.spec.models
+                        depSpec.models
                             .map { it.name }
                             .toSet()
-                    SharedClientGroup(dep.clientGroup, depModelNames)
+                    SharedClientGroup(clientGroup, depModelNames)
                 }.toSet()
         group to deps
     }
@@ -204,7 +204,7 @@ public fun generate(configuration: ApiGeneratorConfiguration): GenerationResult 
                 modelGen.writeFile(modelSpec.name, typeSpec)
             }
 
-        val (activeSpec, activeConfigRenderer, activeClientRenderer) =
+        val [activeSpec, activeConfigRenderer, activeClientRenderer] =
             if (!configuration.splitByClient) {
                 val configRenderer =
                     ApiClientConfigurationGenerator(spec.clientConfiguration, configuration, fileSystemWriter = writer)
@@ -253,7 +253,7 @@ public fun generate(configuration: ApiGeneratorConfiguration): GenerationResult 
                 }
             }
 
-        val (clientsGenerated, modelsGenerated) =
+        val [clientsGenerated, modelsGenerated] =
             GenerateCodeService(
                 activeConfigRenderer,
                 activeClientRenderer,

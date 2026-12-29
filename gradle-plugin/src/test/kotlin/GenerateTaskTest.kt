@@ -23,8 +23,8 @@ internal class GenerateTaskTest {
         task.splitByClient.set(false)
         task.splitGranularity.set("BY_TAG")
         task.sharedModelGranularity.set("SHARED_ALL")
-        task.allowedPaths.set(emptySet<String>())
-        task.additionalSharedGroupPackages.set(emptyMap<String, String>())
+        task.allowedPaths.set(emptySet())
+        task.additionalSharedGroupPackages.set(emptyMap())
         return task
     }
 
@@ -73,8 +73,8 @@ internal class GenerateTaskTest {
             task.splitByClient.set(false)
             task.splitGranularity.set("BY_TAG")
             task.sharedModelGranularity.set("SHARED_ALL")
-            task.allowedPaths.set(emptySet<String>())
-            task.additionalSharedGroupPackages.set(emptyMap<String, String>())
+            task.allowedPaths.set(emptySet())
+            task.additionalSharedGroupPackages.set(emptyMap())
             task.customModules.add(
                 object : ApiGeneratorModule {
                     override fun transformFile(file: GeneratedFileSpec): GeneratedFileSpec =

@@ -35,10 +35,10 @@ class ServerVariablesTest {
 
     @Test
     fun `GIVEN a server URL with variables WHEN parsing THEN the template and the default values are kept`() {
-        val spec = clientConfiguration("src/test/resources/server-variables.json")
+        (val serverUrl, val serverVariables) = clientConfiguration("src/test/resources/server-variables.json")
 
-        assertEquals("https://{region}.api.example.com/{basePath}/", spec.serverUrl)
-        assertEquals(mapOf("region" to "eu", "basePath" to "v1"), spec.serverVariables)
+        assertEquals("https://{region}.api.example.com/{basePath}/", serverUrl)
+        assertEquals(mapOf("region" to "eu", "basePath" to "v1"), serverVariables)
     }
 
     @Test
@@ -50,10 +50,10 @@ class ServerVariablesTest {
 
     @Test
     fun `GIVEN a relative server URL WHEN parsing THEN the default server URL is used`() {
-        val spec = clientConfiguration("src/test/resources/server-relative.json")
+        (val serverUrl, val serverVariables) = clientConfiguration("src/test/resources/server-relative.json")
 
-        assertEquals("http://localhost:8080/", spec.serverUrl)
-        assertTrue(spec.serverVariables.isEmpty())
+        assertEquals("http://localhost:8080/", serverUrl)
+        assertTrue(serverVariables.isEmpty())
     }
 
     @Test

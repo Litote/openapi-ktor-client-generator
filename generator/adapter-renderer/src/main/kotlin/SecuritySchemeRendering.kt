@@ -101,7 +101,7 @@ internal class SecurityRequirementConstants(
             .companionObjectBuilder()
             .addModifiers(KModifier.PRIVATE)
             .addProperties(
-                constantNames.map { (requirements, name) ->
+                constantNames.map { [requirements, name] ->
                     val value =
                         requirements
                             .map { requirement ->

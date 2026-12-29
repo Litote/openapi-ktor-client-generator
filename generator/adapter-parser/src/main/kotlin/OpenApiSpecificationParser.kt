@@ -6,7 +6,6 @@ import community.flock.kotlinx.openapi.bindings.MediaTypeObject
 import community.flock.kotlinx.openapi.bindings.Reference
 import community.flock.kotlinx.openapi.bindings.RequestBody
 import community.flock.kotlinx.openapi.bindings.Response
-import community.flock.kotlinx.openapi.bindings.ResponseOrReference
 import community.flock.kotlinx.openapi.bindings.Schema
 import community.flock.kotlinx.openapi.bindings.SchemaOrReference
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -156,7 +155,7 @@ public class OpenApiSpecificationParser(
         val pathsByTags = apiModel.pathsByTags
         return when (configuration.splitGranularity) {
             SplitGranularity.BY_TAG -> {
-                pathsByTags.map { (tag, operations) ->
+                pathsByTags.map { [tag, operations] ->
                     ClientSpec(
                         name = tagToClientName(tag),
                         operations = buildOperationSpecs(operations, apiModel, configuration, modelPackage),
@@ -165,10 +164,10 @@ public class OpenApiSpecificationParser(
             }
 
             SplitGranularity.BY_TAG_AND_PATH -> {
-                pathsByTags.flatMap { (tag, operations) ->
+                pathsByTags.flatMap { [tag, operations] ->
                     operations
                         .groupBy { it.path }
-                        .map { (path, pathOps) ->
+                        .map { [path, pathOps] ->
                             ClientSpec(
                                 name = "${tagBaseName(tag)}${pathToCamelCase(path)}Client",
                                 operations = buildOperationSpecs(pathOps, apiModel, configuration, modelPackage),
@@ -178,7 +177,7 @@ public class OpenApiSpecificationParser(
             }
 
             SplitGranularity.BY_TAG_AND_OPERATION -> {
-                pathsByTags.flatMap { (tag, operations) ->
+                pathsByTags.flatMap { [tag, operations] ->
                     operations.map { op ->
                         ClientSpec(
                             name = "${tagBaseName(tag)}${pathToCamelCase(op.path)}${op.method.capitalize()}Client",
@@ -303,11 +302,17 @@ public class OpenApiSpecificationParser(
             operation.requestBody?.let(apiModel::resolveRequestBody)?.let {
                 buildRequestBodySpec(it, methodName, apiModel, configuration, modelPackage)
             }
-        val responseEntries = buildResponseEntries(operation, methodName, apiModel, configuration)
+        (val responses = entries, val responseInlineModels = inlineModels) =
+            buildResponseEntries(
+                operation,
+                methodName,
+                apiModel,
+                configuration,
+            )
         val isSse = isSseOperation(operation, apiModel)
         val sseEvents = if (isSse) buildSseEvents(operation, methodName, apiModel, configuration) else emptyList()
         val inlineModels =
-            (requestBodySpec?.inlineModels ?: emptyList()) + responseEntries.inlineModels + sseEvents.mapNotNull { it.inlineModel }
+            (requestBodySpec?.inlineModels ?: emptyList()) + responseInlineModels + sseEvents.mapNotNull { it.inlineModel }
 
         return OperationSpec(
             name = methodName,
@@ -315,7 +320,7 @@ public class OpenApiSpecificationParser(
             method = apiOperation.method,
             parameters = parameters,
             requestBody = requestBodySpec,
-            responses = responseEntries.entries,
+            responses = responses,
             isSse = isSse,
             summary = operation.summary,
             inlineModels = inlineModels,
@@ -541,7 +546,7 @@ public class OpenApiSpecificationParser(
     ): List<RequestBodyRepresentationSpec> {
         val representations =
             content.entries
-                .mapNotNull { (mediaType, mediaTypeObject) ->
+                .mapNotNull { [mediaType, mediaTypeObject] ->
                     val normalized = mediaType.value.normalizedMediaType()
                     val schema = mediaTypeObject.schema
                     val sequence = apiModel.jsonSequenceItem(mediaType, mediaTypeObject)
@@ -598,18 +603,18 @@ public class OpenApiSpecificationParser(
         val parameterName = if (isMultipartFormData || isUrlEncodedForm) "form" else "request"
 
         val sequence =
-            content.entries.firstOrNull()?.takeIf { bodyContent == null }?.let { (mediaType, mediaTypeObject) ->
+            content.entries.firstOrNull()?.takeIf { bodyContent == null }?.let { [mediaType, mediaTypeObject] ->
                 apiModel.jsonSequenceItem(mediaType, mediaTypeObject)
             }
         if (sequence != null) {
-            val item = buildNestedType(sequence.itemSchema, "${operationName}RequestItem", apiModel, configuration)
+            (val type, val inlineModel) = buildNestedType(sequence.itemSchema, "${operationName}RequestItem", apiModel, configuration)
             return RequestBodySpec(
                 parameterName = parameterName,
-                type = DomainTypeSpec.ListTypeSpec(item.type),
+                type = DomainTypeSpec.ListTypeSpec(type),
                 contentTypes = setOf(sequence.mediaType),
                 isMultipartFormData = false,
                 isUrlEncodedForm = false,
-                inlineModels = listOfNotNull(item.inlineModel),
+                inlineModels = listOfNotNull(inlineModel),
                 isRequired = isRequired,
                 isJsonSequence = true,
             )
@@ -677,7 +682,7 @@ public class OpenApiSpecificationParser(
     ): List<FormFieldSpec> {
         val fileClassName = "${operationName}FormFile"
         return formSchema.properties
-            ?.map { (name, propertySchema) ->
+            ?.map { [name, propertySchema] ->
                 val property = apiModel.getClassProperty(name, propertySchema, formSchema)
                 val resolvedSchema = apiModel.resolveSchema(propertySchema) ?: propertySchema as? Schema
                 val isBinary =
@@ -709,17 +714,17 @@ public class OpenApiSpecificationParser(
         val inlineResponseCount = responses.values.count { apiModel.resolveResponse(it)?.hasInlineModel(apiModel) == true }
 
         val declaredResponses =
-            responses.entries.mapNotNull { (key, responseOrRef) ->
+            responses.entries.mapNotNull { [key, responseOrRef] ->
                 val status = parseResponseStatus(key.value) ?: return@mapNotNull null
                 val response = apiModel.resolveResponse(responseOrRef) ?: return@mapNotNull null
                 status to response
             }
         // `default` is the success response of an operation that declares no other one.
-        val hasDeclaredSuccess = declaredResponses.any { (status, _) -> status.isDeclaredSuccess }
+        val hasDeclaredSuccess = declaredResponses.any { [status, _] -> status.isDeclaredSuccess }
         val parsedResponses =
             declaredResponses
                 .sortedWith(compareBy({ it.first.precedence }, { it.first.order }))
-                .map { (status, response) ->
+                .map { [status, response] ->
                     // A single inline body keeps the short name, several ones are told apart by their status.
                     val inlineModelName =
                         if (inlineResponseCount == 1) "${operationName}ResponseBody" else "${operationName}Response${status.label}Body"
@@ -733,8 +738,8 @@ public class OpenApiSpecificationParser(
 
         val entries =
             parsedResponses
-                .groupBy { ResponseGroupKey(it.body.type, it.isSuccess, it.body.isJsonSequence) }
-                .map { (key, values) ->
+                .groupBy { (val body, val isSuccess) -> ResponseGroupKey(body.type, isSuccess, body.isJsonSequence) }
+                .map { [key, values] ->
                     ResponseEntrySpec(
                         statusCodes = values.mapNotNull { (it.status as? ResponseStatus.Code)?.code },
                         bodyType = key.type,
@@ -821,7 +826,7 @@ public class OpenApiSpecificationParser(
         response.headers
             .orEmpty()
             .filterKeys { !it.equals(CONTENT_TYPE_HEADER, ignoreCase = true) }
-            .mapNotNull { (name, headerOrReference) ->
+            .mapNotNull { [name, headerOrReference] ->
                 val header = apiModel.resolveHeader(headerOrReference) ?: return@mapNotNull null
                 val propertyName = parameterVariableName(name)
                 ResponseHeaderSpec(
@@ -892,13 +897,13 @@ public class OpenApiSpecificationParser(
 
     /** The first JSON sequence content of this response with an item schema. */
     private fun Response.jsonSequenceItem(apiModel: ApiModel): JsonSequenceItem? =
-        apiModel.resolveContent(responseContent)?.entries?.firstNotNullOfOrNull { (mediaType, mediaTypeObject) ->
+        apiModel.resolveContent(responseContent)?.entries?.firstNotNullOfOrNull { [mediaType, mediaTypeObject] ->
             apiModel.jsonSequenceItem(mediaType, mediaTypeObject)
         }
 
     /** True when this content declares a plain JSON or YAML media type with a schema. */
     private fun Map<MediaType, MediaTypeObject>.hasStructuredSchema(): Boolean =
-        any { (mediaType, mediaTypeObject) ->
+        any { [mediaType, mediaTypeObject] ->
             mediaType.value.normalizedMediaType() in STRUCTURED_RESPONSE_MEDIA_TYPES && mediaTypeObject.schema != null
         }
 
@@ -936,7 +941,7 @@ public class OpenApiSpecificationParser(
     private fun Response.structuredSchema(apiModel: ApiModel): SchemaOrReference? {
         val content = apiModel.resolveContent(responseContent) ?: return null
         return STRUCTURED_RESPONSE_MEDIA_TYPES.firstNotNullOfOrNull { content[MediaType(it)]?.schema }
-            ?: content.entries.firstNotNullOfOrNull { (mediaType, mediaTypeObject) ->
+            ?: content.entries.firstNotNullOfOrNull { [mediaType, mediaTypeObject] ->
                 mediaTypeObject.schema?.takeIf { mediaType.value.normalizedMediaType().isJsonSuffixMediaType() }
             }
     }
@@ -983,11 +988,11 @@ public class OpenApiSpecificationParser(
         val sequence = response.jsonSequenceItem(apiModel)
         if (sequence != null) {
             val itemModelName = inlineModelName.removeSuffix("Body") + "Item"
-            val item = buildNestedType(sequence.itemSchema, itemModelName, apiModel, configuration)
+            (val type, val inlineModel) = buildNestedType(sequence.itemSchema, itemModelName, apiModel, configuration)
             return ResponseBody(
-                type = DomainTypeSpec.ListTypeSpec(item.type),
+                type = DomainTypeSpec.ListTypeSpec(type),
                 contentTypes = listOf(sequence.mediaType),
-                inlineModel = item.inlineModel,
+                inlineModel = inlineModel,
                 isJsonSequence = true,
             )
         }
@@ -1031,13 +1036,13 @@ public class OpenApiSpecificationParser(
         configuration: ApiGeneratorConfiguration,
     ): List<ModelSpec> {
         val specs = mutableListOf<ModelSpec>()
-        apiModel.schemas.filterValues { !apiModel.isInlinedSchema(it) }.forEach { (name, schema) ->
+        apiModel.schemas.filterValues { !apiModel.isInlinedSchema(it) }.forEach { [name, schema] ->
             buildModelSpecFromSchema(name, schema, apiModel, configuration)?.let { specs.add(it) }
         }
         apiModel.requestBodySealedParents.keys.forEach { name ->
             specs.add(ModelSpec.SealedClassSpec(name = name, discriminatorPropertyName = null))
         }
-        apiModel.responseSealedParents.forEach { (name, subtypeNames) ->
+        apiModel.responseSealedParents.forEach { [name, subtypeNames] ->
             val subtypeHints =
                 subtypeNames.map { subtypeName ->
                     val resolvedRequired = resolveRequiredProperties(subtypeName, apiModel)
@@ -1057,7 +1062,7 @@ public class OpenApiSpecificationParser(
         val writeOnlyNames =
             (listOf(schema) + allOfParts)
                 .flatMap { it.properties?.entries ?: emptyList() }
-                .filter { (_, property) -> (property as? Schema)?.isWriteOnly == true }
+                .filter { [_, property] -> (property as? Schema)?.isWriteOnly == true }
                 .map { it.key }
                 .toSet()
         // A writeOnly property is absent from responses: it cannot identify the subtype of a response.
@@ -1202,7 +1207,7 @@ public class OpenApiSpecificationParser(
         val rawProperties =
             schema.properties
                 ?.asSequence()
-                ?.mapNotNull { (propName, schemaOrReference) ->
+                ?.mapNotNull { [propName, schemaOrReference] ->
                     if (schemaOrReference is Schema && schemaOrReference.isDeprecated) {
                         null
                     } else {
@@ -1324,8 +1329,8 @@ public class OpenApiSpecificationParser(
                 null,
             )
         }
-        val data = buildNestedType(jsonSchema, dataName, apiModel, configuration)
-        return ParsedSseEvent(SseEventSpec(eventName, data.type, isJsonData = true), data.inlineModel)
+        (val type, val inlineModel) = buildNestedType(jsonSchema, dataName, apiModel, configuration)
+        return ParsedSseEvent(SseEventSpec(eventName, type, isJsonData = true), inlineModel)
     }
 
     /**

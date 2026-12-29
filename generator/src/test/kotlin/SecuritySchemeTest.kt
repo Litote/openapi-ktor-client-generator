@@ -31,7 +31,6 @@ import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SecuritySchemeTest {
@@ -82,10 +81,10 @@ class SecuritySchemeTest {
 
     @Test
     fun `GIVEN spec without security schemes WHEN parsing THEN empty list returned`() {
-        val spec = parse("openapi.json")
+        (val clientConfiguration, val clients) = parse("openapi.json")
 
-        assertTrue(spec.clientConfiguration.securitySchemes.isEmpty(), "Should have no security schemes")
-        assertTrue(spec.clients.flatMap { it.operations }.all { it.security == emptyList<Set<SecuritySchemeSpec>>() })
+        assertTrue(clientConfiguration.securitySchemes.isEmpty(), "Should have no security schemes")
+        assertTrue(clients.flatMap { it.operations }.all { it.security == emptyList<Set<SecuritySchemeSpec>>() })
     }
 
     @Test

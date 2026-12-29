@@ -104,7 +104,7 @@ internal class SseEventTypes(
                 ID_PROPERTY to nullableString,
                 RETRY_PROPERTY to nullableLong,
             )
-        properties.forEach { (name, type) ->
+        properties.forEach { [name, type] ->
             constructor.addParameter(ParameterSpec.builder(name, type).defaultValue("null").build())
             builder.addProperty(PropertySpec.builder(name, type, overrideModifiers).initializer(name).build())
         }

@@ -13,7 +13,6 @@ import org.litote.openapi.ktor.client.generator.domain.ResponseEntrySpec
 import org.litote.openapi.ktor.client.generator.domain.analyzeModelUsage
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class ModelUsageAnalyzerTest {
     private fun minimalConfig() =
@@ -128,7 +127,7 @@ class ModelUsageAnalyzerTest {
 
         val usage = analyzeModelUsage(spec)
 
-        assertTrue(usage["UnusedModel"]?.isEmpty() == true)
+        assertEquals(emptySet(), usage["UnusedModel"])
     }
 
     @Test

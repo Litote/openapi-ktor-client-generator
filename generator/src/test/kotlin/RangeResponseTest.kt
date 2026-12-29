@@ -80,22 +80,22 @@ class RangeResponseTest {
     fun `GIVEN a 2XX range WHEN parsing THEN the entry is a success and default stays a failure`() {
         val responses = operation("DeletePet").responses
 
-        val success = responses.single { it.isSuccess }
-        assertEquals(listOf(2), success.statusRanges)
-        assertEquals(null, success.bodyType)
+        (val statusRanges, val successBodyType = bodyType) = responses.single { it.isSuccess }
+        assertEquals(listOf(2), statusRanges)
+        assertEquals(null, successBodyType)
 
-        val failure = responses.single { !it.isSuccess }
-        assertTrue(failure.isDefault)
-        assertEquals(modelType("Error"), failure.bodyType)
+        (val isDefault, val failureBodyType = bodyType) = responses.single { !it.isSuccess }
+        assertTrue(isDefault)
+        assertEquals(modelType("Error"), failureBodyType)
     }
 
     @Test
     fun `GIVEN only a default response WHEN parsing THEN it is the success response`() {
-        val response = operation("ListPets").responses.single()
+        (val isSuccess, val isDefault, val bodyType) = operation("ListPets").responses.single()
 
-        assertTrue(response.isSuccess)
-        assertTrue(response.isDefault)
-        assertEquals(DomainTypeSpec.ListTypeSpec(modelType("Pet")), response.bodyType)
+        assertTrue(isSuccess)
+        assertTrue(isDefault)
+        assertEquals(DomainTypeSpec.ListTypeSpec(modelType("Pet")), bodyType)
     }
 
     @Test

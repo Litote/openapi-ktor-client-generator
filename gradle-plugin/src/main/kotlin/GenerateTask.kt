@@ -128,7 +128,7 @@ public abstract class GenerateTask : DefaultTask() {
                 val sharedGroups = parseSharedClientGroups(openApiFilePath, splitGranularityValue)
                 buildMap {
                     // Map each other-group's models to its own package.
-                    additionalGroups.forEach { (groupKey, groupBasePackage) ->
+                    additionalGroups.forEach { [groupKey, groupBasePackage] ->
                         val clientGroup = groupKey.split(",").toSet()
                         val matchingGroup = sharedGroups.firstOrNull { it.clientGroup == clientGroup }
                         matchingGroup?.modelNames?.forEach { name -> put(name, "$groupBasePackage.model") }
@@ -174,7 +174,7 @@ public abstract class GenerateTask : DefaultTask() {
                 engine = engine.getOrElse(ApiGeneratorConfiguration.CIO_ENGINE),
             )
 
-        if (skip.get() == true) {
+        if (skip.get()) {
             logger.info("skip generation for ${config.openApiFile}")
         } else {
             when (val result = generate(config)) {

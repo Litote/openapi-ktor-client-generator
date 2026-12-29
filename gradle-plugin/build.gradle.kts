@@ -8,7 +8,9 @@ plugins {
 
 val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
-val generateVersionConstants by tasks.registering {
+val generateVersionConstants = tasks.register("generateVersionConstants") {
+    group = "build"
+    description = "Generates PluginVersion.kt from the project version and the version catalog."
     val version = project.version.toString()
     val kotlinVersion = catalog.findVersion("kotlin").get().requiredVersion
     val ktorVersion = catalog.findVersion("ktor").get().requiredVersion
@@ -68,7 +70,6 @@ gradlePlugin {
             website = "https://github.com/Litote/openapi-ktor-client-generator"
             vcsUrl = "https://github.com/Litote/openapi-ktor-client-generator.git"
             tags.set(listOf("openapi", "ktor", "client", "generator"))
-            @Suppress("UnstableApiUsage")
             compatibility {
                 features {
                     configurationCache = true

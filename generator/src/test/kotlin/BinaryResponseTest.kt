@@ -31,58 +31,58 @@ class BinaryResponseTest {
 
     @Test
     fun `GIVEN octet-stream response without schema WHEN parsing THEN body type is binary`() {
-        val entry = successEntry("DownloadFile")
+        (val bodyType, val contentTypes) = successEntry("DownloadFile")
 
-        assertIs<DomainTypeSpec.BinaryTypeSpec>(entry.bodyType)
-        assertEquals(listOf("application/octet-stream"), entry.contentTypes)
+        assertIs<DomainTypeSpec.BinaryTypeSpec>(bodyType)
+        assertEquals(listOf("application/octet-stream"), contentTypes)
     }
 
     @Test
     fun `GIVEN octet-stream response with json error WHEN parsing THEN error body keeps model type`() {
-        val failure = operation("DownloadFile").responses.first { !it.isSuccess }
+        (val bodyType, val contentTypes) = operation("DownloadFile").responses.first { !it.isSuccess }
 
-        assertEquals(DomainTypeSpec.ModelReferenceSpec("Error"), failure.bodyType)
-        assertTrue(failure.contentTypes.isEmpty())
+        assertEquals(DomainTypeSpec.ModelReferenceSpec("Error"), bodyType)
+        assertTrue(contentTypes.isEmpty())
     }
 
     @Test
     fun `GIVEN image response WHEN parsing THEN body type is binary`() {
-        val entry = successEntry("GetImage")
+        (val bodyType, val contentTypes) = successEntry("GetImage")
 
-        assertIs<DomainTypeSpec.BinaryTypeSpec>(entry.bodyType)
-        assertEquals(listOf("image/png"), entry.contentTypes)
+        assertIs<DomainTypeSpec.BinaryTypeSpec>(bodyType)
+        assertEquals(listOf("image/png"), contentTypes)
     }
 
     @Test
     fun `GIVEN text plain response WHEN parsing THEN body type is String`() {
-        val entry = successEntry("GetReport")
+        (val bodyType, val contentTypes) = successEntry("GetReport")
 
-        assertEquals(DomainTypeSpec.PrimitiveSpec(DomainTypeSpec.PrimitiveSpec.KindSpec.STRING), entry.bodyType)
-        assertEquals(listOf("text/plain"), entry.contentTypes)
+        assertEquals(DomainTypeSpec.PrimitiveSpec(DomainTypeSpec.PrimitiveSpec.KindSpec.STRING), bodyType)
+        assertEquals(listOf("text/plain"), contentTypes)
     }
 
     @Test
     fun `GIVEN text csv response with charset WHEN parsing THEN body type is String and content type is normalized`() {
-        val entry = successEntry("ExportCsv")
+        (val bodyType, val contentTypes) = successEntry("ExportCsv")
 
-        assertEquals(DomainTypeSpec.PrimitiveSpec(DomainTypeSpec.PrimitiveSpec.KindSpec.STRING), entry.bodyType)
-        assertEquals(listOf("text/csv"), entry.contentTypes)
+        assertEquals(DomainTypeSpec.PrimitiveSpec(DomainTypeSpec.PrimitiveSpec.KindSpec.STRING), bodyType)
+        assertEquals(listOf("text/csv"), contentTypes)
     }
 
     @Test
     fun `GIVEN wildcard response with binary schema WHEN parsing THEN body type is binary`() {
-        val entry = successEntry("Download")
+        (val bodyType, val contentTypes) = successEntry("Download")
 
-        assertIs<DomainTypeSpec.BinaryTypeSpec>(entry.bodyType)
-        assertTrue(entry.contentTypes.isEmpty())
+        assertIs<DomainTypeSpec.BinaryTypeSpec>(bodyType)
+        assertTrue(contentTypes.isEmpty())
     }
 
     @Test
     fun `GIVEN json and pdf responses WHEN parsing THEN json schema wins`() {
-        val entry = successEntry("GetDocument")
+        (val bodyType, val contentTypes) = successEntry("GetDocument")
 
-        assertEquals(DomainTypeSpec.ModelReferenceSpec("Document"), entry.bodyType)
-        assertTrue(entry.contentTypes.isEmpty())
+        assertEquals(DomainTypeSpec.ModelReferenceSpec("Document"), bodyType)
+        assertTrue(contentTypes.isEmpty())
     }
 
     @Test
