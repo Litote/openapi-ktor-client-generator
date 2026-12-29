@@ -13,7 +13,10 @@ public data class ModelPropertySpec(
     val needsSerialName: Boolean,
     /** Whether the property type is an enum. */
     val isEnum: Boolean = false,
-    /** Explicit default value from the OpenAPI schema, if any. */
+    /**
+     * Explicit default value from the OpenAPI schema, if any: the text of a string, the Kotlin literal of a number or a
+     * boolean, the constant name of an enum, or the JSON text of a [DomainTypeSpec.JsonTypeSpec] property (`"auto"`, `3`).
+     */
     val schemaDefaultValue: String? = null,
     /**
      * Nested models generated inline within this property's parent class:

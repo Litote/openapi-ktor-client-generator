@@ -7,7 +7,9 @@
   "paths": {
     "/pets": {
       "post": {
-        "tags": ["pet"],
+        "tags": [
+          "pet"
+        ],
         "operationId": "createPet",
         "requestBody": {
           "$ref": "#/components/requestBodies/PetBody"
@@ -24,7 +26,9 @@
     },
     "/pets/{id}": {
       "put": {
-        "tags": ["pet"],
+        "tags": [
+          "pet"
+        ],
         "operationId": "updatePet",
         "parameters": [
           {
@@ -56,6 +60,46 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/favorite": {
+      "get": {
+        "tags": [
+          "pet"
+        ],
+        "operationId": "getFavorite",
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PetAlias"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/animal": {
+      "get": {
+        "tags": [
+          "pet"
+        ],
+        "operationId": "getAnimal",
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animal"
                 }
               }
             }
@@ -112,7 +156,9 @@
     "schemas": {
       "NewPet": {
         "type": "object",
-        "required": ["name"],
+        "required": [
+          "name"
+        ],
         "properties": {
           "name": {
             "type": "string"
@@ -121,7 +167,10 @@
       },
       "Pet": {
         "type": "object",
-        "required": ["id", "name"],
+        "required": [
+          "id",
+          "name"
+        ],
         "properties": {
           "id": {
             "type": "string"
@@ -150,6 +199,63 @@
           },
           "status": {
             "type": "integer"
+          }
+        }
+      },
+      "PetAlias": {
+        "$ref": "#/components/schemas/PetAlias2"
+      },
+      "PetAlias2": {
+        "$ref": "#/components/schemas/Pet"
+      },
+      "LoopA": {
+        "$ref": "#/components/schemas/LoopB"
+      },
+      "LoopB": {
+        "$ref": "#/components/schemas/LoopA"
+      },
+      "Dog": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          }
+        }
+      },
+      "Cat": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "friend": {
+            "$ref": "#/components/schemas/PetAlias"
+          }
+        }
+      },
+      "CatAlias": {
+        "$ref": "#/components/schemas/Cat"
+      },
+      "Animal": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Dog"
+          },
+          {
+            "$ref": "#/components/schemas/CatAlias"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "dog": "#/components/schemas/Dog",
+            "cat": "#/components/schemas/CatAlias"
           }
         }
       }
