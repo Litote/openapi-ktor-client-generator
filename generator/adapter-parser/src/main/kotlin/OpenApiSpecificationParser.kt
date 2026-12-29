@@ -1132,7 +1132,7 @@ public class OpenApiSpecificationParser(
                 ),
             )
         }
-        return apiModel.withSubtypeHints(specs)
+        return apiModel.withSubtypeHints(specs, configuration.resolvedModelPackage)
     }
 
     internal fun buildModelSpecFromSchema(

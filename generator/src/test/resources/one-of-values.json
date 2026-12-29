@@ -1,0 +1,216 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "oneOf with values",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com"
+    }
+  ],
+  "paths": {
+    "/content": {
+      "get": {
+        "operationId": "get-content",
+        "tags": [
+          "Content"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/content-directory"
+                    },
+                    {
+                      "$ref": "#/components/schemas/content-file"
+                    },
+                    {
+                      "$ref": "#/components/schemas/content-link"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/choice": {
+      "post": {
+        "operationId": "sendChoice",
+        "tags": [
+          "Content"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Choice"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Choice"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/scalar": {
+      "get": {
+        "operationId": "getScalar",
+        "tags": [
+          "Content"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Scalar"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/any": {
+      "get": {
+        "operationId": "getAny",
+        "tags": [
+          "Content"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnyContent"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "content-directory": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/content-file"
+        }
+      },
+      "content-file": {
+        "type": "object",
+        "required": [
+          "name",
+          "size"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
+          }
+        }
+      },
+      "content-link": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        }
+      },
+      "Choice": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ChoiceMode"
+          },
+          {
+            "$ref": "#/components/schemas/ChoiceFunction"
+          }
+        ]
+      },
+      "ChoiceMode": {
+        "type": "string",
+        "enum": [
+          "none",
+          "auto"
+        ]
+      },
+      "ChoiceFunction": {
+        "type": "object",
+        "required": [
+          "function"
+        ],
+        "properties": {
+          "function": {
+            "type": "string"
+          }
+        }
+      },
+      "Scalar": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Text"
+          },
+          {
+            "$ref": "#/components/schemas/Count"
+          },
+          {
+            "$ref": "#/components/schemas/Flag"
+          }
+        ]
+      },
+      "Text": {
+        "type": "string"
+      },
+      "Count": {
+        "type": "integer"
+      },
+      "Flag": {
+        "type": "boolean"
+      },
+      "AnyContent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Choice"
+          },
+          {
+            "$ref": "#/components/schemas/content-directory"
+          },
+          {
+            "$ref": "#/components/schemas/content-link"
+          }
+        ]
+      }
+    }
+  }
+}

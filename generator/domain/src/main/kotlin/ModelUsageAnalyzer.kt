@@ -67,7 +67,7 @@ public fun collectModelRefs(model: ModelSpec): Set<String> =
         }
 
         is ModelSpec.SealedClassSpec -> {
-            model.sealedParentNames.toSet()
+            model.sealedParentNames.toSet() + model.valueSubtypes.flatMap { collectModelRefs(it.type) }
         }
 
         is ModelSpec.EnumSpec,

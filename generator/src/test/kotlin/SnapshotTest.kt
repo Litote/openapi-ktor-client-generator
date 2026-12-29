@@ -136,6 +136,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN oneOf with values spec WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "one-of-values-api",
+            openApiFile = "src/test/resources/one-of-values.json",
+        )
+    }
+
+    @Test
     fun `GIVEN request oneOf spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "request-one-of-api",

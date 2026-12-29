@@ -299,6 +299,12 @@ sealed interface CreateStatusResponse {
 The same serializer is used for the `oneOf` of request bodies and component schemas. When all the subtypes declare the
 discriminator as a property, its value selects the subtype.
 
+A referenced variant that is not an object, such as an array, is wrapped in a `value class` nested in the sealed interface:
+
+```kotlin
+public value class ContentDirectory(public val value: List<ContentFile>) : GetContentResponse
+```
+
 ### Domain
 
 - `SubtypeHint` — carries, for each subtype, its required property names, the value of the ones that only accept one, and the

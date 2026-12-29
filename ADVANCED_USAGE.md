@@ -448,6 +448,21 @@ The interfaces are `sealed` when the clients are generated in the same module an
 in split-by-client mode, or when `clientPackage` differs from the package of `ClientConfiguration`, the interfaces are
 not sealed and the `when` needs an `else` branch.
 
+### `oneOf` bodies
+
+A `oneOf` of at least two `$ref` is a sealed interface, implemented by the classes of its schemas. A schema that is not an
+object, such as an array, a string or an enum, is wrapped in a class nested in this interface:
+
+```kotlin
+when (val content = response.body) {
+    is ContentFile -> println(content.name)
+    is GetContentResponse.ContentDirectory -> content.value.forEach { println(it) }
+}
+```
+
+The class is selected from the `discriminator` when there is one, else from the required properties. Schemas declared inline in
+the `oneOf` (without `$ref`) are not supported.
+
 ### Optional request bodies
 
 A request body declared with `required: false` becomes a nullable parameter with a `null` default

@@ -826,7 +826,11 @@ discriminator, else the parent generated for the operation.
 - else `subtypeHints` is null: `@JsonClassDiscriminator`, with the name of the schema when the mapping does not give the value.
 
 The discriminator of an inline response `oneOf` is ignored: the subtype is selected from its required properties.
-A subtype that is not an object (array, string, ...) is ignored with a warning.
+
+A referenced variant that is not an object (array, string, enum, number, boolean) cannot implement the interface:
+`SealedClassSpec.valueSubtypes` (`ValueSubtypeSpec`) wraps it in a `value class` nested in the interface, transparent in the JSON
+and selected from the kind of JSON value (`JsonValueKind`). It is ignored when the `oneOf` has a discriminator, and so are the
+variants declared inline (without `$ref`).
 
 Key classes: `SubtypeHint` (domain), `ApiModel.responseSealedParents`, `ApiModelGenerator.buildPolymorphicSerializerCompanion`.
 
