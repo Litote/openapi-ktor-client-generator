@@ -102,7 +102,8 @@ public class OpenApiSpecificationParser(
         configuration: ApiGeneratorConfiguration,
     ): ClientConfigurationSpec {
         val componentParams =
-            apiModel.componentParameters.map { param ->
+            apiModel.componentParameters.map { component ->
+                val param = component.parameter
                 val typeName =
                     param.schema?.let { schema ->
                         apiModel.getClassName(constName(param.name), schema)
@@ -113,7 +114,7 @@ public class OpenApiSpecificationParser(
 
                 ComponentParameterSpec(
                     originalName = param.name,
-                    constName = "PARAMETER_${constName(param.name)}",
+                    constName = component.constName,
                     type = typeName.toDomainType(configuration.resolvedModelPackage),
                     defaultValue = defaultValue,
                 )
@@ -366,19 +367,12 @@ public class OpenApiSpecificationParser(
             } ?: STRING
         val defaultLiteral = parameterDefaultLiteral(parameter.schema, parameterTypeName)
         val isOptional = !parameter.isRequired // extension on Parameter in SchemaAdapter
-        val constBaseName = constName(parameter.name)
-        val constName =
-            if (apiModel.componentParameters.none { it.name == parameter.name }) {
-                null
-            } else {
-                "PARAMETER_$constBaseName"
-            }
+        // By identity: an inline parameter can be equal to a component one, or have the same name with another default value.
+        val constName = apiModel.componentParameters.firstOrNull { it.parameter === parameter }?.constName
         val constDefaultValue =
-            if (constName != null && defaultLiteral != null && parameterTypeName.isPrimitive()) {
-                "PARAMETER_${constBaseName}_DEFAULT_VALUE"
-            } else {
-                null
-            }
+            constName
+                ?.takeIf { defaultLiteral != null && parameterTypeName.isPrimitive() }
+                ?.let { "${it}_DEFAULT_VALUE" }
         val paramName = parameterVariableName(parameter.name).let { if (it == CONFIGURATION_FIELD) "${it}Parameter" else it }
         val rawDomainType = parameterTypeName.toDomainType(modelPackage)
         val additionalTypeName = computeAdditionalTypeName(parameter, parameterTypeName, paramName)

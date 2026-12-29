@@ -609,6 +609,11 @@ already compile do not change (`simple-user` keeps its backticks: render the nam
 the `operationId`s (`orgs/update` → `orgsUpdate`). `propertyFieldNames` tells apart the properties of a model with the same
 name or JVM getter (`+1` / `-1` → `plus1` / `minus1`). A parameter named `configuration` becomes `configurationParameter`.
 
+**Component parameters** (`ApiModel.componentParameters`): the default value of each one is a constant of `ClientConfiguration`,
+`PARAMETER_<NAME>_DEFAULT_VALUE`. When several ones with a default have the same `name`, their constants are named after their
+key in the components (`variables-per-page` → `PARAMETER_VARIABLES_PER_PAGE_DEFAULT_VALUE`). An operation uses the constant only
+for a parameter that it references (compared by identity): an inline parameter keeps its own default value.
+
 **Forms without field** (`buildBodyWithoutForm`): the other media types of the request are used (e.g. JSON), else the operation
 has no request body, with a warning when the form accepts undeclared fields (`additionalProperties`, `anyOf`, …).
 

@@ -136,6 +136,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN component parameters with the same name spec WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "component-parameter-names-api",
+            openApiFile = "src/test/resources/component-parameter-names.json",
+        )
+    }
+
+    @Test
     fun `GIVEN invalid names and empty forms spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "invalid-names-api",

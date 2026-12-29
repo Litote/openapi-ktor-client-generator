@@ -42,6 +42,7 @@ import kotlinx.serialization.json.contentOrNull
 import org.litote.openapi.ktor.client.generator.ApiGeneratorConfiguration
 import org.litote.openapi.ktor.client.generator.domain.OperationMetaSpec
 import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeSpec
+import org.litote.openapi.ktor.client.generator.domain.uniqueIn
 import org.litote.openapi.ktor.client.generator.shared.capitalize
 import org.litote.openapi.ktor.client.generator.shared.ensureEndsWith
 import org.litote.openapi.ktor.client.generator.shared.snakeToCamelCase
@@ -403,11 +404,35 @@ internal class ApiModel private constructor(
             allOfRefs - directRefs
         }
 
-    val componentParameters: List<Parameter> =
-        model.componentParameters
-            ?.values
-            ?.mapNotNull { resolveParameter(it) }
-            .orEmpty()
+    /** The parameters of the components, without the ones that are only a reference to another one. */
+    val componentParameters: List<ComponentParameter> by lazy {
+        val parameters =
+            model.componentParameters
+                .orEmpty()
+                .entries
+                .mapNotNull { [key, parameter] -> (parameter as? Parameter)?.let { key to it } }
+        val sameConstantKeys =
+            parameters
+                .filter { [_, parameter] -> parameter.hasDefaultConstant() }
+                .groupBy({ [_, parameter] -> constName(parameter.name) }, { [key, _] -> key })
+        val ambiguousKeys =
+            sameConstantKeys.values
+                .filter { it.size > 1 }
+                .flatten()
+                .toSet()
+        val usedNames = sameConstantKeys.filterValues { it.size == 1 }.keys.toMutableSet()
+
+        parameters.map { [key, parameter] ->
+            val name = if (key in ambiguousKeys) constName(key).uniqueIn(usedNames) else constName(parameter.name)
+            ComponentParameter(parameter, "PARAMETER_$name")
+        }
+    }
+
+    /** Whether the default value of this component parameter is a constant of the generated `ClientConfiguration`. */
+    private fun Parameter.hasDefaultConstant(): Boolean {
+        val typeName = schema?.let { getClassName(constName(name), it) } ?: return false
+        return typeName.isPrimitive() && parameterDefaultLiteral(schema, typeName) != null
+    }
 
     /** The supported security schemes of the spec; the other ones are ignored with a warning. */
     val securitySchemes: List<SecuritySchemeSpec> =
