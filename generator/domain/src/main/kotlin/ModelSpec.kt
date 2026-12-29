@@ -18,7 +18,7 @@ public data class SubtypeHint(
  * The sealed hierarchy mirrors the different kinds of Kotlin code that can be produced:
  * - [DataClassSpec] → `data class`
  * - [EnumSpec] → `enum class`
- * - [SealedClassSpec] → `sealed class`
+ * - [SealedClassSpec] → `sealed interface`
  * - [ObjectSpec] → `object`
  * - [AliasSpec] → type alias to `JsonObject`
  * - [InterfaceSpec] → `interface` (for allOf-only composition schemas)
@@ -29,8 +29,8 @@ public sealed class ModelSpec {
     public data class DataClassSpec(
         override val name: String,
         val properties: List<ModelPropertySpec>,
-        /** Name of the sealed parent class, if this is a subtype. */
-        val sealedParentName: String? = null,
+        /** Names of the sealed parents: one for each `oneOf` that contains this schema. */
+        val sealedParentNames: List<String> = emptyList(),
         /** Value for `@SerialName` when this is a sealed subtype. */
         val discriminatorValue: String? = null,
         /** Names of interfaces this class implements (from allOf $ref to interface-only schemas). */
@@ -57,7 +57,8 @@ public sealed class ModelSpec {
 
     public data class ObjectSpec(
         override val name: String,
-        val sealedParentName: String? = null,
+        /** Names of the sealed parents: one for each `oneOf` that contains this schema. */
+        val sealedParentNames: List<String> = emptyList(),
         val discriminatorValue: String? = null,
     ) : ModelSpec()
 
@@ -68,8 +69,7 @@ public sealed class ModelSpec {
 
     /**
      * Schema referenced only via `allOf` in other schemas — generated as a Kotlin `interface`.
-     * This allows implementing classes to also extend a sealed parent (e.g. from `oneOf`),
-     * preserving the composition relationship without conflicting with Kotlin single inheritance.
+     * The implementing classes can also have sealed parents (e.g. from `oneOf`).
      */
     public data class InterfaceSpec(
         override val name: String,

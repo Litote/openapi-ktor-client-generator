@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 
 class InheritanceTest {
     @Test
-    fun `GIVEN openapi with oneOf WHEN building model THEN generates sealed class`() {
+    fun `GIVEN openapi with oneOf WHEN building model THEN generates sealed interface`() {
         val [config, generationSpec] = loadSpec("inheritance.json")
         val modelSpec = generationSpec.models.first { it.name == "Status" }
         val generator = ApiModelGenerator(config.modelPackage, "build/openapi-test")
@@ -22,12 +22,12 @@ class InheritanceTest {
         val typeSpec = generator.buildModel(modelSpec)
 
         assertNotNull(typeSpec)
-        assertTrue(typeSpec.modifiers.contains(KModifier.SEALED), "Should be a sealed class")
+        assertTrue(typeSpec.modifiers.contains(KModifier.SEALED), "Should be a sealed interface")
         assertEquals("Status", typeSpec.name)
     }
 
     @Test
-    fun `GIVEN openapi with oneOf WHEN building model THEN sealed class has JsonClassDiscriminator annotation`() {
+    fun `GIVEN openapi with oneOf WHEN building model THEN sealed interface has JsonClassDiscriminator annotation`() {
         val [config, generationSpec] = loadSpec("inheritance.json")
         val modelSpec = generationSpec.models.first { it.name == "Status" }
         val generator = ApiModelGenerator(config.modelPackage, "build/openapi-test")
@@ -43,7 +43,7 @@ class InheritanceTest {
     }
 
     @Test
-    fun `GIVEN openapi with oneOf WHEN building sub-type THEN generates data class extending sealed class`() {
+    fun `GIVEN openapi with oneOf WHEN building sub-type THEN generates data class implementing sealed interface`() {
         val [config, generationSpec] = loadSpec("inheritance.json")
         val modelSpec = generationSpec.models.first { it.name == "TextStatus" }
         val generator = ApiModelGenerator(config.modelPackage, "build/openapi-test")
@@ -53,8 +53,8 @@ class InheritanceTest {
         assertNotNull(typeSpec)
         assertTrue(typeSpec.modifiers.contains(KModifier.DATA), "Should be a data class")
         assertEquals(
-            ClassName(config.modelPackage, "Status"),
-            typeSpec.superclass,
+            setOf(ClassName(config.modelPackage, "Status")),
+            typeSpec.superinterfaces.keys,
             "Should extend Status",
         )
     }
@@ -87,7 +87,7 @@ class InheritanceTest {
         val subtypeNames =
             generationSpec.models
                 .filterIsInstance<ModelSpec.DataClassSpec>()
-                .filter { it.sealedParentName == "Status" }
+                .filter { "Status" in it.sealedParentNames }
                 .map { it.name }
         assertTrue(subtypeNames.containsAll(listOf("TextStatus", "MediaStatus", "PollStatus")))
     }
@@ -113,8 +113,8 @@ class InheritanceTest {
         assertIs<ModelSpec.DataClassSpec>(textStatusModel)
 
         assertEquals(
-            "CreateStatusRequest",
-            textStatusModel.sealedParentName,
+            listOf("CreateStatusRequest"),
+            textStatusModel.sealedParentNames,
             "TextStatus should extend CreateStatusRequest (from oneOf in request body)",
         )
     }
@@ -155,7 +155,7 @@ class InheritanceTest {
     }
 
     @Test
-    fun `GIVEN response with inline oneOf WHEN building model THEN generates sealed class with subtypeHints`() {
+    fun `GIVEN response with inline oneOf WHEN building model THEN generates sealed interface with subtypeHints`() {
         val [_, generationSpec] = loadSpec("allof-inheritance.json")
 
         val responseParent = generationSpec.models.firstOrNull { it.name == "CreateStatusResponse" }
@@ -181,7 +181,7 @@ class InheritanceTest {
     }
 
     @Test
-    fun `GIVEN response sealed class with subtypeHints WHEN rendering THEN generates JsonContentPolymorphicSerializer companion`() {
+    fun `GIVEN response sealed interface with subtypeHints WHEN rendering THEN generates JsonContentPolymorphicSerializer companion`() {
         val [config, generationSpec] = loadSpec("allof-inheritance.json")
         val responseParent = generationSpec.models.first { it.name == "CreateStatusResponse" }
         val generator = ApiModelGenerator(config.modelPackage, "build/openapi-test")
@@ -204,22 +204,22 @@ class InheritanceTest {
     }
 
     @Test
-    fun `GIVEN response subtypes WHEN building models THEN they extend the response sealed class`() {
+    fun `GIVEN response subtypes WHEN building models THEN they implement the response sealed interface`() {
         val [_, generationSpec] = loadSpec("allof-inheritance.json")
 
         val confirmedStatus = generationSpec.models.first { it.name == "ConfirmedStatus" }
         assertIs<ModelSpec.DataClassSpec>(confirmedStatus)
         assertEquals(
-            "CreateStatusResponse",
-            confirmedStatus.sealedParentName,
+            listOf("CreateStatusResponse"),
+            confirmedStatus.sealedParentNames,
             "ConfirmedStatus should extend CreateStatusResponse",
         )
 
         val pendingStatus = generationSpec.models.first { it.name == "PendingStatus" }
         assertIs<ModelSpec.DataClassSpec>(pendingStatus)
         assertEquals(
-            "CreateStatusResponse",
-            pendingStatus.sealedParentName,
+            listOf("CreateStatusResponse"),
+            pendingStatus.sealedParentNames,
             "PendingStatus should extend CreateStatusResponse",
         )
     }

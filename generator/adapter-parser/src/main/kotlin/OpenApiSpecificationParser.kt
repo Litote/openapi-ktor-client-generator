@@ -1213,12 +1213,11 @@ public class OpenApiSpecificationParser(
 
         return when {
             properties.isEmpty() && effectiveSchema.enum.isNullOrEmpty() -> {
-                val sealedParentName = apiModel.sealedSubTypes[name]
-                val discriminatorValue =
-                    sealedParentName?.let { resolveDiscriminatorValue(name, it, apiModel) }
+                val sealedParentNames = apiModel.sealedSubTypes[name].orEmpty()
+                val discriminatorValue = sealedParentNames.firstNotNullOfOrNull { resolveDiscriminatorValue(name, it, apiModel) }
                 ModelSpec.ObjectSpec(
                     name = name,
-                    sealedParentName = sealedParentName,
+                    sealedParentNames = sealedParentNames,
                     discriminatorValue = discriminatorValue,
                 )
             }
@@ -1236,13 +1235,12 @@ public class OpenApiSpecificationParser(
             }
 
             else -> {
-                val sealedParentName = apiModel.sealedSubTypes[name]
-                val discriminatorValue =
-                    sealedParentName?.let { resolveDiscriminatorValue(name, it, apiModel) }
+                val sealedParentNames = apiModel.sealedSubTypes[name].orEmpty()
+                val discriminatorValue = sealedParentNames.firstNotNullOfOrNull { resolveDiscriminatorValue(name, it, apiModel) }
                 ModelSpec.DataClassSpec(
                     name = name,
                     properties = properties,
-                    sealedParentName = sealedParentName,
+                    sealedParentNames = sealedParentNames,
                     discriminatorValue = discriminatorValue,
                     interfaceParentNames = interfaceParentNames,
                 )

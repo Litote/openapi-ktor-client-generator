@@ -7,4 +7,4 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 @Serializable
-public sealed class CreateStatusRequest
+public sealed interface CreateStatusRequest

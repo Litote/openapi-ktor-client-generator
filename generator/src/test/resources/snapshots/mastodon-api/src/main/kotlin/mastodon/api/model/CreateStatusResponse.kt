@@ -11,7 +11,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 @Serializable(with = CreateStatusResponse.Companion::class)
-public sealed class CreateStatusResponse {
+public sealed interface CreateStatusResponse {
   public companion object : JsonContentPolymorphicSerializer<CreateStatusResponse>(CreateStatusResponse::class) {
     override fun selectDeserializer(element: JsonElement): DeserializationStrategy<CreateStatusResponse> {
       val keys = (element as? JsonObject)?.keys ?: emptySet()

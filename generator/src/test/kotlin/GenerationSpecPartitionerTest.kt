@@ -148,13 +148,12 @@ class GenerationSpecPartitionerTest {
         // TagHistory is only referenced via Tag.history: List<TagHistory>
         // Tag is a subtype of a sealed class SealedParent.
         // SealedParent is directly used by 2 clients.
-        // Without the propagateTransitiveDeps fix, TagHistory would be classified as orphan (0 clients)
-        // because propagateSealedClassUsage doesn't traverse properties of newly-marked subtypes.
+        // TagHistory must not be classified as orphan (0 clients): the usage of a subtype is propagated to its properties.
         val tagHistory = ModelSpec.DataClassSpec(name = "TagHistory", properties = emptyList())
         val tag =
             ModelSpec.DataClassSpec(
                 name = "Tag",
-                sealedParentName = "SealedParent",
+                sealedParentNames = listOf("SealedParent"),
                 properties =
                     listOf(
                         ModelPropertySpec(

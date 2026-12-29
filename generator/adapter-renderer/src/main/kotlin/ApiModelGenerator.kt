@@ -81,7 +81,7 @@ public class ApiModelGenerator public constructor(
             is ModelSpec.EnumSpec -> buildEnumClass(transformedSpec.name, transformedSpec.values)
             is ModelSpec.DataClassSpec -> buildDataClass(transformedSpec)
             is ModelSpec.ObjectSpec -> buildObjectClass(transformedSpec)
-            is ModelSpec.SealedClassSpec -> buildSealedClass(transformedSpec)
+            is ModelSpec.SealedClassSpec -> buildSealedInterface(transformedSpec)
             is ModelSpec.AliasSpec -> null
             is ModelSpec.InterfaceSpec -> buildInterfaceClass(transformedSpec)
         }
@@ -118,20 +118,20 @@ public class ApiModelGenerator public constructor(
             .objectBuilder(spec.name)
             .addAnnotation(AnnotationSpec.builder(Serializable::class).build())
             .apply {
-                spec.sealedParentName?.let { sealedParentName ->
-                    superclass(
-                        ClassName(modelPackageOverrides.getOrDefault(sealedParentName, fallbackModelPackage), sealedParentName),
-                    )
-                    spec.discriminatorValue?.let { serialName ->
-                        addAnnotation(
-                            AnnotationSpec
-                                .builder(SerialName::class)
-                                .addMember("%S", serialName)
-                                .build(),
-                        )
-                    }
-                }
+                addParents(spec.sealedParentNames, spec.discriminatorValue)
             }.build()
+
+    private fun TypeSpec.Builder.addParents(
+        parentNames: List<String>,
+        discriminatorValue: String?,
+    ) {
+        parentNames.distinct().forEach { parentName ->
+            addSuperinterface(ClassName(modelPackageOverrides.getOrDefault(parentName, fallbackModelPackage), parentName))
+        }
+        discriminatorValue?.let { serialName ->
+            addAnnotation(AnnotationSpec.builder(SerialName::class).addMember("%S", serialName).build())
+        }
+    }
 
     private fun buildInterfaceClass(spec: ModelSpec.InterfaceSpec): TypeSpec =
         TypeSpec
@@ -144,7 +144,7 @@ public class ApiModelGenerator public constructor(
                 }
             }.build()
 
-    private fun buildSealedClass(spec: ModelSpec.SealedClassSpec): TypeSpec {
+    private fun buildSealedInterface(spec: ModelSpec.SealedClassSpec): TypeSpec {
         val sealedClassName = ClassName(modelPackage, spec.name)
         val serializableAnnotation =
             if (spec.subtypeHints != null) {
@@ -154,7 +154,7 @@ public class ApiModelGenerator public constructor(
                 AnnotationSpec.builder(Serializable::class).build()
             }
         return TypeSpec
-            .classBuilder(spec.name)
+            .interfaceBuilder(spec.name)
             .addModifiers(KModifier.SEALED)
             .addAnnotation(serializableAnnotation)
             .apply {
@@ -199,24 +199,21 @@ public class ApiModelGenerator public constructor(
         val code = CodeBlock.builder()
         code.addStatement("val keys = (element as? %T)?.keys ?: emptySet()", jsonObject)
         code.beginControlFlow("return when")
-        for (i in sorted.indices) {
-            (val subtypeName, val requiredSerialNames) = sorted[i]
-            val subtypeClass =
-                ClassName(modelPackageOverrides.getOrDefault(subtypeName, fallbackModelPackage), subtypeName)
-            if (i < sorted.size - 1) {
-                val placeholders = requiredSerialNames.joinToString(", ") { "%S" }
-                val args: Array<Any> = (requiredSerialNames + listOf(subtypeClass)).toTypedArray()
-                code.addStatement(
-                    "listOf($placeholders).all·{·it·in·keys·}·->·%T.serializer()",
-                    *args,
-                )
-            } else {
-                code.addStatement("else -> %T.serializer()", subtypeClass)
-            }
+        // A subtype without required property matches any JSON: it can only be the fallback.
+        sorted.dropLast(1).filter { it.requiredSerialNames.isNotEmpty() }.forEach { (val subtypeName, val requiredSerialNames) ->
+            val placeholders = requiredSerialNames.joinToString(", ") { "%S" }
+            val args: Array<Any> = (requiredSerialNames + listOf(subtypeClassName(subtypeName))).toTypedArray()
+            code.addStatement(
+                "listOf($placeholders).all·{·it·in·keys·}·->·%T.serializer()",
+                *args,
+            )
         }
+        code.addStatement("else -> %T.serializer()", subtypeClassName(sorted.last().subtypeName))
         code.endControlFlow()
         return code.build()
     }
+
+    private fun subtypeClassName(name: String): ClassName = ClassName(modelPackageOverrides.getOrDefault(name, fallbackModelPackage), name)
 
     private fun buildDataClass(spec: ModelSpec.DataClassSpec): TypeSpec =
         TypeSpec
@@ -224,24 +221,7 @@ public class ApiModelGenerator public constructor(
             .addModifiers(KModifier.DATA)
             .addAnnotation(AnnotationSpec.builder(Serializable::class).build())
             .apply {
-                spec.sealedParentName?.let { sealedParentName ->
-                    superclass(
-                        ClassName(modelPackageOverrides.getOrDefault(sealedParentName, fallbackModelPackage), sealedParentName),
-                    )
-                    spec.discriminatorValue?.let { serialName ->
-                        addAnnotation(
-                            AnnotationSpec
-                                .builder(SerialName::class)
-                                .addMember("%S", serialName)
-                                .build(),
-                        )
-                    }
-                }
-                spec.interfaceParentNames.forEach { interfaceName ->
-                    addSuperinterface(
-                        ClassName(modelPackageOverrides.getOrDefault(interfaceName, fallbackModelPackage), interfaceName),
-                    )
-                }
+                addParents(spec.sealedParentNames + spec.interfaceParentNames, spec.discriminatorValue)
             }.primaryConstructor(
                 FunSpec
                     .constructorBuilder()

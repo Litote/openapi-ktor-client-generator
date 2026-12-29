@@ -10,7 +10,7 @@ import kotlinx.serialization.builtins.serializer
 public data class MediaStatus(
   public val mediaUrl: String,
   public val type: Type,
-) : Status() {
+) : Status {
   @Serializable
   public enum class Type {
     @SerialName("media")

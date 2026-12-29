@@ -137,13 +137,13 @@ class ModelUsageAnalyzerTest {
             ModelSpec.DataClassSpec(
                 name = "ActiveStatus",
                 properties = emptyList(),
-                sealedParentName = "Status",
+                sealedParentNames = listOf("Status"),
             )
         val subtype2 =
             ModelSpec.DataClassSpec(
                 name = "InactiveStatus",
                 properties = emptyList(),
-                sealedParentName = "Status",
+                sealedParentNames = listOf("Status"),
             )
         val client =
             ClientSpec(

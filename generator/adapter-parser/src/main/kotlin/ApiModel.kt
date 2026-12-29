@@ -323,10 +323,11 @@ internal class ApiModel private constructor(
                 ?: emptyMap()
         ) + requestBodySealedParents + responseSealedParents
 
-    val sealedSubTypes: Map<String, String> =
+    /** The sealed parents of each subtype. */
+    val sealedSubTypes: Map<String, List<String>> =
         sealedParents
-            .flatMap { [parent, children] -> children.map { it to parent } }
-            .toMap()
+            .flatMap { [parent, children] -> children.distinct().map { it to parent } }
+            .groupBy({ [subtype, _] -> subtype }, { [_, parent] -> parent })
 
     val schemas: Map<String, Schema> =
         (
@@ -757,17 +758,27 @@ internal class ApiModel private constructor(
             }
 
             else -> {
-                resolveMultiRefUnionType(refs)
+                resolveMultiRefUnionType(name, refs)
             }
         }
     }
 
-    private fun resolveMultiRefUnionType(refs: List<Reference>): TypeName {
-        val refNames = refs.map { it.refClassName }
+    /**
+     * The sealed parent of the subtypes [refs]. Several ones can have the same subtypes: a component schema with a discriminator
+     * is preferred, then the parent generated for the operation, which starts the [name] of its inline types.
+     */
+    private fun resolveMultiRefUnionType(
+        name: String,
+        refs: List<Reference>,
+    ): TypeName {
+        val subtypes = refs.map { it.refClassName }.toSet()
+        val candidates = sealedParents.filterValues { it.toSet() == subtypes }.keys
         val parentName =
-            sealedParents.entries
-                .firstOrNull { it.value.toSet() == refNames.toSet() }
-                ?.key
+            candidates.firstOrNull { (model.componentSchemas?.get(it) as? Schema)?.discriminatorPropertyName != null }
+                ?: candidates
+                    .filter { name.startsWith(it.replace("-", "_").snakeToCamelCase()) }
+                    .maxByOrNull { it.length }
+                ?: candidates.firstOrNull()
         return if (parentName != null) {
             ClassName(configuration.resolvedModelPackage, parentName)
         } else {

@@ -21,5 +21,5 @@ public data class TextStatus(
   override val spoilerText: String? = null,
   public val status: String,
   override val visibility: StatusVisibilityEnum? = null,
-) : CreateStatusRequest(),
+) : CreateStatusRequest,
     BaseStatus

@@ -15,12 +15,7 @@ public fun analyzeModelUsage(spec: GenerationSpec): Map<String, Set<String>> {
         }
     }
 
-    propagateSealedClassUsage(usage, allModels)
-
-    // After propagateSealedClassUsage, sealed class subtypes may have gained new clients without
-    // their own transitive dependencies being resolved. Run a fixpoint pass to propagate client
-    // sets from every model to every model it references, until stable.
-    propagateTransitiveDeps(usage, allModels)
+    propagateUsage(usage, allModels)
 
     return usage
 }
@@ -47,7 +42,7 @@ public fun collectModelRefs(model: ModelSpec): Set<String> =
     when (model) {
         is ModelSpec.DataClassSpec -> {
             val refs = mutableSetOf<String>()
-            model.sealedParentName?.let { refs.add(it) }
+            refs.addAll(model.sealedParentNames)
             refs.addAll(model.interfaceParentNames)
             model.properties.forEach { (val type, val nestedModels) ->
                 refs.addAll(collectModelRefs(type))
@@ -58,7 +53,7 @@ public fun collectModelRefs(model: ModelSpec): Set<String> =
 
         is ModelSpec.ObjectSpec -> {
             val refs = mutableSetOf<String>()
-            model.sealedParentName?.let { refs.add(it) }
+            refs.addAll(model.sealedParentNames)
             refs
         }
 
@@ -112,52 +107,41 @@ private fun resolveTransitiveDeps(
     return resolved
 }
 
-private fun propagateSealedClassUsage(
+/**
+ * Propagates the client sets until stable (fixpoint), from each model to the models it references and from each sealed parent
+ * to its subtypes.
+ *
+ * A sealed parent and its subtypes must be generated in the same module. As a subtype references its parents, all the models
+ * linked by parent relationships, even indirectly, end up with the same client set.
+ */
+private fun propagateUsage(
     usage: MutableMap<String, MutableSet<String>>,
     allModels: Map<String, ModelSpec>,
 ) {
-    allModels.values.filterIsInstance<ModelSpec.SealedClassSpec>().forEach { sealedClass ->
-        val sealedClients: Set<String> = usage[sealedClass.name] ?: return@forEach
-        allModels.values.forEach { model ->
-            val parentName =
-                when (model) {
-                    is ModelSpec.DataClassSpec -> model.sealedParentName
-                    is ModelSpec.ObjectSpec -> model.sealedParentName
-                    else -> null
-                }
-            if (parentName == sealedClass.name) {
-                usage.getOrPut(model.name) { mutableSetOf() }.addAll(sealedClients)
+    val subtypes: Map<String, List<String>> =
+        allModels.values
+            .flatMap { model -> model.sealedParents().map { it to model.name } }
+            .groupBy({ [parent, _] -> parent }, { [_, subtype] -> subtype })
+    val dependencies = allModels.mapValues { [name, model] -> collectModelRefs(model) + subtypes[name].orEmpty() }
+
+    var changed = true
+    while (changed) {
+        changed = false
+        dependencies.forEach { [name, dependencyNames] ->
+            val clients = usage[name].orEmpty().toSet()
+            dependencyNames.forEach { dependency ->
+                if (usage.getOrPut(dependency) { mutableSetOf() }.addAll(clients)) changed = true
             }
         }
     }
 }
 
-/**
- * Propagates client sets transitively across model references until stable (fixpoint).
- *
- * This is needed because [propagateSealedClassUsage] can assign new clients to sealed-class
- * subtypes AFTER [resolveTransitiveDeps] has already run per client. Without this pass,
- * properties of newly-marked subtypes (e.g. `Tag.history: List<TagHistory>`) would not
- * propagate their clients to referenced models (e.g. `TagHistory`), leaving those models
- * incorrectly classified as orphans.
- */
-private fun propagateTransitiveDeps(
-    usage: MutableMap<String, MutableSet<String>>,
-    allModels: Map<String, ModelSpec>,
-) {
-    var changed = true
-    while (changed) {
-        changed = false
-        allModels.values.forEach { model ->
-            val clients: Set<String> = usage[model.name] ?: return@forEach
-            if (clients.isEmpty()) return@forEach
-            collectModelRefs(model).forEach { dep ->
-                val depClients = usage.getOrPut(dep) { mutableSetOf() }
-                if (depClients.addAll(clients)) changed = true
-            }
-        }
+private fun ModelSpec.sealedParents(): List<String> =
+    when (this) {
+        is ModelSpec.DataClassSpec -> sealedParentNames
+        is ModelSpec.ObjectSpec -> sealedParentNames
+        else -> emptyList()
     }
-}
 
 /**
  * Computes the direct Gradle compile dependencies between per-group shared subprojects.
