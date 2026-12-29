@@ -233,7 +233,13 @@ internal class OperationBuilder(
         clientBuilder.addFunction(funBuilder.build())
 
         requestBody?.jsonSequenceMediaType()?.let { mediaType ->
-            val flowRequestBodyCtx = RequestBodyContext(requestBody, false, false, flowMediaType = mediaType)
+            val flowRequestBodyCtx =
+                RequestBodyContext(
+                    requestBody = requestBody,
+                    hasJsonContentType = false,
+                    hasYamlContentType = false,
+                    flowMediaType = mediaType,
+                )
             val flowFunBuilder =
                 declareOperation(interfaceBuilder, interfaceClass, operationInfo, functionName, operationParams, FLOW_REQUEST_OVERLOAD) {
                     returns(responseSealedClass)

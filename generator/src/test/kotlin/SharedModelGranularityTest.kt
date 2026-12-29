@@ -9,6 +9,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -56,7 +58,7 @@ class SharedModelGranularityTest {
     fun `GIVEN 3-client spec WHEN parseSharedClientGroups THEN group UserClient+OrderClient contains Address`() {
         val groups = parseSharedClientGroups(SPEC)
         val addressGroup = groups.find { "UserClient" in it.clientGroup && "OrderClient" in it.clientGroup }
-        assertFalse(addressGroup == null, "Expected group for UserClient+OrderClient, got $groups")
+        assertNotNull(addressGroup, "Expected group for UserClient+OrderClient, got $groups")
         assertTrue("Address" in addressGroup.modelNames, "Expected Address in group, got ${addressGroup.modelNames}")
     }
 
@@ -64,7 +66,7 @@ class SharedModelGranularityTest {
     fun `GIVEN 3-client spec WHEN parseSharedClientGroups THEN group OrderClient+ProductClient contains Category`() {
         val groups = parseSharedClientGroups(SPEC)
         val categoryGroup = groups.find { "OrderClient" in it.clientGroup && "ProductClient" in it.clientGroup }
-        assertFalse(categoryGroup == null, "Expected group for OrderClient+ProductClient, got $groups")
+        assertNotNull(categoryGroup, "Expected group for OrderClient+ProductClient, got $groups")
         assertTrue("Category" in categoryGroup.modelNames, "Expected Category in group, got ${categoryGroup.modelNames}")
     }
 
@@ -79,7 +81,7 @@ class SharedModelGranularityTest {
     fun `GIVEN 3-client spec WHEN parseSharedClientGroups THEN group UserClient+OrderClient has correct directoryName`() {
         val groups = parseSharedClientGroups(SPEC)
         val group = groups.find { "UserClient" in it.clientGroup && "OrderClient" in it.clientGroup }
-        assertFalse(group == null, "Expected group for UserClient+OrderClient")
+        assertNotNull(group, "Expected group for UserClient+OrderClient")
         assertEquals("shared-order-user", group.directoryName)
     }
 
@@ -87,7 +89,7 @@ class SharedModelGranularityTest {
     fun `GIVEN 3-client spec WHEN parseSharedClientGroups THEN group OrderClient+ProductClient has correct directoryName`() {
         val groups = parseSharedClientGroups(SPEC)
         val group = groups.find { "OrderClient" in it.clientGroup && "ProductClient" in it.clientGroup }
-        assertFalse(group == null, "Expected group for OrderClient+ProductClient")
+        assertNotNull(group, "Expected group for OrderClient+ProductClient")
         assertEquals("shared-order-product", group.directoryName)
     }
 
@@ -95,7 +97,7 @@ class SharedModelGranularityTest {
     fun `GIVEN 3-client spec WHEN parseSharedClientGroups THEN group UserClient+OrderClient has correct packageSuffix`() {
         val groups = parseSharedClientGroups(SPEC)
         val group = groups.find { "UserClient" in it.clientGroup && "OrderClient" in it.clientGroup }
-        assertFalse(group == null, "Expected group for UserClient+OrderClient")
+        assertNotNull(group, "Expected group for UserClient+OrderClient")
         assertEquals("sharedOrderUser", group.packageSuffix)
     }
 
@@ -103,7 +105,7 @@ class SharedModelGranularityTest {
     fun `GIVEN 3-client spec WHEN parseSharedClientGroups THEN group OrderClient+ProductClient has correct packageSuffix`() {
         val groups = parseSharedClientGroups(SPEC)
         val group = groups.find { "OrderClient" in it.clientGroup && "ProductClient" in it.clientGroup }
-        assertFalse(group == null, "Expected group for OrderClient+ProductClient")
+        assertNotNull(group, "Expected group for OrderClient+ProductClient")
         assertEquals("sharedOrderProduct", group.packageSuffix)
     }
 
@@ -357,8 +359,8 @@ class SharedModelGranularityTest {
         val partitioned = GenerationSpecPartitioner().partition(spec)
 
         val orphanGroup = partitioned.sharedGroups.firstOrNull { it.clientGroup.isEmpty() }
-        assertTrue(
-            orphanGroup == null,
+        assertNull(
+            orphanGroup,
             "There must be no orphan group (empty clientGroup) — orphan models are excluded from generation",
         )
     }

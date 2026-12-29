@@ -174,7 +174,7 @@ public abstract class GenerateTask : DefaultTask() {
                 engine = engine.getOrElse(ApiGeneratorConfiguration.CIO_ENGINE),
             )
 
-        if (skip.get() == true) {
+        if (skip.get()) {
             logger.info("skip generation for ${config.openApiFile}")
         } else {
             when (val result = generate(config)) {

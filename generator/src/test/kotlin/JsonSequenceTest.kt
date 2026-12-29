@@ -27,6 +27,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
@@ -109,38 +110,38 @@ class JsonSequenceTest {
 
     @Test
     fun `GIVEN ndjson request body with itemSchema WHEN parsing THEN request is a json sequence of the item type`() {
-        val requestBody = operation("ImportEvents").requestBody
+        (val isJsonSequence, val type, val contentTypes, val isRequired) = assertNotNull(operation("ImportEvents").requestBody)
 
-        assertTrue(requestBody?.isJsonSequence == true)
-        assertEquals(eventList, requestBody.type)
-        assertEquals(setOf("application/x-ndjson"), requestBody.contentTypes)
-        assertTrue(requestBody.isRequired)
+        assertTrue(isJsonSequence)
+        assertEquals(eventList, type)
+        assertEquals(setOf("application/x-ndjson"), contentTypes)
+        assertTrue(isRequired)
     }
 
     @Test
     fun `GIVEN optional json-seq request body WHEN parsing THEN request is an optional json sequence`() {
-        val requestBody = operation("ReplaceRecords").requestBody
+        (val isJsonSequence, val contentTypes, val isRequired) = assertNotNull(operation("ReplaceRecords").requestBody)
 
-        assertTrue(requestBody?.isJsonSequence == true)
-        assertEquals(setOf("application/json-seq"), requestBody.contentTypes)
-        assertFalse(requestBody.isRequired)
+        assertTrue(isJsonSequence)
+        assertEquals(setOf("application/json-seq"), contentTypes)
+        assertFalse(isRequired)
     }
 
     @Test
     fun `GIVEN request body declaring ndjson before json WHEN parsing THEN the json representation is used`() {
-        val requestBody = operation("ImportBatchSequenceFirst").requestBody
+        (val isJsonSequence, val type, val contentTypes) = assertNotNull(operation("ImportBatchSequenceFirst").requestBody)
 
-        assertFalse(requestBody?.isJsonSequence == true)
-        assertEquals(eventList, requestBody?.type)
-        assertTrue(requestBody?.contentTypes?.contains("application/json") == true)
+        assertFalse(isJsonSequence)
+        assertEquals(eventList, type)
+        assertTrue("application/json" in contentTypes)
     }
 
     @Test
     fun `GIVEN request body declaring json before ndjson WHEN parsing THEN the json representation is used`() {
-        val requestBody = operation("ImportBatchJsonFirst").requestBody
+        (val isJsonSequence, val type) = assertNotNull(operation("ImportBatchJsonFirst").requestBody)
 
-        assertFalse(requestBody?.isJsonSequence == true)
-        assertEquals(eventList, requestBody?.type)
+        assertFalse(isJsonSequence)
+        assertEquals(eventList, type)
     }
 
     @Test

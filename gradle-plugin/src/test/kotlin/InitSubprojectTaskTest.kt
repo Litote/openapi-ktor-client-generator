@@ -119,8 +119,8 @@ internal class InitSubprojectTaskTest {
 
         val content = tempDir.resolve("my-client/build.gradle.kts").readText()
         assertContains(content, """id("${InitSubprojectTask.PLUGIN_ID}") version "$PLUGIN_VERSION"""")
-        assertContains(content, """kotlin("jvm") version "${DEFAULT_KOTLIN_VERSION}"""")
-        assertContains(content, """kotlin("plugin.serialization") version "${DEFAULT_KOTLIN_VERSION}"""")
+        assertContains(content, """kotlin("jvm") version "$DEFAULT_KOTLIN_VERSION"""")
+        assertContains(content, """kotlin("plugin.serialization") version "$DEFAULT_KOTLIN_VERSION"""")
     }
 
     @Test
@@ -1455,7 +1455,7 @@ internal class SettingsUpdaterTest {
                 options = InitSubprojectTask.GeneratorOptions(multiplatform = true),
             )
 
-        assertContains(content, """kotlin("multiplatform") version "${DEFAULT_KOTLIN_VERSION}"""")
+        assertContains(content, """kotlin("multiplatform") version "$DEFAULT_KOTLIN_VERSION"""")
         assertFalse(content.contains("""kotlin("jvm") version"""), "Should not contain jvm plugin")
         assertContains(content, "commonMain.dependencies")
         assertContains(content, "io.ktor:ktor-client-engine-defaults:${DEFAULT_KTOR_VERSION}")
@@ -1504,7 +1504,7 @@ internal class SettingsUpdaterTest {
                 options = InitSubprojectTask.GeneratorOptions(multiplatform = false),
             )
 
-        assertContains(content, """kotlin("jvm") version "${DEFAULT_KOTLIN_VERSION}"""")
+        assertContains(content, """kotlin("jvm") version "$DEFAULT_KOTLIN_VERSION"""")
         assertFalse(content.contains("kotlin(\"multiplatform\")"), "Should not contain multiplatform plugin")
         assertFalse(content.contains("commonMain.dependencies"), "Should not contain KMP source sets")
         assertContains(content, "io.ktor:ktor-client-cio:${DEFAULT_KTOR_VERSION}")

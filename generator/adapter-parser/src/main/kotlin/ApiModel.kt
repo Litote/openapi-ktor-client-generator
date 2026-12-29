@@ -483,7 +483,7 @@ internal class ApiModel private constructor(
                 ?.toSet()
                 ?: emptySet()
         ) +
-            (parameters?.mapNotNull { it as? Reference } ?: emptyList()) +
+            (parameters?.filterIsInstance<Reference>() ?: emptyList()) +
             (
                 parameters?.flatMap {
                     val parameter = it as? Parameter
@@ -520,10 +520,10 @@ internal class ApiModel private constructor(
             items as? Reference,
             additionalProperties as? Reference,
         ) +
-            (oneOfSchemas?.mapNotNull { it as? Reference } ?: emptyList()) +
-            (anyOfSchemas?.mapNotNull { it as? Reference } ?: emptyList()) +
-            (allOf?.mapNotNull { it as? Reference } ?: emptyList()) +
-            (properties?.values?.mapNotNull { it as? Reference } ?: emptyList()) +
+            (oneOfSchemas?.filterIsInstance<Reference>() ?: emptyList()) +
+            (anyOfSchemas?.filterIsInstance<Reference>() ?: emptyList()) +
+            (allOf?.filterIsInstance<Reference>() ?: emptyList()) +
+            (properties?.values?.filterIsInstance<Reference>() ?: emptyList()) +
             (
                 properties?.values?.flatMap { (it as? Schema)?.schemaAllReferences() ?: emptyList() }
                     ?: emptyList()
