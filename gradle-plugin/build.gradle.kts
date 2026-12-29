@@ -9,6 +9,8 @@ plugins {
 val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 val generateVersionConstants = tasks.register("generateVersionConstants") {
+    group = "build"
+    description = "Generates PluginVersion.kt from the project version and the version catalog."
     val version = project.version.toString()
     val kotlinVersion = catalog.findVersion("kotlin").get().requiredVersion
     val ktorVersion = catalog.findVersion("ktor").get().requiredVersion

@@ -263,7 +263,9 @@ public class ApiModelGenerator public constructor(
         val defaultValueString = computePropertyDefaultValue(property)
         val formatType = property.type.stringFormatType(stringFormatTypes)
         when {
-            defaultValueString == null -> {}
+            defaultValueString == null -> {
+                // No default value: the constructor parameter is mandatory
+            }
 
             formatType != null && defaultValueString != "null" -> {
                 builder.defaultValue(stringLiteralCodeBlock(defaultValueString, formatType))

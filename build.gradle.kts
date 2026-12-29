@@ -10,6 +10,8 @@ plugins {
 }
 
 tasks.register<JacocoReport>("jacocoAggregatedReport") {
+    group = "verification"
+    description = "Merges the JaCoCo execution data of all modules into a single coverage report."
     dependsOn(subprojects.mapNotNull { it.tasks.findByName("test") })
 
     executionData.setFrom(
