@@ -119,6 +119,7 @@ internal class OperationBuilder(
             "\nSends each item of [request] as soon as it is emitted. The flow is collected again if the request is sent again " +
                 "(retry, redirect).\n"
         const val MEDIA_TYPE_PROPERTY = "mediaType"
+        const val ENUM_VALUE_SUFFIX = ".serialName()"
         private val nonIdentifierChars = Regex("[^A-Za-z0-9]+")
 
         /** The enum constant of a media type: `application/x-ndjson` -> `APPLICATION_X_NDJSON`. */
@@ -1174,6 +1175,7 @@ internal class OperationBuilder(
         field: FormFieldSpec,
         valueReference: String,
     ) {
+        val itemType = field.itemType
         if (field.isBinary) {
             builder
                 .add("append(%S, %L.bytes, %T.build {\n", field.originalName, valueReference, headersClass)
@@ -1191,6 +1193,10 @@ internal class OperationBuilder(
                     "\"",
                 ).unindent()
                 .add("})\n")
+        } else if (itemType != null) {
+            appendArrayFormField(builder, field, itemType, valueReference)
+        } else if (field.isEnum) {
+            builder.addStatement("append(%S, %L%L)", field.originalName, valueReference, ENUM_VALUE_SUFFIX)
         } else {
             val typeName = field.type.toTypeName(modelPackage, modelPackageOverrides, stringFormatTypes)
             if (typeName.isString()) {
@@ -1201,23 +1207,66 @@ internal class OperationBuilder(
         }
     }
 
+    /** The type of the items of an array field, null for another field. */
+    private val FormFieldSpec.itemType: DomainTypeSpec?
+        get() =
+            when (val fieldType = type) {
+                is DomainTypeSpec.ListTypeSpec -> fieldType.element
+                is DomainTypeSpec.SetTypeSpec -> fieldType.element
+                else -> null
+            }
+
+    /**
+     * Sends one value per item of an array. The value of an enum is the one of the specification, not the name of its
+     * constant.
+     */
+    private fun appendArrayFormField(
+        builder: CodeBlock.Builder,
+        field: FormFieldSpec,
+        itemType: DomainTypeSpec,
+        valueReference: String,
+    ) {
+        val suffix =
+            when {
+                field.isEnum -> ENUM_VALUE_SUFFIX
+                itemType.isString && itemType.stringFormatType(stringFormatTypes) == null -> ""
+                else -> itemType.formatSuffix()
+            }
+        val nonNullItems = if (itemType.nullable) ".filterNotNull()" else ""
+        builder.addStatement("%L%L.forEach { item -> append(%S, item%L) }", valueReference, nonNullItems, field.originalName, suffix)
+    }
+
     /** Suffix formatting a non-`String` value of this type, e.g. `.toString()`. */
     private fun DomainTypeSpec.formatSuffix(): String =
         stringFormatType(stringFormatTypes)?.formatSuffix ?: StringFormatType.DEFAULT_FORMAT_SUFFIX
 
     private fun buildUrlEncodedFormData(requestBody: RequestBodySpec): CodeBlock {
         val builder = CodeBlock.builder()
-        requestBody.formFields.forEach { (val parameterName, val isOptional, val originalName, val type) ->
-            val fieldAccess = "${requestBody.parameterName}.$parameterName"
-            if (isOptional) {
+        requestBody.formFields.forEach { field ->
+            val fieldAccess = "${requestBody.parameterName}.${field.parameterName}"
+            if (field.isOptional) {
                 builder.beginControlFlow("%L?.let { value ->", fieldAccess)
-                builder.addStatement("append(%S, value%L)", originalName, type.formatSuffix())
+                appendUrlEncodedField(builder, field, "value")
                 builder.endControlFlow()
             } else {
-                builder.addStatement("append(%S, %L%L)", originalName, fieldAccess, type.formatSuffix())
+                appendUrlEncodedField(builder, field, fieldAccess)
             }
         }
         return builder.build()
+    }
+
+    private fun appendUrlEncodedField(
+        builder: CodeBlock.Builder,
+        field: FormFieldSpec,
+        valueReference: String,
+    ) {
+        val itemType = field.itemType
+        if (itemType != null) {
+            appendArrayFormField(builder, field, itemType, valueReference)
+        } else {
+            val suffix = if (field.isEnum) ENUM_VALUE_SUFFIX else field.type.formatSuffix()
+            builder.addStatement("append(%S, %L%L)", field.originalName, valueReference, suffix)
+        }
     }
 }
 

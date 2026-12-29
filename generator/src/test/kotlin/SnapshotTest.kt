@@ -128,6 +128,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN inline enums and boolean additionalProperties spec WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "inline-enums-api",
+            openApiFile = "src/test/resources/inline-enums.json",
+        )
+    }
+
+    @Test
     fun `GIVEN inline response schemas spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "inline-response-api",

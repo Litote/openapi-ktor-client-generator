@@ -22,7 +22,7 @@ import org.litote.openapi.ktor.client.generator.adapter.writer.KotlinPoetFileWri
 import org.litote.openapi.ktor.client.generator.domain.ModelPropertySpec
 import org.litote.openapi.ktor.client.generator.domain.ModelSpec
 import org.litote.openapi.ktor.client.generator.domain.SubtypeHint
-import org.litote.openapi.ktor.client.generator.domain.enumFieldName
+import org.litote.openapi.ktor.client.generator.domain.enumFieldNames
 import org.litote.openapi.ktor.client.generator.port.ApiFileSystemWriter
 import org.litote.openapi.ktor.client.generator.port.ApiModelGeneratorConfig
 import org.litote.openapi.ktor.client.generator.port.StringFormatType
@@ -91,9 +91,9 @@ public class ApiModelGenerator public constructor(
             .enumBuilder(name)
             .addAnnotation(AnnotationSpec.builder(Serializable::class).build())
             .apply {
-                values.forEach { value ->
+                enumFieldNames(values).forEach { [value, fieldName] ->
                     addEnumConstant(
-                        value.enumFieldName,
+                        fieldName,
                         anonymousClassBuilder()
                             .addAnnotation(
                                 AnnotationSpec
@@ -133,9 +133,10 @@ public class ApiModelGenerator public constructor(
         TypeSpec
             .interfaceBuilder(spec.name)
             .apply {
-                spec.properties.forEach { (val type, val camelCaseName) ->
+                spec.properties.forEach { (val type, val camelCaseName, val nestedModels) ->
                     val typeName = type.toTypeName(fallbackModelPackage, modelPackageOverrides, stringFormatTypes)
                     addProperty(PropertySpec.builder(camelCaseName, typeName).build())
+                    nestedModels.forEach { nestedModel -> buildModel(nestedModel)?.let { addType(it) } }
                 }
             }.build()
 
@@ -286,11 +287,7 @@ public class ApiModelGenerator public constructor(
                 if (raw == "null" || !property.isEnum) {
                     raw
                 } else {
-                    val typeName = property.type.toTypeName(fallbackModelPackage, modelPackageOverrides, stringFormatTypes)
-                    val simpleName =
-                        (typeName as? ClassName)?.simpleName
-                            ?: (typeName.copy(nullable = false) as? ClassName)?.simpleName
-                    simpleName?.let { "$it.$raw" }
+                    property.enumClassName()?.let { CodeBlock.of("%L.%N", it, raw).toString() }
                 }
             }
 
@@ -299,15 +296,19 @@ public class ApiModelGenerator public constructor(
             }
 
             property.isEnum && defaultEnumValue != null -> {
-                val typeName = property.type.toTypeName(fallbackModelPackage, modelPackageOverrides, stringFormatTypes)
-                val simpleName = (typeName as? ClassName)?.simpleName
-                simpleName?.let { "$it.$defaultEnumValue" }
+                property.enumClassName()?.let { "$it.$defaultEnumValue" }
             }
 
             else -> {
                 null
             }
         }
+
+    /** The name of the enum class of this property as written in the generated code, e.g. `Status` or `Base.Status`. */
+    private fun ModelPropertySpec.enumClassName(): String? =
+        (type.toTypeName(fallbackModelPackage, modelPackageOverrides, stringFormatTypes) as? ClassName)
+            ?.simpleNames
+            ?.joinToString(".")
 
     private fun computeDefaultValueFormat(
         property: ModelPropertySpec,

@@ -591,11 +591,33 @@ graph TD
 **Non-object component schemas** (`type: array`, `number`, `integer`, `boolean`, or `string` without `enum`) are
 not generated as model classes: `ApiModel.getClassName` replaces every `$ref` to them by their Kotlin type
 (`ApiModel.isInlinedSchema`, e.g. `List<List<Double>>`, `Double`). Arrays whose items are inline enums are
-excluded and keep the previous behavior. Recursive definitions stop on the model reference.
+excluded and keep the previous behavior. Recursive definitions stop on `JsonElement`.
 
 **Model property defaults**: `propertyDefaultLiteral` (`ParserNames.kt`) converts numeric defaults to the property
 type (`default: 25` on a `number` → `25.0`, on a `float` → `25.0F`), like `parameterDefaultLiteral` does for parameters.
 A string default of an enum becomes the name of its constant (`enumFieldName`). On a number or a boolean, it is ignored.
+
+**Boolean `additionalProperties`** (`ApiModel.resolveObjectType`): `true` gives `Map<String, JsonElement>`, like an empty
+schema; `false` is ignored.
+
+**Map component schemas** (`ApiModel.isMapSchema`: an object with `additionalProperties` and no properties nor composition)
+are inlined like the non-object schemas: a `$ref` becomes `Map<String, T>`. An inline enum of the values is generated as a
+model named after the schema. The subtypes of a sealed class and the schemas only used in `allOf` stay classes. An
+object without properties nor `additionalProperties` is still generated as an empty `object`.
+
+**Inline enums** (`OpenApiSpecificationParser.inlineEnum`): only `string` enums, found through array items and map values.
+Every `getClassName(name, schema)` call that can meet one must generate the `EnumSpec` of `inlineEnum(name)`, else the
+class does not exist. Placement:
+- model property: nested in the model (`Order.Status`);
+- interface (`allOf`) property: nested in the interface. The overriding property references it with
+  `InlineTypeSpec.owner` (`Base.Status`), even when it redeclares a narrower enum (`ModelPropertySpec.overriding`);
+- form field: `<Op>Form<Field>` in the client interface (`<Op>FormFileEnum` for a field named `file`).
+  `FormFieldSpec.isEnum` makes `OperationBuilder` send `serialName()`. Every array field, enum or not, sends one value per item;
+- request / response body: `<Op>Request`, `<Op>ResponseBody` (or `<Op>Response<status>Body`), like inline objects.
+
+Constant names come from `enumFieldNames(values)`: `String.enumFieldName` (`EMPTY` for `""`, the Unicode name for symbols,
+`*` → `ASTERISK`), and distinct names for ambiguous values (`+1` → `PLUS_1`, `-1` → `MINUS_1`, `asc` / `ASC` → `ASC` / `ASC_2`).
+Always render them with `%N` (`1d` → `` `1D` ``).
 
 **`readOnly` / `writeOnly` properties**: `ApiModel.getClassProperty` makes them nullable even when `required`
 (`Schema.isReadOnlyOrWriteOnly` in `SchemaAdapter.kt`), so the renderer gives them a `null` default, not encoded

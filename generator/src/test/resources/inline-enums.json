@@ -1,0 +1,468 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Inline enums and boolean additionalProperties",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com"
+    }
+  ],
+  "paths": {
+    "/orders": {
+      "get": {
+        "operationId": "listOrders",
+        "tags": [
+          "Order"
+        ],
+        "parameters": [
+          {
+            "name": "bucket",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1d",
+                "1w"
+              ],
+              "default": "1d"
+            }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "date",
+                "-date"
+              ],
+              "default": "-date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Order"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "placeOrder",
+        "tags": [
+          "Order"
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "in-progress",
+                      "done"
+                    ]
+                  },
+                  "previous_status": {
+                    "type": "string",
+                    "enum": [
+                      "in-progress",
+                      "done",
+                      ""
+                    ]
+                  },
+                  "channels": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "e-mail",
+                        "sms"
+                      ]
+                    }
+                  },
+                  "color": {
+                    "$ref": "#/components/schemas/Color"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "ids": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/orders/import": {
+      "post": {
+        "operationId": "importOrders",
+        "tags": [
+          "Order"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "upload",
+                  "file",
+                  "formats"
+                ],
+                "properties": {
+                  "upload": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "file": {
+                    "type": "string",
+                    "enum": [
+                      "csv",
+                      "json-lines"
+                    ]
+                  },
+                  "formats": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "a-b",
+                        "c"
+                      ]
+                    }
+                  },
+                  "color": {
+                    "$ref": "#/components/schemas/Color"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/orders/state": {
+      "put": {
+        "operationId": "setState",
+        "tags": [
+          "Order"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "on",
+                    "off"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "busy",
+                      "locked"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/labels": {
+      "get": {
+        "operationId": "getLabels",
+        "tags": [
+          "Order"
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Labels"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Color": {
+        "type": "string",
+        "enum": [
+          "dark-red",
+          "blue"
+        ]
+      },
+      "Base": {
+        "type": "object",
+        "required": [
+          "kind",
+          "label"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "order",
+              "invoice"
+            ]
+          },
+          "precision": {
+            "type": "string",
+            "enum": [
+              "1d",
+              "month"
+            ],
+            "default": "1d"
+          },
+          "label": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "object",
+            "properties": {
+              "country": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Order": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Base"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "order"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "enum": [
+                  "fixed"
+                ]
+              },
+              "statusByItem": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "enum": [
+                    "new",
+                    "sent"
+                  ]
+                }
+              },
+              "priority": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2
+                ],
+                "default": 1
+              },
+              "metadata": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "sealed": {
+                "type": "object",
+                "additionalProperties": false
+              },
+              "address": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  }
+                }
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "labels": {
+                "$ref": "#/components/schemas/Labels"
+              },
+              "freeMap": {
+                "$ref": "#/components/schemas/FreeMap"
+              },
+              "channels": {
+                "$ref": "#/components/schemas/Channels"
+              },
+              "tree": {
+                "$ref": "#/components/schemas/Tree"
+              },
+              "stocks": {
+                "$ref": "#/components/schemas/Stocks"
+              },
+              "reaction": {
+                "$ref": "#/components/schemas/Reaction"
+              },
+              "sort": {
+                "type": "string",
+                "enum": [
+                  "name",
+                  "-name"
+                ],
+                "default": "-name"
+              }
+            }
+          }
+        ]
+      },
+      "Labels": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "FreeMap": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "Channels": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "enum": [
+            "e-mail",
+            "sms"
+          ]
+        }
+      },
+      "Tree": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Tree"
+        }
+      },
+      "Stocks": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Stock"
+          }
+        }
+      },
+      "Stock": {
+        "type": "object",
+        "required": [
+          "count"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Reaction": {
+        "type": "string",
+        "enum": [
+          "+1",
+          "-1",
+          "heart"
+        ]
+      }
+    }
+  }
+}
