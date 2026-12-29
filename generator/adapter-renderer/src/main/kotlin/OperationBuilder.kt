@@ -741,7 +741,7 @@ internal class OperationBuilder(
                     else -> CodeBlock.of("%N${param.toStringSuffix(stringFormatTypes)}", param.camelCaseName)
                 }
             addIfNotNull(builder, param) {
-                builder.addStatement("%M(%L, %L)", cookieMember, parameterKey(param), value)
+                builder.addStatement("%M(%S, %L)", cookieMember, param.originalName, value)
             }
         }
     }
@@ -759,13 +759,6 @@ internal class OperationBuilder(
             addCode()
         }
     }
-
-    private fun parameterKey(param: OperationParameterSpec): CodeBlock =
-        if (param.constName != null) {
-            CodeBlock.of("%T.%L", clientConfigurationClass, param.constName)
-        } else {
-            CodeBlock.of("%S", param.originalName)
-        }
 
     /** Mapping appended to an array parameter to get strings, e.g. `.map { it.serialName() }`. */
     private fun OperationParameterSpec.elementMapping(): String {
@@ -954,7 +947,7 @@ internal class OperationBuilder(
                     else -> CodeBlock.of("%N", param.camelCaseName)
                 }
             addIfNotNull(builder, param) {
-                builder.addStatement("$ALIAS_HEADER(%L, %L)", parameterKey(param), value)
+                builder.addStatement("$ALIAS_HEADER(%S, %L)", param.originalName, value)
             }
         }
     }
