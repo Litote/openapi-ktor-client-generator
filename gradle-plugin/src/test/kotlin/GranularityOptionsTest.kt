@@ -1,14 +1,16 @@
 package org.litote.openapi.ktor.client.generator.plugin
 
+import org.gradle.testfixtures.ProjectBuilder
 import org.gradle.testkit.runner.GradleRunner
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertContains
+import kotlin.test.assertFails
 import kotlin.test.assertTrue
 
-/** Runs real builds, to check the granularity options of the DSL and of the command line. */
+/** Checks the granularity options of the DSL and of the command line. */
 internal class GranularityOptionsTest {
     @TempDir
     lateinit var projectDir: File
@@ -33,15 +35,15 @@ internal class GranularityOptionsTest {
         )
     }
 
-    private fun runner(vararg arguments: String): GradleRunner =
-        GradleRunner
-            .create()
-            .withProjectDir(projectDir)
-            .withPluginClasspath()
-            .withArguments(*arguments)
+    /** Configures `initApiClientSubproject` in the test process, with [properties] given as `-P` options. */
+    private fun initSubprojectTask(vararg properties: Pair<String, String>): InitSubprojectTask {
+        val project = ProjectBuilder.builder().withProjectDir(projectDir).build()
+        properties.forEach { (name, value) -> project.extensions.extraProperties.set(name, value) }
+        project.pluginManager.apply(GeneratorPlugin::class.java)
+        return project.tasks.named("initApiClientSubproject", InitSubprojectTask::class.java).get()
+    }
 
-    private fun initSubproject(vararg options: String): GradleRunner =
-        runner("initApiClientSubproject", "-PopenApiFile=src/main/openapi/test.json", "-PsplitByClient=true", *options)
+    private fun Throwable.messages(): String = generateSequence(this) { it.cause }.joinToString("\n") { it.message.orEmpty() }
 
     @Test
     fun `GIVEN granularities set with the enums WHEN generating THEN they are applied`() {
@@ -50,14 +52,24 @@ internal class GranularityOptionsTest {
                 "splitGranularity = SplitGranularity.BY_TAG; sharedModelGranularity = SharedModelGranularity.SHARED_PER_GROUP",
         )
 
-        runner("generateTest").build()
+        GradleRunner
+            .create()
+            .withProjectDir(projectDir)
+            .withPluginClasspath()
+            .withArguments("generateTest")
+            .build()
 
         assertTrue(projectDir.resolve("build/api-test/src/main/kotlin/org/example/client/ItemsClient.kt").exists())
     }
 
     @Test
     fun `GIVEN granularities on the command line WHEN initSubproject THEN the build scripts use the enums`() {
-        initSubproject("-PsplitGranularity=BY_TAG_AND_PATH", "-PsharedModelGranularity=SHARED_PER_GROUP").build()
+        initSubprojectTask(
+            "openApiFile" to "src/main/openapi/test.json",
+            "splitByClient" to "true",
+            "splitGranularity" to "BY_TAG_AND_PATH",
+            "sharedModelGranularity" to "SHARED_PER_GROUP",
+        ).initSubproject()
 
         val script = projectDir.resolve("shared/build.gradle.kts").readText()
         assertContains(script, "splitGranularity.set(org.litote.openapi.ktor.client.generator.SplitGranularity.BY_TAG_AND_PATH)")
@@ -69,20 +81,20 @@ internal class GranularityOptionsTest {
 
     @Test
     fun `GIVEN an unknown split granularity on the command line WHEN initSubproject THEN the error lists the accepted values`() {
-        val output = initSubproject("-PsplitGranularity=BY_PATH").buildAndFail().output
+        val error = assertFails { initSubprojectTask("splitGranularity" to "BY_PATH") }
 
         assertContains(
-            output,
+            error.messages(),
             "Invalid value 'BY_PATH' for -PsplitGranularity, expected one of: BY_TAG, BY_TAG_AND_PATH, BY_TAG_AND_OPERATION",
         )
     }
 
     @Test
     fun `GIVEN an unknown shared model granularity on the command line WHEN initSubproject THEN the error lists the accepted values`() {
-        val output = initSubproject("-PsharedModelGranularity=PER_GROUP").buildAndFail().output
+        val error = assertFails { initSubprojectTask("sharedModelGranularity" to "PER_GROUP") }
 
         assertContains(
-            output,
+            error.messages(),
             "Invalid value 'PER_GROUP' for -PsharedModelGranularity, expected one of: SHARED_ALL, SHARED_PER_GROUP",
         )
     }
