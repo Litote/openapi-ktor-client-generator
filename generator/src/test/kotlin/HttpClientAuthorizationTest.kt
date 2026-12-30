@@ -5,12 +5,12 @@ import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-class BasicAuthModuleIntegrationTest {
+class HttpClientAuthorizationTest {
     private val testSpec = "src/test/resources/openapi.json"
 
     @Test
-    fun `GIVEN bearer auth module WHEN generating THEN ClientConfiguration has accessToken and httpClientAuthorization parameters`() {
-        val outputDir = Files.createTempDirectory("basic-auth-module-test").toFile()
+    fun `GIVEN bearer token module WHEN generating THEN ClientConfiguration has accessToken and httpClientAuthorization`() {
+        val outputDir = Files.createTempDirectory("auth-module-test").toFile()
         try {
             val module =
                 object : ApiGeneratorModule {

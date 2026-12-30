@@ -16,7 +16,6 @@ openapi-ktor-client-generator/
 │   ├── unknown-enum-value/       → Optional module: unknown enum value handling
 │   ├── logging-sl4j/             → Optional module: SLF4J logging
 │   ├── logging-kotlin/           → Optional module: kotlin-logging (oshai) logging
-│   ├── basic-auth/               → Optional module: Bearer token authorization
 │   ├── kotlin-time-instant/      → Optional module: date-time → kotlin.time.Instant
 │   ├── kotlinx-datetime-local-date/ → Optional module: date → kotlinx.datetime.LocalDate
 │   └── kotlin-uuid/              → Optional module: uuid → kotlin.uuid.Uuid
@@ -371,10 +370,10 @@ Used by both `generator/` and `gradle-plugin/`.
 
 See [ADVANCED_USAGE.md — Modules](ADVANCED_USAGE.md#modules) for the full module documentation and hook reference.
 
-Built-in module IDs: `"UnknownEnumValueModule"`, `"LoggingSl4jModule"`, `"LoggingKotlinModule"`, `"BasicAuthModule"`, `"KotlinTimeInstantModule"`, `"KotlinxDateTimeLocalDateModule"`, `"KotlinUuidModule"`.
+Built-in module IDs: `"UnknownEnumValueModule"`, `"LoggingSl4jModule"`, `"LoggingKotlinModule"`, `"KotlinTimeInstantModule"`, `"KotlinxDateTimeLocalDateModule"`, `"KotlinUuidModule"`.
 Hooks are declared on `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConfig`, `ApiModelGeneratorConfig`.
 
-> ⚠️ **Every new module must be added as an `implementation` dependency in `gradle-plugin/build.gradle.kts`** — otherwise the SPI `ServiceLoader` cannot find it at runtime when the plugin is applied. Currently declared: `module:unknown-enum-value`, `module:logging-kotlin`, `module:logging-sl4j`, `module:basic-auth`, `module:kotlin-time-instant`, `module:kotlinx-datetime-local-date`, `module:kotlin-uuid`.
+> ⚠️ **Every new module must be added as an `implementation` dependency in `gradle-plugin/build.gradle.kts`** — otherwise the SPI `ServiceLoader` cannot find it at runtime when the plugin is applied. Currently declared: `module:unknown-enum-value`, `module:logging-kotlin`, `module:logging-sl4j`, `module:kotlin-time-instant`, `module:kotlinx-datetime-local-date`, `module:kotlin-uuid`.
 
 `ApiConfigurationGeneratorConfig` exposes:
 - `jsonDefaultValueProperties: MutableMap<String, String>` — add/modify Json builder properties
@@ -383,7 +382,7 @@ Hooks are declared on `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConf
 - `httpClientAuthorizationStatements: MutableList<String>` — statements appended, in order, to the default `httpClientAuthorization` lambda (after `httpClientAuthorizationDefaultValue`, rendered as a local `defaultAuthorization` lambda when it is not `{}`). Composable across modules: prefer it
 - `additionalStringParameters: MutableList<String>` — param names (type `String?`, default `null`) injected before `httpClientAuthorization` in the constructor; referenced by name inside `httpClientAuthorizationDefaultValue` lambdas
 - `logLevelDefaultValue: String` — default value for the `logLevel: LogLevel` constructor parameter (default `"LogLevel.HEADERS"`, matching Ktor's own default)
-- `additionalImports: MutableList<Pair<String, String>>` — `packageName to simpleName` imports added to `ClientConfiguration.kt`, for symbols referenced only inside raw code strings (KotlinPoet cannot infer them; e.g. `BasicAuthModule` adds `"io.ktor.client.request" to "header"`)
+- `additionalImports: MutableList<Pair<String, String>>` — `packageName to simpleName` imports added to `ClientConfiguration.kt`, for symbols referenced only inside raw code strings (KotlinPoet cannot infer them; e.g. `"io.ktor.client.request" to "header"`)
 
 ### String format → rich type mapping
 
@@ -406,8 +405,6 @@ Hooks are declared on `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConf
   sent truncated to `SECONDS` / `MILLISECONDS` / `MICROSECONDS`, or untruncated with `NANOSECONDS`; public so it can be
   configured through `customModules`), `KotlinxDateTimeLocalDateModule`
   (`date` → `kotlinx.datetime.LocalDate`, needs kotlinx-datetime), `KotlinUuidModule` (`uuid` → `kotlin.uuid.Uuid`).
-
-`BasicAuthModule` adds `accessToken: String?` and the `httpClientAuthorization` statement `accessToken?.let { token -> defaultRequest { header("Authorization", "Bearer " + token) } }`.
 
 ### Security schemes and per-operation `security`
 

@@ -8,7 +8,6 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logging
-import io.ktor.client.request.`header`
 import io.ktor.serialization.kotlinx.json.json
 import kotlin.String
 import kotlin.Throwable
@@ -18,16 +17,13 @@ import kotlinx.serialization.json.Json
 public class ClientConfiguration(
   public val baseUrl: String = "http://localhost:8080/",
   public val logLevel: LogLevel = LogLevel.HEADERS,
-  public val accessToken: String? = null,
   public val userAgent: String? = "openapi-ktor-client-generator-e2e/1.0",
   public val engine: HttpClientEngineFactory<*>? = null,
   public val json: Json = Json { 
       ignoreUnknownKeys = true
       coerceInputValues = true
        },
-  public val httpClientAuthorization: HttpClientConfig<*>.() -> Unit = {
-    accessToken?.let { token -> defaultRequest { header("Authorization", "Bearer " + token) } }
-  },
+  public val httpClientAuthorization: HttpClientConfig<*>.() -> Unit = {},
   public val httpClientConfig:
       HttpClientConfig<*>.() -> Unit = defaultHttpClientConfig(baseUrl, json, logLevel, userAgent, httpClientAuthorization),
   public val client:
