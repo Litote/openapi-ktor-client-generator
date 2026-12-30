@@ -152,6 +152,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN nullable variants spec WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "nullable-variants-api",
+            openApiFile = "src/test/resources/nullable-variants.json",
+        )
+    }
+
+    @Test
     fun `GIVEN request oneOf spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "request-one-of-api",

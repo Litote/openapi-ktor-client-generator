@@ -624,6 +624,16 @@ for a parameter that it references (compared by identity): an inline parameter k
 **Forms without field** (`buildBodyWithoutForm`): the other media types of the request are used (e.g. JSON), else the operation
 has no request body, with a warning when the form accepts undeclared fields (`additionalProperties`, `anyOf`, …).
 
+**Nullable unions** (`simplifyNullableVariants`, `NullableVariants.kt`): the JSON document is rewritten before it is decoded (between
+`normalizeSchemaReferences` and `declareInlineVariants`), for each `anyOf` / `oneOf` with a single variant other than null.
+- An inline variant replaces the union (`type: ["string", "null"]`, or `nullable: true` with OpenAPI 3.0).
+- A reference stays in the union: read it with `Schema.singleReference` / `Schema.unionIncludesNull`. `ApiModel.resolveSchema`
+  follows it, so a parameter or a form field is serialized like the referenced schema.
+- An `anyOf` with several variants other than null is `JsonElement`.
+
+A property that references a nullable component schema (`nullable: true`, `type: ["object", "null"]`) is nullable
+(`ApiModel.getClassProperty`).
+
 **Boolean `additionalProperties`** (`ApiModel.resolveObjectType`): `true` gives `Map<String, JsonElement>`, like an empty
 schema; `false` is ignored.
 

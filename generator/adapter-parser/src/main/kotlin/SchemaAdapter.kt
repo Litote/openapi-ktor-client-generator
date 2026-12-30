@@ -163,6 +163,25 @@ internal val Schema.anyOfSchemas: List<SchemaOrReference>?
             else -> null
         }
 
+internal val SchemaOrReference.isNullSchema: Boolean
+    get() = this is Schema && typeIncludesNull && firstApiType == ApiSchemaType.NULL
+
+/**
+ * The reference of a schema that is only a `oneOf` or an `anyOf` with this reference and, optionally, null: its type is the one of
+ * the reference, nullable when [unionIncludesNull].
+ */
+internal val Schema.singleReference: Reference?
+    get() =
+        oneOfSchemas
+            .orEmpty()
+            .ifEmpty { anyOfSchemas.orEmpty() }
+            .filterNot { it.isNullSchema }
+            .singleOrNull()
+            ?.takeIf { properties.isNullOrEmpty() && allOf.isNullOrEmpty() } as? Reference
+
+internal val Schema.unionIncludesNull: Boolean
+    get() = listOfNotNull(oneOfSchemas, anyOfSchemas).flatten().any { it.isNullSchema }
+
 /** The `const` of a schema (OpenAPI 3.1 and later). */
 internal val Schema.constValue: JsonElement?
     get() =
