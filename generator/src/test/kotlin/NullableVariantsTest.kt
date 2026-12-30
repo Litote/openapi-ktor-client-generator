@@ -3,6 +3,7 @@ package org.litote.openapi.ktor.client.generator
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.encodeToJsonElement
 import nullable.variants.api.client.ClientConfiguration
 import nullable.variants.api.client.TaskClient
 import nullable.variants.api.model.Base
@@ -28,7 +29,7 @@ class NullableVariantsTest {
     private val nullTask =
         """
         {"base":null,"counts":null,"due":null,"extended":{"code":"c"},"legacy":null,"level":null,"maybeOwner":null,"maybeText":null,
-        "owner":null,"parent":null,"reviewers":[null],"single":{"name":"s"},"tags":null,"title":null}
+        "owner":null,"parent":null,"priority":1,"reviewers":[null],"single":{"name":"s"},"tags":null,"title":null}
         """.trimIndent()
 
     private val emptyTask = Task(extended = Extended("c"), reviewers = listOf(null), single = Owner("s"))
@@ -109,6 +110,11 @@ class NullableVariantsTest {
             )
 
         assertEquals(task, Json.decodeFromString<Task>(Json.encodeToString(task)))
+    }
+
+    @Test
+    fun `GIVEN required properties with their default value WHEN encoding THEN they are sent except the readOnly one`() {
+        assertEquals(Json.parseToJsonElement(nullTask), Json.encodeToJsonElement(emptyTask))
     }
 
     @Test

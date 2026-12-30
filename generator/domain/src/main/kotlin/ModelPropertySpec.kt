@@ -25,4 +25,9 @@ public data class ModelPropertySpec(
     val nestedModels: List<ModelSpec> = emptyList(),
     /** True when this property overrides an interface property. */
     val isOverride: Boolean = false,
+    /**
+     * True when the property is always in the JSON sent, even with its default value (e.g. null): it is `required`, and neither
+     * `readOnly` nor `writeOnly`.
+     */
+    val isRequired: Boolean = false,
 )

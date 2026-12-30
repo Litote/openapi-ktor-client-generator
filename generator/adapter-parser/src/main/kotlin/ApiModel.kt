@@ -906,17 +906,17 @@ internal class ApiModel private constructor(
         name: String,
         schemaOrReference: SchemaOrReference,
         parentSchema: Schema,
-    ): ApiClassProperty =
-        ApiClassProperty(
-            name,
-            getClassName(name, schemaOrReference).let { c ->
-                val inRequired = parentSchema.required?.contains(name) == true
-                val declaredSchema = schemaOrReference as? Schema ?: resolveSchema(schemaOrReference)
-                val typeIsNullable = declaredSchema?.typeIncludesNull == true
-                // A readOnly (or writeOnly) property is absent from requests (or responses): it is optional.
-                val readOnlyOrWriteOnly = (schemaOrReference as? Schema)?.isReadOnlyOrWriteOnly == true
-                if (!inRequired || typeIsNullable || readOnlyOrWriteOnly) c.copy(nullable = true) else c
-            },
-            schemaOrReference,
+    ): ApiClassProperty {
+        val declaredSchema = schemaOrReference as? Schema ?: resolveSchema(schemaOrReference)
+        // A readOnly (or writeOnly) property is absent from requests (or responses): it is optional.
+        val readOnlyOrWriteOnly = (schemaOrReference as? Schema)?.isReadOnlyOrWriteOnly == true
+        val isRequired = parentSchema.required?.contains(name) == true && !readOnlyOrWriteOnly
+        val type = getClassName(name, schemaOrReference)
+        return ApiClassProperty(
+            initialName = name,
+            type = if (!isRequired || declaredSchema?.typeIncludesNull == true) type.copy(nullable = true) else type,
+            apiModel = schemaOrReference,
+            isRequired = isRequired,
         )
+    }
 }

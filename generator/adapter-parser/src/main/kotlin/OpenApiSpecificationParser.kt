@@ -1345,6 +1345,7 @@ public class OpenApiSpecificationParser(
             isEnum = inlineEnum != null || (property.asReference != null && apiModel.isEnum(property)),
             schemaDefaultValue = defaultValue?.let { propertyDefaultLiteral(it, property.type, schema.enumValues) },
             nestedModels = listOfNotNull(nestedModel),
+            isRequired = property.isRequired,
         )
     }
 
