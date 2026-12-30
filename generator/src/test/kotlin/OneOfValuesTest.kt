@@ -36,7 +36,7 @@ class OneOfValuesTest {
 
     @Test
     fun `GIVEN enum variant THEN it is read and written as a string`() {
-        assertJson<Choice>("\"auto\"", Choice.ChoiceMode(ChoiceMode.AUTO))
+        assertJson<Choice>("\"auto\"", Choice.Mode(ChoiceMode.AUTO))
         assertJson<Choice>("""{"function":"f"}""", ChoiceFunction(function = "f"))
     }
 
@@ -50,7 +50,7 @@ class OneOfValuesTest {
 
     @Test
     fun `GIVEN oneOf in a oneOf THEN the values of both are read and written`() {
-        assertJson<AnyContent>("\"none\"", Choice.ChoiceMode(ChoiceMode.NONE))
+        assertJson<AnyContent>("\"none\"", Choice.Mode(ChoiceMode.NONE))
         assertJson<AnyContent>("[]", AnyContent.ContentDirectory(emptyList()))
         assertJson<AnyContent>("""{"function":"f"}""", ChoiceFunction(function = "f"))
     }

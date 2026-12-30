@@ -1117,10 +1117,11 @@ public class OpenApiSpecificationParser(
         val specs = mutableListOf<ModelSpec>()
         apiModel.schemas.forEach { [name, schema] ->
             val spec =
-                when {
-                    apiModel.isMapSchema(name, schema) -> (schema as SchemaOrReference).inlineEnum(name)?.copy(name = name)
-                    apiModel.isInlinedSchema(name, schema) -> null
-                    else -> buildModelSpecFromSchema(name, schema, apiModel, configuration)
+                if (apiModel.isInlinedSchema(name, schema)) {
+                    // Only the inline enum of its items or of its values is generated.
+                    (schema as SchemaOrReference).inlineEnum(name)?.copy(name = name)
+                } else {
+                    buildModelSpecFromSchema(name, schema, apiModel, configuration)
                 }
             spec?.let { specs.add(it) }
         }

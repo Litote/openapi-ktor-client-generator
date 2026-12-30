@@ -27,7 +27,7 @@ public sealed interface AnyContent {
       val keys = (element as? JsonObject)?.keys ?: emptySet()
       return when {
         element is JsonArray -> ContentDirectory.serializer()
-        element is JsonPrimitive && element.isString -> Choice.ChoiceMode.serializer()
+        element is JsonPrimitive && element.isString -> Choice.Mode.serializer()
         listOf("function").all { it in keys } -> ChoiceFunction.serializer()
         else -> `content-link`.serializer()
       }

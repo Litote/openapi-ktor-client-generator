@@ -147,7 +147,7 @@ internal class ApiModel private constructor(
                     rawContent
                 }
 
-            return ApiModel(openApiParser.decodeFromString(normalizeSchemaReferences(jsonContent)), configuration)
+            return ApiModel(openApiParser.decodeFromString(declareInlineVariants(normalizeSchemaReferences(jsonContent))), configuration)
         }
 
         private fun yamlToJson(yamlContent: String): String {
@@ -718,7 +718,11 @@ internal class ApiModel private constructor(
             }
 
             ApiSchemaType.OBJECT -> {
-                resolveObjectType(name, schema)
+                if (schema.oneOfSchemas.isNullOrEmpty() || !schema.properties.isNullOrEmpty()) {
+                    resolveObjectType(name, schema)
+                } else {
+                    resolveNullableOrUnionType(name, schema)
+                }
             }
 
             ApiSchemaType.NULL, null -> {
@@ -757,6 +761,8 @@ internal class ApiModel private constructor(
         val oneOf = schema.oneOfSchemas
         if (oneOf.isNullOrEmpty()) return JsonElement::class.asClassName()
         val refs = oneOf.filterIsInstance<Reference>()
+        // No Kotlin type accepts both a model and an inline variant.
+        if (oneOf.any { it !is Reference && !it.isNullSchema() }) return JsonElement::class.asClassName()
         val hasNullSchema = oneOf.any { it.isNullSchema() }
         return when {
             refs.size == 1 && hasNullSchema -> {
@@ -801,19 +807,35 @@ internal class ApiModel private constructor(
 
     /**
      * Returns true for a component schema that is not generated as a model class (array, number, integer,
-     * boolean, non-enum string or map): references to it are replaced by its Kotlin type.
+     * boolean, non-enum string, map or any JSON): references to it are replaced by its Kotlin type.
      */
     internal fun isInlinedSchema(
         name: String,
         schema: Schema,
     ): Boolean =
         when (schema.firstApiType) {
-            ApiSchemaType.OBJECT -> isMapSchema(name, schema)
-            ApiSchemaType.ARRAY -> !schema.hasInlineEnumItems()
-            ApiSchemaType.NUMBER, ApiSchemaType.INTEGER, ApiSchemaType.BOOLEAN -> true
+            ApiSchemaType.OBJECT -> isMapSchema(name, schema) || isFreeFormSchema(name, schema)
+            ApiSchemaType.ARRAY, ApiSchemaType.NUMBER, ApiSchemaType.INTEGER, ApiSchemaType.BOOLEAN -> true
             ApiSchemaType.STRING -> schema.enum.isNullOrEmpty()
-            else -> false
+            ApiSchemaType.NULL, null -> isFreeFormSchema(name, schema)
         }
+
+    /**
+     * Returns true for a component schema that does not describe its content: an object without declared property, or a schema
+     * that is not supported (e.g. `anyOf`). An empty class would lose the data. The subtype of a sealed class, or a schema
+     * only used in `allOf`, stays a class.
+     */
+    private fun isFreeFormSchema(
+        name: String,
+        schema: Schema,
+    ): Boolean =
+        schema.properties.isNullOrEmpty() &&
+            schema.enum.isNullOrEmpty() &&
+            schema.allOf.isNullOrEmpty() &&
+            (schema.additionalProperties as? BooleanValue)?.value != false &&
+            name !in sealedParents &&
+            name !in sealedSubTypes &&
+            name !in allOfOnlySchemas
 
     /**
      * Returns true for a component schema that only declares `additionalProperties`. The subtype of a sealed class, or a
@@ -831,11 +853,6 @@ internal class ApiModel private constructor(
             listOf(schema.allOf, schema.oneOfSchemas, schema.anyOfSchemas).all { it.isNullOrEmpty() } &&
             name !in sealedSubTypes &&
             name !in allOfOnlySchemas
-    }
-
-    private fun Schema.hasInlineEnumItems(): Boolean {
-        val itemSchema = items as? Schema ?: return false
-        return !itemSchema.enum.isNullOrEmpty() || itemSchema.hasInlineEnumItems()
     }
 
     /** Names of the inlined component schemas being resolved, to stop on recursive definitions. */

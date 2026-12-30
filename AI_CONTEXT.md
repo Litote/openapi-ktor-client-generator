@@ -591,8 +591,8 @@ graph TD
 
 **Non-object component schemas** (`type: array`, `number`, `integer`, `boolean`, or `string` without `enum`) are
 not generated as model classes: `ApiModel.getClassName` replaces every `$ref` to them by their Kotlin type
-(`ApiModel.isInlinedSchema`, e.g. `List<List<Double>>`, `Double`). Arrays whose items are inline enums are
-excluded and keep the previous behavior. Recursive definitions stop on `JsonElement`.
+(`ApiModel.isInlinedSchema`, e.g. `List<List<Double>>`, `Double`). The inline enum of the items of an
+array is generated as a model named after the schema. Recursive definitions stop on `JsonElement`.
 
 **Model property defaults**: `propertyDefaultLiteral` (`ParserNames.kt`) converts numeric defaults to the property
 type (`default: 25` on a `number` → `25.0`, on a `float` → `25.0F`), like `parameterDefaultLiteral` does for parameters.
@@ -623,8 +623,12 @@ schema; `false` is ignored.
 
 **Map component schemas** (`ApiModel.isMapSchema`: an object with `additionalProperties` and no properties nor composition)
 are inlined like the non-object schemas: a `$ref` becomes `Map<String, T>`. An inline enum of the values is generated as a
-model named after the schema. The subtypes of a sealed interface and the schemas only used in `allOf` stay classes. An
-object without properties nor `additionalProperties` is still generated as an empty `object`.
+model named after the schema, like the one of the items of an array. The subtypes of a sealed interface and the schemas only
+used in `allOf` stay classes.
+
+**Free-form component schemas** (`ApiModel.isFreeFormSchema`: no properties, enum nor `allOf`, e.g. a plain `type: object` or an
+`anyOf`) are inlined as `JsonElement`, since an empty class would lose the data. An object with `additionalProperties: false`
+is an empty `object`, and so are the free-form subtypes of a sealed interface.
 
 **Inline enums** (`OpenApiSpecificationParser.inlineEnum`): only `string` enums, found through array items and map values.
 Every `getClassName(name, schema)` call that can meet one must generate the `EnumSpec` of `inlineEnum(name)`, else the
@@ -829,8 +833,15 @@ The discriminator of an inline response `oneOf` is ignored: the subtype is selec
 
 A referenced variant that is not an object (array, string, enum, number, boolean) cannot implement the interface:
 `SealedClassSpec.valueSubtypes` (`ValueSubtypeSpec`) wraps it in a `value class` nested in the interface, transparent in the JSON
-and selected from the kind of JSON value (`JsonValueKind`). It is ignored when the `oneOf` has a discriminator, and so are the
-variants declared inline (without `$ref`).
+and selected from the kind of JSON value (`JsonValueKind`). It is ignored when the `oneOf` has a discriminator. Its name does not
+repeat the name of the interface (`Choice.Mode` for `ChoiceMode`), see `valueClassName`.
+
+**Inline variants** (`declareInlineVariants`, `InlineVariants.kt`): the JSON document is rewritten before it is decoded (after
+`normalizeSchemaReferences`), so that the `oneOf` of the component schemas and of the bodies only contain references. Each
+inline variant becomes a component schema (`<Owner><Title | constant | required property | Object | ArrayValue…>`).
+- A `oneOf` next to `properties`, whose variants only restrict them (e.g. `required`), is removed.
+- It does not change when a variant is not supported (null, free-form, nested `oneOf` / `anyOf`), nor in properties, items and
+  parameters: `resolveNullableOrUnionType` gives `JsonElement` for every `oneOf` with an inline variant other than null.
 
 Key classes: `SubtypeHint` (domain), `ApiModel.responseSealedParents`, `ApiModelGenerator.buildPolymorphicSerializerCompanion`.
 

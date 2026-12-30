@@ -15,13 +15,13 @@ import kotlinx.serialization.json.JsonPrimitive
 public sealed interface Choice : AnyContent {
   @Serializable
   @JvmInline
-  public value class ChoiceMode(
-    public val `value`: one.of.values.api.model.ChoiceMode,
+  public value class Mode(
+    public val `value`: ChoiceMode,
   ) : Choice
 
   public companion object : JsonContentPolymorphicSerializer<Choice>(Choice::class) {
     override fun selectDeserializer(element: JsonElement): DeserializationStrategy<Choice> = when {
-      element is JsonPrimitive && element.isString -> ChoiceMode.serializer()
+      element is JsonPrimitive && element.isString -> Mode.serializer()
       else -> ChoiceFunction.serializer()
     }
   }

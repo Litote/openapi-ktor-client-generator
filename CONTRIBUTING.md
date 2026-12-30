@@ -264,7 +264,7 @@ public data class TextStatus(
 
 ## Response `oneOf` — Polymorphic Sealed Interfaces
 
-When an operation response body contains an inline `oneOf` with 2+ `$ref` entries, the generator synthesises
+When an operation response body contains an inline `oneOf` with 2+ entries, the generator synthesises
 a virtual sealed interface `{OperationId}Response`:
 
 - The sealed interface is created, and each `$ref` subtype implements it. A schema used in several `oneOf` implements the
@@ -275,6 +275,7 @@ a virtual sealed interface `{OperationId}Response`:
 
 `ApiModel.responseSealedParents` scans all operations and collects response bodies with inline `oneOf` with 2+ refs.
 The map key is the synthesised sealed interface name (e.g. `createStatus` → `CreateStatusResponse`).
+The variants declared inline are turned into component schemas before (`InlineVariants.kt`), so they are refs too.
 
 ### Subtype selection logic
 
