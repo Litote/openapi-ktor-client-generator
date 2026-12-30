@@ -63,6 +63,9 @@ public class ApiModelGenerator public constructor(
         val jsonClassDiscriminator: ClassName = ClassName(KSJ_PACKAGE, "JsonClassDiscriminator")
         val experimentalSerializationApi: ClassName = ClassName(KS_PACKAGE, "ExperimentalSerializationApi")
         val optIn: ClassName = ClassName("kotlin", "OptIn")
+        val encodeDefault: ClassName = ClassName(KS_PACKAGE, "EncodeDefault")
+        val experimentalSerializationOptIn: AnnotationSpec =
+            AnnotationSpec.builder(optIn).addMember("%T::class", experimentalSerializationApi).build()
         val jsonContentPolymorphicSerializer: ClassName = ClassName(KSJ_PACKAGE, "JsonContentPolymorphicSerializer")
         private const val VALUE_PROPERTY = "value"
 
@@ -314,6 +317,8 @@ public class ApiModelGenerator public constructor(
             .addModifiers(KModifier.DATA)
             .addAnnotation(AnnotationSpec.builder(Serializable::class).build())
             .apply {
+                // `@EncodeDefault` is experimental in the oldest supported versions of kotlinx.serialization.
+                if (spec.properties.any { it.isDefaultEncoded() }) addAnnotation(experimentalSerializationOptIn)
                 addParents(spec.sealedParentNames + spec.interfaceParentNames, spec.discriminatorValue)
             }.primaryConstructor(
                 FunSpec
@@ -331,6 +336,12 @@ public class ApiModelGenerator public constructor(
                     }
                 }
             }.build()
+
+    /**
+     * True when the default value of this property must be sent. The one of an unknown enum ([defaultEnumValue]) is not a value
+     * of the specification.
+     */
+    private fun ModelPropertySpec.isDefaultEncoded(): Boolean = isRequired && (schemaDefaultValue != null || type.nullable)
 
     private fun ModelPropertySpec.serializableTypeName(): TypeName =
         type.toTypeName(fallbackModelPackage, modelPackageOverrides, stringFormatTypes, formatSerializerPackage = clientPackage)
@@ -415,6 +426,7 @@ public class ApiModelGenerator public constructor(
             .initializer(property.camelCaseName)
             .apply {
                 if (property.isOverride) addModifiers(KModifier.OVERRIDE)
+                if (property.isDefaultEncoded()) addAnnotation(encodeDefault)
                 if (property.needsSerialName) {
                     addAnnotation(
                         AnnotationSpec
@@ -443,12 +455,7 @@ public class ApiModelGenerator public constructor(
                 .apply {
                     if (typeSpec != null) {
                         if (typeSpec.modifiers.contains(KModifier.SEALED)) {
-                            addAnnotation(
-                                AnnotationSpec
-                                    .builder(optIn)
-                                    .addMember(CodeBlock.of("%T::class", experimentalSerializationApi))
-                                    .build(),
-                            )
+                            addAnnotation(experimentalSerializationOptIn)
                         }
                         addTypes(listOf(typeSpec))
                     } else {

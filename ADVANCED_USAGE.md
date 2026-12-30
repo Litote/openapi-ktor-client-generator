@@ -487,6 +487,11 @@ A request body declared with `required: false` becomes a nullable parameter with
 OpenAPI considers a request body without `required` as optional, but most specs omit it for mandatory bodies: such a
 body stays a mandatory parameter.
 
+### Required properties with a default value
+
+A `required` property that is nullable, or that declares a `default`, has a default value in the constructor. It is always sent,
+even with this value: `{ "owner": null }`. The other properties are not sent when they have their default value.
+
 ### `readOnly` and `writeOnly` properties
 
 A `readOnly` property is sent only in responses, a `writeOnly` property only in requests. Both are generated as

@@ -74,7 +74,7 @@
       },
       "Task": {
         "type": "object",
-        "required": ["owner", "title", "due", "level", "tags", "counts", "reviewers", "base", "extended", "maybeOwner", "maybeText", "parent", "single", "legacy"],
+        "required": ["owner", "title", "due", "level", "tags", "counts", "reviewers", "base", "extended", "maybeOwner", "maybeText", "parent", "single", "legacy", "priority", "createdAt"],
         "properties": {
           "owner": { "anyOf": [{ "$ref": "#/components/schemas/Owner" }, { "type": "null" }], "description": "The owner." },
           "title": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Title" },
@@ -90,6 +90,8 @@
           "parent": { "$ref": "#/components/schemas/MaybeParent" },
           "single": { "anyOf": [{ "$ref": "#/components/schemas/Owner" }] },
           "legacy": { "oneOf": [{ "type": "integer" }, { "type": "null" }] },
+          "priority": { "type": "integer", "default": 1 },
+          "createdAt": { "type": ["string", "null"], "readOnly": true },
           "retries": { "anyOf": [{ "type": "integer" }, { "type": "null" }], "default": 3 },
           "mode": { "anyOf": [{ "type": "string", "enum": ["fast", "slow"] }, { "type": "null" }], "default": "slow" },
           "status": { "anyOf": [{ "$ref": "#/components/schemas/Status" }, { "type": "null" }], "default": "open" },

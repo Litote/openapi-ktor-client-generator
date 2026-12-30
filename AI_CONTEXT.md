@@ -677,6 +677,11 @@ Constant names come from `enumFieldNames(values)`: `String.enumFieldName` (`EMPT
 `*` → `ASTERISK`), and distinct names for ambiguous values (`+1` → `PLUS_1`, `-1` → `MINUS_1`, `asc` / `ASC` → `ASC` / `ASC_2`).
 Always render them with `%N` (`1d` → `` `1D` ``).
 
+**Required properties with a default value**: `ModelPropertySpec.isRequired` (`required`, neither `readOnly` nor `writeOnly`) makes
+`ApiModelGenerator` add `@EncodeDefault` to the properties that are nullable or have a `default`, since `encodeDefaults = false`
+would omit them. The class has an `@OptIn`: the annotation is experimental in kotlinx.serialization 1.9. The default value set by
+`defaultEnumValue` (`UnknownEnumValueModule`) is not a value of the spec, so it is never sent.
+
 **`readOnly` / `writeOnly` properties**: `ApiModel.getClassProperty` makes them nullable even when `required`
 (`Schema.isReadOnlyOrWriteOnly` in `SchemaAdapter.kt`), so the renderer gives them a `null` default, not encoded
 (`encodeDefaults = false`). `resolveRequiredProperties` drops `writeOnly` names from the `SubtypeHint.requiredSerialNames`
