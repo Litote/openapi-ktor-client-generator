@@ -96,7 +96,7 @@ See [PROJECT_GENERATION.md](PROJECT_GENERATION.md) for the full documentation: s
 
 ## API stability
 
-From version 1.0.0, the Gradle DSL, the module API and the generated code follow semantic versioning. See [STABILITY.md](STABILITY.md).
+From version 1.0.0 (will be released soon), the Gradle DSL, the module API and the generated code will follow semantic versioning. See [STABILITY.md](STABILITY.md).
 
 ## Contributing & internal architecture
 
