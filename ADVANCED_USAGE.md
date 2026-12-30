@@ -634,8 +634,8 @@ dependencies {
 The mapping applies everywhere the type is used: model properties, request/response bodies, path, query, header and
 form parameters (converted with `toString()`, which produces the ISO-8601 / canonical form), and default values
 (rendered as `Instant.parse("…")`, `LocalDate.parse("…")`, `Uuid.parse("…")`). Serialization relies on the serializers
-built into kotlinx-serialization (`Instant`, `Uuid`) and kotlinx-datetime (`LocalDate`). The generated code requires
-Kotlin 2.4+, where `kotlin.uuid.Uuid` is stable.
+built into kotlinx-serialization (`Instant`, `Uuid`) and kotlinx-datetime (`LocalDate`). `kotlin.uuid.Uuid` is
+stable since Kotlin 2.4, the minimum version of the plugin.
 
 `KotlinTimeInstantModule` truncates the `Instant` values it sends (parameters, form fields and JSON bodies) to the
 millisecond by default, e.g. `2026-10-09T15:23:39.886Z`: some servers misread the nanosecond precision of

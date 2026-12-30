@@ -19,17 +19,14 @@ You can customize the generated clients and models to match your project's speci
 
 ## Prerequisites
 
-| Tool or library       | Minimum version                                         |
-|-----------------------|---------------------------------------------------------|
-| JDK                   | 17                                                      |
-| Gradle                | 9.0                                                     |
-| Kotlin                | 2.2 (2.4 for some [modules](ADVANCED_USAGE.md#modules)) |
-| Ktor                  | 3.4                                                     |
-| kotlinx.serialization | 1.9                                                     |
-| kotlinx.coroutines    | 1.10                                                    |
-
-Recent versions of the libraries can require a more recent version of Kotlin: for example, kotlinx.serialization 1.13 does not
-compile with Kotlin 2.2.
+| Tool or library       | Minimum version |
+|-----------------------|-----------------|
+| JDK                   | 17              |
+| Gradle                | 9.0             |
+| Kotlin                | 2.4             |
+| Ktor                  | 3.4             |
+| kotlinx.serialization | 1.9             |
+| kotlinx.coroutines    | 1.10            |
 
 ## Installation
 
