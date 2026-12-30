@@ -11,6 +11,7 @@ import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 import org.litote.openapi.ktor.client.generator.ApiGeneratorConfiguration
+import org.litote.openapi.ktor.client.generator.SharedModelGranularity
 import org.litote.openapi.ktor.client.generator.SplitGranularity
 import org.litote.openapi.ktor.client.generator.computeSharedGroupDependencies
 import org.litote.openapi.ktor.client.generator.parseClientNames
@@ -127,21 +128,21 @@ public abstract class InitSubprojectTask : DefaultTask() {
 
     /**
      * Granularity used to group operations into client classes.
-     * Accepted values: `BY_TAG` (default), `BY_TAG_AND_PATH`, `BY_TAG_AND_OPERATION`.
+     * Defaults to [SplitGranularity.BY_TAG].
      * Passed via -PsplitGranularity=...
      */
     @get:Input
     @get:Optional
-    public abstract val splitGranularity: Property<String>
+    public abstract val splitGranularity: Property<SplitGranularity>
 
     /**
      * How shared models are distributed into subprojects.
-     * Accepted values: `SHARED_ALL` (default), `SHARED_PER_GROUP`.
+     * Defaults to [SharedModelGranularity.SHARED_ALL].
      * Passed via -PsharedModelGranularity=...
      */
     @get:Input
     @get:Optional
-    public abstract val sharedModelGranularity: Property<String>
+    public abstract val sharedModelGranularity: Property<SharedModelGranularity>
 
     /**
      * Optional intermediate directory name used to group all generated multi-module subprojects
@@ -191,12 +192,12 @@ public abstract class InitSubprojectTask : DefaultTask() {
         val openApiSourceFile = resolveOpenApiFile(openApiFilePathValue)
         val subprojectNameValue = subprojectName.orNull ?: openApiSourceFile.nameWithoutExtension
         val subprojectDir = rootDirectory.get().asFile.resolve(subprojectNameValue)
-        val granularity = SplitGranularity.valueOf(splitGranularity.getOrElse("BY_TAG"))
-        val sharedModelGranularityValue = sharedModelGranularity.getOrElse("SHARED_ALL")
+        val granularity = splitGranularity.getOrElse(SplitGranularity.BY_TAG)
+        val sharedModelGranularityValue = sharedModelGranularity.getOrElse(SharedModelGranularity.SHARED_ALL)
         val subprojectRootDirectoryValue = subprojectRootDirectory.orNull
 
         if (splitByClient.getOrElse(false)) {
-            if (sharedModelGranularityValue == "SHARED_PER_GROUP") {
+            if (sharedModelGranularityValue == SharedModelGranularity.SHARED_PER_GROUP) {
                 initMultiModuleSubprojectPerGroup(openApiSourceFile, subprojectNameValue, granularity, subprojectRootDirectoryValue)
             } else {
                 initMultiModuleSubproject(openApiSourceFile, subprojectNameValue, granularity, subprojectRootDirectoryValue)
@@ -357,7 +358,12 @@ public abstract class InitSubprojectTask : DefaultTask() {
         val sharedDir = ctx.resolveModuleDir("shared")
         sharedDir.mkdirs()
         sharedDir.resolve(BUILD_GRADLE_KTS).writeText(
-            buildSharedGradleKtsContent(ctx.spec, ctx.versions, ctx.options, sharedModelGranularity = "SHARED_PER_GROUP"),
+            buildSharedGradleKtsContent(
+                ctx.spec,
+                ctx.versions,
+                ctx.options,
+                sharedModelGranularity = SharedModelGranularity.SHARED_PER_GROUP,
+            ),
         )
 
         // Generate one subproject per non-trivial shared group (2+ clients)
@@ -482,6 +488,9 @@ public abstract class InitSubprojectTask : DefaultTask() {
         /** Converts a client group to the comma-separated sorted string used by [GenerateTask.targetSharedGroup]. */
         internal fun Set<String>.toTargetSharedGroupString(): String = sorted().joinToString(",")
 
+        /** Qualified, because an import would have to precede the content of [InitSubprojectExtension.buildScriptTemplate]. */
+        private fun Enum<*>.toQualifiedName(): String = "${declaringJavaClass.name}.$name"
+
         internal fun buildGradleKtsContent(
             generatorName: String,
             openApiFileName: String,
@@ -505,7 +514,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
             spec: SpecConfig,
             versions: DependencyVersions,
             options: GeneratorOptions = GeneratorOptions(),
-            sharedModelGranularity: String = "SHARED_ALL",
+            sharedModelGranularity: SharedModelGranularity = SharedModelGranularity.SHARED_ALL,
         ): String {
             val header =
                 options.buildScriptTemplate?.trimEnd()
@@ -516,10 +525,10 @@ public abstract class InitSubprojectTask : DefaultTask() {
                     add("""basePackage = "${spec.basePackage}"""")
                     add(SPLIT_BY_CLIENT)
                     if (options.splitGranularity != SplitGranularity.BY_TAG) {
-                        add("""splitGranularity.set("${options.splitGranularity}")""")
+                        add("splitGranularity.set(${options.splitGranularity.toQualifiedName()})")
                     }
-                    if (sharedModelGranularity != "SHARED_ALL") {
-                        add("""sharedModelGranularity.set("$sharedModelGranularity")""")
+                    if (sharedModelGranularity != SharedModelGranularity.SHARED_ALL) {
+                        add("sharedModelGranularity.set(${sharedModelGranularity.toQualifiedName()})")
                     }
                 }
             val generatorBlock =
@@ -566,7 +575,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                     add("""basePackage = "${spec.basePackage}"""")
                     add("""sharedBasePackage.set("${groupConfig.topBasePackage}")""")
                     add(SPLIT_BY_CLIENT)
-                    add("""sharedModelGranularity.set("SHARED_PER_GROUP")""")
+                    add("sharedModelGranularity.set(${SharedModelGranularity.SHARED_PER_GROUP.toQualifiedName()})")
                     add("""targetSharedGroup.set("${groupConfig.targetSharedGroup}")""")
                     if (groupConfig.additionalSharedGroupPackages.isNotEmpty()) {
                         val mapEntries =
@@ -576,7 +585,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                         add("""additionalSharedGroupPackages.set(mapOf($mapEntries))""")
                     }
                     if (options.splitGranularity != SplitGranularity.BY_TAG) {
-                        add("""splitGranularity.set("${options.splitGranularity}")""")
+                        add("splitGranularity.set(${options.splitGranularity.toQualifiedName()})")
                     }
                 }
             val generatorBlock =
@@ -618,7 +627,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                     add(SPLIT_BY_CLIENT)
                     add("""targetClientName.set("$clientName")""")
                     if (options.splitGranularity != SplitGranularity.BY_TAG) {
-                        add("""splitGranularity.set("${options.splitGranularity}")""")
+                        add("splitGranularity.set(${options.splitGranularity.toQualifiedName()})")
                     }
                 }
             val generatorBlock =
@@ -686,10 +695,10 @@ public abstract class InitSubprojectTask : DefaultTask() {
                     add("""basePackage = "${spec.basePackage}.${clientName.removeSuffix("Client").replaceFirstChar { it.lowercase() }}"""")
                     add("""sharedBasePackage.set("${spec.basePackage}")""")
                     add(SPLIT_BY_CLIENT)
-                    add("""sharedModelGranularity.set("SHARED_PER_GROUP")""")
+                    add("sharedModelGranularity.set(${SharedModelGranularity.SHARED_PER_GROUP.toQualifiedName()})")
                     add("""targetClientName.set("$clientName")""")
                     if (options.splitGranularity != SplitGranularity.BY_TAG) {
-                        add("""splitGranularity.set("${options.splitGranularity}")""")
+                        add("splitGranularity.set(${options.splitGranularity.toQualifiedName()})")
                     }
                     if (clientGroups.isNotEmpty()) {
                         add(

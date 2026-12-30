@@ -10,6 +10,8 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
 import org.litote.openapi.ktor.client.generator.ApiGeneratorConfiguration
 import org.litote.openapi.ktor.client.generator.ApiGeneratorModule
+import org.litote.openapi.ktor.client.generator.SharedModelGranularity
+import org.litote.openapi.ktor.client.generator.SplitGranularity
 import javax.inject.Inject
 
 public abstract class ApiClientGenerator
@@ -59,19 +61,20 @@ public abstract class ApiClientGenerator
 
         /**
          * Granularity used to group operations into client classes.
-         * Accepted values: `BY_TAG` (default), `BY_TAG_AND_PATH`, `BY_TAG_AND_OPERATION`.
+         * Defaults to [SplitGranularity.BY_TAG].
          */
-        public val splitGranularity: Property<String> = objects.property(String::class.java)
+        public val splitGranularity: Property<SplitGranularity> = objects.property(SplitGranularity::class.java)
 
         /**
          * How shared models are distributed when [splitByClient] is true.
-         * Accepted values: `SHARED_ALL` (default), `SHARED_PER_GROUP`.
+         * Defaults to [SharedModelGranularity.SHARED_ALL].
          */
-        public val sharedModelGranularity: Property<String> = objects.property(String::class.java)
+        public val sharedModelGranularity: Property<SharedModelGranularity> =
+            objects.property(SharedModelGranularity::class.java)
 
         /**
          * Exact set of client names identifying a specific shared group to generate.
-         * Only used when [sharedModelGranularity] is `SHARED_PER_GROUP` and [targetClientName] is not set.
+         * Only used when [sharedModelGranularity] is [SharedModelGranularity.SHARED_PER_GROUP] and [targetClientName] is not set.
          * Encoded as a comma-separated sorted list, e.g. `"OrderClient,UserClient"`.
          */
         public val targetSharedGroup: Property<String> = objects.property(String::class.java)
@@ -112,8 +115,8 @@ public abstract class ApiClientGenerator
             splitByClient.convention(false)
             targetClientName.convention(null as String?)
             sharedBasePackage.convention(null as String?)
-            splitGranularity.convention("BY_TAG")
-            sharedModelGranularity.convention("SHARED_ALL")
+            splitGranularity.convention(SplitGranularity.BY_TAG)
+            sharedModelGranularity.convention(SharedModelGranularity.SHARED_ALL)
             targetSharedGroup.convention(null as String?)
             additionalSharedGroupPackages.convention(emptyMap())
             engine.convention(ApiGeneratorConfiguration.CIO_ENGINE)

@@ -3,6 +3,8 @@ package org.litote.openapi.ktor.client.generator.plugin
 import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.io.TempDir
 import org.litote.openapi.ktor.client.generator.ApiGeneratorModule
+import org.litote.openapi.ktor.client.generator.SharedModelGranularity
+import org.litote.openapi.ktor.client.generator.SplitGranularity
 import org.litote.openapi.ktor.client.generator.domain.GeneratedFileSpec
 import org.litote.openapi.ktor.client.generator.module.kotlintimeinstant.InstantPrecision
 import org.litote.openapi.ktor.client.generator.module.kotlintimeinstant.KotlinTimeInstantModule
@@ -24,8 +26,8 @@ internal class GenerateTaskTest {
         task.basePackage.set("com.example")
         task.skip.set(skip)
         task.splitByClient.set(false)
-        task.splitGranularity.set("BY_TAG")
-        task.sharedModelGranularity.set("SHARED_ALL")
+        task.splitGranularity.set(SplitGranularity.BY_TAG)
+        task.sharedModelGranularity.set(SharedModelGranularity.SHARED_ALL)
         task.allowedPaths.set(emptySet())
         task.additionalSharedGroupPackages.set(emptyMap())
         return task
@@ -74,8 +76,8 @@ internal class GenerateTaskTest {
             task.basePackage.set("com.example")
             task.skip.set(false)
             task.splitByClient.set(false)
-            task.splitGranularity.set("BY_TAG")
-            task.sharedModelGranularity.set("SHARED_ALL")
+            task.splitGranularity.set(SplitGranularity.BY_TAG)
+            task.sharedModelGranularity.set(SharedModelGranularity.SHARED_ALL)
             task.allowedPaths.set(emptySet())
             task.additionalSharedGroupPackages.set(emptyMap())
             task.customModules.add(

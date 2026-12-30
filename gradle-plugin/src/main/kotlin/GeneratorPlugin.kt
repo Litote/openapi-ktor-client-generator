@@ -1,12 +1,16 @@
 package org.litote.openapi.ktor.client.generator.plugin
 
+import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.Task
 import org.gradle.jvm.tasks.Jar
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import org.litote.openapi.ktor.client.generator.SharedModelGranularity
+import org.litote.openapi.ktor.client.generator.SplitGranularity
 import org.litote.openapi.ktor.client.generator.shared.capitalize
+import kotlin.enums.enumEntries
 
 public class GeneratorPlugin : Plugin<Project> {
     override fun apply(project: Project) {
@@ -37,8 +41,8 @@ public class GeneratorPlugin : Plugin<Project> {
                 task.buildScriptTemplate.convention(extension.initSubproject.buildScriptTemplate)
                 task.generatorConfigExtra.convention(extension.initSubproject.generatorConfigExtra)
                 task.splitByClient.set(project.findProperty("splitByClient")?.toString()?.toBoolean() ?: false)
-                task.splitGranularity.set(project.findProperty("splitGranularity") as String?)
-                task.sharedModelGranularity.set(project.findProperty("sharedModelGranularity") as String?)
+                task.splitGranularity.set(project.findEnumProperty<SplitGranularity>("splitGranularity"))
+                task.sharedModelGranularity.set(project.findEnumProperty<SharedModelGranularity>("sharedModelGranularity"))
                 task.subprojectRootDirectory.set(
                     (project.findProperty("subprojectRootDirectory") as String?)
                         ?: extension.initSubproject.subprojectRootDirectory.orNull,
@@ -123,4 +127,13 @@ public class GeneratorPlugin : Plugin<Project> {
             }
         }
     }
+
+    /** Reads a constant of [T] given by its name with `-P<name>=...`. */
+    private inline fun <reified T : Enum<T>> Project.findEnumProperty(name: String): T? =
+        findProperty(name)?.toString()?.let { value ->
+            enumEntries<T>().firstOrNull { it.name == value }
+                ?: throw GradleException(
+                    "Invalid value '$value' for -P$name, expected one of: ${enumEntries<T>().joinToString()}",
+                )
+        }
 }

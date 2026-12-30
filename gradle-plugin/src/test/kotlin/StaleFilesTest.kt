@@ -2,6 +2,8 @@ package org.litote.openapi.ktor.client.generator.plugin
 
 import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.io.TempDir
+import org.litote.openapi.ktor.client.generator.SharedModelGranularity
+import org.litote.openapi.ktor.client.generator.SplitGranularity
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
@@ -30,8 +32,8 @@ internal class StaleFilesTest {
         task.basePackage.set(basePackage)
         task.skip.set(skip)
         task.splitByClient.set(false)
-        task.splitGranularity.set("BY_TAG")
-        task.sharedModelGranularity.set("SHARED_ALL")
+        task.splitGranularity.set(SplitGranularity.BY_TAG)
+        task.sharedModelGranularity.set(SharedModelGranularity.SHARED_ALL)
         task.generate()
     }
 
