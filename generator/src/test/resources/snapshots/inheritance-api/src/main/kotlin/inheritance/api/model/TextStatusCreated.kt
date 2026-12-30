@@ -11,7 +11,7 @@ public data class TextStatusCreated(
   public val id: String,
   public val text: String,
   public val type: Type,
-) : StatusCreated() {
+) : StatusCreated {
   @Serializable
   public enum class Type {
     @SerialName("text")

@@ -11,7 +11,7 @@ public data class MediaStatusCreated(
   public val id: String,
   public val mediaUrl: String,
   public val type: Type,
-) : StatusCreated() {
+) : StatusCreated {
   @Serializable
   public enum class Type {
     @SerialName("media")

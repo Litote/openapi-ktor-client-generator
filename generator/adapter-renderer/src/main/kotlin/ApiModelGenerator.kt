@@ -22,9 +22,11 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.litote.openapi.ktor.client.generator.ApiGeneratorModule
 import org.litote.openapi.ktor.client.generator.adapter.writer.KotlinPoetFileWriter
 import org.litote.openapi.ktor.client.generator.domain.DomainTypeSpec
+import org.litote.openapi.ktor.client.generator.domain.JsonValueKind
 import org.litote.openapi.ktor.client.generator.domain.ModelPropertySpec
 import org.litote.openapi.ktor.client.generator.domain.ModelSpec
 import org.litote.openapi.ktor.client.generator.domain.SubtypeHint
+import org.litote.openapi.ktor.client.generator.domain.ValueSubtypeSpec
 import org.litote.openapi.ktor.client.generator.domain.enumFieldNames
 import org.litote.openapi.ktor.client.generator.port.ApiFileSystemWriter
 import org.litote.openapi.ktor.client.generator.port.ApiModelGeneratorConfig
@@ -53,17 +55,27 @@ public class ApiModelGenerator public constructor(
     private val stringFormatTypes: Map<String, StringFormatType> = modules.stringFormatTypes()
 
     private companion object {
+        private const val KS_PACKAGE = "kotlinx.serialization"
         private const val KSJ_PACKAGE = "kotlinx.serialization.json"
 
         val serializerName: MemberName = MemberName("kotlinx.serialization.builtins", "serializer")
         val jsonObject: ClassName = ClassName(KSJ_PACKAGE, "JsonObject")
         val jsonClassDiscriminator: ClassName = ClassName(KSJ_PACKAGE, "JsonClassDiscriminator")
-        val experimentalSerializationApi: ClassName = ClassName("kotlinx.serialization", "ExperimentalSerializationApi")
+        val experimentalSerializationApi: ClassName = ClassName(KS_PACKAGE, "ExperimentalSerializationApi")
         val optIn: ClassName = ClassName("kotlin", "OptIn")
         val jsonContentPolymorphicSerializer: ClassName = ClassName(KSJ_PACKAGE, "JsonContentPolymorphicSerializer")
+        private const val VALUE_PROPERTY = "value"
+
+        val jvmInline: ClassName = ClassName("kotlin.jvm", "JvmInline")
+        val jsonArray: ClassName = ClassName(KSJ_PACKAGE, "JsonArray")
+        val doubleOrNull: MemberName = MemberName(KSJ_PACKAGE, "doubleOrNull", isExtension = true)
+        val booleanOrNull: MemberName = MemberName(KSJ_PACKAGE, "booleanOrNull", isExtension = true)
+        val jsonPrimitive: ClassName = ClassName(KSJ_PACKAGE, "JsonPrimitive")
+        val jsonObjectExtension: MemberName = MemberName(KSJ_PACKAGE, "jsonObject", isExtension = true)
+        val serializationException: ClassName = ClassName(KS_PACKAGE, "SerializationException")
         val jsonPrimitiveFunction: MemberName = MemberName(KSJ_PACKAGE, "JsonPrimitive")
         val jsonElement: ClassName = ClassName(KSJ_PACKAGE, "JsonElement")
-        val deserializationStrategy: ClassName = ClassName("kotlinx.serialization", "DeserializationStrategy")
+        val deserializationStrategy: ClassName = ClassName(KS_PACKAGE, "DeserializationStrategy")
     }
 
     /**
@@ -81,7 +93,7 @@ public class ApiModelGenerator public constructor(
             is ModelSpec.EnumSpec -> buildEnumClass(transformedSpec.name, transformedSpec.values)
             is ModelSpec.DataClassSpec -> buildDataClass(transformedSpec)
             is ModelSpec.ObjectSpec -> buildObjectClass(transformedSpec)
-            is ModelSpec.SealedClassSpec -> buildSealedClass(transformedSpec)
+            is ModelSpec.SealedClassSpec -> buildSealedInterface(transformedSpec)
             is ModelSpec.AliasSpec -> null
             is ModelSpec.InterfaceSpec -> buildInterfaceClass(transformedSpec)
         }
@@ -118,20 +130,20 @@ public class ApiModelGenerator public constructor(
             .objectBuilder(spec.name)
             .addAnnotation(AnnotationSpec.builder(Serializable::class).build())
             .apply {
-                spec.sealedParentName?.let { sealedParentName ->
-                    superclass(
-                        ClassName(modelPackageOverrides.getOrDefault(sealedParentName, fallbackModelPackage), sealedParentName),
-                    )
-                    spec.discriminatorValue?.let { serialName ->
-                        addAnnotation(
-                            AnnotationSpec
-                                .builder(SerialName::class)
-                                .addMember("%S", serialName)
-                                .build(),
-                        )
-                    }
-                }
+                addParents(spec.sealedParentNames, spec.discriminatorValue)
             }.build()
+
+    private fun TypeSpec.Builder.addParents(
+        parentNames: List<String>,
+        discriminatorValue: String?,
+    ) {
+        parentNames.distinct().forEach { parentName ->
+            addSuperinterface(ClassName(modelPackageOverrides.getOrDefault(parentName, fallbackModelPackage), parentName))
+        }
+        discriminatorValue?.let { serialName ->
+            addAnnotation(AnnotationSpec.builder(SerialName::class).addMember("%S", serialName).build())
+        }
+    }
 
     private fun buildInterfaceClass(spec: ModelSpec.InterfaceSpec): TypeSpec =
         TypeSpec
@@ -144,7 +156,7 @@ public class ApiModelGenerator public constructor(
                 }
             }.build()
 
-    private fun buildSealedClass(spec: ModelSpec.SealedClassSpec): TypeSpec {
+    private fun buildSealedInterface(spec: ModelSpec.SealedClassSpec): TypeSpec {
         val sealedClassName = ClassName(modelPackage, spec.name)
         val serializableAnnotation =
             if (spec.subtypeHints != null) {
@@ -154,11 +166,12 @@ public class ApiModelGenerator public constructor(
                 AnnotationSpec.builder(Serializable::class).build()
             }
         return TypeSpec
-            .classBuilder(spec.name)
+            .interfaceBuilder(spec.name)
             .addModifiers(KModifier.SEALED)
             .addAnnotation(serializableAnnotation)
             .apply {
-                spec.discriminatorPropertyName?.let { discriminatorProp ->
+                addParents(spec.sealedParentNames, discriminatorValue = null)
+                spec.discriminatorPropertyName?.takeIf { spec.subtypeHints == null }?.let { discriminatorProp ->
                     addAnnotation(
                         AnnotationSpec
                             .builder(jsonClassDiscriminator)
@@ -167,7 +180,8 @@ public class ApiModelGenerator public constructor(
                     )
                 }
                 spec.subtypeHints?.let { hints ->
-                    addType(buildPolymorphicSerializerCompanion(sealedClassName, hints))
+                    spec.valueSubtypes.filter { it.owner == spec.name }.forEach { addType(buildValueSubtype(it, sealedClassName)) }
+                    addType(buildPolymorphicSerializerCompanion(sealedClassName, hints, spec))
                 }
             }.build()
     }
@@ -175,7 +189,9 @@ public class ApiModelGenerator public constructor(
     private fun buildPolymorphicSerializerCompanion(
         sealedClassName: ClassName,
         subtypeHints: List<SubtypeHint>,
+        spec: ModelSpec.SealedClassSpec,
     ): TypeSpec {
+        val discriminator = spec.discriminatorPropertyName
         val superclass = jsonContentPolymorphicSerializer.parameterizedBy(sealedClassName)
         val returnType: TypeName = deserializationStrategy.parameterizedBy(sealedClassName)
         val selectFun =
@@ -184,8 +200,13 @@ public class ApiModelGenerator public constructor(
                 .addModifiers(KModifier.OVERRIDE)
                 .addParameter("element", jsonElement)
                 .returns(returnType)
-                .addCode(buildSelectDeserializerBody(subtypeHints))
-                .build()
+                .addCode(
+                    if (discriminator != null) {
+                        buildDiscriminatorSelection(subtypeHints, discriminator)
+                    } else {
+                        buildSelectDeserializerBody(subtypeHints, spec.valueSubtypes)
+                    },
+                ).build()
         return TypeSpec
             .companionObjectBuilder()
             .superclass(superclass)
@@ -194,29 +215,98 @@ public class ApiModelGenerator public constructor(
             .build()
     }
 
-    private fun buildSelectDeserializerBody(subtypeHints: List<SubtypeHint>): CodeBlock {
+    /** Selects the subtype from the value of the [discriminator] property. */
+    private fun buildDiscriminatorSelection(
+        subtypeHints: List<SubtypeHint>,
+        discriminator: String,
+    ): CodeBlock {
+        val code = CodeBlock.builder()
+        code.addStatement(
+            "val discriminator = ((element as? %T)?.get(%S) as? %T)?.content",
+            jsonObject,
+            discriminator,
+            jsonPrimitive,
+        )
+        code.beginControlFlow("return when (discriminator)")
+        subtypeHints.forEach { (val subtypeName, val discriminatorValues) ->
+            val placeholders = discriminatorValues.joinToString(", ") { "%S" }
+            val args: Array<Any> = (discriminatorValues + listOf(subtypeClassName(subtypeName))).toTypedArray()
+            code.addStatement("$placeholders -> %T.serializer()", *args)
+        }
+        code.addStatement("else -> throw %T(%S + discriminator)", serializationException, "Unknown value of $discriminator: ")
+        code.endControlFlow()
+        return code.build()
+    }
+
+    /** The class that wraps a variant which is not an object: it is not visible in the JSON. */
+    private fun buildValueSubtype(
+        subtype: ValueSubtypeSpec,
+        sealedInterface: ClassName,
+    ): TypeSpec {
+        val typeName =
+            subtype.type.toTypeName(fallbackModelPackage, modelPackageOverrides, stringFormatTypes, formatSerializerPackage = clientPackage)
+        return TypeSpec
+            .classBuilder(subtype.name)
+            .addModifiers(KModifier.VALUE)
+            .addAnnotation(Serializable::class)
+            .addAnnotation(jvmInline)
+            .addSuperinterface(sealedInterface)
+            .primaryConstructor(FunSpec.constructorBuilder().addParameter(VALUE_PROPERTY, typeName).build())
+            .addProperty(PropertySpec.builder(VALUE_PROPERTY, typeName).initializer(VALUE_PROPERTY).build())
+            .build()
+    }
+
+    /**
+     * Selects a subtype that is not an object from the kind of JSON value, else the subtype whose required properties are in the
+     * JSON, starting with the one that has the most.
+     */
+    private fun buildSelectDeserializerBody(
+        subtypeHints: List<SubtypeHint>,
+        valueSubtypes: List<ValueSubtypeSpec>,
+    ): CodeBlock {
         val sorted = subtypeHints.sortedByDescending { it.requiredSerialNames.size }
         val code = CodeBlock.builder()
-        code.addStatement("val keys = (element as? %T)?.keys ?: emptySet()", jsonObject)
+        // A subtype without required property matches any JSON: it can only be the fallback.
+        val conditionalHints = sorted.dropLast(1).filter { it.requiredSerialNames.isNotEmpty() }
+        if (conditionalHints.isNotEmpty() || valueSubtypes.isEmpty()) {
+            code.addStatement("val keys = (element as? %T)?.keys ?: emptySet()", jsonObject)
+        }
         code.beginControlFlow("return when")
-        for (i in sorted.indices) {
-            (val subtypeName, val requiredSerialNames) = sorted[i]
-            val subtypeClass =
-                ClassName(modelPackageOverrides.getOrDefault(subtypeName, fallbackModelPackage), subtypeName)
-            if (i < sorted.size - 1) {
-                val placeholders = requiredSerialNames.joinToString(", ") { "%S" }
-                val args: Array<Any> = (requiredSerialNames + listOf(subtypeClass)).toTypedArray()
-                code.addStatement(
-                    "listOf($placeholders).all·{·it·in·keys·}·->·%T.serializer()",
-                    *args,
-                )
-            } else {
-                code.addStatement("else -> %T.serializer()", subtypeClass)
-            }
+        valueSubtypes.distinctBy { it.kind }.forEach { subtype ->
+            val className = subtypeClassName(subtype.owner).nestedClass(subtype.name)
+            code.addStatement("%L·->·%T.serializer()", valueCondition(subtype.kind), className)
+        }
+        conditionalHints.forEach { hint ->
+            code.addStatement("%L·->·%T.serializer()", subtypeCondition(hint), subtypeClassName(hint.subtypeName))
+        }
+        val fallback = sorted.lastOrNull()
+        if (fallback != null) {
+            code.addStatement("else -> %T.serializer()", subtypeClassName(fallback.subtypeName))
+        } else {
+            code.addStatement("else -> throw %T(%S)", serializationException, "Unexpected kind of JSON value")
         }
         code.endControlFlow()
         return code.build()
     }
+
+    private fun valueCondition(kind: JsonValueKind): CodeBlock =
+        when (kind) {
+            JsonValueKind.ARRAY -> CodeBlock.of("element·is·%T", jsonArray)
+            JsonValueKind.STRING -> CodeBlock.of("element·is·%T·&&·element.isString", jsonPrimitive)
+            JsonValueKind.NUMBER -> CodeBlock.of("element·is·%T·&&·!element.isString·&&·element.%M·!=·null", jsonPrimitive, doubleOrNull)
+            JsonValueKind.BOOLEAN -> CodeBlock.of("element·is·%T·&&·!element.isString·&&·element.%M·!=·null", jsonPrimitive, booleanOrNull)
+        }
+
+    private fun subtypeCondition(hint: SubtypeHint): CodeBlock {
+        val placeholders = hint.requiredSerialNames.joinToString(", ") { "%S" }
+        val condition = CodeBlock.builder().add("listOf($placeholders).all·{·it·in·keys·}", *hint.requiredSerialNames.toTypedArray())
+        hint.constantValues.forEach { [name, value] ->
+            condition.add("·&&·(element.%M[%S]·as?·%T)?.content·==·%S", jsonObjectExtension, name, jsonPrimitive, value)
+        }
+        return condition.build()
+    }
+
+    private fun subtypeClassName(name: String): ClassName = ClassName(modelPackageOverrides.getOrDefault(name, fallbackModelPackage), name)
 
     private fun buildDataClass(spec: ModelSpec.DataClassSpec): TypeSpec =
         TypeSpec
@@ -224,24 +314,7 @@ public class ApiModelGenerator public constructor(
             .addModifiers(KModifier.DATA)
             .addAnnotation(AnnotationSpec.builder(Serializable::class).build())
             .apply {
-                spec.sealedParentName?.let { sealedParentName ->
-                    superclass(
-                        ClassName(modelPackageOverrides.getOrDefault(sealedParentName, fallbackModelPackage), sealedParentName),
-                    )
-                    spec.discriminatorValue?.let { serialName ->
-                        addAnnotation(
-                            AnnotationSpec
-                                .builder(SerialName::class)
-                                .addMember("%S", serialName)
-                                .build(),
-                        )
-                    }
-                }
-                spec.interfaceParentNames.forEach { interfaceName ->
-                    addSuperinterface(
-                        ClassName(modelPackageOverrides.getOrDefault(interfaceName, fallbackModelPackage), interfaceName),
-                    )
-                }
+                addParents(spec.sealedParentNames + spec.interfaceParentNames, spec.discriminatorValue)
             }.primaryConstructor(
                 FunSpec
                     .constructorBuilder()
@@ -357,7 +430,7 @@ public class ApiModelGenerator public constructor(
         FunSpec
             .builder("serialName")
             .returns(STRING)
-            .addStatement("return $enumName.%M().descriptor.getElementName(this.ordinal)", serializerName)
+            .addStatement("return %N.%M().descriptor.getElementName(this.ordinal)", enumName, serializerName)
             .build()
 
     public fun writeFile(

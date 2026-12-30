@@ -13,11 +13,11 @@ internal data class ApiClassProperty(
     val initialName: String,
     val type: TypeName,
     val apiModel: SchemaOrReference,
+    val camelCaseName: String = initialName.sanitizeToIdentifier().snakeToCamelCase(),
 ) {
     internal val isSnakeCase: Boolean = initialName.isSnakeCase()
     internal val hasIllegalChars: Boolean = initialName.hasIllegalIdentifierChars()
     internal val needsSerialName: Boolean = isSnakeCase || hasIllegalChars
-    internal val camelCaseName: String = initialName.sanitizeToIdentifier().snakeToCamelCase()
     internal val asSchema: Schema? get() = apiModel as? Schema
     internal val asReference: String? get() = (apiModel as? Reference)?.refClassName
 }

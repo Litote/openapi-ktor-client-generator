@@ -136,6 +136,46 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN oneOf with values spec WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "one-of-values-api",
+            openApiFile = "src/test/resources/one-of-values.json",
+        )
+    }
+
+    @Test
+    fun `GIVEN request oneOf spec WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "request-one-of-api",
+            openApiFile = "src/test/resources/request-one-of.json",
+        )
+    }
+
+    @Test
+    fun `GIVEN schemas used in several oneOf spec WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "shared-one-of-api",
+            openApiFile = "src/test/resources/shared-one-of.json",
+        )
+    }
+
+    @Test
+    fun `GIVEN component parameters with the same name spec WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "component-parameter-names-api",
+            openApiFile = "src/test/resources/component-parameter-names.json",
+        )
+    }
+
+    @Test
+    fun `GIVEN invalid names and empty forms spec WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "invalid-names-api",
+            openApiFile = "src/test/resources/invalid-names.json",
+        )
+    }
+
+    @Test
     fun `GIVEN inline response schemas spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "inline-response-api",

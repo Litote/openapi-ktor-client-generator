@@ -11,7 +11,7 @@ import kotlinx.serialization.builtins.serializer
 public data class PollStatus(
   public val pollOptions: List<String>,
   public val type: Type,
-) : Status() {
+) : Status {
   @Serializable
   public enum class Type {
     @SerialName("poll")

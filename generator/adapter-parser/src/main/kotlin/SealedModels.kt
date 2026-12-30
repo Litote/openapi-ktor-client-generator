@@ -1,0 +1,187 @@
+package org.litote.openapi.ktor.client.generator.adapter.parser
+
+import community.flock.kotlinx.openapi.bindings.Schema
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import org.litote.openapi.ktor.client.generator.domain.JsonValueKind
+import org.litote.openapi.ktor.client.generator.domain.ModelSpec
+import org.litote.openapi.ktor.client.generator.domain.SubtypeHint
+import org.litote.openapi.ktor.client.generator.domain.ValueSubtypeSpec
+import org.litote.openapi.ktor.client.generator.domain.uniqueIn
+
+private val logger = KotlinLogging.logger {}
+
+/**
+ * Chooses how the `oneOf` models of [models] are read and written:
+ * - without discriminator, the subtype is selected from its required properties;
+ * - with a discriminator that the subtypes declare as a property, the subtype is selected from the value of this property. The
+ *   polymorphic serializer of kotlinx.serialization cannot be used: it adds the discriminator itself and fails when a
+ *   property has the same name;
+ * - else the discriminator is added by kotlinx.serialization (no [ModelSpec.SealedClassSpec.subtypeHints]).
+ */
+internal fun ApiModel.withSubtypeHints(
+    models: List<ModelSpec>,
+    modelPackage: String,
+): List<ModelSpec> {
+    val modelsByName = models.associateBy { it.name }
+    return models.map { model -> if (model is ModelSpec.SealedClassSpec) withSubtypeHints(model, modelsByName, modelPackage) else model }
+}
+
+private fun ApiModel.withSubtypeHints(
+    model: ModelSpec.SealedClassSpec,
+    models: Map<String, ModelSpec>,
+    modelPackage: String,
+): ModelSpec.SealedClassSpec {
+    val discriminator = model.discriminatorPropertyName
+    val leaves = leafSubtypes(model.name, models)
+    val valueSubtypes = if (discriminator == null) valueSubtypes(model.name, models, modelPackage) else emptyList()
+    val hints =
+        when {
+            discriminator == null -> {
+                leaves.map { SubtypeHint(it, requiredProperties(it), constantValues = constantValues(it)) }
+            }
+
+            leaves.all { discriminator in mergedProperties(it) } -> {
+                sealedParents[model.name]
+                    .orEmpty()
+                    .distinct()
+                    .filter { models[it].isClass() }
+                    .map { SubtypeHint(it, requiredProperties(it), discriminatorValues = discriminatorValues(it, model.name)) }
+            }
+
+            else -> {
+                emptyList()
+            }
+        }
+    return model.copy(
+        subtypeHints = hints.takeIf { it.isNotEmpty() || valueSubtypes.isNotEmpty() },
+        valueSubtypes = valueSubtypes,
+    )
+}
+
+/** The sealed interface [parentName] and the ones that it contains. */
+private fun ApiModel.sealedTree(
+    parentName: String,
+    models: Map<String, ModelSpec>,
+    visited: MutableSet<String> = mutableSetOf(),
+): Set<String> {
+    if (visited.add(parentName)) {
+        sealedParents[parentName]
+            .orEmpty()
+            .filter { models[it] is ModelSpec.SealedClassSpec }
+            .forEach { sealedTree(it, models, visited) }
+    }
+    return visited
+}
+
+/** The classes that implement the sealed interface [parentName], directly or through another sealed interface. */
+private fun ApiModel.leafSubtypes(
+    parentName: String,
+    models: Map<String, ModelSpec>,
+    visited: MutableSet<String> = mutableSetOf(),
+): List<String> =
+    sealedParents[parentName].orEmpty().filter { models[it].isClass() && visited.add(it) }.flatMap { name ->
+        if (models[name] is ModelSpec.SealedClassSpec) leafSubtypes(name, models, visited) else listOf(name)
+    }
+
+/** The variants of the sealed interface [parentName] that are not objects. */
+private fun ApiModel.valueSubtypes(
+    parentName: String,
+    models: Map<String, ModelSpec>,
+    modelPackage: String,
+): List<ValueSubtypeSpec> {
+    val subtypes =
+        sealedTree(parentName, models).flatMap { owner ->
+            val usedNames = mutableSetOf(owner, "Companion")
+            sealedParents[owner]
+                .orEmpty()
+                .distinct()
+                .filterNot { models[it].isClass() }
+                .mapNotNull { name -> valueSubtype(name, owner, usedNames, modelPackage) }
+        }
+    subtypes.groupBy { it.kind }.filterValues { it.size > 1 }.forEach { [kind, sameKind] ->
+        logger.warn { "$parentName has several ${kind.name.lowercase()} variants: all of them are read as ${sameKind.first().name}" }
+    }
+    return subtypes
+}
+
+private fun ApiModel.valueSubtype(
+    name: String,
+    owner: String,
+    usedNames: MutableSet<String>,
+    modelPackage: String,
+): ValueSubtypeSpec? {
+    val kind =
+        when (schemas[name]?.firstApiType) {
+            ApiSchemaType.ARRAY -> JsonValueKind.ARRAY
+            ApiSchemaType.STRING -> JsonValueKind.STRING
+            ApiSchemaType.NUMBER, ApiSchemaType.INTEGER -> JsonValueKind.NUMBER
+            ApiSchemaType.BOOLEAN -> JsonValueKind.BOOLEAN
+            else -> null
+        }
+    if (kind == null) {
+        logger.warn { "$name is not supported in the oneOf of $owner" }
+        return null
+    }
+    return ValueSubtypeSpec(
+        name = inlineTypeName(name).uniqueIn(usedNames),
+        type = referencedType(name).toDomainType(modelPackage).asNonNullable(),
+        kind = kind,
+        owner = owner,
+    )
+}
+
+private fun ModelSpec?.isClass(): Boolean =
+    this is ModelSpec.DataClassSpec || this is ModelSpec.ObjectSpec || this is ModelSpec.SealedClassSpec
+
+/** The value of the discriminator of the first sealed parent of [name] that has one, added by kotlinx.serialization. */
+internal fun ApiModel.discriminatorValue(name: String): String? =
+    sealedSubTypes[name].orEmpty().firstNotNullOfOrNull { discriminatorValues(name, it).firstOrNull() }
+
+/**
+ * The values of the discriminator of [parentName] for the subtype [name]: the ones of the mapping, else the ones of the enum of
+ * its property, else its name. Empty when the parent has no discriminator.
+ */
+private fun ApiModel.discriminatorValues(
+    name: String,
+    parentName: String,
+): List<String> {
+    val parent = sealedSchema(parentName) ?: return emptyList()
+    val discriminator = parent.discriminatorPropertyName ?: return emptyList()
+    val mappedValues =
+        parent.discriminatorMapping
+            .orEmpty()
+            .filterValues { it.substringAfterLast("/") == name }
+            .keys
+            .toList()
+    return mappedValues
+        .ifEmpty { (mergedProperties(name)[discriminator] as? Schema)?.allowedValues().orEmpty() }
+        .ifEmpty { listOf(name) }
+}
+
+private fun ApiModel.schemaParts(name: String): List<Schema> {
+    val schema = schemas[name] ?: return emptyList()
+    return listOf(schema) + schema.allOf.orEmpty().mapNotNull { resolveSchema(it) }
+}
+
+private fun ApiModel.mergedProperties(name: String) =
+    schemaParts(name).flatMap { it.properties?.entries.orEmpty() }.associate { it.key to it.value }
+
+/** The required properties of the schema [name]. A writeOnly property is absent from responses: it cannot identify a subtype. */
+private fun ApiModel.requiredProperties(name: String): List<String> {
+    val writeOnlyNames = mergedProperties(name).filterValues { (it as? Schema)?.isWriteOnly == true }.keys
+    return schemaParts(name).flatMap { it.required.orEmpty() }.distinct().filterNot { it in writeOnlyNames }
+}
+
+/** The value of the required properties of the schema [name] that only accept one. */
+private fun ApiModel.constantValues(name: String): Map<String, String> {
+    val properties = mergedProperties(name)
+    return requiredProperties(name)
+        .mapNotNull { property ->
+            (properties[property] as? Schema)?.allowedValues()?.singleOrNull()?.let { property to it }
+        }.toMap()
+}
+
+private fun Schema.allowedValues(): List<String> =
+    (constValue as? JsonPrimitive)?.contentOrNull?.let(::listOf) ?: enum.orEmpty().mapNotNull { it.contentOrNull }

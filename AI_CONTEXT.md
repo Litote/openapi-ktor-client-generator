@@ -218,7 +218,8 @@ Model placement rules:
 - Used by 2+ clients → shared (SHARED_ALL) or per-group subproject (SHARED_PER_GROUP)
 - Used by exactly 1 client → that client's subproject
 - Used by 0 clients (orphan) → global shared
-- If a SealedClass is shared → all its subtypes are shared too (propagated)
+- A sealed parent (`oneOf`) and its subtypes must be in the same module: `ModelUsageAnalyzer.propagateUsage` gives the same
+  clients to all the models linked by parent relationships, even indirectly (a subtype can have several parents)
 
 ### `modelPackageOverrides`
 
@@ -599,16 +600,30 @@ A default of an enum becomes the name of its constant (`enumFieldNames`). A defa
 e.g. `anyOf` or no `type`) is kept as JSON text and rendered as `JsonPrimitive("auto")`. A default that is not a value of the
 type (string on a number, a boolean, a list or a model, unknown enum value, `null` on a non-nullable type) is ignored.
 
-**Component schemas that are only a `$ref`** (`"PetAlias": { "$ref": ".../Pet" }`): `resolveSchemaAliases` (`SchemaAliases.kt`)
-replaces the references to them by references to their final target in the JSON document, before it is decoded. No model
-is generated for the alias.
+**Schema references** (`normalizeSchemaReferences`, `SchemaReferences.kt`): the JSON document is rewritten before it is decoded.
+- The references to a component schema that is only a `$ref` (`"PetAlias": { "$ref": ".../Pet" }`) lead to its final target. No
+  model is generated for the alias.
+- A schema whose name is not a valid class name is renamed: `billing.alert` → `BillingAlert` (`_2` suffix on a clash).
+
+**Names** (`String.toKotlinName`): only the characters refused between backticks (`.`, `/`, `:`, …) are removed, so the names that
+already compile do not change (`simple-user` keeps its backticks: render the names with `%N`). It applies to the schemas and to
+the `operationId`s (`orgs/update` → `orgsUpdate`). `propertyFieldNames` tells apart the properties of a model with the same
+name or JVM getter (`+1` / `-1` → `plus1` / `minus1`). A parameter named `configuration` becomes `configurationParameter`.
+
+**Component parameters** (`ApiModel.componentParameters`): the default value of each one is a constant of `ClientConfiguration`,
+`PARAMETER_<NAME>_DEFAULT_VALUE`. When several ones with a default have the same `name`, their constants are named after their
+key in the components (`variables-per-page` → `PARAMETER_VARIABLES_PER_PAGE_DEFAULT_VALUE`). An operation uses the constant only
+for a parameter that it references (compared by identity): an inline parameter keeps its own default value.
+
+**Forms without field** (`buildBodyWithoutForm`): the other media types of the request are used (e.g. JSON), else the operation
+has no request body, with a warning when the form accepts undeclared fields (`additionalProperties`, `anyOf`, …).
 
 **Boolean `additionalProperties`** (`ApiModel.resolveObjectType`): `true` gives `Map<String, JsonElement>`, like an empty
 schema; `false` is ignored.
 
 **Map component schemas** (`ApiModel.isMapSchema`: an object with `additionalProperties` and no properties nor composition)
 are inlined like the non-object schemas: a `$ref` becomes `Map<String, T>`. An inline enum of the values is generated as a
-model named after the schema. The subtypes of a sealed class and the schemas only used in `allOf` stay classes. An
+model named after the schema. The subtypes of a sealed interface and the schemas only used in `allOf` stay classes. An
 object without properties nor `additionalProperties` is still generated as an empty `object`.
 
 **Inline enums** (`OpenApiSpecificationParser.inlineEnum`): only `string` enums, found through array items and map values.
@@ -782,7 +797,7 @@ See [CONTRIBUTING.md — allOf-only schemas → Kotlin interface](CONTRIBUTING.m
 > Every relationship stored in `DataClassSpec` that points to another named model **must** be listed in `collectModelRefs(DataClassSpec)` (in `ModelUsageAnalyzer.kt`). If a new field referencing another model is added to `DataClassSpec`, add it here too — otherwise the referenced model will have an empty client set, be treated as an orphan, and never generated in split-by-client mode, causing "Unresolved reference" compile errors.
 >
 > Current relationships collected:
-> - `sealedParentName` — the sealed class this data class extends
+> - `sealedParentNames` — the sealed interfaces this data class implements (one per `oneOf`)
 > - `interfaceParentNames` — the interfaces this data class implements (via `allOf $ref`)
 > - property types (via `collectModelRefs(DomainTypeSpec)`)
 > - nested model types inside properties
@@ -792,14 +807,35 @@ See [CONTRIBUTING.md — allOf-only schemas → Kotlin interface](CONTRIBUTING.m
 
 ---
 
-## Response `oneOf` — Polymorphic Sealed Classes
+## `oneOf` — Sealed Interfaces
 
-See [CONTRIBUTING.md — Response oneOf — Polymorphic Sealed Classes](CONTRIBUTING.md#response-oneOf--polymorphic-sealed-classes).
+See [CONTRIBUTING.md — Response oneOf — Polymorphic Sealed Interfaces](CONTRIBUTING.md#response-oneof--polymorphic-sealed-interfaces).
+
+`ModelSpec.SealedClassSpec` is rendered as a `sealed interface`, so that a schema can be in several `oneOf`
+(`sealedParentNames` of `DataClassSpec` / `ObjectSpec`, from `ApiModel.sealedSubTypes`).
+`ApiModel.resolveMultiRefUnionType` chooses the type of an inline `oneOf`: a component schema with the same subtypes and a
+discriminator, else the parent generated for the operation.
+
+`ApiModel.withSubtypeHints` (`SealedModels.kt`) chooses the serializer of each sealed interface:
+- no discriminator (requests, responses and component schemas): `JsonContentPolymorphicSerializer`, which selects the subtype from
+  its required properties, and from their value when only one is allowed (`SubtypeHint.constantValues`). A `oneOf` in a `oneOf` is
+  replaced by its own subtypes;
+- discriminator declared as a property by all the subtypes: same serializer, which reads the value of the property
+  (`SubtypeHint.discriminatorValues`). The polymorphic serializer of kotlinx.serialization would fail when encoding, because
+  of the property with the name of the discriminator;
+- else `subtypeHints` is null: `@JsonClassDiscriminator`, with the name of the schema when the mapping does not give the value.
+
+The discriminator of an inline response `oneOf` is ignored: the subtype is selected from its required properties.
+
+A referenced variant that is not an object (array, string, enum, number, boolean) cannot implement the interface:
+`SealedClassSpec.valueSubtypes` (`ValueSubtypeSpec`) wraps it in a `value class` nested in the interface, transparent in the JSON
+and selected from the kind of JSON value (`JsonValueKind`). It is ignored when the `oneOf` has a discriminator, and so are the
+variants declared inline (without `$ref`).
 
 Key classes: `SubtypeHint` (domain), `ApiModel.responseSealedParents`, `ApiModelGenerator.buildPolymorphicSerializerCompanion`.
 
 `ApiModel.requestBodySealedParents` / `responseSealedParents` only consider the operations kept by `operationFilter`
-(`ApiModel.filteredOperations`): the `<Op>Request` / `<Op>Response` sealed classes of a filtered-out operation are not
+(`ApiModel.filteredOperations`): the `<Op>Request` / `<Op>Response` sealed interfaces of a filtered-out operation are not
 generated, since their subtypes would not be either.
 
 ---

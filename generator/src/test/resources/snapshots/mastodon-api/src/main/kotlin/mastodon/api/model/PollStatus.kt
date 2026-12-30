@@ -24,7 +24,7 @@ public data class PollStatus(
   override val spoilerText: String? = null,
   public val status: String? = null,
   override val visibility: StatusVisibilityEnum? = null,
-) : CreateStatusRequest(),
+) : CreateStatusRequest,
     BaseStatus {
   @Serializable
   public data class Poll(

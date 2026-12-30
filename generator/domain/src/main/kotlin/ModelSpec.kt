@@ -2,14 +2,42 @@ package org.litote.openapi.ktor.client.generator.domain
 
 /**
  * Hints used by a [ModelSpec.SealedClassSpec] to generate a `JsonContentPolymorphicSerializer`
- * that selects the correct subtype based on JSON key presence.
+ * that selects the correct subtype from the content of the JSON.
  *
  * @param subtypeName name of the sealed subtype class
  * @param requiredSerialNames JSON property names that are required in the subtype's schema
+ * @param constantValues value of the required JSON properties that only accept one, by name
+ * @param discriminatorValues values of the discriminator property that identify the subtype, when the parent has a discriminator
  */
 public data class SubtypeHint(
     val subtypeName: String,
     val requiredSerialNames: List<String>,
+    val constantValues: Map<String, String> = emptyMap(),
+    val discriminatorValues: List<String> = emptyList(),
+)
+
+/** The kind of JSON value that selects a [ValueSubtypeSpec]. */
+public enum class JsonValueKind {
+    ARRAY,
+    STRING,
+    NUMBER,
+    BOOLEAN,
+}
+
+/**
+ * A variant of a `oneOf` that is not an object, such as an array: as its Kotlin type cannot implement the sealed interface, it
+ * is wrapped in a `value class` nested in this interface.
+ *
+ * @param name name of the generated class
+ * @param type type of the wrapped value
+ * @param kind kind of JSON value that is read as this subtype
+ * @param owner name of the sealed interface that contains the class
+ */
+public data class ValueSubtypeSpec(
+    val name: String,
+    val type: DomainTypeSpec,
+    val kind: JsonValueKind,
+    val owner: String,
 )
 
 /**
@@ -18,7 +46,7 @@ public data class SubtypeHint(
  * The sealed hierarchy mirrors the different kinds of Kotlin code that can be produced:
  * - [DataClassSpec] → `data class`
  * - [EnumSpec] → `enum class`
- * - [SealedClassSpec] → `sealed class`
+ * - [SealedClassSpec] → `sealed interface`
  * - [ObjectSpec] → `object`
  * - [AliasSpec] → type alias to `JsonObject`
  * - [InterfaceSpec] → `interface` (for allOf-only composition schemas)
@@ -29,8 +57,8 @@ public sealed class ModelSpec {
     public data class DataClassSpec(
         override val name: String,
         val properties: List<ModelPropertySpec>,
-        /** Name of the sealed parent class, if this is a subtype. */
-        val sealedParentName: String? = null,
+        /** Names of the sealed parents: one for each `oneOf` that contains this schema. */
+        val sealedParentNames: List<String> = emptyList(),
         /** Value for `@SerialName` when this is a sealed subtype. */
         val discriminatorValue: String? = null,
         /** Names of interfaces this class implements (from allOf $ref to interface-only schemas). */
@@ -48,16 +76,21 @@ public sealed class ModelSpec {
         /** Property name used as the JSON discriminator key. */
         val discriminatorPropertyName: String? = null,
         /**
-         * When non-null, a `JsonContentPolymorphicSerializer` companion is generated that selects
-         * the correct subtype by inspecting which required JSON properties are present.
-         * Used for response bodies with inline `oneOf` that have no discriminator property.
+         * When non-null, a `JsonContentPolymorphicSerializer` companion is generated: it selects the subtype from the value of
+         * [discriminatorPropertyName], else from the required JSON properties, and writes a subtype as it is.
+         * When null, kotlinx.serialization adds the discriminator to the JSON.
          */
         val subtypeHints: List<SubtypeHint>? = null,
+        /** The variants that are not objects, including the ones of the `oneOf` that are subtypes of this one. */
+        val valueSubtypes: List<ValueSubtypeSpec> = emptyList(),
+        /** Names of the sealed parents: one for each `oneOf` that contains this schema. */
+        val sealedParentNames: List<String> = emptyList(),
     ) : ModelSpec()
 
     public data class ObjectSpec(
         override val name: String,
-        val sealedParentName: String? = null,
+        /** Names of the sealed parents: one for each `oneOf` that contains this schema. */
+        val sealedParentNames: List<String> = emptyList(),
         val discriminatorValue: String? = null,
     ) : ModelSpec()
 
@@ -68,8 +101,7 @@ public sealed class ModelSpec {
 
     /**
      * Schema referenced only via `allOf` in other schemas — generated as a Kotlin `interface`.
-     * This allows implementing classes to also extend a sealed parent (e.g. from `oneOf`),
-     * preserving the composition relationship without conflicting with Kotlin single inheritance.
+     * The implementing classes can also have sealed parents (e.g. from `oneOf`).
      */
     public data class InterfaceSpec(
         override val name: String,

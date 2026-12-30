@@ -42,6 +42,7 @@ import kotlinx.serialization.json.contentOrNull
 import org.litote.openapi.ktor.client.generator.ApiGeneratorConfiguration
 import org.litote.openapi.ktor.client.generator.domain.OperationMetaSpec
 import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeSpec
+import org.litote.openapi.ktor.client.generator.domain.uniqueIn
 import org.litote.openapi.ktor.client.generator.shared.capitalize
 import org.litote.openapi.ktor.client.generator.shared.ensureEndsWith
 import org.litote.openapi.ktor.client.generator.shared.snakeToCamelCase
@@ -146,7 +147,7 @@ internal class ApiModel private constructor(
                     rawContent
                 }
 
-            return ApiModel(openApiParser.decodeFromString(resolveSchemaAliases(jsonContent)), configuration)
+            return ApiModel(openApiParser.decodeFromString(normalizeSchemaReferences(jsonContent)), configuration)
         }
 
         private fun yamlToJson(yamlContent: String): String {
@@ -272,10 +273,11 @@ internal class ApiModel private constructor(
             ?.mapValues { [_, v] -> v.allReferences().map { it.refClassName }.toSet() }
             ?: emptyMap()
 
-    internal val requestBodySealedParents: Map<String, List<String>> =
+    /** The inline `oneOf` schemas of the request bodies, by name of the sealed interface generated for them. */
+    private val requestBodySealedSchemas: Map<String, Schema> =
         filteredOperations
             .mapNotNull { op ->
-                val opId = op.operationId ?: return@mapNotNull null
+                val opId = op.operationId?.toKotlinName() ?: return@mapNotNull null
                 val schema =
                     op.requestBody
                         ?.let(::resolveRequestBody)
@@ -287,13 +289,21 @@ internal class ApiModel private constructor(
                 val refs = schema.oneOfSchemas?.filterIsInstance<Reference>() ?: return@mapNotNull null
                 if (refs.size < 2) return@mapNotNull null
                 val sealedName = "${opId.snakeToCamelCase().capitalize()}Request"
-                sealedName to refs.map { it.refClassName }
+                sealedName to schema
             }.toMap()
+
+    internal val requestBodySealedParents: Map<String, List<String>> =
+        requestBodySealedSchemas.mapValues { [_, schema] ->
+            schema.oneOfSchemas
+                .orEmpty()
+                .filterIsInstance<Reference>()
+                .map { it.refClassName }
+        }
 
     internal val responseSealedParents: Map<String, List<String>> =
         filteredOperations
             .mapNotNull { op ->
-                val opId = op.operationId ?: return@mapNotNull null
+                val opId = op.operationId?.toKotlinName() ?: return@mapNotNull null
                 val refs =
                     op.responses?.values?.firstNotNullOfOrNull { responseOrRef ->
                         val response = resolveResponse(responseOrRef) ?: return@firstNotNullOfOrNull null
@@ -322,10 +332,8 @@ internal class ApiModel private constructor(
                 ?: emptyMap()
         ) + requestBodySealedParents + responseSealedParents
 
-    val sealedSubTypes: Map<String, String> =
-        sealedParents
-            .flatMap { [parent, children] -> children.map { it to parent } }
-            .toMap()
+    /** The `oneOf` schema of a sealed interface: a component, or the body of a request. */
+    internal fun sealedSchema(name: String): Schema? = schemas[name] ?: requestBodySealedSchemas[name]
 
     val schemas: Map<String, Schema> =
         (
@@ -349,6 +357,13 @@ internal class ApiModel private constructor(
                     ?: emptyMap()
             ).filterKeys { set.contains(it) }
         }
+
+    /** The sealed parents of each subtype, without the ones that no operation uses: they are not generated. */
+    val sealedSubTypes: Map<String, List<String>> =
+        sealedParents
+            .filterKeys { it in schemas || it in requestBodySealedParents || it in responseSealedParents }
+            .flatMap { [parent, children] -> children.distinct().map { it to parent } }
+            .groupBy({ [subtype, _] -> subtype }, { [_, parent] -> parent })
 
     internal val allOfOnlySchemas: Set<String> =
         run {
@@ -403,11 +418,35 @@ internal class ApiModel private constructor(
             allOfRefs - directRefs
         }
 
-    val componentParameters: List<Parameter> =
-        model.componentParameters
-            ?.values
-            ?.mapNotNull { resolveParameter(it) }
-            .orEmpty()
+    /** The parameters of the components, without the ones that are only a reference to another one. */
+    val componentParameters: List<ComponentParameter> by lazy {
+        val parameters =
+            model.componentParameters
+                .orEmpty()
+                .entries
+                .mapNotNull { [key, parameter] -> (parameter as? Parameter)?.let { key to it } }
+        val sameConstantKeys =
+            parameters
+                .filter { [_, parameter] -> parameter.hasDefaultConstant() }
+                .groupBy({ [_, parameter] -> constName(parameter.name) }, { [key, _] -> key })
+        val ambiguousKeys =
+            sameConstantKeys.values
+                .filter { it.size > 1 }
+                .flatten()
+                .toSet()
+        val usedNames = sameConstantKeys.filterValues { it.size == 1 }.keys.toMutableSet()
+
+        parameters.map { [key, parameter] ->
+            val name = if (key in ambiguousKeys) constName(key).uniqueIn(usedNames) else constName(parameter.name)
+            ComponentParameter(parameter, "PARAMETER_$name")
+        }
+    }
+
+    /** Whether the default value of this component parameter is a constant of the generated `ClientConfiguration`. */
+    private fun Parameter.hasDefaultConstant(): Boolean {
+        val typeName = schema?.let { getClassName(constName(name), it) } ?: return false
+        return typeName.isPrimitive() && parameterDefaultLiteral(schema, typeName) != null
+    }
 
     /** The supported security schemes of the spec; the other ones are ignored with a warning. */
     val securitySchemes: List<SecuritySchemeSpec> =
@@ -732,17 +771,27 @@ internal class ApiModel private constructor(
             }
 
             else -> {
-                resolveMultiRefUnionType(refs)
+                resolveMultiRefUnionType(name, refs)
             }
         }
     }
 
-    private fun resolveMultiRefUnionType(refs: List<Reference>): TypeName {
-        val refNames = refs.map { it.refClassName }
+    /**
+     * The sealed parent of the subtypes [refs]. Several ones can have the same subtypes: a component schema with a discriminator
+     * is preferred, then the parent generated for the operation, which starts the [name] of its inline types.
+     */
+    private fun resolveMultiRefUnionType(
+        name: String,
+        refs: List<Reference>,
+    ): TypeName {
+        val subtypes = refs.map { it.refClassName }.toSet()
+        val candidates = sealedParents.filterValues { it.toSet() == subtypes }.keys
         val parentName =
-            sealedParents.entries
-                .firstOrNull { it.value.toSet() == refNames.toSet() }
-                ?.key
+            candidates.firstOrNull { (model.componentSchemas?.get(it) as? Schema)?.discriminatorPropertyName != null }
+                ?: candidates
+                    .filter { name.startsWith(it.replace("-", "_").snakeToCamelCase()) }
+                    .maxByOrNull { it.length }
+                ?: candidates.firstOrNull()
         return if (parentName != null) {
             ClassName(configuration.resolvedModelPackage, parentName)
         } else {
@@ -819,22 +868,21 @@ internal class ApiModel private constructor(
             }
         }
 
+    /** The Kotlin type of a reference to the component schema [refName]. */
+    internal fun referencedType(refName: String): TypeName =
+        resolveInlinedReference(refName)
+            ?: ClassName(
+                configuration.resolvedModelPackage,
+                if (refName == "Companion") "${configuration.resolvedModelPackage}.$refName" else refName,
+            )
+
     fun getClassName(
         name: String,
         schemaOrReference: SchemaOrReference,
     ): TypeName =
         when (schemaOrReference) {
             is Reference -> {
-                resolveInlinedReference(schemaOrReference.refClassName) ?: ClassName(
-                    configuration.resolvedModelPackage,
-                    schemaOrReference.refClassName.let {
-                        if (it == "Companion") {
-                            "${configuration.resolvedModelPackage}.$it"
-                        } else {
-                            it
-                        }
-                    },
-                )
+                referencedType(schemaOrReference.refClassName)
             }
 
             is Schema -> {

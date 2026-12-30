@@ -5,25 +5,58 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import org.litote.openapi.ktor.client.generator.domain.uniqueIn
+import org.litote.openapi.ktor.client.generator.shared.capitalize
 
 private const val REF_KEY = "\$ref"
+private const val COMPONENTS_KEY = "components"
+private const val SCHEMAS_KEY = "schemas"
+private const val DEFAULT_NAME = "Schema"
 private const val MAPPING_KEY = "mapping"
 private const val SCHEMAS_REF_PREFIX = "#/components/schemas/"
 
 /**
- * Replaces, in an OpenAPI document, the references to a component schema that is itself only a reference
- * (`"PetAlias": { "$ref": "#/components/schemas/Pet" }`) by references to its target, so that no other code has to follow
- * them. The references of the discriminator mappings are replaced too.
+ * Normalizes the references to the component schemas of an OpenAPI document, so that no other code has to do it:
+ * - a reference to a schema that is itself only a reference (`"PetAlias": { "$ref": "#/components/schemas/Pet" }`) is
+ *   replaced by a reference to its target;
+ * - a schema whose name is not a valid class name is renamed (`billing.alert` -> `BillingAlert`).
+ *
+ * The references of the discriminator mappings are replaced too.
  */
-internal fun resolveSchemaAliases(jsonContent: String): String {
+internal fun normalizeSchemaReferences(jsonContent: String): String {
     val document = Json.parseToJsonElement(jsonContent) as? JsonObject ?: return jsonContent
-    val schemas = (document["components"] as? JsonObject)?.get("schemas") as? JsonObject ?: return jsonContent
+    val components = document[COMPONENTS_KEY] as? JsonObject ?: return jsonContent
+    val schemas = components[SCHEMAS_KEY] as? JsonObject ?: return jsonContent
     val references =
         schemas.entries
             .mapNotNull { [name, schema] -> schema.referenceOrNull()?.let { "$SCHEMAS_REF_PREFIX$name" to it } }
             .toMap()
-    val targets = references.keys.mapNotNull { alias -> finalTarget(alias, references)?.let { alias to it } }.toMap()
-    return if (targets.isEmpty()) jsonContent else document.replaceReferences(targets).toString()
+    val classNames = invalidNameReplacements(schemas.keys)
+    val renamedReferences =
+        classNames.entries.associate { [name, className] -> "$SCHEMAS_REF_PREFIX$name" to "$SCHEMAS_REF_PREFIX$className" }
+    val aliasTargets =
+        references.keys
+            .mapNotNull { alias -> finalTarget(alias, references)?.let { alias to (renamedReferences[it] ?: it) } }
+            .toMap()
+    val targets = renamedReferences + aliasTargets
+    if (targets.isEmpty()) return jsonContent
+
+    val renamedSchemas = JsonObject(schemas.mapKeys { [name, _] -> classNames[name] ?: name })
+    val renamedDocument = JsonObject(document + (COMPONENTS_KEY to JsonObject(components + (SCHEMAS_KEY to renamedSchemas))))
+    return renamedDocument.replaceReferences(targets).toString()
+}
+
+/** The class name of each of the schema [names] that is not a valid one, distinct from the other names. */
+private fun invalidNameReplacements(names: Set<String>): Map<String, String> {
+    val [validNames, invalidNames] = names.partition { it.toKotlinName() == it }
+    val usedNames = validNames.toMutableSet()
+    return invalidNames.associateWith { name ->
+        name
+            .toKotlinName()
+            .capitalize()
+            .ifEmpty { DEFAULT_NAME }
+            .uniqueIn(usedNames)
+    }
 }
 
 private fun JsonElement.referenceOrNull(): String? = ((this as? JsonObject)?.get(REF_KEY) as? JsonPrimitive)?.content

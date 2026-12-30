@@ -1,6 +1,7 @@
 package org.litote.openapi.ktor.client.generator.adapter.parser
 
 import com.squareup.kotlinpoet.STRING
+import community.flock.kotlinx.openapi.bindings.BooleanValue
 import community.flock.kotlinx.openapi.bindings.MediaType
 import community.flock.kotlinx.openapi.bindings.MediaTypeObject
 import community.flock.kotlinx.openapi.bindings.Reference
@@ -32,13 +33,14 @@ import org.litote.openapi.ktor.client.generator.domain.RequestBodySpec
 import org.litote.openapi.ktor.client.generator.domain.ResponseEntrySpec
 import org.litote.openapi.ktor.client.generator.domain.ResponseHeaderSpec
 import org.litote.openapi.ktor.client.generator.domain.SseEventSpec
-import org.litote.openapi.ktor.client.generator.domain.SubtypeHint
+import org.litote.openapi.ktor.client.generator.domain.propertyFieldNames
 import org.litote.openapi.ktor.client.generator.domain.sseEventClassName
 import org.litote.openapi.ktor.client.generator.port.ApiSpecificationParser
 import org.litote.openapi.ktor.client.generator.shared.capitalize
 import org.litote.openapi.ktor.client.generator.shared.sanitizeToIdentifier
 import org.litote.openapi.ktor.client.generator.shared.snakeToCamelCase
 import org.litote.openapi.ktor.client.generator.shared.tagToCamelCase
+import org.litote.openapi.ktor.client.generator.shared.uncapitalize
 
 public class OpenApiSpecificationParser(
     private val configuration: ApiGeneratorConfiguration,
@@ -58,6 +60,11 @@ public class OpenApiSpecificationParser(
         private const val X_YAML_MEDIA_TYPE = "application/x-yaml"
         private val STRUCTURED_RESPONSE_MEDIA_TYPES =
             listOf(JSON_MEDIA_TYPE, YAML_MEDIA_TYPE, X_YAML_MEDIA_TYPE, "*/*")
+
+        /** The field of the generated clients: a parameter with this name would hide it. */
+        private const val CONFIGURATION_FIELD = "configuration"
+
+        private val FORM_MEDIA_TYPES = setOf("multipart/form-data", "application/x-www-form-urlencoded")
 
         /** Media types in which a request body is sent with a Ktor content converter, in order of preference. */
         private val REQUEST_STRUCTURED_MEDIA_TYPES = listOf(JSON_MEDIA_TYPE, YAML_MEDIA_TYPE, X_YAML_MEDIA_TYPE)
@@ -94,7 +101,8 @@ public class OpenApiSpecificationParser(
         configuration: ApiGeneratorConfiguration,
     ): ClientConfigurationSpec {
         val componentParams =
-            apiModel.componentParameters.map { param ->
+            apiModel.componentParameters.map { component ->
+                val param = component.parameter
                 val typeName =
                     param.schema?.let { schema ->
                         apiModel.getClassName(constName(param.name), schema)
@@ -105,7 +113,7 @@ public class OpenApiSpecificationParser(
 
                 ComponentParameterSpec(
                     originalName = param.name,
-                    constName = "PARAMETER_${constName(param.name)}",
+                    constName = component.constName,
                     type = typeName.toDomainType(configuration.resolvedModelPackage),
                     defaultValue = defaultValue,
                 )
@@ -201,7 +209,7 @@ public class OpenApiSpecificationParser(
         configuration: ApiGeneratorConfiguration,
         modelPackage: String,
     ): List<OperationSpec> {
-        val operationIds = operations.map { it.operation.operationId }
+        val operationIds = operations.map { it.operation.operationId?.toKotlinName() }
         val duplicateIds =
             operationIds
                 .groupBy { it }
@@ -288,7 +296,7 @@ public class OpenApiSpecificationParser(
         modelPackage: String,
     ): OperationSpec {
         val operation = apiOperation.operation
-        val operationId = operation.operationId
+        val operationId = operation.operationId?.toKotlinName()?.ifEmpty { null }
         val methodName =
             (
                 operationId?.takeUnless { duplicateIds.contains(it) }
@@ -358,20 +366,13 @@ public class OpenApiSpecificationParser(
             } ?: STRING
         val defaultLiteral = parameterDefaultLiteral(parameter.schema, parameterTypeName)
         val isOptional = !parameter.isRequired // extension on Parameter in SchemaAdapter
-        val constBaseName = constName(parameter.name)
-        val constName =
-            if (apiModel.componentParameters.none { it.name == parameter.name }) {
-                null
-            } else {
-                "PARAMETER_$constBaseName"
-            }
+        // By identity: an inline parameter can be equal to a component one, or have the same name with another default value.
+        val constName = apiModel.componentParameters.firstOrNull { it.parameter === parameter }?.constName
         val constDefaultValue =
-            if (constName != null && defaultLiteral != null && parameterTypeName.isPrimitive()) {
-                "PARAMETER_${constBaseName}_DEFAULT_VALUE"
-            } else {
-                null
-            }
-        val paramName = parameterVariableName(parameter.name)
+            constName
+                ?.takeIf { defaultLiteral != null && parameterTypeName.isPrimitive() }
+                ?.let { "${it}_DEFAULT_VALUE" }
+        val paramName = parameterVariableName(parameter.name).let { if (it == CONFIGURATION_FIELD) "${it}Parameter" else it }
         val rawDomainType = parameterTypeName.toDomainType(modelPackage)
         val additionalTypeName = computeAdditionalTypeName(parameter, parameterTypeName, paramName)
         val additionalModel =
@@ -623,6 +624,9 @@ public class OpenApiSpecificationParser(
         if (isMultipartFormData || isUrlEncodedForm) {
             val formSchema =
                 apiModel.resolveSchema(requestSchema) ?: requestSchema as? Schema ?: return null
+            if (formSchema.properties.isNullOrEmpty()) {
+                return buildBodyWithoutForm(requestBody, content, formSchema, operationName, apiModel, configuration, modelPackage)
+            }
             (val formFields = fields, val formEnums = enums) = buildFormFields(formSchema, operationName, apiModel, modelPackage)
             val domainType = DomainTypeSpec.InlineTypeSpec("${operationName}Form")
             return RequestBodySpec(
@@ -673,6 +677,32 @@ public class OpenApiSpecificationParser(
             inlineModels = inlineModels.toList(),
             isRequired = isRequired,
         )
+    }
+
+    /**
+     * The body of a request whose form declares no field: the one of its other media types, else none. A form accepting
+     * undeclared fields is not supported.
+     */
+    private fun buildBodyWithoutForm(
+        requestBody: RequestBody,
+        content: Map<MediaType, MediaTypeObject>,
+        formSchema: Schema,
+        operationName: String,
+        apiModel: ApiModel,
+        configuration: ApiGeneratorConfiguration,
+        modelPackage: String,
+    ): RequestBodySpec? {
+        val otherContent = content.filterKeys { it.value.normalizedMediaType() !in FORM_MEDIA_TYPES }
+        if (otherContent.isNotEmpty()) {
+            return buildMainRequestBodySpec(requestBody, otherContent, operationName, apiModel, configuration, modelPackage)
+        }
+        val acceptsFields =
+            listOf(formSchema.allOf, formSchema.oneOfSchemas, formSchema.anyOfSchemas).any { !it.isNullOrEmpty() } ||
+                (formSchema.additionalProperties != null && (formSchema.additionalProperties as? BooleanValue)?.value != false)
+        if (acceptsFields) {
+            logger.warn { "The form of $operationName does not declare its fields in properties - request body ignored" }
+        }
+        return null
     }
 
     /** The fields of a form and the inline enums they use, generated next to the form class. */
@@ -1094,36 +1124,15 @@ public class OpenApiSpecificationParser(
                 }
             spec?.let { specs.add(it) }
         }
-        apiModel.requestBodySealedParents.keys.forEach { name ->
-            specs.add(ModelSpec.SealedClassSpec(name = name, discriminatorPropertyName = null))
+        (apiModel.requestBodySealedParents.keys + apiModel.responseSealedParents.keys).forEach { name ->
+            specs.add(
+                ModelSpec.SealedClassSpec(
+                    name = name,
+                    discriminatorPropertyName = apiModel.sealedSchema(name)?.discriminatorPropertyName,
+                ),
+            )
         }
-        apiModel.responseSealedParents.forEach { [name, subtypeNames] ->
-            val subtypeHints =
-                subtypeNames.map { subtypeName ->
-                    val resolvedRequired = resolveRequiredProperties(subtypeName, apiModel)
-                    SubtypeHint(subtypeName = subtypeName, requiredSerialNames = resolvedRequired)
-                }
-            specs.add(ModelSpec.SealedClassSpec(name = name, discriminatorPropertyName = null, subtypeHints = subtypeHints))
-        }
-        return specs.toList()
-    }
-
-    private fun resolveRequiredProperties(
-        name: String,
-        apiModel: ApiModel,
-    ): List<String> {
-        val schema = apiModel.schemas[name] ?: return emptyList()
-        val allOfParts = schema.allOf?.mapNotNull { apiModel.resolveSchema(it) } ?: emptyList()
-        val writeOnlyNames =
-            (listOf(schema) + allOfParts)
-                .flatMap { it.properties?.entries ?: emptyList() }
-                .filter { [_, property] -> (property as? Schema)?.isWriteOnly == true }
-                .map { it.key }
-                .toSet()
-        // A writeOnly property is absent from responses: it cannot identify the subtype of a response.
-        return ((schema.required ?: emptyList()) + allOfParts.flatMap { it.required ?: emptyList() })
-            .distinct()
-            .filterNot { it in writeOnlyNames }
+        return apiModel.withSubtypeHints(specs, configuration.resolvedModelPackage)
     }
 
     internal fun buildModelSpecFromSchema(
@@ -1142,6 +1151,7 @@ public class OpenApiSpecificationParser(
             return ModelSpec.SealedClassSpec(
                 name = name,
                 discriminatorPropertyName = schema.discriminatorPropertyName,
+                sealedParentNames = apiModel.sealedSubTypes[name].orEmpty().filter { it != name },
             )
         }
 
@@ -1182,12 +1192,11 @@ public class OpenApiSpecificationParser(
 
         return when {
             properties.isEmpty() && effectiveSchema.enum.isNullOrEmpty() -> {
-                val sealedParentName = apiModel.sealedSubTypes[name]
-                val discriminatorValue =
-                    sealedParentName?.let { resolveDiscriminatorValue(name, it, apiModel) }
+                val sealedParentNames = apiModel.sealedSubTypes[name].orEmpty()
+                val discriminatorValue = apiModel.discriminatorValue(name)
                 ModelSpec.ObjectSpec(
                     name = name,
-                    sealedParentName = sealedParentName,
+                    sealedParentNames = sealedParentNames,
                     discriminatorValue = discriminatorValue,
                 )
             }
@@ -1205,13 +1214,12 @@ public class OpenApiSpecificationParser(
             }
 
             else -> {
-                val sealedParentName = apiModel.sealedSubTypes[name]
-                val discriminatorValue =
-                    sealedParentName?.let { resolveDiscriminatorValue(name, it, apiModel) }
+                val sealedParentNames = apiModel.sealedSubTypes[name].orEmpty()
+                val discriminatorValue = apiModel.discriminatorValue(name)
                 ModelSpec.DataClassSpec(
                     name = name,
                     properties = properties,
-                    sealedParentName = sealedParentName,
+                    sealedParentNames = sealedParentNames,
                     discriminatorValue = discriminatorValue,
                     interfaceParentNames = interfaceParentNames,
                 )
@@ -1293,78 +1301,49 @@ public class OpenApiSpecificationParser(
         apiModel: ApiModel,
         configuration: ApiGeneratorConfiguration,
     ): List<ModelPropertySpec> {
-        val modelPackage = configuration.resolvedModelPackage
-        val rawProperties =
-            schema.properties
-                ?.asSequence()
-                ?.mapNotNull { [propName, schemaOrReference] ->
-                    if (schemaOrReference is Schema && schemaOrReference.isDeprecated) {
-                        null
-                    } else {
-                        apiModel.getClassProperty(propName, schemaOrReference, schema)
-                    }
-                }?.sortedBy { it.camelCaseName }
-                ?.toList() ?: emptyList()
-
-        return rawProperties.map { property ->
-            val nestedModels = mutableListOf<ModelSpec>()
-            val propSchema = property.asSchema
-            val propRef = property.asReference
-            val inlineEnum = property.apiModel.inlineEnum(property.initialName)
-            val isEnum =
-                inlineEnum != null || (propRef != null && apiModel.isEnum(property))
-
-            val finalType: DomainTypeSpec
-            if (propSchema != null && propSchema.firstApiType == ApiSchemaType.OBJECT &&
-                !propSchema.properties.isNullOrEmpty()
-            ) {
-                val nestedName = property.camelCaseName.capitalize()
-                buildModelSpecFromSchema(nestedName, propSchema, apiModel, configuration)?.let {
-                    nestedModels.add(it)
-                }
-                val inlineType = DomainTypeSpec.InlineTypeSpec(nestedName, isEnum = false)
-                finalType = if (property.type.isNullable) inlineType.asNullable() else inlineType
-            } else if (inlineEnum != null) {
-                nestedModels.add(inlineEnum)
-                finalType = property.type.toDomainType(modelPackage)
-            } else {
-                finalType = property.type.toDomainType(modelPackage)
-            }
-
-            val schemaDefaultValue =
-                propSchema?.default?.let { default ->
-                    (default as? JsonPrimitive)?.let { propertyDefaultLiteral(it, property.type, propSchema.enumValues) }
-                }
-
-            ModelPropertySpec(
-                originalName = property.initialName,
-                camelCaseName = property.camelCaseName,
-                type = finalType,
-                needsSerialName = property.needsSerialName,
-                isEnum = isEnum,
-                schemaDefaultValue = schemaDefaultValue,
-                nestedModels = nestedModels.toList(),
-            )
-        }
+        val properties = schema.properties.orEmpty()
+        val fieldNames = propertyFieldNames(properties.keys)
+        return properties
+            .filterValues { (it as? Schema)?.isDeprecated != true }
+            .map { [name, property] -> apiModel.getClassProperty(name, property, schema).copy(camelCaseName = fieldNames.getValue(name)) }
+            .sortedBy { it.camelCaseName }
+            .map { buildModelProperty(it, apiModel, configuration) }
     }
 
-    private fun resolveDiscriminatorValue(
-        subName: String,
-        parentName: String,
+    private fun buildModelProperty(
+        property: ApiClassProperty,
         apiModel: ApiModel,
-    ): String? {
-        val parentSchema = apiModel.schemas[parentName] ?: return null
-        val discriminatorPropName = parentSchema.discriminatorPropertyName ?: return null
-        val mapping = parentSchema.discriminatorMapping
+        configuration: ApiGeneratorConfiguration,
+    ): ModelPropertySpec {
+        val schema = property.asSchema
+        val inlineEnum = property.apiModel.inlineEnum(property.initialName)
+        val nestedObjectName =
+            property.camelCaseName
+                .capitalize()
+                .takeIf { schema?.firstApiType == ApiSchemaType.OBJECT && !schema.properties.isNullOrEmpty() }
+        val nestedModel =
+            if (schema != null && nestedObjectName != null) {
+                buildModelSpecFromSchema(nestedObjectName, schema, apiModel, configuration)
+            } else {
+                inlineEnum
+            }
+        val type =
+            nestedObjectName
+                ?.let { DomainTypeSpec.InlineTypeSpec(it, isEnum = false, nullable = property.type.isNullable) }
+                ?: property.type.toDomainType(configuration.resolvedModelPackage)
+        val defaultValue = schema?.default as? JsonPrimitive
+        // `_links` gives a property and a nested class with the same name, `Links`, which Kotlin does not accept.
+        val fieldName = property.camelCaseName.let { if (it == nestedModel?.name) it.uncapitalize() else it }
 
-        mapping
-            ?.entries
-            ?.firstOrNull { it.value.substringAfterLast("/") == subName }
-            ?.let { return it.key }
-
-        val subSchema = apiModel.schemas[subName] ?: return null
-        val discriminatorProp = subSchema.properties?.get(discriminatorPropName) as? Schema
-        return discriminatorProp?.enum?.firstOrNull()?.contentOrNull
+        return ModelPropertySpec(
+            originalName = property.initialName,
+            camelCaseName = fieldName,
+            type = type,
+            needsSerialName = property.needsSerialName || fieldName != property.initialName,
+            isEnum = inlineEnum != null || (property.asReference != null && apiModel.isEnum(property)),
+            schemaDefaultValue = defaultValue?.let { propertyDefaultLiteral(it, property.type, schema.enumValues) },
+            nestedModels = listOfNotNull(nestedModel),
+        )
     }
 
     private data class ParsedSseEvent(
