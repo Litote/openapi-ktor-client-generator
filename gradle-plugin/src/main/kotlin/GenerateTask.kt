@@ -58,11 +58,21 @@ public abstract class GenerateTask : DefaultTask() {
     public abstract val modulesIds: SetProperty<String>
 
     /**
-     * Custom module instances defined directly in the build script.
-     * Tasks using custom modules are excluded from the Gradle configuration cache.
+     * Custom module instances defined directly in the build script. Gradle cannot compare them: [customModuleTypes] and
+     * [customModuleKeys] are used.
      */
     @get:Internal
     public val customModules: MutableList<ApiGeneratorModule> = mutableListOf()
+
+    /** The class of each of the [customModules]: Gradle also compares the code loaded with it (build script, `buildSrc` or library). */
+    @get:Input
+    public val customModuleTypes: List<Class<*>>
+        get() = customModules.map { it.javaClass }
+
+    /** The [ApiGeneratorModule.cacheKey] of each of the [customModules]. */
+    @get:Input
+    public val customModuleKeys: List<String>
+        get() = customModules.map { it.cacheKey.toString() }
 
     @get:Input
     public abstract val skip: Property<Boolean>
@@ -110,6 +120,14 @@ public abstract class GenerateTask : DefaultTask() {
     @get:Input
     @get:Optional
     public abstract val engine: Property<String>
+
+    init {
+        // Without cacheKey, a change of the module cannot be detected.
+        outputs.upToDateWhen { (it as GenerateTask).hasCacheKeys() }
+        outputs.doNotCacheIf("a custom module has no cacheKey") { !(it as GenerateTask).hasCacheKeys() }
+    }
+
+    private fun hasCacheKeys(): Boolean = customModules.all { it.cacheKey != null }
 
     @TaskAction
     public fun generate() {
@@ -179,6 +197,7 @@ public abstract class GenerateTask : DefaultTask() {
         } else {
             when (val result = generate(config)) {
                 is GenerationResult.Success -> {
+                    GeneratedFilesManifest(outputDirectory.get().asFile, name).update(result.generatedFiles)
                     logger.info("Generated ${result.clientsGenerated} clients and ${result.modelsGenerated} models")
                 }
 

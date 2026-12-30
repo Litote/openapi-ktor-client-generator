@@ -8,10 +8,12 @@ public sealed class GenerationResult {
      * Successful generation.
      * @param clientsGenerated Number of client files generated
      * @param modelsGenerated Number of model files generated
+     * @param generatedFiles Paths of all the generated files, relative to the output directory and separated by `/`
      */
     public data class Success(
         val clientsGenerated: Int,
         val modelsGenerated: Int,
+        val generatedFiles: Set<String> = emptySet(),
     ) : GenerationResult()
 
     /**

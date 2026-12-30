@@ -259,7 +259,7 @@ public fun generate(configuration: ApiGeneratorConfiguration): GenerationResult 
                 activeClientRenderer,
                 modelRenderer,
             ).generate(activeSpec)
-        val result = GenerationResult.Success(clientsGenerated, modelsGenerated)
+        val result = GenerationResult.Success(clientsGenerated, modelsGenerated, baseWriter.writtenFiles)
         logger.info { "Generation completed: ${result.clientsGenerated} clients, ${result.modelsGenerated} models" }
         result
     } catch (e: Throwable) {

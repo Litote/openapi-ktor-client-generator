@@ -4,9 +4,12 @@ import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.io.TempDir
 import org.litote.openapi.ktor.client.generator.ApiGeneratorModule
 import org.litote.openapi.ktor.client.generator.domain.GeneratedFileSpec
+import org.litote.openapi.ktor.client.generator.module.kotlintimeinstant.InstantPrecision
+import org.litote.openapi.ktor.client.generator.module.kotlintimeinstant.KotlinTimeInstantModule
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 internal class GenerateTaskTest {
@@ -135,5 +138,16 @@ internal class GenerateTaskTest {
         } finally {
             outputDir.deleteRecursively()
         }
+    }
+
+    @Test
+    fun `GIVEN customModules THEN their classes and cache keys are inputs of the task`() {
+        val task = buildTask()
+        task.customModules.add(KotlinTimeInstantModule(InstantPrecision.SECONDS))
+        val moduleWithoutKey = object : ApiGeneratorModule {}
+        task.customModules.add(moduleWithoutKey)
+
+        assertEquals(listOf(KotlinTimeInstantModule::class.java, moduleWithoutKey.javaClass), task.customModuleTypes)
+        assertEquals(listOf("SECONDS", "null"), task.customModuleKeys)
     }
 }
