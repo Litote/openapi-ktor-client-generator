@@ -12,13 +12,11 @@ plugins {
 tasks.register<JacocoReport>("jacocoAggregatedReport") {
     group = "verification"
     description = "Merges the JaCoCo execution data of all modules into a single coverage report."
-    dependsOn(subprojects.mapNotNull { it.tasks.findByName("test") })
-
-    executionData.setFrom(
-        subprojects.flatMap { sub ->
-            sub.fileTree("${sub.layout.buildDirectory.get()}/jacoco") { include("*.exec") }
-        },
-    )
+    // The outputs of the tasks, and not the files found in the build directories: these are listed when the configuration
+    // cache is stored, before the tests of a fresh clone run.
+    val testTasks = subprojects.mapNotNull { it.tasks.findByName("test") as? Test }
+    dependsOn(testTasks)
+    executionData.setFrom(testTasks.map { it.extensions.getByType<JacocoTaskExtension>().destinationFile })
 
     sourceDirectories.setFrom(
         subprojects.flatMap { sub ->
@@ -29,10 +27,10 @@ tasks.register<JacocoReport>("jacocoAggregatedReport") {
     )
 
     classDirectories.setFrom(
-        subprojects.flatMap { sub ->
-            sub.fileTree("${sub.layout.buildDirectory.get()}/classes/kotlin/main") {
-                exclude("**/*\$\$serializer.class")
-            }
+        subprojects.mapNotNull { sub ->
+            sub.extensions.findByType(KotlinJvmProjectExtension::class)
+                ?.target?.compilations?.getByName("main")?.output?.classesDirs
+                ?.asFileTree?.matching { exclude("**/*\$\$serializer.class") }
         },
     )
 
