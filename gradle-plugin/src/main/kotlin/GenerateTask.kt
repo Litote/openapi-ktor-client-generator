@@ -88,13 +88,13 @@ public abstract class GenerateTask : DefaultTask() {
     @get:Optional
     public abstract val sharedBasePackage: Property<String>
 
-    /** Accepted values: `BY_TAG` (default), `BY_TAG_AND_PATH`, `BY_TAG_AND_OPERATION`. */
+    /** Granularity used to group operations into client classes. */
     @get:Input
-    public abstract val splitGranularity: Property<String>
+    public abstract val splitGranularity: Property<SplitGranularity>
 
-    /** Accepted values: `SHARED_ALL` (default), `SHARED_PER_GROUP`. */
+    /** How shared models are distributed when [splitByClient] is true. */
     @get:Input
-    public abstract val sharedModelGranularity: Property<String>
+    public abstract val sharedModelGranularity: Property<SharedModelGranularity>
 
     /**
      * Comma-separated sorted client names identifying a specific shared group to generate.
@@ -133,8 +133,7 @@ public abstract class GenerateTask : DefaultTask() {
     public fun generate() {
         val allowedPaths = allowedPaths.get()
         val openApiFilePath = openApiFile.get().asFile.absolutePath
-        val splitGranularityValue = SplitGranularity.valueOf(splitGranularity.get())
-        val sharedModelGranularityValue = SharedModelGranularity.valueOf(sharedModelGranularity.get())
+        val splitGranularityValue = splitGranularity.get()
         val targetSharedGroupValue = targetSharedGroup.orNull?.split(",")?.toSet()
 
         // Resolve modelPackageOverrides from additionalSharedGroupPackages if needed.
@@ -185,7 +184,7 @@ public abstract class GenerateTask : DefaultTask() {
                 targetClientName = targetClientName.orNull,
                 sharedBasePackage = sharedBasePackage.orNull,
                 splitGranularity = splitGranularityValue,
-                sharedModelGranularity = sharedModelGranularityValue,
+                sharedModelGranularity = sharedModelGranularity.get(),
                 targetSharedGroup = targetSharedGroupValue,
                 modelPackageOverrides = modelPackageOverrides,
                 userAgent = userAgent.orNull,

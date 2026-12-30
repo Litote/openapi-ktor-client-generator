@@ -241,6 +241,11 @@ Map of model name → package to use when generating type references. Applied in
 | `InitSubprojectTask.kt` | Generates a new Gradle subproject from an OpenAPI spec |
 | `InitSubprojectExtension.kt` | DSL for `initSubproject { }`: version overrides (`kotlinVersion`, `ktorVersion`, …), `buildScriptTemplate`, `generatorConfigExtra`, `multiplatform` (KMP mode), `subprojectRootDirectory` |
 
+`splitGranularity` and `sharedModelGranularity` are enum properties (`SplitGranularity`, `SharedModelGranularity`) in the DSL and
+the tasks. `GeneratorPlugin.findEnumProperty` parses the `-P` values, and `initApiClientSubproject` writes the qualified
+constants in the generated build scripts (no import, because of `buildScriptTemplate`). `engine` and `modulesIds` stay strings,
+since their values are open.
+
 ### Plugin flow
 
 ```mermaid

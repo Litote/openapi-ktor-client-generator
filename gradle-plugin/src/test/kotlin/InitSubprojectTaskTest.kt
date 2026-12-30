@@ -3,6 +3,8 @@ package org.litote.openapi.ktor.client.generator.plugin
 import org.gradle.api.GradleException
 import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.io.TempDir
+import org.litote.openapi.ktor.client.generator.SharedModelGranularity
+import org.litote.openapi.ktor.client.generator.SplitGranularity
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -26,8 +28,8 @@ internal class InitSubprojectTaskTest {
         basePackage: String? = null,
         buildScriptTemplate: String? = null,
         generatorConfigExtra: String? = null,
-        splitGranularity: String? = null,
-        sharedModelGranularity: String? = null,
+        splitGranularity: SplitGranularity? = null,
+        sharedModelGranularity: SharedModelGranularity? = null,
         subprojectRootDirectory: String? = null,
         multiplatform: Boolean? = null,
         additionalDependencies: List<String> = emptyList(),
@@ -495,19 +497,19 @@ internal class InitSubprojectTaskTest {
             buildTask(
                 openApiFile = openApiFile.absolutePath,
                 splitByClient = true,
-                splitGranularity = "BY_TAG_AND_PATH",
+                splitGranularity = SplitGranularity.BY_TAG_AND_PATH,
             )
 
         task.initSubproject()
 
         val sharedContent = tempDir.resolve("shared/build.gradle.kts").readText()
-        assertContains(sharedContent, """splitGranularity.set("BY_TAG_AND_PATH")""")
+        assertContains(sharedContent, "splitGranularity.set(org.litote.openapi.ktor.client.generator.SplitGranularity.BY_TAG_AND_PATH)")
 
         // BY_TAG_AND_PATH: User tag + /users path → UserUsersClient → user-users-client dir
         val userClientDir = tempDir.resolve("user-users-client")
         assertTrue(userClientDir.exists(), "Expected user-users-client dir, found: ${tempDir.listFiles()?.map { it.name }}")
         val clientContent = userClientDir.resolve("build.gradle.kts").readText()
-        assertContains(clientContent, """splitGranularity.set("BY_TAG_AND_PATH")""")
+        assertContains(clientContent, "splitGranularity.set(org.litote.openapi.ktor.client.generator.SplitGranularity.BY_TAG_AND_PATH)")
     }
 
     @Test
@@ -520,13 +522,16 @@ internal class InitSubprojectTaskTest {
             buildTask(
                 openApiFile = openApiFile.absolutePath,
                 splitByClient = true,
-                splitGranularity = "BY_TAG_AND_OPERATION",
+                splitGranularity = SplitGranularity.BY_TAG_AND_OPERATION,
             )
 
         task.initSubproject()
 
         val sharedContent = tempDir.resolve("shared/build.gradle.kts").readText()
-        assertContains(sharedContent, """splitGranularity.set("BY_TAG_AND_OPERATION")""")
+        assertContains(
+            sharedContent,
+            "splitGranularity.set(org.litote.openapi.ktor.client.generator.SplitGranularity.BY_TAG_AND_OPERATION)",
+        )
     }
 
     @Test
@@ -539,7 +544,7 @@ internal class InitSubprojectTaskTest {
             buildTask(
                 openApiFile = openApiFile.absolutePath,
                 splitByClient = true,
-                splitGranularity = "BY_TAG",
+                splitGranularity = SplitGranularity.BY_TAG,
             )
 
         task.initSubproject()
@@ -560,7 +565,7 @@ internal class InitSubprojectTaskTest {
             buildTask(
                 openApiFile = openApiFile.absolutePath,
                 splitByClient = true,
-                sharedModelGranularity = "SHARED_PER_GROUP",
+                sharedModelGranularity = SharedModelGranularity.SHARED_PER_GROUP,
             )
 
         task.initSubproject()
@@ -584,7 +589,7 @@ internal class InitSubprojectTaskTest {
             buildTask(
                 openApiFile = openApiFile.absolutePath,
                 splitByClient = true,
-                sharedModelGranularity = "SHARED_PER_GROUP",
+                sharedModelGranularity = SharedModelGranularity.SHARED_PER_GROUP,
             )
 
         task.initSubproject()
@@ -593,7 +598,10 @@ internal class InitSubprojectTaskTest {
         assertContains(sharedOrderUserContent, "targetSharedGroup")
         assertContains(sharedOrderUserContent, "OrderClient")
         assertContains(sharedOrderUserContent, "UserClient")
-        assertContains(sharedOrderUserContent, "sharedModelGranularity.set(\"SHARED_PER_GROUP\")")
+        assertContains(
+            sharedOrderUserContent,
+            "sharedModelGranularity.set(org.litote.openapi.ktor.client.generator.SharedModelGranularity.SHARED_PER_GROUP)",
+        )
     }
 
     @Test
@@ -608,7 +616,7 @@ internal class InitSubprojectTaskTest {
             buildTask(
                 openApiFile = openApiFile.absolutePath,
                 splitByClient = true,
-                sharedModelGranularity = "SHARED_PER_GROUP",
+                sharedModelGranularity = SharedModelGranularity.SHARED_PER_GROUP,
             )
 
         task.initSubproject()
@@ -640,7 +648,7 @@ internal class InitSubprojectTaskTest {
             buildTask(
                 openApiFile = openApiFile.absolutePath,
                 splitByClient = true,
-                sharedModelGranularity = "SHARED_ALL",
+                sharedModelGranularity = SharedModelGranularity.SHARED_ALL,
             )
 
         task.initSubproject()
@@ -661,7 +669,7 @@ internal class InitSubprojectTaskTest {
             buildTask(
                 openApiFile = openApiFile.absolutePath,
                 splitByClient = true,
-                sharedModelGranularity = "SHARED_PER_GROUP",
+                sharedModelGranularity = SharedModelGranularity.SHARED_PER_GROUP,
             )
 
         task.initSubproject()
@@ -752,7 +760,7 @@ internal class InitSubprojectTaskTest {
             buildTask(
                 openApiFile = openApiFile.absolutePath,
                 splitByClient = true,
-                sharedModelGranularity = "SHARED_PER_GROUP",
+                sharedModelGranularity = SharedModelGranularity.SHARED_PER_GROUP,
             )
 
         task.initSubproject()
@@ -785,7 +793,7 @@ internal class InitSubprojectTaskTest {
             buildTask(
                 openApiFile = openApiFile.absolutePath,
                 splitByClient = true,
-                sharedModelGranularity = "SHARED_PER_GROUP",
+                sharedModelGranularity = SharedModelGranularity.SHARED_PER_GROUP,
             )
 
         task.initSubproject()
@@ -933,7 +941,7 @@ internal class InitSubprojectTaskTest {
                 openApiFile = openApiFile.absolutePath,
                 subprojectName = "my-api",
                 splitByClient = true,
-                sharedModelGranularity = "SHARED_PER_GROUP",
+                sharedModelGranularity = SharedModelGranularity.SHARED_PER_GROUP,
                 subprojectRootDirectory = "modules",
             )
 
@@ -1246,7 +1254,7 @@ internal class NamingTest {
     private fun buildTask(
         openApiFile: String,
         splitByClient: Boolean = true,
-        splitGranularity: String? = null,
+        splitGranularity: SplitGranularity? = null,
     ): InitSubprojectTask {
         val project = ProjectBuilder.builder().withProjectDir(tempDir).build()
         val task =
@@ -1272,7 +1280,7 @@ internal class NamingTest {
                     javaClass.classLoader.getResource("v1-path.json"),
                 ) { "v1-path.json not found" }.toURI(),
             )
-        val task = buildTask(openApiFile = openApiFile.absolutePath, splitGranularity = "BY_TAG_AND_PATH")
+        val task = buildTask(openApiFile = openApiFile.absolutePath, splitGranularity = SplitGranularity.BY_TAG_AND_PATH)
 
         task.initSubproject()
 
@@ -1298,7 +1306,7 @@ internal class NamingTest {
                     javaClass.classLoader.getResource("v1-path.json"),
                 ) { "v1-path.json not found" }.toURI(),
             )
-        val task = buildTask(openApiFile = openApiFile.absolutePath, splitGranularity = "BY_TAG_AND_PATH")
+        val task = buildTask(openApiFile = openApiFile.absolutePath, splitGranularity = SplitGranularity.BY_TAG_AND_PATH)
 
         task.initSubproject()
 
