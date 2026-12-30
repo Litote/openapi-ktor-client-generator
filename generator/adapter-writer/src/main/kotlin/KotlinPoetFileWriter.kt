@@ -10,15 +10,21 @@ public class KotlinPoetFileWriter : ApiFileSystemWriter {
         private val logger = KotlinLogging.logger {}
     }
 
+    private val files = mutableSetOf<String>()
+
+    /** Paths of the files written by this instance, relative to the output directory and separated by `/`. */
+    public val writtenFiles: Set<String> get() = files.toSet()
+
     public override fun write(
         file: GeneratedFileSpec,
         outputDirectory: String,
     ) {
-        val packagePath = file.packageName.replace('.', File.separatorChar)
-        val dir = File(outputDirectory).resolve("src/main/kotlin").resolve(packagePath)
-        dir.mkdirs()
-        val target = File(dir, "${file.fileName}.kt")
-        logger.debug { "Writing ${file.fileName} to ${dir.path}" }
+        val packagePath = file.packageName.replace('.', '/')
+        val path = listOf("src/main/kotlin", packagePath, "${file.fileName}.kt").filter { it.isNotEmpty() }.joinToString("/")
+        val target = File(outputDirectory).resolve(path)
+        target.parentFile.mkdirs()
+        logger.debug { "Writing ${file.fileName} to ${target.parent}" }
         target.writeText(file.content)
+        files.add(path)
     }
 }

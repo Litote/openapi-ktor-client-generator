@@ -14,6 +14,8 @@ import org.litote.openapi.ktor.client.generator.port.StringFormatType
 public class KotlinTimeInstantModule(
     private val precision: InstantPrecision = InstantPrecision.MILLISECONDS,
 ) : ApiGeneratorModule {
+    override val cacheKey: String get() = precision.name
+
     override fun processTypeMapping(config: ApiTypeMappingConfig) {
         config.stringFormatTypes["date-time"] =
             StringFormatType(
