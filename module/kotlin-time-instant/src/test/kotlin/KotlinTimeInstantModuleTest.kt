@@ -57,4 +57,10 @@ class KotlinTimeInstantModuleTest {
     fun `GIVEN module id WHEN getModule THEN KotlinTimeInstantModule is loaded through ServiceLoader`() {
         assertIs<KotlinTimeInstantModule>(ApiGeneratorModule.getModule("KotlinTimeInstantModule"))
     }
+
+    @Test
+    fun `GIVEN two precisions THEN the modules have different cache keys`() {
+        assertEquals("MILLISECONDS", KotlinTimeInstantModule().cacheKey)
+        assertEquals("SECONDS", KotlinTimeInstantModule(InstantPrecision.SECONDS).cacheKey)
+    }
 }

@@ -3,6 +3,7 @@ package org.litote.openapi.ktor.client.generator.plugin
 import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -103,5 +104,35 @@ internal class StaleFilesTest {
         generate("Items")
 
         assertTrue(otherFile.exists())
+    }
+
+    /** A hard link stands for the two names of a file when the file system ignores the case. */
+    @Test
+    fun `GIVEN generated file whose name only changes of case WHEN both names are the same file THEN it is kept`() {
+        val file = sources.resolve("Item.kt").apply { parentFile.mkdirs() }.apply { writeText("// item") }
+        val manifest = GeneratedFilesManifest(outputDirectory, "test")
+        manifest.update(setOf("src/main/kotlin/Item.kt"))
+        val renamedFile = sources.resolve("ITEM.kt")
+        if (!renamedFile.exists()) Files.createLink(renamedFile.toPath(), file.toPath())
+
+        manifest.update(setOf("src/main/kotlin/ITEM.kt"))
+
+        assertTrue(file.exists())
+    }
+
+    @Test
+    fun `GIVEN file whose name only changes of case WHEN they are different files THEN the old one is deleted`() {
+        val file = sources.resolve("Item.kt").apply { parentFile.mkdirs() }.apply { writeText("// item") }
+        val manifest = GeneratedFilesManifest(outputDirectory, "test")
+        manifest.update(setOf("src/main/kotlin/Item.kt"))
+        val renamedFile = sources.resolve("ITEM.kt")
+        // Not possible when the file system ignores the case.
+        if (renamedFile.exists()) return
+        renamedFile.writeText("// item")
+
+        manifest.update(setOf("src/main/kotlin/ITEM.kt"))
+
+        assertFalse(file.exists())
+        assertTrue(renamedFile.exists())
     }
 }

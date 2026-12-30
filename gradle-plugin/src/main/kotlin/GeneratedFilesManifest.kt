@@ -31,7 +31,7 @@ internal class GeneratedFilesManifest(
             .map { outputDirectory.resolve(it).normalize() }
             .filter { it.startsWith(sources) && it.isFile }
             .forEach { file ->
-                file.delete()
+                Files.delete(file.toPath())
                 file.parentFile.deleteEmptyDirectories()
             }
         manifest.writeText(generatedFiles.sorted().joinToString("") { "$it\n" })
@@ -57,6 +57,6 @@ internal class GeneratedFilesManifest(
     private fun File.deleteEmptyDirectories() {
         generateSequence(this) { it.parentFile }
             .takeWhile { it != sources && it.list()?.isEmpty() == true }
-            .forEach { it.delete() }
+            .forEach { Files.delete(it.toPath()) }
     }
 }
