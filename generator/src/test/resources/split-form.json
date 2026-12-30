@@ -1,0 +1,41 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Split forms", "version": "1.0.0" },
+  "servers": [ { "url": "https://api.example.com" } ],
+  "paths": {
+    "/users": {
+      "post": {
+        "operationId": "createUser",
+        "tags": [ "User" ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": { "$ref": "#/components/schemas/Role" },
+                  "status": { "$ref": "#/components/schemas/Status" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "204": { "description": "ok" } }
+      }
+    },
+    "/orders": {
+      "get": {
+        "operationId": "getOrders",
+        "tags": [ "Order" ],
+        "parameters": [ { "name": "status", "in": "query", "schema": { "$ref": "#/components/schemas/Status" } } ],
+        "responses": { "204": { "description": "ok" } }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Role": { "type": "string", "enum": [ "admin", "guest" ] },
+      "Status": { "type": "string", "enum": [ "active", "closed" ] }
+    }
+  }
+}

@@ -450,7 +450,7 @@ not sealed and the `when` needs an `else` branch.
 
 ### `oneOf` bodies
 
-A `oneOf` of at least two `$ref` is a sealed interface, implemented by the classes of its schemas. A schema that is not an
+A `oneOf` of at least two schemas is a sealed interface, implemented by the classes of its schemas. A schema that is not an
 object, such as an array, a string or an enum, is wrapped in a class nested in this interface:
 
 ```kotlin
@@ -460,8 +460,22 @@ when (val content = response.body) {
 }
 ```
 
-The class is selected from the `discriminator` when there is one, else from the required properties. Schemas declared inline in
-the `oneOf` (without `$ref`) are not supported.
+The class is selected from the `discriminator` when there is one, else from the required properties.
+
+A schema declared inline in the `oneOf` (without `$ref`) of a body or of a component schema gets a name: the one of the
+operation or of the component, followed by its `title`, else by the only value of one of its required properties, else by a
+required property that the other ones do not have, else by its type. For example, a request `addLabels` that accepts an object
+with a required `labels`, or an array:
+
+```kotlin
+client.addLabels(AddLabelsRequestLabels(labels = listOf("bug")))
+client.addLabels(AddLabelsRequest.ArrayValue(listOf("bug")))
+```
+
+The type stays `JsonElement` for:
+- the `oneOf` of a property, of the items of an array or of a parameter, when one of its schemas is inline;
+- a `oneOf` with an inline schema that is `null`, does not declare its content, or contains another `oneOf` or `anyOf`;
+- `anyOf`, and objects that do not declare their properties.
 
 ### Optional request bodies
 

@@ -84,7 +84,10 @@ private fun collectDirectRefs(client: ClientSpec): Set<String> {
             refs.addAll(collectModelRefs(type))
             additionalModel?.let { refs.addAll(collectModelRefs(it)) }
         }
-        requestBody?.let { body -> refs.addAll(collectModelRefs(body.type)) }
+        requestBody?.let { body ->
+            refs.addAll(collectModelRefs(body.type))
+            body.formFields.forEach { field -> refs.addAll(collectModelRefs(field.type)) }
+        }
         inlineModels.forEach { model -> refs.addAll(collectModelRefs(model)) }
         responses.forEach { response -> response.bodyType?.let { refs.addAll(collectModelRefs(it)) } }
         sseEvents.forEach { event -> refs.addAll(collectModelRefs(event.dataType)) }

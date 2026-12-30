@@ -38,6 +38,7 @@ kotlin {
         "src/test/resources/snapshots/inline-enums-api/src/main/kotlin",
         "src/test/resources/snapshots/component-parameter-names-api/src/main/kotlin",
         "src/test/resources/snapshots/one-of-values-api/src/main/kotlin",
+        "src/test/resources/snapshots/inline-variants-api/src/main/kotlin",
         "src/test/resources/snapshots/request-one-of-api/src/main/kotlin",
         "src/test/resources/snapshots/shared-one-of-api/src/main/kotlin",
         "src/test/resources/snapshots/invalid-names-api/src/main/kotlin",

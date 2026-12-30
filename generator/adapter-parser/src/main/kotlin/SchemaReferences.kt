@@ -8,12 +8,12 @@ import kotlinx.serialization.json.JsonPrimitive
 import org.litote.openapi.ktor.client.generator.domain.uniqueIn
 import org.litote.openapi.ktor.client.generator.shared.capitalize
 
-private const val REF_KEY = "\$ref"
+internal const val REF_KEY = "\$ref"
 private const val COMPONENTS_KEY = "components"
 private const val SCHEMAS_KEY = "schemas"
 private const val DEFAULT_NAME = "Schema"
 private const val MAPPING_KEY = "mapping"
-private const val SCHEMAS_REF_PREFIX = "#/components/schemas/"
+internal const val SCHEMAS_REF_PREFIX = "#/components/schemas/"
 
 /**
  * Normalizes the references to the component schemas of an OpenAPI document, so that no other code has to do it:

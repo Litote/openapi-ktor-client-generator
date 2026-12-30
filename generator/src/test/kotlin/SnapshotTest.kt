@@ -144,6 +144,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN oneOf with inline variants spec WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "inline-variants-api",
+            openApiFile = "src/test/resources/inline-variants.json",
+        )
+    }
+
+    @Test
     fun `GIVEN request oneOf spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "request-one-of-api",

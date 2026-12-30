@@ -12,6 +12,9 @@ import org.litote.openapi.ktor.client.generator.domain.uniqueIn
 
 private val logger = KotlinLogging.logger {}
 
+/** The types that a value class can wrap: a nested class with one of these names would hide them. */
+private val kotlinTypeNames = setOf("String", "Int", "Long", "Float", "Double", "Boolean", "List", "Set", "Map", "JsonElement")
+
 /**
  * Chooses how the `oneOf` models of [models] are read and written:
  * - without discriminator, the subtype is selected from its required properties;
@@ -125,11 +128,22 @@ private fun ApiModel.valueSubtype(
         return null
     }
     return ValueSubtypeSpec(
-        name = inlineTypeName(name).uniqueIn(usedNames),
+        name = valueClassName(name, owner).uniqueIn(usedNames),
         type = referencedType(name).toDomainType(modelPackage).asNonNullable(),
         kind = kind,
         owner = owner,
     )
+}
+
+/** The name of a value class is nested in [owner]: it does not repeat the name of the owner given to an inline variant. */
+private fun ApiModel.valueClassName(
+    name: String,
+    owner: String,
+): String {
+    val className = inlineTypeName(name)
+    val shortName = className.removePrefix(inlineTypeName(owner))
+    val isValidName = shortName.firstOrNull()?.isUpperCase() == true && shortName !in kotlinTypeNames && shortName !in schemas
+    return if (isValidName) shortName else className
 }
 
 private fun ModelSpec?.isClass(): Boolean =
