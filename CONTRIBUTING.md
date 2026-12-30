@@ -71,6 +71,22 @@ The description should be short, lowercase, and hyphen-separated.
 > **Note:** While the major version is `0`, `feat:` commits bump the minor version (not major). This is controlled by `bump-minor-pre-major: true` in `release-please-config.json`.
 
 
+## Public API checks
+
+[STABILITY.md](STABILITY.md) defines the APIs that follow semantic versioning. Their public declarations are committed in `.api` files,
+and a build fails when they differ:
+
+| API | Files | Checked by | Updated by |
+|---|---|---|---|
+| Gradle plugin and modules | `<module>/api/*.api` of the modules using `stable-api-convention` | `./gradlew check` | `./gradlew updateKotlinAbi` |
+| Generated code | `e2e/api/*.api` (code generated from the specifications listed in `e2e/build.gradle.kts`) | `./gradlew build` in `e2e/` | `./gradlew updateKotlinAbi` in `e2e/`, after `./gradlew publishToMavenLocal` |
+
+Review the difference before committing it. A removed or changed line usually is a breaking change, which needs a `!` in the PR title.
+An added line can be one too: an abstract function of an interface, for example.
+
+These files contain neither the parameter names nor the values of the defaults, nor the requests sent: check them in the snapshots of
+the generator tests. When a feature adds a kind of declaration to the generated code, add its specification to `e2e/build.gradle.kts`.
+
 ### Directory structure mirrors package structure
 
 Each **Gradle module** defines its own root package. Following the [Kotlin recommendation](https://kotlinlang.org/docs/coding-conventions.html#directory-structure), the module's root package is the *common root package* and is omitted from the directory path — all source files live directly under `src/main/kotlin/`.

@@ -3,7 +3,7 @@ import org.gradle.plugin.compatibility.compatibility
 
 plugins {
     alias(libs.plugins.gradle.publish)
-    id("kotlin-convention")
+    id("stable-api-convention")
 }
 
 val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")

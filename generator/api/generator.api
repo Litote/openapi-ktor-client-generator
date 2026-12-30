@@ -1,0 +1,26 @@
+public final class org/litote/openapi/ktor/client/generator/ApiGeneratorKt {
+	public static final fun computeSharedGroupDependencies (Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;)Ljava/util/Map;
+	public static synthetic fun computeSharedGroupDependencies$default (Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;ILjava/lang/Object;)Ljava/util/Map;
+	public static final fun generate (Lorg/litote/openapi/ktor/client/generator/ApiGeneratorConfiguration;)Lorg/litote/openapi/ktor/client/generator/GenerationResult;
+	public static final fun main ([Ljava/lang/String;)V
+	public static final fun parseClientNames (Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;)Ljava/util/List;
+	public static synthetic fun parseClientNames$default (Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;ILjava/lang/Object;)Ljava/util/List;
+	public static final fun parseSharedClientGroups (Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;)Ljava/util/List;
+	public static synthetic fun parseSharedClientGroups$default (Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;ILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class org/litote/openapi/ktor/client/generator/SharedClientGroup {
+	public fun <init> (Ljava/util/Set;Ljava/util/Set;)V
+	public final fun component1 ()Ljava/util/Set;
+	public final fun component2 ()Ljava/util/Set;
+	public final fun copy (Ljava/util/Set;Ljava/util/Set;)Lorg/litote/openapi/ktor/client/generator/SharedClientGroup;
+	public static synthetic fun copy$default (Lorg/litote/openapi/ktor/client/generator/SharedClientGroup;Ljava/util/Set;Ljava/util/Set;ILjava/lang/Object;)Lorg/litote/openapi/ktor/client/generator/SharedClientGroup;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClientGroup ()Ljava/util/Set;
+	public final fun getDirectoryName ()Ljava/lang/String;
+	public final fun getModelNames ()Ljava/util/Set;
+	public final fun getPackageSuffix ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

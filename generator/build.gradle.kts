@@ -1,5 +1,5 @@
 plugins {
-    id("kotlin-convention")
+    id("stable-api-convention")
     alias(libs.plugins.serialization)
 }
 
