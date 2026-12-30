@@ -58,15 +58,21 @@ public abstract class GenerateTask : DefaultTask() {
     public abstract val modulesIds: SetProperty<String>
 
     /**
-     * Custom module instances defined directly in the build script. Gradle cannot compare them: [customModuleKeys] is used.
+     * Custom module instances defined directly in the build script. Gradle cannot compare them: [customModuleTypes] and
+     * [customModuleKeys] are used.
      */
     @get:Internal
     public val customModules: MutableList<ApiGeneratorModule> = mutableListOf()
 
-    /** The class and the [ApiGeneratorModule.cacheKey] of each of the [customModules]. */
+    /** The class of each of the [customModules]: Gradle also compares the code loaded with it (build script, `buildSrc` or library). */
+    @get:Input
+    public val customModuleTypes: List<Class<*>>
+        get() = customModules.map { it.javaClass }
+
+    /** The [ApiGeneratorModule.cacheKey] of each of the [customModules]. */
     @get:Input
     public val customModuleKeys: List<String>
-        get() = customModules.map { "${it.javaClass.name}:${it.cacheKey}" }
+        get() = customModules.map { it.cacheKey.toString() }
 
     @get:Input
     public abstract val skip: Property<Boolean>

@@ -141,15 +141,13 @@ internal class GenerateTaskTest {
     }
 
     @Test
-    fun `GIVEN customModules THEN their class and cacheKey are an input of the task`() {
+    fun `GIVEN customModules THEN their classes and cache keys are inputs of the task`() {
         val task = buildTask()
         task.customModules.add(KotlinTimeInstantModule(InstantPrecision.SECONDS))
         val moduleWithoutKey = object : ApiGeneratorModule {}
         task.customModules.add(moduleWithoutKey)
 
-        assertEquals(
-            listOf("${KotlinTimeInstantModule::class.java.name}:SECONDS", "${moduleWithoutKey.javaClass.name}:null"),
-            task.customModuleKeys,
-        )
+        assertEquals(listOf(KotlinTimeInstantModule::class.java, moduleWithoutKey.javaClass), task.customModuleTypes)
+        assertEquals(listOf("SECONDS", "null"), task.customModuleKeys)
     }
 }

@@ -27,9 +27,12 @@ internal class IncrementalGenerationTest {
         writeSpec(projectDir.resolve("src/main/openapi/test.json").also { it.parentFile.mkdirs() }, "Items")
     }
 
-    /** Declares a module that adds [header] to each file, with [cacheKey] (a Kotlin expression) if it is not null. */
+    /**
+     * Declares a module that adds a header to each file: the property `header` of the build, then [codeVersion]. The code of the
+     * module contains [codeVersion]; [cacheKey] is a Kotlin expression.
+     */
     private fun writeBuildScript(
-        header: String,
+        codeVersion: String,
         cacheKey: String?,
     ) {
         projectDir.resolve("build.gradle.kts").writeText(
@@ -39,15 +42,17 @@ internal class IncrementalGenerationTest {
 
             plugins { id("org.litote.openapi.ktor.client.generator.gradle") }
 
+            class CodeVersion { fun text(): String = "$codeVersion" }
+
             class HeaderModule(private val header: String) : ApiGeneratorModule {
                 ${cacheKey?.let { "override val cacheKey: String get() = $it" }.orEmpty()}
                 override fun transformFile(file: GeneratedFileSpec): GeneratedFileSpec =
-                    file.copy(content = "// " + header + "\n" + file.content)
+                    file.copy(content = "// " + header + " " + CodeVersion().text() + "\n" + file.content)
             }
 
             apiClientGenerator {
                 generators {
-                    create("test") { customModules.add(HeaderModule("$header")) }
+                    create("test") { customModules.add(HeaderModule(providers.gradleProperty("header").get())) }
                 }
             }
             """.trimIndent(),
@@ -65,35 +70,43 @@ internal class IncrementalGenerationTest {
             ?.outcome
 
     @Test
-    fun `GIVEN custom module with a cacheKey WHEN it does not change THEN the code is not generated again`() {
-        writeBuildScript(header = "v1", cacheKey = "header")
+    fun `GIVEN custom module with a cacheKey WHEN nothing changes THEN the code is not generated again`() {
+        writeBuildScript(codeVersion = "v1", cacheKey = "header")
 
-        assertEquals(TaskOutcome.SUCCESS, generate())
-        assertEquals(TaskOutcome.UP_TO_DATE, generate())
+        assertEquals(TaskOutcome.SUCCESS, generate("-Pheader=a"))
+        assertEquals(TaskOutcome.UP_TO_DATE, generate("-Pheader=a"))
         projectDir.resolve("build").deleteRecursively()
-        assertEquals(TaskOutcome.FROM_CACHE, generate())
+        assertEquals(TaskOutcome.FROM_CACHE, generate("-Pheader=a"))
     }
 
     @Test
-    fun `GIVEN custom module with a cacheKey WHEN it changes THEN the code is generated again`() {
-        writeBuildScript(header = "v1", cacheKey = "header")
-        generate()
-        writeBuildScript(header = "v2", cacheKey = "header")
+    fun `GIVEN custom module with a cacheKey WHEN the key changes THEN the code is generated again`() {
+        writeBuildScript(codeVersion = "v1", cacheKey = "header")
+        generate("-Pheader=a")
 
-        assertEquals(TaskOutcome.SUCCESS, generate())
-        assertContains(clientFile.readText(), "// v2")
+        assertEquals(TaskOutcome.SUCCESS, generate("-Pheader=b"))
+        assertContains(clientFile.readText(), "// b v1")
+    }
+
+    @Test
+    fun `GIVEN custom module with a cacheKey WHEN only the code that it uses changes THEN the code is generated again`() {
+        writeBuildScript(codeVersion = "v1", cacheKey = "header")
+        generate("-Pheader=a")
+        writeBuildScript(codeVersion = "v2", cacheKey = "header")
+
+        assertEquals(TaskOutcome.SUCCESS, generate("-Pheader=a"))
+        assertContains(clientFile.readText(), "// a v2")
     }
 
     @Test
     fun `GIVEN custom module without cacheKey THEN the code is always generated`() {
-        writeBuildScript(header = "v1", cacheKey = null)
-        generate()
-        writeBuildScript(header = "v2", cacheKey = null)
+        writeBuildScript(codeVersion = "v1", cacheKey = null)
+        generate("-Pheader=a")
 
-        assertEquals(TaskOutcome.SUCCESS, generate())
-        assertContains(clientFile.readText(), "// v2")
+        assertEquals(TaskOutcome.SUCCESS, generate("-Pheader=b"))
+        assertContains(clientFile.readText(), "// b v1")
         projectDir.resolve("build").deleteRecursively()
-        assertEquals(TaskOutcome.SUCCESS, generate())
+        assertEquals(TaskOutcome.SUCCESS, generate("-Pheader=b"))
     }
 
     /** The module is not declared in the build script: Gradle cannot load such a class with the injected classpath of TestKit. */
