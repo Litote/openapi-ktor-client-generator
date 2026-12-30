@@ -833,11 +833,15 @@ internal class OperationBuilder(
         path: String,
         pathParameters: List<OperationParameterSpec>,
     ): CodeBlock {
-        val builder = CodeBlock.builder().add("%S", path.trimStart('/'))
+        val relativePath = path.trimStart('/')
+        val builder = CodeBlock.builder().add("%S", relativePath)
         pathParameters.forEach { param ->
+            // A variable at the start of the path, or next to other characters, does not follow a slash.
+            val variable = "{${param.originalName}}"
+            val prefix = if ("/$variable" in relativePath) "/" else ""
             val suffix = param.toStringSuffix(stringFormatTypes)
-            val value = "\"/\${${param.camelCaseName}$suffix.encodeURLPathPart()}\""
-            builder.add(".replace(%S, ", "/{${param.originalName}}")
+            val value = "\"$prefix\${${param.camelCaseName}$suffix.encodeURLPathPart()}\""
+            builder.add(".replace(%S, ", "$prefix$variable")
             if (param.isOptional) {
                 builder.add("%L", "if(${param.camelCaseName} == null) \"\" else $value")
             } else {

@@ -306,6 +306,9 @@ public class OpenApiSpecificationParser(
             ).replace("-", "_").snakeToCamelCase().capitalize()
 
         val parameters = buildParameters(operation, apiModel, configuration, modelPackage)
+        undeclaredPathVariables(apiOperation.path, parameters.filter { it.isPath }.map { it.originalName }.toSet()).forEach { variable ->
+            logger.warn { "Path variable without parameter: $variable in ${apiOperation.method} ${apiOperation.path} - sent as is" }
+        }
         val requestBodySpec =
             operation.requestBody?.let(apiModel::resolveRequestBody)?.let {
                 buildRequestBodySpec(it, methodName, apiModel, configuration, modelPackage)

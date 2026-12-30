@@ -1,0 +1,60 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Path parameters API", "version": "1.0.0" },
+  "servers": [{ "url": "https://example.org/" }],
+  "paths": {
+    "/channels/{channel_id}/messages/{message_id}": {
+      "summary": "A message",
+      "parameters": [
+        { "name": "channel_id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/ChannelKind" } },
+        { "$ref": "#/components/parameters/MessageId" },
+        { "name": "locale", "in": "query", "schema": { "type": "string" } },
+        { "name": "X-Trace", "in": "header", "schema": { "type": "string" } }
+      ],
+      "get": {
+        "tags": ["message"],
+        "operationId": "getMessage",
+        "responses": { "204": { "description": "OK" } }
+      },
+      "put": {
+        "tags": ["message"],
+        "operationId": "updateMessage",
+        "parameters": [
+          { "name": "message_id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } },
+          { "$ref": "#/components/parameters/RequiredLocale" },
+          { "name": "silent", "in": "query", "schema": { "type": "boolean" } }
+        ],
+        "responses": { "204": { "description": "OK" } }
+      }
+    },
+    "/{tenant}/files/{name}.{ext}": {
+      "parameters": [
+        { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } },
+        { "name": "name", "in": "path", "required": true, "schema": { "type": "string" } },
+        { "name": "ext", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
+      "get": {
+        "tags": ["message"],
+        "operationId": "getFile",
+        "responses": { "204": { "description": "OK" } }
+      }
+    },
+    "/undeclared/{id}": {
+      "get": {
+        "tags": ["message"],
+        "operationId": "getUndeclared",
+        "responses": { "204": { "description": "OK" } }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "MessageId": { "$ref": "#/components/parameters/Id" },
+      "Id": { "name": "message_id", "in": "path", "required": true, "schema": { "type": "string" } },
+      "RequiredLocale": { "name": "locale", "in": "query", "required": true, "schema": { "type": "string" } }
+    },
+    "schemas": {
+      "ChannelKind": { "type": "string", "enum": ["general", "private/team"] }
+    }
+  }
+}
