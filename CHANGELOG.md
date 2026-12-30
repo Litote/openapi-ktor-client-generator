@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.12.0](https://github.com/Litote/openapi-ktor-client-generator/compare/v0.11.0...v0.12.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* the BasicAuthModule module ID and the accessToken parameter it added to ClientConfiguration are removed. Declare the security scheme in the specification, or set the header with httpClientAuthorization = { defaultRequest { header("Authorization", "Bearer $token") } }.
+* the operations and the optional parameters marked as deprecated in the specification are no longer generated.
+* generate nullable types for anyOf with a single schema and null ([#190](https://github.com/Litote/openapi-ktor-client-generator/issues/190))
+* use the Kotlin version of the project instead of imposing one ([#189](https://github.com/Litote/openapi-ktor-client-generator/issues/189))
+* use enums for the granularity options of the Gradle DSL ([#186](https://github.com/Litote/openapi-ktor-client-generator/issues/186))
+* component schemas without declared content (type: object without properties, anyOf) are JsonElement instead of an empty object, and a property whose oneOf has an inline variant is JsonElement instead of the type of its only reference.
+* generate valid names and make oneOf bodies usable ([#183](https://github.com/Litote/openapi-ktor-client-generator/issues/183))
+* a component schema that only declares additionalProperties is now a Map instead of an empty object, and enum constants with an ambiguous name may be renamed.
+* support every OpenAPI security scheme and per-operation security ([#166](https://github.com/Litote/openapi-ktor-client-generator/issues/166))
+
+### Features
+
+* define the API stability policy and check the public APIs ([#187](https://github.com/Litote/openapi-ktor-client-generator/issues/187)) ([696466e](https://github.com/Litote/openapi-ktor-client-generator/commit/696466e3e1da0822c6545ea8be94362e46c6ea28))
+* do not generate the deprecated operations and parameters ([#192](https://github.com/Litote/openapi-ktor-client-generator/issues/192)) ([630b966](https://github.com/Litote/openapi-ktor-client-generator/commit/630b966389544a8b3ffe853c96d3fa5fc78eb874))
+* generate nullable types for anyOf with a single schema and null ([#190](https://github.com/Litote/openapi-ktor-client-generator/issues/190)) ([6c6867f](https://github.com/Litote/openapi-ktor-client-generator/commit/6c6867f1c4ea4216893a8397210e3d47fbcee3cb))
+* JSON sequence request options and typed server-sent events ([#167](https://github.com/Litote/openapi-ktor-client-generator/issues/167)) ([3bee3f0](https://github.com/Litote/openapi-ktor-client-generator/commit/3bee3f03463991044fde24a1b761b9e8c2d10ecd))
+* remove BasicAuthModule ([#193](https://github.com/Litote/openapi-ktor-client-generator/issues/193)) ([0322804](https://github.com/Litote/openapi-ktor-client-generator/commit/0322804280b31386ce7c7e148ff2f09a11875893))
+* support every OpenAPI security scheme and per-operation security ([#166](https://github.com/Litote/openapi-ktor-client-generator/issues/166)) ([62220a4](https://github.com/Litote/openapi-ktor-client-generator/commit/62220a442cc9ba5be6ee515df545e7ea5d20eb70))
+* support inline oneOf variants and keep the data of free-form schemas ([#184](https://github.com/Litote/openapi-ktor-client-generator/issues/184)) ([74fe515](https://github.com/Litote/openapi-ktor-client-generator/commit/74fe51565093ae80b1a7fccaa888c1a85211ae91))
+* support NDJSON, JSON Lines and json-seq with OpenAPI 3.2 itemSchema ([#164](https://github.com/Litote/openapi-ktor-client-generator/issues/164)) ([a086cd8](https://github.com/Litote/openapi-ktor-client-generator/commit/a086cd8743c2b6f0c681606679a3aabc5e71e96f))
+* use enums for the granularity options of the Gradle DSL ([#186](https://github.com/Litote/openapi-ktor-client-generator/issues/186)) ([d89c0ab](https://github.com/Litote/openapi-ktor-client-generator/commit/d89c0abf3cf1e456384095ebcb7cb9c8846b5a6d))
+
+
+### Bug Fixes
+
+* always send the required properties with a default value ([#191](https://github.com/Litote/openapi-ktor-client-generator/issues/191)) ([a421a94](https://github.com/Litote/openapi-ktor-client-generator/commit/a421a94f66d1027b5bb704764a3ddd8ece81bb40))
+* detect changes of custom modules and delete files no longer generated ([#185](https://github.com/Litote/openapi-ktor-client-generator/issues/185)) ([ba45892](https://github.com/Litote/openapi-ktor-client-generator/commit/ba4589205f4231aeaeda91ffe11657ad08338306))
+* generate inline enums and map schemas, and send form values correctly ([#176](https://github.com/Litote/openapi-ktor-client-generator/issues/176)) ([fe21102](https://github.com/Litote/openapi-ktor-client-generator/commit/fe21102f57ffd2e4d8656cd0f52c9bff74cfa750))
+* generate the parameters declared by the paths ([#194](https://github.com/Litote/openapi-ktor-client-generator/issues/194)) ([81ae209](https://github.com/Litote/openapi-ktor-client-generator/commit/81ae20920f6ae0a12b7c6893ace2a0549eb2869f))
+* generate valid names and make oneOf bodies usable ([#183](https://github.com/Litote/openapi-ktor-client-generator/issues/183)) ([001c9bb](https://github.com/Litote/openapi-ktor-client-generator/commit/001c9bbe55d1340b9ab72cdc1b32dfb92a28118a))
+* render default values as literals and resolve component schemas that are references ([#177](https://github.com/Litote/openapi-ktor-client-generator/issues/177)) ([a006af6](https://github.com/Litote/openapi-ktor-client-generator/commit/a006af656cb0a9a062bd72d5114ced4e79c9db5c))
+* use the Kotlin version of the project instead of imposing one ([#189](https://github.com/Litote/openapi-ktor-client-generator/issues/189)) ([9bcf3de](https://github.com/Litote/openapi-ktor-client-generator/commit/9bcf3de5f3533147fb198d7a08b3feaf7a176636))
+
 ## [0.11.0](https://github.com/Litote/openapi-ktor-client-generator/compare/v0.10.1...v0.11.0) (2026-12-12)
 
 
