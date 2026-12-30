@@ -1,12 +1,14 @@
 package org.litote.openapi.ktor.client.generator.plugin
 
 import org.gradle.api.GradleException
+import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.Task
+import org.gradle.api.file.Directory
+import org.gradle.api.file.SourceDirectorySet
+import org.gradle.api.provider.Provider
 import org.gradle.jvm.tasks.Jar
-import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
-import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.litote.openapi.ktor.client.generator.SharedModelGranularity
 import org.litote.openapi.ktor.client.generator.SplitGranularity
 import org.litote.openapi.ktor.client.generator.shared.capitalize
@@ -90,22 +92,12 @@ public class GeneratorPlugin : Plugin<Project> {
                         }
                     }
 
-                project.plugins.withId("org.jetbrains.kotlin.multiplatform") {
-                    val kotlinExtension = project.extensions.findByType(KotlinMultiplatformExtension::class.java)
-                    if (kotlinExtension != null) {
-                        project.afterEvaluate {
-                            kotlinExtension.sourceSets.getByName("commonMain").kotlin.srcDir(
-                                generatorExtension.outputDirectory.dir(
-                                    "src/main/kotlin",
-                                ),
-                            )
-                        }
-                    }
+                val generatedSources = generatorExtension.outputDirectory.dir("src/main/kotlin")
+                project.pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
+                    project.afterEvaluate { project.addKotlinSources("commonMain", generatedSources) }
                 }
                 project.pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
-                    project.extensions.getByType(KotlinJvmProjectExtension::class.java).sourceSets.named("main") {
-                        it.kotlin.srcDir(generatorExtension.outputDirectory.dir("src/main/kotlin"))
-                    }
+                    project.addKotlinSources("main", generatedSources)
                 }
                 // Wire ALL Kotlin compile tasks: covers JVM (compileKotlin), KMP-JS (compileKotlinJs),
                 // KMP-Native (compileKotlinLinuxX64, …), common metadata (compileCommonMainKotlinMetadata),
@@ -127,6 +119,23 @@ public class GeneratorPlugin : Plugin<Project> {
             }
         }
     }
+
+    /**
+     * Adds [directory] to the Kotlin source set [sourceSetName].
+     *
+     * The Kotlin Gradle plugin is called by reflection, because its version is the one of the user, and because its classes are not
+     * visible from here when it is only declared in a subproject and this plugin in the root project.
+     */
+    private fun Project.addKotlinSources(
+        sourceSetName: String,
+        directory: Provider<Directory>,
+    ) {
+        val sourceSets = extensions.getByName("kotlin").callGetter("getSourceSets") as NamedDomainObjectContainer<*>
+        val sources = sourceSets.getByName(sourceSetName).callGetter("getKotlin") as SourceDirectorySet
+        sources.srcDir(directory)
+    }
+
+    private fun Any.callGetter(name: String): Any? = javaClass.getMethod(name).invoke(this)
 
     /** Reads a constant of [T] given by its name with `-P<name>=...`. */
     private inline fun <reified T : Enum<T>> Project.findEnumProperty(name: String): T? =

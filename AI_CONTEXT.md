@@ -246,6 +246,10 @@ the tasks. `GeneratorPlugin.findEnumProperty` parses the `-P` values, and `initA
 constants in the generated build scripts (no import, because of `buildScriptTemplate`). `engine` and `modulesIds` stay strings,
 since their values are open.
 
+The plugin must not depend on the Kotlin Gradle plugin (`testImplementation` only): Gradle would replace the version of Kotlin
+chosen by the user. `GeneratorPlugin.addKotlinSources` calls it by reflection, since its classes are not visible when it is
+declared only in a subproject and the generator in the root project. `KotlinPluginTest` checks both.
+
 ### Plugin flow
 
 ```mermaid

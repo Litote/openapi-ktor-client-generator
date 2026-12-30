@@ -19,8 +19,17 @@ You can customize the generated clients and models to match your project's speci
 
 ## Prerequisites
 
-- JDK 17+
-- Gradle 9+
+| Tool or library       | Minimum version                                         |
+|-----------------------|---------------------------------------------------------|
+| JDK                   | 17                                                      |
+| Gradle                | 9.0                                                     |
+| Kotlin                | 2.2 (2.4 for some [modules](ADVANCED_USAGE.md#modules)) |
+| Ktor                  | 3.4                                                     |
+| kotlinx.serialization | 1.9                                                     |
+| kotlinx.coroutines    | 1.10                                                    |
+
+Recent versions of the libraries can require a more recent version of Kotlin: for example, kotlinx.serialization 1.13 does not
+compile with Kotlin 2.2.
 
 ## Installation
 
@@ -28,9 +37,13 @@ Add the plugin to your `build.gradle.kts`:
 
 ```kotlin
 plugins {
+    kotlin("jvm") version "<kotlin version>" // or kotlin("multiplatform")
+    kotlin("plugin.serialization") version "<kotlin version>"
     id("org.litote.openapi.ktor.client.generator.gradle") version "<last version>"
 }
 ```
+
+The plugin does not bring the Kotlin Gradle plugin: declare it with the version of your choice.
 
 Replace `<last version>` with the latest release: ![Plugin Version](https://img.shields.io/gradle-plugin-portal/v/org.litote.openapi.ktor.client.generator.gradle)
 
