@@ -175,8 +175,7 @@ internal val Schema.singleReference: Reference?
         oneOfSchemas
             .orEmpty()
             .ifEmpty { anyOfSchemas.orEmpty() }
-            .filterNot { it.isNullSchema }
-            .singleOrNull()
+            .singleOrNull { !it.isNullSchema }
             ?.takeIf { properties.isNullOrEmpty() && allOf.isNullOrEmpty() } as? Reference
 
 internal val Schema.unionIncludesNull: Boolean

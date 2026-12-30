@@ -45,7 +45,7 @@ private fun JsonElement.simplify(hasNullableKey: Boolean): JsonElement =
 private fun JsonObject.simplifyUnion(hasNullableKey: Boolean): JsonObject {
     val key = listOf(ANY_OF_KEY, ONE_OF_KEY).singleOrNull { it in this } ?: return this
     val variants = this[key] as? JsonArray ?: return this
-    val variant = variants.filter { it != nullSchema }.singleOrNull() as? JsonObject ?: return this
+    val variant = variants.singleOrNull { it != nullSchema } as? JsonObject ?: return this
     val parent = JsonObject(this - key)
     if (parent.keys.any { it in structuralKeys }) return this
 
