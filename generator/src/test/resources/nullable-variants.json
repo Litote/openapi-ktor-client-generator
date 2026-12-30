@@ -1,0 +1,101 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "nullable-variants", "version": "1.0" },
+  "servers": [{ "url": "http://localhost/" }],
+  "paths": {
+    "/tasks": {
+      "get": {
+        "tags": ["task"],
+        "operationId": "listTasks",
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "anyOf": [{ "$ref": "#/components/schemas/Status" }, { "type": "null" }], "default": null } },
+          { "name": "filter", "in": "query", "schema": { "anyOf": [{ "$ref": "#/components/schemas/Owner" }, { "type": "null" }] } },
+          { "name": "limit", "in": "query", "schema": { "anyOf": [{ "type": "integer", "format": "int32" }, { "type": "null" }], "default": 10 } },
+          { "name": "order", "in": "query", "schema": { "anyOf": [{ "type": "string", "enum": ["asc", "desc"] }, { "type": "null" }] } },
+          { "name": "labels", "in": "query", "schema": { "anyOf": [{ "type": "array", "items": { "type": "string" } }, { "type": "null" }] } }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Task" } } } }
+          }
+        }
+      }
+    },
+    "/current": {
+      "put": {
+        "tags": ["task"],
+        "operationId": "setCurrentTask",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "anyOf": [{ "$ref": "#/components/schemas/Task" }, { "type": "null" }] } } }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": { "application/json": { "schema": { "anyOf": [{ "$ref": "#/components/schemas/Task" }, { "type": "null" }] } } }
+          }
+        }
+      }
+    },
+    "/form": {
+      "post": {
+        "tags": ["task"],
+        "operationId": "submitForm",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "status": { "anyOf": [{ "$ref": "#/components/schemas/Status" }, { "type": "null" }] },
+                  "note": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "204": { "description": "ok" } }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Status": { "type": "string", "enum": ["open", "in-progress"] },
+      "Owner": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string" } } },
+      "Base": { "type": "object", "required": ["code"], "properties": { "code": { "type": "string" } } },
+      "Extended": { "allOf": [{ "$ref": "#/components/schemas/Base" }, { "type": "object", "properties": { "extra": { "type": "string" } } }] },
+      "MaybeOwner": { "anyOf": [{ "$ref": "#/components/schemas/Owner" }, { "type": "null" }] },
+      "MaybeText": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+      "MaybeParent": {
+        "anyOf": [{ "type": "object", "required": ["id"], "properties": { "id": { "type": "string" } } }, { "type": "null" }]
+      },
+      "Task": {
+        "type": "object",
+        "required": ["owner", "title", "due", "level", "tags", "counts", "reviewers", "base", "extended", "maybeOwner", "maybeText", "parent", "single", "legacy"],
+        "properties": {
+          "owner": { "anyOf": [{ "$ref": "#/components/schemas/Owner" }, { "type": "null" }], "description": "The owner." },
+          "title": { "anyOf": [{ "type": "string" }, { "type": "null" }], "title": "Title" },
+          "due": { "anyOf": [{ "type": "null" }, { "type": "string", "format": "date-time" }] },
+          "level": { "anyOf": [{ "type": "string", "enum": ["low", "high"] }, { "type": "null" }] },
+          "tags": { "anyOf": [{ "type": "array", "items": { "type": "string" } }, { "type": "null" }] },
+          "counts": { "anyOf": [{ "type": "object", "additionalProperties": { "type": "integer" } }, { "type": "null" }] },
+          "reviewers": { "type": "array", "items": { "anyOf": [{ "$ref": "#/components/schemas/Owner" }, { "type": "null" }] } },
+          "base": { "anyOf": [{ "$ref": "#/components/schemas/Base" }, { "type": "null" }] },
+          "extended": { "$ref": "#/components/schemas/Extended" },
+          "maybeOwner": { "$ref": "#/components/schemas/MaybeOwner" },
+          "maybeText": { "$ref": "#/components/schemas/MaybeText" },
+          "parent": { "$ref": "#/components/schemas/MaybeParent" },
+          "single": { "anyOf": [{ "$ref": "#/components/schemas/Owner" }] },
+          "legacy": { "oneOf": [{ "type": "integer" }, { "type": "null" }] },
+          "retries": { "anyOf": [{ "type": "integer" }, { "type": "null" }], "default": 3 },
+          "mode": { "anyOf": [{ "type": "string", "enum": ["fast", "slow"] }, { "type": "null" }], "default": "slow" },
+          "status": { "anyOf": [{ "$ref": "#/components/schemas/Status" }, { "type": "null" }], "default": "open" },
+          "union": { "anyOf": [{ "type": "string" }, { "type": "integer" }, { "type": "null" }] }
+        }
+      }
+    }
+  }
+}

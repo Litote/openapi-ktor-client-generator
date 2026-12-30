@@ -421,7 +421,8 @@ public class OpenApiSpecificationParser(
         apiModel: ApiModel,
     ): Boolean {
         val valueSchema = (schema as? Schema)?.takeIf { it.firstApiType == ApiSchemaType.ARRAY }?.items ?: schema
-        return valueSchema is Reference && !apiModel.resolveSchema(valueSchema)?.enum.isNullOrEmpty()
+        val isReference = valueSchema is Reference || (valueSchema as? Schema)?.singleReference != null
+        return isReference && !apiModel.resolveSchema(valueSchema)?.enum.isNullOrEmpty()
     }
 
     /** Free-form objects (no declared properties) are not flattened: their value may be any JSON element. */

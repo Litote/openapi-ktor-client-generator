@@ -147,7 +147,8 @@ internal class ApiModel private constructor(
                     rawContent
                 }
 
-            return ApiModel(openApiParser.decodeFromString(declareInlineVariants(normalizeSchemaReferences(jsonContent))), configuration)
+            val normalizedContent = declareInlineVariants(simplifyNullableVariants(normalizeSchemaReferences(jsonContent)))
+            return ApiModel(openApiParser.decodeFromString(normalizedContent), configuration)
         }
 
         private fun yamlToJson(yamlContent: String): String {
@@ -395,7 +396,7 @@ internal class ApiModel private constructor(
                     ?.forEach { directRefs.add(it.refClassName) }
                 schema.properties
                     ?.values
-                    ?.filterIsInstance<Reference>()
+                    ?.mapNotNull { it as? Reference ?: (it as? Schema)?.singleReference }
                     ?.forEach { directRefs.add(it.refClassName) }
                 (schema.items as? Reference)?.let { directRefs.add(it.refClassName) }
                 (schema.notSchema as? Reference)?.let { directRefs.add(it.refClassName) }
@@ -657,10 +658,11 @@ internal class ApiModel private constructor(
             }
         }
 
+    /** The schema of a reference, or of the only reference of a union (see [Schema.singleReference]). */
     internal fun resolveSchema(schemaOrReference: SchemaOrReference?): Schema? =
         when (schemaOrReference) {
             is Schema -> {
-                schemaOrReference
+                schemaOrReference.singleReference?.let { model.componentSchemas?.get(it.refClassName) as? Schema } ?: schemaOrReference
             }
 
             is Reference -> {
@@ -758,28 +760,16 @@ internal class ApiModel private constructor(
         name: String,
         schema: Schema,
     ): TypeName {
+        schema.singleReference?.let { reference ->
+            val type = getClassName(name, reference as SchemaOrReference)
+            return if (schema.unionIncludesNull) type.copy(nullable = true) else type
+        }
         val oneOf = schema.oneOfSchemas
         if (oneOf.isNullOrEmpty()) return JsonElement::class.asClassName()
         val refs = oneOf.filterIsInstance<Reference>()
         // No Kotlin type accepts both a model and an inline variant.
-        if (oneOf.any { it !is Reference && !it.isNullSchema() }) return JsonElement::class.asClassName()
-        val hasNullSchema = oneOf.any { it.isNullSchema() }
-        return when {
-            refs.size == 1 && hasNullSchema -> {
-                getClassName(
-                    name,
-                    refs.first() as SchemaOrReference,
-                ).copy(nullable = true)
-            }
-
-            refs.size == 1 -> {
-                getClassName(name, refs.first() as SchemaOrReference)
-            }
-
-            else -> {
-                resolveMultiRefUnionType(name, refs)
-            }
-        }
+        if (oneOf.any { it !is Reference && !it.isNullSchema }) return JsonElement::class.asClassName()
+        return resolveMultiRefUnionType(name, refs)
     }
 
     /**
@@ -921,13 +911,12 @@ internal class ApiModel private constructor(
             name,
             getClassName(name, schemaOrReference).let { c ->
                 val inRequired = parentSchema.required?.contains(name) == true
-                val typeIsNullable = (schemaOrReference as? Schema)?.typeIncludesNull == true
+                val declaredSchema = schemaOrReference as? Schema ?: resolveSchema(schemaOrReference)
+                val typeIsNullable = declaredSchema?.typeIncludesNull == true
                 // A readOnly (or writeOnly) property is absent from requests (or responses): it is optional.
                 val readOnlyOrWriteOnly = (schemaOrReference as? Schema)?.isReadOnlyOrWriteOnly == true
                 if (!inRequired || typeIsNullable || readOnlyOrWriteOnly) c.copy(nullable = true) else c
             },
             schemaOrReference,
         )
-
-    private fun SchemaOrReference.isNullSchema(): Boolean = this is Schema && typeIncludesNull && firstApiType == ApiSchemaType.NULL
 }

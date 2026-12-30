@@ -472,10 +472,13 @@ client.addLabels(AddLabelsRequestLabels(labels = listOf("bug")))
 client.addLabels(AddLabelsRequest.ArrayValue(listOf("bug")))
 ```
 
-The type stays `JsonElement` for:
+A `oneOf` or an `anyOf` with a single schema and `null` is a nullable type: `anyOf: [{ type: string }, { type: "null" }]` gives
+`String?`.
+
+In the other cases, the type stays `JsonElement` for:
 - the `oneOf` of a property, of the items of an array or of a parameter, when one of its schemas is inline;
 - a `oneOf` with an inline schema that is `null`, does not declare its content, or contains another `oneOf` or `anyOf`;
-- `anyOf`, and objects that do not declare their properties.
+- an `anyOf` with several schemas other than `null`, and objects that do not declare their properties.
 
 ### Optional request bodies
 
