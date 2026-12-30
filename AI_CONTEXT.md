@@ -687,6 +687,10 @@ would omit them. The class has an `@OptIn`: the annotation is experimental in ko
 (`encodeDefaults = false`). `resolveRequiredProperties` drops `writeOnly` names from the `SubtypeHint.requiredSerialNames`
 of response `oneOf` subtypes.
 
+**Deprecated elements**: not generated, on purpose (a typed API should not offer what is bound to disappear). Do not generate them
+with `@Deprecated`. `ApiModel.pathsByTags` drops the operations, `ApiModel.generatedParameters` the parameters (except the required
+ones: always read the parameters of an operation through it), `buildModelProperties` the properties, required or not.
+
 **Optional request bodies**: `RequestBodySpec.isRequired` is false only for an explicit `required: false` (an undeclared
 `required` keeps the body mandatory). `OperationBuilder` then declares `request: X? = null` (or `form: XForm? = null`)
 and wraps the `setBody` code in `if (<param> != null)`.

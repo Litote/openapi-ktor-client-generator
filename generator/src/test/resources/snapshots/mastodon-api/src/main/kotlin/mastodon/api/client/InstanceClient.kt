@@ -21,15 +21,9 @@ import mastodon.api.model.Instance
 import mastodon.api.model.PrivacyPolicy
 import mastodon.api.model.Rule
 import mastodon.api.model.TermsOfService
-import mastodon.api.model.V1Instance
 import mastodon.api.model.ValidationError
 
 public interface InstanceClient {
-  /**
-   * View server information (v1)
-   */
-  public suspend fun getInstance(): GetInstanceResponse
-
   /**
    * Weekly activity
    */
@@ -79,71 +73,6 @@ public interface InstanceClient {
    * View server information
    */
   public suspend fun getInstanceV2(): GetInstanceV2Response
-
-  @Serializable
-  public sealed class GetInstanceResponse : OperationResponse<V1Instance> {
-    abstract override val headers: Headers
-  }
-
-  @Serializable
-  public data class GetInstanceResponseSuccess(
-    override val body: V1Instance,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : GetInstanceResponse(),
-      OperationResponseSuccess<V1Instance> {
-    /**
-     * Number of requests permitted per time period
-     */
-    public val xRateLimitLimit: Int?
-      get() = headers["X-RateLimit-Limit"]?.toIntOrNull()
-
-    /**
-     * Number of requests you can still make
-     */
-    public val xRateLimitRemaining: Int?
-      get() = headers["X-RateLimit-Remaining"]?.toIntOrNull()
-
-    /**
-     * Timestamp when your rate limit will reset
-     */
-    public val xRateLimitReset: String?
-      get() = headers["X-RateLimit-Reset"]
-  }
-
-  @Serializable
-  public data class GetInstanceResponseFailure401(
-    override val body: Error,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : GetInstanceResponse(),
-      OperationResponseFailure<Error>
-
-  @Serializable
-  public data class GetInstanceResponseFailure410(
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : GetInstanceResponse(),
-      OperationResponseFailure<Unit> {
-    override val body: Unit
-      get() = Unit
-  }
-
-  @Serializable
-  public data class GetInstanceResponseFailure(
-    override val body: ValidationError,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : GetInstanceResponse(),
-      OperationResponseFailure<ValidationError>
-
-  @Serializable
-  public data class GetInstanceResponseUnknownFailure(
-    override val statusCode: Int,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : GetInstanceResponse(),
-      OperationResponseUnknownFailure
 
   @Serializable
   public sealed class GetInstanceActivityResponse : OperationResponse<List<JsonElement>> {
@@ -803,27 +732,6 @@ public fun InstanceClient(configuration: ClientConfiguration = defaultClientConf
 public class DefaultInstanceClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : InstanceClient {
-  override suspend fun getInstance(): InstanceClient.GetInstanceResponse {
-    try {
-      val response = configuration.client.`get`("api/v1/instance") {
-      }
-      return when (response.status.value) {
-        200 -> InstanceClient.GetInstanceResponseSuccess(response.body<V1Instance>(), response.headers)
-        401, 404, 429, 503 -> InstanceClient.GetInstanceResponseFailure401(response.body<Error>(), response.headers)
-        410 -> InstanceClient.GetInstanceResponseFailure410(response.headers)
-        422 -> InstanceClient.GetInstanceResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> InstanceClient.GetInstanceResponseUnknownFailure(response.status.value, response.headers)
-      }
-    }
-    catch(e: CancellationException) {
-      throw e
-    }
-    catch(e: Exception) {
-      configuration.exceptionLogger(e)
-      return InstanceClient.GetInstanceResponseUnknownFailure(500)
-    }
-  }
-
   override suspend fun getInstanceActivity(): InstanceClient.GetInstanceActivityResponse {
     try {
       val response = configuration.client.`get`("api/v1/instance/activity") {

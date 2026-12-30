@@ -343,15 +343,10 @@ public class OpenApiSpecificationParser(
         configuration: ApiGeneratorConfiguration,
         modelPackage: String,
     ): List<OperationParameterSpec> =
-        operation
-            .parameters
-            .orEmpty()
-            .asSequence()
-            .mapNotNull { apiModel.getComponentParameter(it) }
+        apiModel
+            .generatedParameters(operation)
             .distinctBy { it.name }
-            .map { parameter ->
-                buildOperationParameter(parameter, apiModel, configuration, modelPackage)
-            }.toList()
+            .map { parameter -> buildOperationParameter(parameter, apiModel, configuration, modelPackage) }
 
     private fun buildOperationParameter(
         parameter: community.flock.kotlinx.openapi.bindings.Parameter,

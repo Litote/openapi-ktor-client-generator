@@ -15,17 +15,11 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import mastodon.api.client.ClientConfiguration.Companion.defaultClientConfiguration
-import mastodon.api.model.Account
 import mastodon.api.model.Error
 import mastodon.api.model.Suggestion
 import mastodon.api.model.ValidationError
 
 public interface SuggestionsClient {
-  /**
-   * View follow suggestions (v1)
-   */
-  public suspend fun getSuggestions(limit: Long? = 40): GetSuggestionsResponse
-
   /**
    * Remove a suggestion
    */
@@ -35,71 +29,6 @@ public interface SuggestionsClient {
    * View follow suggestions (v2)
    */
   public suspend fun getSuggestionsV2(limit: Long? = 40): GetSuggestionsV2Response
-
-  @Serializable
-  public sealed class GetSuggestionsResponse : OperationResponse<List<Account>> {
-    abstract override val headers: Headers
-  }
-
-  @Serializable
-  public data class GetSuggestionsResponseSuccess(
-    override val body: List<Account>,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : GetSuggestionsResponse(),
-      OperationResponseSuccess<List<Account>> {
-    /**
-     * Number of requests permitted per time period
-     */
-    public val xRateLimitLimit: Int?
-      get() = headers["X-RateLimit-Limit"]?.toIntOrNull()
-
-    /**
-     * Number of requests you can still make
-     */
-    public val xRateLimitRemaining: Int?
-      get() = headers["X-RateLimit-Remaining"]?.toIntOrNull()
-
-    /**
-     * Timestamp when your rate limit will reset
-     */
-    public val xRateLimitReset: String?
-      get() = headers["X-RateLimit-Reset"]
-  }
-
-  @Serializable
-  public data class GetSuggestionsResponseFailure401(
-    override val body: Error,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : GetSuggestionsResponse(),
-      OperationResponseFailure<Error>
-
-  @Serializable
-  public data class GetSuggestionsResponseFailure410(
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : GetSuggestionsResponse(),
-      OperationResponseFailure<Unit> {
-    override val body: Unit
-      get() = Unit
-  }
-
-  @Serializable
-  public data class GetSuggestionsResponseFailure(
-    override val body: ValidationError,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : GetSuggestionsResponse(),
-      OperationResponseFailure<ValidationError>
-
-  @Serializable
-  public data class GetSuggestionsResponseUnknownFailure(
-    override val statusCode: Int,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : GetSuggestionsResponse(),
-      OperationResponseUnknownFailure
 
   @Serializable
   public sealed class DeleteSuggestionsByAccountIdResponse : OperationResponse<Unit> {
@@ -239,33 +168,6 @@ public fun SuggestionsClient(configuration: ClientConfiguration = defaultClientC
 public class DefaultSuggestionsClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : SuggestionsClient {
-  override suspend fun getSuggestions(limit: Long?): SuggestionsClient.GetSuggestionsResponse {
-    try {
-      val response = configuration.client.`get`("api/v1/suggestions") {
-        url {
-          if (limit != null) {
-            parameters.append("limit", limit.toString())
-          }
-        }
-        configuration.authenticate(this, OAUTH2_SECURITY)
-      }
-      return when (response.status.value) {
-        200 -> SuggestionsClient.GetSuggestionsResponseSuccess(response.body<List<Account>>(), response.headers)
-        401, 404, 429, 503 -> SuggestionsClient.GetSuggestionsResponseFailure401(response.body<Error>(), response.headers)
-        410 -> SuggestionsClient.GetSuggestionsResponseFailure410(response.headers)
-        422 -> SuggestionsClient.GetSuggestionsResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> SuggestionsClient.GetSuggestionsResponseUnknownFailure(response.status.value, response.headers)
-      }
-    }
-    catch(e: CancellationException) {
-      throw e
-    }
-    catch(e: Exception) {
-      configuration.exceptionLogger(e)
-      return SuggestionsClient.GetSuggestionsResponseUnknownFailure(500)
-    }
-  }
-
   override suspend fun deleteSuggestionsByAccountId(accountId: String): SuggestionsClient.DeleteSuggestionsByAccountIdResponse {
     try {
       val response = configuration.client.delete("api/v1/suggestions/{account_id}".replace("/{account_id}", "/${accountId.encodeURLPathPart()}")) {

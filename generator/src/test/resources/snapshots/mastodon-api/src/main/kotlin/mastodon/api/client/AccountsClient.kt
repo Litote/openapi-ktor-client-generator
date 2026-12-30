@@ -26,7 +26,6 @@ import mastodon.api.model.CredentialAccount
 import mastodon.api.model.Error
 import mastodon.api.model.FamiliarFollowers
 import mastodon.api.model.FeaturedTag
-import mastodon.api.model.IdentityProof
 import mastodon.api.model.Relationship
 import mastodon.api.model.Status
 import mastodon.api.model.StatusVisibilityEnum
@@ -104,11 +103,6 @@ public interface AccountsClient {
   ): GetAccountFollowingResponse
 
   /**
-   * Identity proofs
-   */
-  public suspend fun getAccountIdentityProofs(id: String): GetAccountIdentityProofsResponse
-
-  /**
    * Get lists containing this account
    */
   public suspend fun getAccountLists(id: String): GetAccountListsResponse
@@ -122,11 +116,6 @@ public interface AccountsClient {
    * Set private note on profile
    */
   public suspend fun postAccountNote(request: PostAccountNoteRequest? = null, id: String): PostAccountNoteResponse
-
-  /**
-   * Feature account on your profile
-   */
-  public suspend fun postAccountPin(id: String): PostAccountPinResponse
 
   /**
    * Remove account from followers
@@ -168,11 +157,6 @@ public interface AccountsClient {
    * Unmute account
    */
   public suspend fun postAccountUnmute(id: String): PostAccountUnmuteResponse
-
-  /**
-   * Unfeature account from profile
-   */
-  public suspend fun postAccountUnpin(id: String): PostAccountUnpinResponse
 
   /**
    * Find familiar followers
@@ -874,63 +858,6 @@ public interface AccountsClient {
       OperationResponseUnknownFailure
 
   @Serializable
-  public sealed class GetAccountIdentityProofsResponse : OperationResponse<CollectionsList<IdentityProof>> {
-    abstract override val headers: Headers
-  }
-
-  @Serializable
-  public data class GetAccountIdentityProofsResponseSuccess(
-    override val body: CollectionsList<IdentityProof>,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : GetAccountIdentityProofsResponse(),
-      OperationResponseSuccess<CollectionsList<IdentityProof>> {
-    /**
-     * Number of requests permitted per time period
-     */
-    public val xRateLimitLimit: Int?
-      get() = headers["X-RateLimit-Limit"]?.toIntOrNull()
-
-    /**
-     * Number of requests you can still make
-     */
-    public val xRateLimitRemaining: Int?
-      get() = headers["X-RateLimit-Remaining"]?.toIntOrNull()
-
-    /**
-     * Timestamp when your rate limit will reset
-     */
-    public val xRateLimitReset: String?
-      get() = headers["X-RateLimit-Reset"]
-  }
-
-  @Serializable
-  public data class GetAccountIdentityProofsResponseFailure401(
-    override val body: Error,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : GetAccountIdentityProofsResponse(),
-      OperationResponseFailure<Error>
-
-  @Serializable
-  public data class GetAccountIdentityProofsResponseFailure(
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : GetAccountIdentityProofsResponse(),
-      OperationResponseFailure<Unit> {
-    override val body: Unit
-      get() = Unit
-  }
-
-  @Serializable
-  public data class GetAccountIdentityProofsResponseUnknownFailure(
-    override val statusCode: Int,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : GetAccountIdentityProofsResponse(),
-      OperationResponseUnknownFailure
-
-  @Serializable
   public sealed class GetAccountListsResponse : OperationResponse<CollectionsList<ModelList>> {
     abstract override val headers: Headers
   }
@@ -1110,63 +1037,6 @@ public interface AccountsClient {
     @Transient
     override val headers: Headers = Headers.Empty,
   ) : PostAccountNoteResponse(),
-      OperationResponseUnknownFailure
-
-  @Serializable
-  public sealed class PostAccountPinResponse : OperationResponse<Relationship> {
-    abstract override val headers: Headers
-  }
-
-  @Serializable
-  public data class PostAccountPinResponseSuccess(
-    override val body: Relationship,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : PostAccountPinResponse(),
-      OperationResponseSuccess<Relationship> {
-    /**
-     * Number of requests permitted per time period
-     */
-    public val xRateLimitLimit: Int?
-      get() = headers["X-RateLimit-Limit"]?.toIntOrNull()
-
-    /**
-     * Number of requests you can still make
-     */
-    public val xRateLimitRemaining: Int?
-      get() = headers["X-RateLimit-Remaining"]?.toIntOrNull()
-
-    /**
-     * Timestamp when your rate limit will reset
-     */
-    public val xRateLimitReset: String?
-      get() = headers["X-RateLimit-Reset"]
-  }
-
-  @Serializable
-  public data class PostAccountPinResponseFailure401(
-    override val body: Error,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : PostAccountPinResponse(),
-      OperationResponseFailure<Error>
-
-  @Serializable
-  public data class PostAccountPinResponseFailure(
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : PostAccountPinResponse(),
-      OperationResponseFailure<Unit> {
-    override val body: Unit
-      get() = Unit
-  }
-
-  @Serializable
-  public data class PostAccountPinResponseUnknownFailure(
-    override val statusCode: Int,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : PostAccountPinResponse(),
       OperationResponseUnknownFailure
 
   @Serializable
@@ -1523,63 +1393,6 @@ public interface AccountsClient {
     @Transient
     override val headers: Headers = Headers.Empty,
   ) : PostAccountUnmuteResponse(),
-      OperationResponseUnknownFailure
-
-  @Serializable
-  public sealed class PostAccountUnpinResponse : OperationResponse<Relationship> {
-    abstract override val headers: Headers
-  }
-
-  @Serializable
-  public data class PostAccountUnpinResponseSuccess(
-    override val body: Relationship,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : PostAccountUnpinResponse(),
-      OperationResponseSuccess<Relationship> {
-    /**
-     * Number of requests permitted per time period
-     */
-    public val xRateLimitLimit: Int?
-      get() = headers["X-RateLimit-Limit"]?.toIntOrNull()
-
-    /**
-     * Number of requests you can still make
-     */
-    public val xRateLimitRemaining: Int?
-      get() = headers["X-RateLimit-Remaining"]?.toIntOrNull()
-
-    /**
-     * Timestamp when your rate limit will reset
-     */
-    public val xRateLimitReset: String?
-      get() = headers["X-RateLimit-Reset"]
-  }
-
-  @Serializable
-  public data class PostAccountUnpinResponseFailure401(
-    override val body: Error,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : PostAccountUnpinResponse(),
-      OperationResponseFailure<Error>
-
-  @Serializable
-  public data class PostAccountUnpinResponseFailure(
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : PostAccountUnpinResponse(),
-      OperationResponseFailure<Unit> {
-    override val body: Unit
-      get() = Unit
-  }
-
-  @Serializable
-  public data class PostAccountUnpinResponseUnknownFailure(
-    override val statusCode: Int,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : PostAccountUnpinResponse(),
       OperationResponseUnknownFailure
 
   @Serializable
@@ -2253,27 +2066,6 @@ public class DefaultAccountsClient(
     }
   }
 
-  override suspend fun getAccountIdentityProofs(id: String): AccountsClient.GetAccountIdentityProofsResponse {
-    try {
-      val response = configuration.client.`get`("api/v1/accounts/{id}/identity_proofs".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, OAUTH2_SECURITY)
-      }
-      return when (response.status.value) {
-        200 -> AccountsClient.GetAccountIdentityProofsResponseSuccess(response.body<CollectionsList<IdentityProof>>(), response.headers)
-        401, 404, 422, 429, 503 -> AccountsClient.GetAccountIdentityProofsResponseFailure401(response.body<Error>(), response.headers)
-        410 -> AccountsClient.GetAccountIdentityProofsResponseFailure(response.headers)
-        else -> AccountsClient.GetAccountIdentityProofsResponseUnknownFailure(response.status.value, response.headers)
-      }
-    }
-    catch(e: CancellationException) {
-      throw e
-    }
-    catch(e: Exception) {
-      configuration.exceptionLogger(e)
-      return AccountsClient.GetAccountIdentityProofsResponseUnknownFailure(500)
-    }
-  }
-
   override suspend fun getAccountLists(id: String): AccountsClient.GetAccountListsResponse {
     try {
       val response = configuration.client.`get`("api/v1/accounts/{id}/lists".replace("/{id}", "/${id.encodeURLPathPart()}")) {
@@ -2342,27 +2134,6 @@ public class DefaultAccountsClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return AccountsClient.PostAccountNoteResponseUnknownFailure(500)
-    }
-  }
-
-  override suspend fun postAccountPin(id: String): AccountsClient.PostAccountPinResponse {
-    try {
-      val response = configuration.client.post("api/v1/accounts/{id}/pin".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, OAUTH2_SECURITY)
-      }
-      return when (response.status.value) {
-        200 -> AccountsClient.PostAccountPinResponseSuccess(response.body<Relationship>(), response.headers)
-        401, 403, 404, 422, 429, 500, 503 -> AccountsClient.PostAccountPinResponseFailure401(response.body<Error>(), response.headers)
-        410 -> AccountsClient.PostAccountPinResponseFailure(response.headers)
-        else -> AccountsClient.PostAccountPinResponseUnknownFailure(response.status.value, response.headers)
-      }
-    }
-    catch(e: CancellationException) {
-      throw e
-    }
-    catch(e: Exception) {
-      configuration.exceptionLogger(e)
-      return AccountsClient.PostAccountPinResponseUnknownFailure(500)
     }
   }
 
@@ -2530,27 +2301,6 @@ public class DefaultAccountsClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return AccountsClient.PostAccountUnmuteResponseUnknownFailure(500)
-    }
-  }
-
-  override suspend fun postAccountUnpin(id: String): AccountsClient.PostAccountUnpinResponse {
-    try {
-      val response = configuration.client.post("api/v1/accounts/{id}/unpin".replace("/{id}", "/${id.encodeURLPathPart()}")) {
-        configuration.authenticate(this, OAUTH2_SECURITY)
-      }
-      return when (response.status.value) {
-        200 -> AccountsClient.PostAccountUnpinResponseSuccess(response.body<Relationship>(), response.headers)
-        401, 404, 422, 429, 503 -> AccountsClient.PostAccountUnpinResponseFailure401(response.body<Error>(), response.headers)
-        410 -> AccountsClient.PostAccountUnpinResponseFailure(response.headers)
-        else -> AccountsClient.PostAccountUnpinResponseUnknownFailure(response.status.value, response.headers)
-      }
-    }
-    catch(e: CancellationException) {
-      throw e
-    }
-    catch(e: Exception) {
-      configuration.exceptionLogger(e)
-      return AccountsClient.PostAccountUnpinResponseUnknownFailure(500)
     }
   }
 

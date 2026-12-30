@@ -278,6 +278,21 @@ internal val community.flock.kotlinx.openapi.bindings.Parameter.parameterLocatio
             else -> null
         }
 
+/**
+ * True for a `deprecated` parameter that a request can omit: it is not generated. A required one is, since the server would reject
+ * the request without it.
+ */
+internal val community.flock.kotlinx.openapi.bindings.Parameter.isDeprecatedAndOptional: Boolean
+    get() =
+        when (this) {
+            is OpenAPIV30Parameter -> deprecated == true
+            is OpenAPIV31Parameter -> deprecated == true
+            is OpenAPIV32Parameter -> deprecated == true
+            else -> false
+        } &&
+            !isRequired &&
+            parameterLocation != ParameterLocationSpec.PATH
+
 /** OpenAPI parameter styles, including the ones the generator does not render. */
 internal enum class ApiParameterStyle { MATRIX, LABEL, FORM, SIMPLE, SPACE_DELIMITED, PIPE_DELIMITED, DEEP_OBJECT }
 

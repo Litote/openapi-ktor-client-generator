@@ -1,0 +1,72 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Deprecated API", "version": "1.0.0" },
+  "paths": {
+    "/pets": {
+      "get": {
+        "tags": ["pet"],
+        "operationId": "listPets",
+        "parameters": [
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "deprecated": true, "schema": { "$ref": "#/components/schemas/Offset" } },
+          { "name": "tenant", "in": "query", "required": true, "deprecated": true, "schema": { "type": "string" } },
+          { "$ref": "#/components/parameters/LegacySort" },
+          { "$ref": "#/components/parameters/Sort" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Pet" } } }
+          }
+        }
+      },
+      "post": {
+        "tags": ["pet"],
+        "operationId": "createPet",
+        "deprecated": true,
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LegacyPet" } } }
+        },
+        "responses": { "204": { "description": "Created" } }
+      }
+    },
+    "/pets/{id}": {
+      "get": {
+        "tags": ["pet"],
+        "operationId": "getPet",
+        "deprecated": false,
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "deprecated": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "204": { "description": "OK" } }
+      }
+    },
+    "/legacy": {
+      "get": {
+        "tags": ["legacy"],
+        "operationId": "legacy",
+        "deprecated": true,
+        "responses": { "204": { "description": "OK" } }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "LegacySort": { "name": "order", "in": "query", "deprecated": true, "schema": { "type": "string", "default": "asc" } },
+      "Sort": { "name": "sort", "in": "query", "schema": { "type": "string", "default": "name" } }
+    },
+    "schemas": {
+      "Pet": {
+        "type": "object",
+        "required": ["name", "nickname"],
+        "properties": {
+          "name": { "type": "string" },
+          "nickname": { "type": "string", "deprecated": true },
+          "race": { "type": "string", "deprecated": true }
+        }
+      },
+      "Offset": { "type": "object", "properties": { "value": { "type": "integer" } } },
+      "LegacyPet": { "type": "object", "properties": { "name": { "type": "string" } } }
+    }
+  }
+}
