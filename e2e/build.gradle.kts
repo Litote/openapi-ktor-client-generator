@@ -77,7 +77,6 @@ apiClientGenerator {
             modulesIds =
                 setOf(
                     "UnknownEnumValueModule",
-                    "BasicAuthModule",
                     "KotlinTimeInstantModule",
                     "KotlinxDateTimeLocalDateModule",
                     "KotlinUuidModule",

@@ -86,6 +86,20 @@ The token of OAuth 2 and OpenID Connect is not refreshed: build a new `ClientCon
 plugin with `httpClientAuthorization`. `ClientConfiguration` also exposes the generated `SecurityScheme` enum and
 `authenticate(request, requirements)`, which adds the credentials to a request.
 
+When the spec does not declare its security scheme, prefer adding it to the spec. Otherwise, set the header with
+`httpClientAuthorization` (this also replaces the `BasicAuthModule` of the previous versions):
+
+```kotlin
+import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.request.header
+
+val configuration = ClientConfiguration(
+    httpClientAuthorization = { defaultRequest { header("Authorization", "Bearer $token") } },
+)
+```
+
+The token is then sent with every request.
+
 ### User-Agent
 
 Some public APIs ask clients to identify themselves with a `User-Agent` header. Set its default value with the
@@ -608,7 +622,6 @@ apiClientGenerator {
 | `UnknownEnumValueModule` | Adds an `UNKNOWN_` fallback constant to every generated enum and enables `coerceInputValues = true` in the Json configuration, so unknown server values never cause a deserialization error |
 | `LoggingSl4jModule` | Configures the `ClientConfiguration` exception logger to use SLF4J (`LoggerFactory.getLogger(…).error(…)`). **JVM-only** — do not use in KMP projects targeting non-JVM platforms |
 | `LoggingKotlinModule` | Configures the `ClientConfiguration` exception logger to use kotlin-logging / oshai (`KotlinLogging.logger(…).error(…)`) |
-| `BasicAuthModule` | Adds an `accessToken: String?` parameter to `ClientConfiguration` and adds a statement to the default `httpClientAuthorization` to inject an `Authorization: Bearer <token>` header on every request. Only for a spec that does not declare its security scheme: a declared `http` / `bearer` scheme is already supported (see [Authentication](#authentication)), and setting both tokens sends two `Authorization` headers |
 | `KotlinTimeInstantModule` | Maps `type: string, format: date-time` to `kotlin.time.Instant` (stdlib, no extra dependency) |
 | `KotlinxDateTimeLocalDateModule` | Maps `type: string, format: date` to `kotlinx.datetime.LocalDate`. **Requires** `org.jetbrains.kotlinx:kotlinx-datetime` in the project compiling the generated code |
 | `KotlinUuidModule` | Maps `type: string, format: uuid` to `kotlin.uuid.Uuid` (stdlib, no extra dependency) |
