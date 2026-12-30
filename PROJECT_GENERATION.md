@@ -273,10 +273,10 @@ apiClientGenerator {
 ```kotlin
 apiClientGenerator {
     initSubproject {
-        kotlinVersion        = "2.0.0"
-        ktorVersion          = "2.3.12"
-        coroutinesVersion    = "1.7.3"
-        serializationVersion = "1.6.3"
+        kotlinVersion        = "2.4.0"
+        ktorVersion          = "3.4.0"
+        coroutinesVersion    = "1.10.2"
+        serializationVersion = "1.9.0"
     }
 }
 ```

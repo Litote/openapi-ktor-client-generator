@@ -45,8 +45,6 @@ sourceSets.main {
 }
 
 dependencies {
-    implementation(libs.kotlin.gradle.plugin)
-
     implementation(project(":shared"))
     implementation(project(":generator"))
 
@@ -57,6 +55,9 @@ dependencies {
     implementation(project(":module:kotlin-time-instant"))
     implementation(project(":module:kotlinx-datetime-local-date"))
     implementation(project(":module:kotlin-uuid"))
+
+    // Only for the tests: in the runtime classpath, it would replace the version of Kotlin chosen by the user.
+    testImplementation(libs.kotlin.gradle.plugin)
 }
 
 val pluginDescription = "Gradle plugin to generate OpenApi client with ktor/kotlinx.serialization"
