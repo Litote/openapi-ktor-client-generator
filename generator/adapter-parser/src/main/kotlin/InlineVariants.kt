@@ -136,7 +136,7 @@ private class InlineVariantDeclarations(
         owner: String,
     ): JsonElement {
         val variants = (schema as? JsonObject)?.get(ONE_OF_KEY) as? JsonArray ?: return schema
-        if (!schema.properties().isEmpty()) {
+        if (schema.properties().isNotEmpty()) {
             return if (variants.all { it.isConstraintOf(schema) }) JsonObject(schema - ONE_OF_KEY - "discriminator") else schema
         }
         val labels = variants.map { if (it.isReference()) null else (it as? JsonObject)?.variantLabel(variants - it) ?: return schema }

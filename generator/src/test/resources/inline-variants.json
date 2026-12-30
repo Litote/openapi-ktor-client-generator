@@ -322,6 +322,58 @@
           }
         }
       }
+    },
+    "/move": {
+      "post": {
+        "operationId": "moveLabel",
+        "tags": [
+          "Label"
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/MoveBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/MoveResult"
+          }
+        }
+      }
+    },
+    "/closed": {
+      "post": {
+        "operationId": "sendClosed",
+        "tags": [
+          "Label"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false
+                  },
+                  {
+                    "title": "named label",
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/Label"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "ok"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -434,6 +486,63 @@
             "audio"
           ]
         }
+      }
+    },
+    "requestBodies": {
+      "MoveBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "position"
+                  ],
+                  "properties": {
+                    "position": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          }
+        },
+        "required": true
+      }
+    },
+    "responses": {
+      "MoveResult": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "position"
+                  ],
+                  "properties": {
+                    "position": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        "description": "ok"
       }
     }
   }

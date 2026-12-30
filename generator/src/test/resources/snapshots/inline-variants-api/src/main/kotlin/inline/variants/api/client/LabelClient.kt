@@ -3,6 +3,9 @@ package `inline`.variants.api.client
 import `inline`.variants.api.client.ClientConfiguration.Companion.defaultClientConfiguration
 import `inline`.variants.api.model.DeleteLabelsRequest
 import `inline`.variants.api.model.Event
+import `inline`.variants.api.model.MoveLabelRequest
+import `inline`.variants.api.model.MoveLabelResponse
+import `inline`.variants.api.model.SendClosedRequest
 import `inline`.variants.api.model.SetLabelsRequest
 import `inline`.variants.api.model.SetLabelsResponse
 import `inline`.variants.api.model.Settings
@@ -39,6 +42,10 @@ public interface LabelClient {
   public suspend fun getUnion(): GetUnionResponse
 
   public suspend fun getNullable(): GetNullableResponse
+
+  public suspend fun moveLabel(request: MoveLabelRequest): MoveLabelResponse
+
+  public suspend fun sendClosed(request: SendClosedRequest): SendClosedResponse
 
   @Serializable
   public sealed class SetLabelsResponse : OperationResponse<`inline`.variants.api.model.SetLabelsResponse> {
@@ -195,6 +202,50 @@ public interface LabelClient {
     override val headers: Headers = Headers.Empty,
   ) : GetNullableResponse(),
       OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class MoveLabelResponse : OperationResponse<`inline`.variants.api.model.MoveLabelResponse> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class MoveLabelResponseSuccess(
+    override val body: `inline`.variants.api.model.MoveLabelResponse,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : MoveLabelResponse(),
+      OperationResponseSuccess<`inline`.variants.api.model.MoveLabelResponse>
+
+  @Serializable
+  public data class MoveLabelResponseUnknownFailure(
+    override val statusCode: Int,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : MoveLabelResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SendClosedResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SendClosedResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SendClosedResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SendClosedResponseUnknownFailure(
+    override val statusCode: Int,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SendClosedResponse(),
+      OperationResponseUnknownFailure
 }
 
 public fun LabelClient(configuration: ClientConfiguration = defaultClientConfiguration): LabelClient = DefaultLabelClient(configuration)
@@ -335,6 +386,46 @@ public class DefaultLabelClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return LabelClient.GetNullableResponseUnknownFailure(500)
+    }
+  }
+
+  override suspend fun moveLabel(request: MoveLabelRequest): LabelClient.MoveLabelResponse {
+    try {
+      val response = configuration.client.post("move") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      return when (response.status.value) {
+        200 -> LabelClient.MoveLabelResponseSuccess(response.body<MoveLabelResponse>(), response.headers)
+        else -> LabelClient.MoveLabelResponseUnknownFailure(response.status.value, response.headers)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return LabelClient.MoveLabelResponseUnknownFailure(500)
+    }
+  }
+
+  override suspend fun sendClosed(request: SendClosedRequest): LabelClient.SendClosedResponse {
+    try {
+      val response = configuration.client.post("closed") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      return when (response.status.value) {
+        204 -> LabelClient.SendClosedResponseSuccess(response.headers)
+        else -> LabelClient.SendClosedResponseUnknownFailure(response.status.value, response.headers)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return LabelClient.SendClosedResponseUnknownFailure(500)
     }
   }
 }

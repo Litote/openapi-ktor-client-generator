@@ -11,6 +11,13 @@ import `inline`.variants.api.model.`IssuesAdd-labelsRequest`
 import `inline`.variants.api.model.IssuesAddLabelsRequestLabels
 import `inline`.variants.api.model.Label
 import `inline`.variants.api.model.Modalities
+import `inline`.variants.api.model.MoveBodyRequestPosition
+import `inline`.variants.api.model.MoveLabelRequest
+import `inline`.variants.api.model.MoveLabelResponse
+import `inline`.variants.api.model.MoveResultResponsePosition
+import `inline`.variants.api.model.SendClosedRequest
+import `inline`.variants.api.model.SendClosedRequestNamedLabel
+import `inline`.variants.api.model.SendClosedRequestObject
 import `inline`.variants.api.model.SetLabelsRequest
 import `inline`.variants.api.model.SetLabelsRequestLabelId
 import `inline`.variants.api.model.SetLabelsResponse
@@ -72,6 +79,21 @@ class InlineVariantsTest {
     fun `GIVEN oneOf of an object schema THEN its variants are sent`() {
         assertJson<DeleteLabelsRequest>("""{"ids":[1]}""", DeleteLabelsRequestIds(listOf(1)))
         assertJson<DeleteLabelsRequest>("""{"names":["a"]}""", DeleteLabelsRequestNames(listOf("a")))
+    }
+
+    @Test
+    fun `GIVEN component request body and response with inline variants THEN they are read and written`() {
+        assertJson<MoveLabelRequest>("""{"position":1}""", MoveBodyRequestPosition(1))
+        assertJson<MoveLabelRequest>("true", MoveLabelRequest.MoveBodyRequestBooleanValue(true))
+        assertJson<MoveLabelResponse>("""{"position":1}""", MoveResultResponsePosition(1))
+        assertJson<MoveLabelResponse>("1.5", MoveLabelResponse.MoveResultResponseNumberValue(1.5))
+        assertJson<MoveLabelResponse>("\"a\"", MoveLabelResponse.MoveResultResponseStringValue("a"))
+    }
+
+    @Test
+    fun `GIVEN closed object and allOf variants THEN both are sent`() {
+        assertEquals("{}", Json.encodeToString<SendClosedRequest>(SendClosedRequestObject))
+        assertJson<SendClosedRequest>("""{"name":"n"}""", SendClosedRequestNamedLabel("n"))
     }
 
     @Test
