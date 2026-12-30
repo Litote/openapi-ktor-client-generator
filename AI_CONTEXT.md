@@ -467,6 +467,19 @@ An engine name without package makes the generation fail (`require` in `ApiClien
 
 ---
 
+## Public API Checks
+
+The Gradle DSL, the module API and the generated code follow semantic versioning ([STABILITY.md](STABILITY.md)). The Kotlin Gradle plugin
+(`abiValidation`) compares them with committed `.api` files:
+- `stable-api-convention` (in `convention/`) enables it for `generator`, `generator:config`, `generator:port`, `generator:domain`,
+  `gradle-plugin` and `module:kotlin-time-instant`. A module whose public declarations are meant for users must apply it.
+- `e2e/build.gradle.kts` enables it for the code generated from several specifications of `generator/src/test/resources/`
+  (`apiSpecifications`). Its `linuxX64` target is there for its dump, which contains nullability and default value markers.
+- `e2e/settings.gradle.kts` reads only the plugin from `mavenLocal()`: the Kotlin libraries of a local repository can lack
+  their Gradle metadata, which breaks the native target.
+
+---
+
 ## Quality Gate (SonarCloud)
 
 The project uses SonarCloud for static analysis. The `Litote` quality gate allows **0 issues** and requires 100% of

@@ -1,0 +1,94 @@
+public abstract class org/litote/openapi/ktor/client/generator/plugin/ApiClientGenerator : org/gradle/api/Named {
+	public fun <init> (Lorg/gradle/api/model/ObjectFactory;Ljava/lang/String;)V
+	public final fun getAdditionalSharedGroupPackages ()Lorg/gradle/api/provider/MapProperty;
+	public final fun getAllowedPaths ()Lorg/gradle/api/provider/SetProperty;
+	public final fun getBasePackage ()Lorg/gradle/api/provider/Property;
+	public final fun getCustomModules ()Ljava/util/List;
+	public final fun getEngine ()Lorg/gradle/api/provider/Property;
+	public final fun getModulesIds ()Lorg/gradle/api/provider/SetProperty;
+	public fun getName ()Ljava/lang/String;
+	public final fun getOpenApiFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public final fun getOutputDirectory ()Lorg/gradle/api/file/DirectoryProperty;
+	public final fun getSharedBasePackage ()Lorg/gradle/api/provider/Property;
+	public final fun getSharedModelGranularity ()Lorg/gradle/api/provider/Property;
+	public final fun getSkip ()Lorg/gradle/api/provider/Property;
+	public final fun getSplitByClient ()Lorg/gradle/api/provider/Property;
+	public final fun getSplitGranularity ()Lorg/gradle/api/provider/Property;
+	public final fun getTargetClientName ()Lorg/gradle/api/provider/Property;
+	public final fun getTargetSharedGroup ()Lorg/gradle/api/provider/Property;
+	public final fun getUserAgent ()Lorg/gradle/api/provider/Property;
+}
+
+public abstract class org/litote/openapi/ktor/client/generator/plugin/ApiClientGeneratorsExtension {
+	public fun <init> (Lorg/gradle/api/model/ObjectFactory;)V
+	public final fun getGenerators ()Lorg/gradle/api/NamedDomainObjectContainer;
+	public final fun getInitSubproject ()Lorg/litote/openapi/ktor/client/generator/plugin/InitSubprojectExtension;
+	public final fun getSkip ()Lorg/gradle/api/provider/Property;
+	public final fun initSubproject (Lorg/gradle/api/Action;)V
+}
+
+public abstract class org/litote/openapi/ktor/client/generator/plugin/GenerateTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public final fun generate ()V
+	public abstract fun getAdditionalSharedGroupPackages ()Lorg/gradle/api/provider/MapProperty;
+	public abstract fun getAllowedPaths ()Lorg/gradle/api/provider/SetProperty;
+	public abstract fun getBasePackage ()Lorg/gradle/api/provider/Property;
+	public final fun getCustomModuleKeys ()Ljava/util/List;
+	public final fun getCustomModuleTypes ()Ljava/util/List;
+	public final fun getCustomModules ()Ljava/util/List;
+	public abstract fun getEngine ()Lorg/gradle/api/provider/Property;
+	public abstract fun getModulesIds ()Lorg/gradle/api/provider/SetProperty;
+	public abstract fun getOpenApiFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getOutputDirectory ()Lorg/gradle/api/file/DirectoryProperty;
+	public abstract fun getSharedBasePackage ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSharedModelGranularity ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSkip ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSplitByClient ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSplitGranularity ()Lorg/gradle/api/provider/Property;
+	public abstract fun getTargetClientName ()Lorg/gradle/api/provider/Property;
+	public abstract fun getTargetSharedGroup ()Lorg/gradle/api/provider/Property;
+	public abstract fun getUserAgent ()Lorg/gradle/api/provider/Property;
+}
+
+public final class org/litote/openapi/ktor/client/generator/plugin/GeneratorPlugin : org/gradle/api/Plugin {
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+}
+
+public abstract class org/litote/openapi/ktor/client/generator/plugin/InitSubprojectExtension {
+	public fun <init> (Lorg/gradle/api/model/ObjectFactory;)V
+	public final fun getAdditionalDependencies ()Lorg/gradle/api/provider/ListProperty;
+	public final fun getAdditionalTargets ()Lorg/gradle/api/provider/ListProperty;
+	public final fun getBuildScriptTemplate ()Lorg/gradle/api/provider/Property;
+	public final fun getCoroutinesVersion ()Lorg/gradle/api/provider/Property;
+	public final fun getGeneratorConfigExtra ()Lorg/gradle/api/provider/Property;
+	public final fun getKotlinVersion ()Lorg/gradle/api/provider/Property;
+	public final fun getKtorVersion ()Lorg/gradle/api/provider/Property;
+	public final fun getMultiplatform ()Lorg/gradle/api/provider/Property;
+	public final fun getSerializationVersion ()Lorg/gradle/api/provider/Property;
+	public final fun getSubprojectRootDirectory ()Lorg/gradle/api/provider/Property;
+}
+
+public abstract class org/litote/openapi/ktor/client/generator/plugin/InitSubprojectTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public abstract fun getAdditionalDependencies ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getAdditionalTargets ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getBasePackage ()Lorg/gradle/api/provider/Property;
+	public abstract fun getBuildScriptTemplate ()Lorg/gradle/api/provider/Property;
+	public abstract fun getCoroutinesVersion ()Lorg/gradle/api/provider/Property;
+	public abstract fun getGeneratorConfigExtra ()Lorg/gradle/api/provider/Property;
+	public abstract fun getKotlinVersion ()Lorg/gradle/api/provider/Property;
+	public abstract fun getKtorVersion ()Lorg/gradle/api/provider/Property;
+	public abstract fun getMultiplatform ()Lorg/gradle/api/provider/Property;
+	public abstract fun getOpenApiFilePath ()Lorg/gradle/api/provider/Property;
+	public abstract fun getRootDirectory ()Lorg/gradle/api/file/DirectoryProperty;
+	public abstract fun getSerializationVersion ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSharedModelGranularity ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSplitByClient ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSplitGranularity ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSubprojectName ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSubprojectRootDirectory ()Lorg/gradle/api/provider/Property;
+	public final fun initSubproject ()V
+}
+

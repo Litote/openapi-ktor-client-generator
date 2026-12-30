@@ -1,0 +1,25 @@
+public final class org/litote/openapi/ktor/client/generator/module/kotlintimeinstant/InstantPrecision : java/lang/Enum {
+	public static final field MICROSECONDS Lorg/litote/openapi/ktor/client/generator/module/kotlintimeinstant/InstantPrecision;
+	public static final field MILLISECONDS Lorg/litote/openapi/ktor/client/generator/module/kotlintimeinstant/InstantPrecision;
+	public static final field NANOSECONDS Lorg/litote/openapi/ktor/client/generator/module/kotlintimeinstant/InstantPrecision;
+	public static final field SECONDS Lorg/litote/openapi/ktor/client/generator/module/kotlintimeinstant/InstantPrecision;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/litote/openapi/ktor/client/generator/module/kotlintimeinstant/InstantPrecision;
+	public static fun values ()[Lorg/litote/openapi/ktor/client/generator/module/kotlintimeinstant/InstantPrecision;
+}
+
+public final class org/litote/openapi/ktor/client/generator/module/kotlintimeinstant/KotlinTimeInstantModule : org/litote/openapi/ktor/client/generator/ApiGeneratorModule {
+	public fun <init> ()V
+	public fun <init> (Lorg/litote/openapi/ktor/client/generator/module/kotlintimeinstant/InstantPrecision;)V
+	public synthetic fun <init> (Lorg/litote/openapi/ktor/client/generator/module/kotlintimeinstant/InstantPrecision;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getCacheKey ()Ljava/lang/String;
+	public fun getId ()Ljava/lang/String;
+	public fun processClient (Lorg/litote/openapi/ktor/client/generator/port/ApiClientGeneratorConfig;)V
+	public fun processConfiguration (Lorg/litote/openapi/ktor/client/generator/port/ApiConfigurationGeneratorConfig;)V
+	public fun processModel (Lorg/litote/openapi/ktor/client/generator/port/ApiModelGeneratorConfig;)V
+	public fun processTypeMapping (Lorg/litote/openapi/ktor/client/generator/port/ApiTypeMappingConfig;)V
+	public fun transformClientSpec (Lorg/litote/openapi/ktor/client/generator/domain/ClientSpec;)Lorg/litote/openapi/ktor/client/generator/domain/ClientSpec;
+	public fun transformFile (Lorg/litote/openapi/ktor/client/generator/domain/GeneratedFileSpec;)Lorg/litote/openapi/ktor/client/generator/domain/GeneratedFileSpec;
+	public fun transformModelSpec (Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec;)Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec;
+}
+

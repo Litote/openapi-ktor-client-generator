@@ -1,0 +1,66 @@
+public abstract interface class org/litote/openapi/ktor/client/generator/port/ApiClientGeneratorConfig {
+}
+
+public abstract interface class org/litote/openapi/ktor/client/generator/port/ApiClientRenderer {
+	public abstract fun render (Lorg/litote/openapi/ktor/client/generator/domain/ClientSpec;)V
+}
+
+public abstract interface class org/litote/openapi/ktor/client/generator/port/ApiConfigurationGeneratorConfig {
+	public abstract fun getAdditionalImports ()Ljava/util/List;
+	public abstract fun getAdditionalStringParameters ()Ljava/util/List;
+	public abstract fun getExceptionLoggingDefaultValue ()Ljava/lang/String;
+	public abstract fun getHttpClientAuthorizationDefaultValue ()Ljava/lang/String;
+	public abstract fun getHttpClientAuthorizationStatements ()Ljava/util/List;
+	public abstract fun getJsonDefaultValueProperties ()Ljava/util/Map;
+	public abstract fun getLogLevelDefaultValue ()Ljava/lang/String;
+	public abstract fun setExceptionLoggingDefaultValue (Ljava/lang/String;)V
+	public abstract fun setHttpClientAuthorizationDefaultValue (Ljava/lang/String;)V
+	public abstract fun setLogLevelDefaultValue (Ljava/lang/String;)V
+}
+
+public abstract interface class org/litote/openapi/ktor/client/generator/port/ApiConfigurationRenderer {
+	public abstract fun render ()V
+}
+
+public abstract interface class org/litote/openapi/ktor/client/generator/port/ApiFileSystemWriter {
+	public abstract fun write (Lorg/litote/openapi/ktor/client/generator/domain/GeneratedFileSpec;Ljava/lang/String;)V
+}
+
+public abstract interface class org/litote/openapi/ktor/client/generator/port/ApiModelGeneratorConfig {
+	public abstract fun getDefaultEnumValue ()Ljava/lang/String;
+	public abstract fun setDefaultEnumValue (Ljava/lang/String;)V
+}
+
+public abstract interface class org/litote/openapi/ktor/client/generator/port/ApiModelRenderer {
+	public abstract fun render (Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec;)V
+}
+
+public abstract interface class org/litote/openapi/ktor/client/generator/port/ApiSpecificationParser {
+	public abstract fun parse (Lkotlin/jvm/functions/Function1;)Lorg/litote/openapi/ktor/client/generator/domain/GenerationSpec;
+}
+
+public abstract interface class org/litote/openapi/ktor/client/generator/port/ApiTypeMappingConfig {
+	public abstract fun getStringFormatTypes ()Ljava/util/Map;
+}
+
+public final class org/litote/openapi/ktor/client/generator/port/StringFormatType {
+	public static final field Companion Lorg/litote/openapi/ktor/client/generator/port/StringFormatType$Companion;
+	public static final field DEFAULT_FORMAT_SUFFIX Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/litote/openapi/ktor/client/generator/port/StringFormatType;
+	public static synthetic fun copy$default (Lorg/litote/openapi/ktor/client/generator/port/StringFormatType;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lorg/litote/openapi/ktor/client/generator/port/StringFormatType;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFormatSuffix ()Ljava/lang/String;
+	public final fun getParseFunction ()Ljava/lang/String;
+	public final fun getQualifiedName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/litote/openapi/ktor/client/generator/port/StringFormatType$Companion {
+}
+
