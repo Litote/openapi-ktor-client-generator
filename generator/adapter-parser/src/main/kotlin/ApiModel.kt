@@ -221,6 +221,7 @@ internal class ApiModel private constructor(
                 }
             }.toMap()
 
+    /** The operations to generate, by tag: the ones kept by the operation filter that are not `deprecated`. */
     val pathsByTags: Map<String, List<ApiOperation>> =
         model.paths
             .orEmpty()
@@ -248,7 +249,8 @@ internal class ApiModel private constructor(
                             .distinct()
                             .map { it to ApiOperation(path.value, method, operation) }
                     }
-            }.filter { [_, operation] ->
+            }.filter { [_, operation] -> operation.operation.deprecated != true }
+            .filter { [_, operation] ->
                 val meta =
                     OperationMetaSpec(
                         path = operation.path,
@@ -261,7 +263,7 @@ internal class ApiModel private constructor(
                 configuration.operationFilter(meta)
             }.groupBy(keySelector = { it.first }, valueTransform = { it.second })
 
-    /** Operations kept by the operation filter, once each even when they have several tags. */
+    /** Operations of [pathsByTags], once each even when they have several tags. */
     private val filteredOperations: List<Operation> =
         pathsByTags
             .values
@@ -419,13 +421,14 @@ internal class ApiModel private constructor(
             allOfRefs - directRefs
         }
 
-    /** The parameters of the components, without the ones that are only a reference to another one. */
+    /** The parameters of the components, without the optional `deprecated` ones and the ones that are only a reference. */
     val componentParameters: List<ComponentParameter> by lazy {
         val parameters =
             model.componentParameters
                 .orEmpty()
                 .entries
                 .mapNotNull { [key, parameter] -> (parameter as? Parameter)?.let { key to it } }
+                .filterNot { [_, parameter] -> parameter.isDeprecatedAndOptional }
         val sameConstantKeys =
             parameters
                 .filter { [_, parameter] -> parameter.hasDefaultConstant() }
@@ -513,6 +516,13 @@ internal class ApiModel private constructor(
         set.addAll(existingSet)
     }
 
+    /** The parameters of [operation] to generate, references resolved: all of them, except the optional `deprecated` ones. */
+    internal fun generatedParameters(operation: Operation): List<Parameter> =
+        operation.parameters
+            .orEmpty()
+            .mapNotNull(::getComponentParameter)
+            .filterNot { it.isDeprecatedAndOptional }
+
     private fun Operation.allReferences(): Set<Reference> =
         (
             requestBody
@@ -523,14 +533,11 @@ internal class ApiModel private constructor(
                 ?.toSet()
                 ?: emptySet()
         ) +
-            (parameters?.filterIsInstance<Reference>() ?: emptyList()) +
             (
-                parameters?.flatMap {
-                    val parameter = it as? Parameter
-                    parameter?.schema.allReferences() +
-                        (resolveContent(parameter?.parameterContent)?.values?.flatMap { v -> v.allReferences() } ?: emptyList())
+                generatedParameters(this).flatMap { parameter ->
+                    parameter.schema.allReferences() +
+                        (resolveContent(parameter.parameterContent)?.values?.flatMap { v -> v.allReferences() } ?: emptyList())
                 }
-                    ?: emptyList()
             ) +
             (
                 responses

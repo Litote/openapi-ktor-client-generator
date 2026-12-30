@@ -500,6 +500,21 @@ client.createAccount(Account(name = "alice", password = "secret")) // id = null,
 kotlinx.serialization does not encode a property equal to its default (`encodeDefaults = false`), so these `null`
 values are not sent. A `writeOnly` property is not used to select the subtype of a `oneOf` response.
 
+### Deprecated elements
+
+The elements marked `deprecated: true` in the spec are bound to disappear, so they are not generated: the compiler then tells
+which code still uses them.
+
+| Deprecated element | Generated |
+|---|---|
+| Operation | no, even when `allowedPaths` contains its path; a client without any other operation is not generated either |
+| Optional parameter | no |
+| Required parameter | yes, since the server would reject the request without it |
+| Property of a schema | no, even when it is `required`: its value is ignored in the responses, and it cannot be sent |
+
+A schema marked `deprecated` in the components is generated as long as something uses it. There is no option to generate the
+deprecated elements: to keep one for a while, remove its `deprecated` keyword from your copy of the spec.
+
 ### Parameter serialization
 
 Query, header, path and cookie parameters follow the OpenAPI `style` and `explode` keywords. When they are not

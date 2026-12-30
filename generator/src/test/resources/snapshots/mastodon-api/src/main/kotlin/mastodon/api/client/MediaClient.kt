@@ -29,11 +29,6 @@ import mastodon.api.model.ValidationError
 
 public interface MediaClient {
   /**
-   * Upload media as an attachment (v1)
-   */
-  public suspend fun createMedia(form: CreateMediaForm): CreateMediaResponse
-
-  /**
    * Get media attachment
    */
   public suspend fun getMedia(id: String): GetMediaResponse
@@ -52,76 +47,6 @@ public interface MediaClient {
    * Upload media as an attachment (async)
    */
   public suspend fun createMediaV2(form: CreateMediaV2Form): CreateMediaV2Response
-
-  public data class CreateMediaForm(
-    public val `file`: CreateMediaFormFile,
-    public val description: String? = null,
-    public val focus: String? = null,
-    public val thumbnail: CreateMediaFormFile? = null,
-  )
-
-  public data class CreateMediaFormFile(
-    public val bytes: ByteArray,
-    public val contentType: ContentType,
-    public val filename: String = "upload",
-  )
-
-  @Serializable
-  public sealed class CreateMediaResponse : OperationResponse<MediaAttachment> {
-    abstract override val headers: Headers
-  }
-
-  @Serializable
-  public data class CreateMediaResponseSuccess(
-    override val body: MediaAttachment,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : CreateMediaResponse(),
-      OperationResponseSuccess<MediaAttachment> {
-    /**
-     * Number of requests permitted per time period
-     */
-    public val xRateLimitLimit: Int?
-      get() = headers["X-RateLimit-Limit"]?.toIntOrNull()
-
-    /**
-     * Number of requests you can still make
-     */
-    public val xRateLimitRemaining: Int?
-      get() = headers["X-RateLimit-Remaining"]?.toIntOrNull()
-
-    /**
-     * Timestamp when your rate limit will reset
-     */
-    public val xRateLimitReset: String?
-      get() = headers["X-RateLimit-Reset"]
-  }
-
-  @Serializable
-  public data class CreateMediaResponseFailure401(
-    override val body: Error,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : CreateMediaResponse(),
-      OperationResponseFailure<Error>
-
-  @Serializable
-  public data class CreateMediaResponseFailure(
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : CreateMediaResponse(),
-      OperationResponseFailure<Unit> {
-    override val body: Unit
-      get() = Unit
-  }
-
-  @Serializable
-  public data class CreateMediaResponseUnknownFailure(
-    override val statusCode: Int,
-    @Transient
-    override val headers: Headers = Headers.Empty,
-  ) : CreateMediaResponse(),
-      OperationResponseUnknownFailure
 
   @Serializable
   public sealed class GetMediaResponse : OperationResponse<Any?> {
@@ -420,45 +345,6 @@ public fun MediaClient(configuration: ClientConfiguration = defaultClientConfigu
 public class DefaultMediaClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : MediaClient {
-  override suspend fun createMedia(form: MediaClient.CreateMediaForm): MediaClient.CreateMediaResponse {
-    try {
-      val response = configuration.client.post("api/v1/media") {
-        configuration.authenticate(this, OAUTH2_SECURITY)
-        setBody(MultiPartFormDataContent(formData {
-        append("file", form.file.bytes, Headers.build {
-          append(HttpHeaders.ContentType, form.file.contentType.toString())
-          append(HttpHeaders.ContentDisposition, "form-data; name=\"file\"; filename=\"" + form.file.filename.replace("\\", "\\\\").replace("\"", "\\\"") + "\"")
-        })
-        form.description?.let { value ->
-          append("description", value)
-        }
-        form.focus?.let { value ->
-          append("focus", value)
-        }
-        form.thumbnail?.let { value ->
-          append("thumbnail", value.bytes, Headers.build {
-            append(HttpHeaders.ContentType, value.contentType.toString())
-            append(HttpHeaders.ContentDisposition, "form-data; name=\"thumbnail\"; filename=\"" + value.filename.replace("\\", "\\\\").replace("\"", "\\\"") + "\"")
-          })
-        }
-        }))
-      }
-      return when (response.status.value) {
-        200 -> MediaClient.CreateMediaResponseSuccess(response.body<MediaAttachment>(), response.headers)
-        401, 404, 422, 429, 503 -> MediaClient.CreateMediaResponseFailure401(response.body<Error>(), response.headers)
-        410 -> MediaClient.CreateMediaResponseFailure(response.headers)
-        else -> MediaClient.CreateMediaResponseUnknownFailure(response.status.value, response.headers)
-      }
-    }
-    catch(e: CancellationException) {
-      throw e
-    }
-    catch(e: Exception) {
-      configuration.exceptionLogger(e)
-      return MediaClient.CreateMediaResponseUnknownFailure(500)
-    }
-  }
-
   override suspend fun getMedia(id: String): MediaClient.GetMediaResponse {
     try {
       val response = configuration.client.`get`("api/v1/media/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {

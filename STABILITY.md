@@ -23,6 +23,9 @@ comparison is made with the same specification and the same configuration. Examp
 A better support of an OpenAPI construct that changes existing declarations is therefore breaking. In a minor version, it must be
 enabled by an option that is off by default.
 
+A change of the specification is not a change of the generator. In particular, an element that becomes `deprecated` in the
+specification is removed from the generated code (see [Deprecated elements](ADVANCED_USAGE.md#deprecated-elements)).
+
 ## What can change in a minor or patch version
 
 - **New declarations**: classes, extension functions, and parameters with a default value placed so that existing calls still compile.
@@ -31,7 +34,7 @@ enabled by an option that is off by default.
   new enum constants and new subtypes. Use named arguments and an `else` branch, and compile a published module again when you update the
   generator.
 - **Generated function bodies, `private` declarations, KDoc and formatting**.
-- **Minimum versions** of Kotlin, Ktor, Gradle and the other dependencies. The changelog lists these changes.
+- **[Minimum versions](README.md#prerequisites)** of Kotlin, Ktor, Gradle and the other dependencies. The changelog lists these changes.
 
 ## What is not covered
 

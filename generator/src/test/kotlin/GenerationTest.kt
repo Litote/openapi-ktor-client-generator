@@ -29,7 +29,7 @@ class GenerationTest {
             ApiGeneratorConfiguration(
                 openApiFile = "src/test/resources/mastodon.json",
                 outputDirectory = "build/openapi-multipart",
-                operationFilter = { (val path, val method) -> path == "/api/v1/media" && method == "post" },
+                operationFilter = { (val path, val method) -> path == "/api/v2/media" && method == "post" },
             )
 
         // When
