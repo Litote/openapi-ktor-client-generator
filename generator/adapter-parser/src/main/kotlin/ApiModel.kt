@@ -147,7 +147,8 @@ internal class ApiModel private constructor(
                     rawContent
                 }
 
-            val normalizedContent = declareInlineVariants(simplifyNullableVariants(normalizeSchemaReferences(jsonContent)))
+            val normalizedContent =
+                declareInlineVariants(simplifyNullableVariants(normalizeSchemaReferences(inlinePathParameters(jsonContent))))
             return ApiModel(openApiParser.decodeFromString(normalizedContent), configuration)
         }
 

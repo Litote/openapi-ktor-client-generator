@@ -806,6 +806,9 @@ Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, 
 
 ### Parameter serialization (`style` / `explode`)
 
+- **Parameters of a path item** (`inlinePathParameters`, `PathParameters.kt`): the JSON document is rewritten before it is decoded,
+  so that each operation holds the parameters of its path, before its own ones. A parameter that the operation declares too
+  (same name and `in`) is not copied. A path variable without parameter is reported with a warning.
 - `OperationParameterSpec` carries `location` (incl. `COOKIE`), `style: ParameterStyleSpec`, `explode` and `isObject`.
   The parser always stores **resolved** values: OpenAPI defaults when undeclared (`FORM` + `explode=true` for query/cookie,
   `SIMPLE` + `explode=false` for path/header). The domain constructor has the same defaults.

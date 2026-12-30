@@ -152,6 +152,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN parameters declared by a path WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "path-parameters-api",
+            openApiFile = "src/test/resources/path-parameters.json",
+        )
+    }
+
+    @Test
     fun `GIVEN nullable variants spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "nullable-variants-api",
