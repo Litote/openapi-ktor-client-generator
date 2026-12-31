@@ -69,10 +69,30 @@ class IgnoredElementsTest {
     }
 
     @Test
-    fun `GIVEN object with properties and additionalProperties WHEN parsing THEN the loss of the other properties is reported`() {
+    fun `GIVEN form with fields and additionalProperties WHEN parsing THEN the loss of the other fields is reported`() {
+        val file = File.createTempFile("open-form", ".json").apply { deleteOnExit() }
+        file.writeText(
+            """
+            {
+              "openapi": "3.0.3",
+              "info": { "title": "form", "version": "1" },
+              "paths": { "/uploads": { "post": {
+                "operationId": "search",
+                "requestBody": { "content": { "application/x-www-form-urlencoded": { "schema": {
+                  "type": "object",
+                  "properties": { "name": { "type": "string" } },
+                  "additionalProperties": { "type": "string" }
+                } } } },
+                "responses": { "204": { "description": "OK" } }
+              } } }
+            }
+            """.trimIndent(),
+        )
+        val config = ApiGeneratorConfiguration(openApiFile = file.path)
+
         assertEquals(
-            listOf("Additional properties ignored: Nested, Settings - only the declared properties are generated"),
-            warnings("Additional properties ignored") { parse() },
+            listOf("Additional properties of the form of Search ignored - only the declared fields are generated"),
+            warnings("Additional properties") { OpenApiSpecificationParser(config).parse(config.operationFilter) },
         )
     }
 }

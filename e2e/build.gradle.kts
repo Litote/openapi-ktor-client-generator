@@ -39,6 +39,7 @@ version = providers.gradleProperty("VERSION_NAME").orNull ?: error("Missing grad
 // Specifications of the generator tests, whose generated code is compiled and compared with the API files of `api/`.
 val apiSpecifications =
     listOf(
+        "additional-properties",
         "binary-responses",
         "component-parameter-names",
         "inheritance",

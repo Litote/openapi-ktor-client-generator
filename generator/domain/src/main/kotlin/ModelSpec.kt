@@ -51,6 +51,18 @@ public data class ValueSubtypeSpec(
 )
 
 /**
+ * The property of a class that holds the JSON properties that its schema accepts without declaring them.
+ *
+ * @param property the property, whose type is a map
+ * @param knownNames the names of the JSON properties that are not in the map: the declared ones, including the ones that are not
+ *   generated, and the discriminators of the sealed parents
+ */
+public data class AdditionalPropertiesSpec(
+    val property: ModelPropertySpec,
+    val knownNames: Set<String>,
+)
+
+/**
  * Domain representation of a generated model class.
  *
  * The sealed hierarchy mirrors the different kinds of Kotlin code that can be produced:
@@ -73,6 +85,8 @@ public sealed class ModelSpec {
         val discriminatorValue: String? = null,
         /** Names of interfaces this class implements (from allOf $ref to interface-only schemas). */
         val interfaceParentNames: List<String> = emptyList(),
+        /** Null when the schema does not explicitly accept other properties than [properties]. */
+        val additionalProperties: AdditionalPropertiesSpec? = null,
     ) : ModelSpec()
 
     public data class EnumSpec(

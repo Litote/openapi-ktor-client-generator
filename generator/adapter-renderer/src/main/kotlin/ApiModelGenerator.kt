@@ -25,6 +25,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonPrimitive
 import org.litote.openapi.ktor.client.generator.ApiGeneratorModule
 import org.litote.openapi.ktor.client.generator.adapter.writer.KotlinPoetFileWriter
+import org.litote.openapi.ktor.client.generator.domain.AdditionalPropertiesSpec
 import org.litote.openapi.ktor.client.generator.domain.DomainTypeSpec
 import org.litote.openapi.ktor.client.generator.domain.JsonValueKind
 import org.litote.openapi.ktor.client.generator.domain.ModelPropertySpec
@@ -71,6 +72,9 @@ public class ApiModelGenerator public constructor(
         val experimentalSerializationOptIn: AnnotationSpec =
             AnnotationSpec.builder(optIn).addMember("%T::class", experimentalSerializationApi).build()
         val jsonContentPolymorphicSerializer: ClassName = ClassName(KSJ_PACKAGE, "JsonContentPolymorphicSerializer")
+        val keepGeneratedSerializer: ClassName = ClassName(KS_PACKAGE, "KeepGeneratedSerializer")
+        val jsonTransformingSerializer: ClassName = ClassName(KSJ_PACKAGE, "JsonTransformingSerializer")
+        private const val ADDITIONAL_PROPERTIES_SERIALIZER = "AdditionalPropertiesSerializer"
         private const val VALUE_PROPERTY = "value"
         private const val HAS_KIND = "hasKind"
         private const val HAS_ITEM_KIND = "hasItemKind"
@@ -100,15 +104,20 @@ public class ApiModelGenerator public constructor(
      */
     override var defaultEnumValue: String? = null
 
-    public fun buildModel(spec: ModelSpec): TypeSpec? {
+    /** The type of [spec], nested in [enclosingClass] when it is not null. */
+    public fun buildModel(
+        spec: ModelSpec,
+        enclosingClass: ClassName? = null,
+    ): TypeSpec? {
         val transformedSpec = modules.fold(spec) { acc, m -> m.transformModelSpec(acc) }
+        val className = enclosingClass?.nestedClass(transformedSpec.name) ?: ClassName(modelPackage, transformedSpec.name)
         return when (transformedSpec) {
             is ModelSpec.EnumSpec -> buildEnumClass(transformedSpec.name, transformedSpec.values)
-            is ModelSpec.DataClassSpec -> buildDataClass(transformedSpec)
+            is ModelSpec.DataClassSpec -> buildDataClass(transformedSpec, className)
             is ModelSpec.ObjectSpec -> buildObjectClass(transformedSpec)
             is ModelSpec.SealedClassSpec -> buildSealedInterface(transformedSpec)
             is ModelSpec.AliasSpec -> null
-            is ModelSpec.InterfaceSpec -> buildInterfaceClass(transformedSpec)
+            is ModelSpec.InterfaceSpec -> buildInterfaceClass(transformedSpec, className)
         }
     }
 
@@ -158,7 +167,10 @@ public class ApiModelGenerator public constructor(
         }
     }
 
-    private fun buildInterfaceClass(spec: ModelSpec.InterfaceSpec): TypeSpec =
+    private fun buildInterfaceClass(
+        spec: ModelSpec.InterfaceSpec,
+        className: ClassName,
+    ): TypeSpec =
         TypeSpec
             .interfaceBuilder(spec.name)
             .apply {
@@ -167,7 +179,7 @@ public class ApiModelGenerator public constructor(
                     val typeName = type.toTypeName(fallbackModelPackage, modelPackageOverrides, stringFormatTypes)
                     val modifiers = listOfNotNull(KModifier.OVERRIDE.takeIf { isOverride })
                     addProperty(PropertySpec.builder(camelCaseName, typeName, modifiers).build())
-                    nestedModels.forEach { nestedModel -> buildModel(nestedModel)?.let { addType(it) } }
+                    nestedModels.forEach { nestedModel -> buildModel(nestedModel, className)?.let { addType(it) } }
                 }
             }.build()
 
@@ -465,31 +477,92 @@ public class ApiModelGenerator public constructor(
 
     private fun subtypeClassName(name: String): ClassName = ClassName(modelPackageOverrides.getOrDefault(name, fallbackModelPackage), name)
 
-    private fun buildDataClass(spec: ModelSpec.DataClassSpec): TypeSpec =
-        TypeSpec
+    private fun buildDataClass(
+        spec: ModelSpec.DataClassSpec,
+        className: ClassName,
+    ): TypeSpec {
+        val additionalProperties = spec.additionalProperties
+        val properties = spec.properties + listOfNotNull(additionalProperties?.property)
+        return TypeSpec
             .classBuilder(spec.name)
             .addModifiers(KModifier.DATA)
-            .addAnnotation(AnnotationSpec.builder(Serializable::class).build())
-            .apply {
+            .addAnnotation(
+                AnnotationSpec
+                    .builder(Serializable::class)
+                    .apply {
+                        if (additionalProperties !=
+                            null
+                        ) {
+                            addMember("with = %T::class", className.nestedClass(ADDITIONAL_PROPERTIES_SERIALIZER))
+                        }
+                    }.build(),
+            ).apply {
+                if (additionalProperties != null) addAnnotation(keepGeneratedSerializer)
                 // `@EncodeDefault` is experimental in the oldest supported versions of kotlinx.serialization.
-                if (spec.properties.any { it.isDefaultEncoded() }) addAnnotation(experimentalSerializationOptIn)
+                if (additionalProperties != null || properties.any { it.isDefaultEncoded() }) {
+                    addAnnotation(experimentalSerializationOptIn)
+                }
                 addParents(spec.sealedParentNames + spec.interfaceParentNames, spec.discriminatorValue)
             }.primaryConstructor(
                 FunSpec
                     .constructorBuilder()
                     .apply {
-                        spec.properties.forEach { property ->
+                        properties.forEach { property ->
                             addParameter(buildPropertyParameter(property))
                         }
                     }.build(),
             ).apply {
-                spec.properties.forEach { property ->
+                properties.forEach { property ->
                     addProperty(buildPropertySpec(property))
                     property.nestedModels.forEach { nestedModel ->
-                        buildModel(nestedModel)?.let { addType(it) }
+                        buildModel(nestedModel, className)?.let { addType(it) }
                     }
                 }
+                additionalProperties?.let { addType(buildAdditionalPropertiesSerializer(className, it)) }
             }.build()
+    }
+
+    /**
+     * Reads the JSON properties that the class [className] does not declare in a map, and writes them next to the declared ones.
+     * The properties of the class are read and written by the serializer of the Kotlin plugin.
+     */
+    private fun buildAdditionalPropertiesSerializer(
+        className: ClassName,
+        spec: AdditionalPropertiesSpec,
+    ): TypeSpec {
+        val name = spec.property.originalName
+        val knownNames = spec.knownNames.toTypedArray()
+        return TypeSpec
+            .objectBuilder(ADDITIONAL_PROPERTIES_SERIALIZER)
+            .superclass(jsonTransformingSerializer.parameterizedBy(className))
+            .addSuperclassConstructorParameter("%T.generatedSerializer()", className)
+            .addProperty(
+                PropertySpec
+                    .builder("knownNames", SET.parameterizedBy(STRING), KModifier.PRIVATE)
+                    .initializer("setOf(${knownNames.joinToString { "%S" }})", *knownNames)
+                    .build(),
+            ).addFunction(
+                transformFun("transformDeserialize")
+                    .addStatement("if (element !is %T) return element", jsonObject)
+                    .addStatement("val additional = element.filterKeys { it !in knownNames }")
+                    .addStatement("return %T(element - additional.keys + (%S to %T(additional)))", jsonObject, name, jsonObject)
+                    .build(),
+            ).addFunction(
+                transformFun("transformSerialize")
+                    .addStatement("val content = element.%M", jsonObjectExtension)
+                    .addStatement("val declared = content - %S", name)
+                    .addStatement("val additional = content[%S]?.%M.orEmpty()", name, jsonObjectExtension)
+                    .addStatement("return %T(declared + (additional - declared.keys))", jsonObject)
+                    .build(),
+            ).build()
+    }
+
+    private fun transformFun(name: String): FunSpec.Builder =
+        FunSpec
+            .builder(name)
+            .addModifiers(KModifier.OVERRIDE)
+            .addParameter("element", jsonElement)
+            .returns(jsonElement)
 
     /**
      * True when the default value of this property must be sent. The one of an unknown enum ([defaultEnumValue]) is not a value

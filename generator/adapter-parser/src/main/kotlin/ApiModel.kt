@@ -227,9 +227,6 @@ internal class ApiModel private constructor(
                 }
             }.toMap()
 
-    /** The names of the generated models whose schema accepts other properties than the declared ones, which are lost. */
-    val modelsWithIgnoredProperties: MutableSet<String> = sortedSetOf()
-
     /** The operations to generate, by tag: the ones kept by the operation filter that are not `deprecated`. */
     val pathsByTags: Map<String, List<ApiOperation>> =
         model.paths

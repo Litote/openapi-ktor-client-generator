@@ -1,3 +1,16 @@
+public final class org/litote/openapi/ktor/client/generator/domain/AdditionalPropertiesSpec {
+	public fun <init> (Lorg/litote/openapi/ktor/client/generator/domain/ModelPropertySpec;Ljava/util/Set;)V
+	public final fun component1 ()Lorg/litote/openapi/ktor/client/generator/domain/ModelPropertySpec;
+	public final fun component2 ()Ljava/util/Set;
+	public final fun copy (Lorg/litote/openapi/ktor/client/generator/domain/ModelPropertySpec;Ljava/util/Set;)Lorg/litote/openapi/ktor/client/generator/domain/AdditionalPropertiesSpec;
+	public static synthetic fun copy$default (Lorg/litote/openapi/ktor/client/generator/domain/AdditionalPropertiesSpec;Lorg/litote/openapi/ktor/client/generator/domain/ModelPropertySpec;Ljava/util/Set;ILjava/lang/Object;)Lorg/litote/openapi/ktor/client/generator/domain/AdditionalPropertiesSpec;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKnownNames ()Ljava/util/Set;
+	public final fun getProperty ()Lorg/litote/openapi/ktor/client/generator/domain/ModelPropertySpec;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class org/litote/openapi/ktor/client/generator/domain/ClientConfigurationSpec {
 	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;ZLjava/util/Map;Z)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;ZLjava/util/Map;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -389,16 +402,18 @@ public final class org/litote/openapi/ktor/client/generator/domain/ModelSpec$Ali
 }
 
 public final class org/litote/openapi/ktor/client/generator/domain/ModelSpec$DataClassSpec : org/litote/openapi/ktor/client/generator/domain/ModelSpec {
-	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Lorg/litote/openapi/ktor/client/generator/domain/AdditionalPropertiesSpec;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Lorg/litote/openapi/ktor/client/generator/domain/AdditionalPropertiesSpec;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/util/List;
 	public final fun component3 ()Ljava/util/List;
 	public final fun component4 ()Ljava/lang/String;
 	public final fun component5 ()Ljava/util/List;
-	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;)Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec$DataClassSpec;
-	public static synthetic fun copy$default (Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec$DataClassSpec;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec$DataClassSpec;
+	public final fun component6 ()Lorg/litote/openapi/ktor/client/generator/domain/AdditionalPropertiesSpec;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Lorg/litote/openapi/ktor/client/generator/domain/AdditionalPropertiesSpec;)Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec$DataClassSpec;
+	public static synthetic fun copy$default (Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec$DataClassSpec;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Lorg/litote/openapi/ktor/client/generator/domain/AdditionalPropertiesSpec;ILjava/lang/Object;)Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec$DataClassSpec;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Lorg/litote/openapi/ktor/client/generator/domain/AdditionalPropertiesSpec;
 	public final fun getDiscriminatorValue ()Ljava/lang/String;
 	public final fun getInterfaceParentNames ()Ljava/util/List;
 	public fun getName ()Ljava/lang/String;

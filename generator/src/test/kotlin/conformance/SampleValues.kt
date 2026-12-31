@@ -238,9 +238,10 @@ internal class SampleValues(
                 }
             }
         val additional = schema["additionalProperties"]
-        val hasFreeProperties = additional is JsonObject || (additional != JsonPrimitive(false) && properties.isEmpty())
+        val hasFreeProperties =
+            additional is JsonObject || additional == JsonPrimitive(true) || (additional == null && properties.isEmpty())
         val free =
-            if (properties.isEmpty() && hasFreeProperties && !onlyRequired) {
+            if (hasFreeProperties && !onlyRequired && context.depth < maxDepth) {
                 val names = schema["propertyNames"].asObject()["enum"].asList()
                 val name = if (names.isEmpty()) "key ${counter++}" else names.pick().asText()
                 val nullValues = if (names.isEmpty() && isNullable(additional)) mapOf("null key" to JsonNull) else emptyMap()

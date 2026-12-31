@@ -6,6 +6,7 @@ import community.flock.kotlinx.openapi.bindings.HeaderOrReference
 import community.flock.kotlinx.openapi.bindings.MediaType
 import community.flock.kotlinx.openapi.bindings.MediaTypeObject
 import community.flock.kotlinx.openapi.bindings.MediaTypeObjectOrReference
+import community.flock.kotlinx.openapi.bindings.OpenAPIV30Boolean
 import community.flock.kotlinx.openapi.bindings.OpenAPIV30Header
 import community.flock.kotlinx.openapi.bindings.OpenAPIV30Model
 import community.flock.kotlinx.openapi.bindings.OpenAPIV30Parameter
@@ -18,6 +19,7 @@ import community.flock.kotlinx.openapi.bindings.OpenAPIV30SingleType
 import community.flock.kotlinx.openapi.bindings.OpenAPIV30Style
 import community.flock.kotlinx.openapi.bindings.OpenAPIV30Type
 import community.flock.kotlinx.openapi.bindings.OpenAPIV30TypeArray
+import community.flock.kotlinx.openapi.bindings.OpenAPIV31Boolean
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31Header
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31Model
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31Parameter
@@ -30,6 +32,7 @@ import community.flock.kotlinx.openapi.bindings.OpenAPIV31SingleType
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31Style
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31Type
 import community.flock.kotlinx.openapi.bindings.OpenAPIV31TypeArray
+import community.flock.kotlinx.openapi.bindings.OpenAPIV32Boolean
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Header
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32MediaType
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Model
@@ -338,6 +341,35 @@ internal val RequestBodyOrReference.asRequestBody: community.flock.kotlinx.opena
 /** Whether this schema explicitly accepts properties that it does not declare. */
 internal val Schema.acceptsAdditionalProperties: Boolean
     get() = additionalProperties != null && (additionalProperties as? BooleanValue)?.value != false
+
+/** The schema of an object that only has the `additionalProperties` of this one, or that accepts any value if [acceptsAnyValue]. */
+internal fun Schema.additionalPropertiesSchema(acceptsAnyValue: Boolean): Schema =
+    when (this) {
+        is OpenAPIV30Schema -> {
+            OpenAPIV30Schema(
+                type = OpenAPIV30SingleType(OpenAPIV30Type.OBJECT),
+                additionalProperties = if (acceptsAnyValue) OpenAPIV30Boolean(true) else additionalProperties,
+            )
+        }
+
+        is OpenAPIV31Schema -> {
+            OpenAPIV31Schema(
+                type = OpenAPIV31SingleType(OpenAPIV31Type.OBJECT),
+                additionalProperties = if (acceptsAnyValue) OpenAPIV31Boolean(true) else additionalProperties,
+            )
+        }
+
+        is OpenAPIV32Schema -> {
+            OpenAPIV32Schema(
+                type = OpenAPIV32SingleType(OpenAPIV32Type.OBJECT),
+                additionalProperties = if (acceptsAnyValue) OpenAPIV32Boolean(true) else additionalProperties,
+            )
+        }
+
+        else -> {
+            this
+        }
+    }
 
 internal val OpenAPIV3Model.apiServers: List<Server>?
     get() =

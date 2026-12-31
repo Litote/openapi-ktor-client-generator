@@ -15,6 +15,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import org.litote.openapi.ktor.client.generator.ApiGeneratorConfiguration
 import org.litote.openapi.ktor.client.generator.SplitGranularity
+import org.litote.openapi.ktor.client.generator.domain.AdditionalPropertiesSpec
 import org.litote.openapi.ktor.client.generator.domain.ClientConfigurationSpec
 import org.litote.openapi.ktor.client.generator.domain.ClientSpec
 import org.litote.openapi.ktor.client.generator.domain.ComponentParameterSpec
@@ -54,6 +55,9 @@ public class OpenApiSpecificationParser(
         private const val CONTENT_TYPE_HEADER = "Content-Type"
         private val RESERVED_RESPONSE_PROPERTIES = setOf("body", "headers", "statusCode")
         private const val DEFAULT_RESPONSE = "default"
+
+        private const val ADDITIONAL_PROPERTIES_NAME = "additionalProperties"
+        private const val EMPTY_MAP = "emptyMap()"
         private val HTTP_STATUS_CODES = 100..599
         private val RESPONSE_STATUS_RANGE = Regex("([1-5])XX", RegexOption.IGNORE_CASE)
         private const val JSON_MEDIA_TYPE = "application/json"
@@ -112,10 +116,6 @@ public class OpenApiSpecificationParser(
     private fun warnAboutIgnoredElements(apiModel: ApiModel) {
         apiModel.ignoredServers.forEach { [url, operations] ->
             logger.warn { "Server ignored: $url - use it as the baseUrl of the client that calls ${operations.joinToString()}" }
-        }
-        if (apiModel.modelsWithIgnoredProperties.isNotEmpty()) {
-            val models = apiModel.modelsWithIgnoredProperties.joinToString()
-            logger.warn { "Additional properties ignored: $models - only the declared properties are generated" }
         }
     }
 
@@ -816,6 +816,15 @@ public class OpenApiSpecificationParser(
             }
         }
 
+    private fun warnAboutIgnoredFields(
+        formSchema: Schema,
+        operationName: String,
+    ) {
+        if (formSchema.acceptsAdditionalProperties) {
+            logger.warn { "Additional properties of the form of $operationName ignored - only the declared fields are generated" }
+        }
+    }
+
     private fun buildFormFields(
         formSchema: Schema,
         encodings: Map<String, EncodingProperty>,
@@ -823,6 +832,7 @@ public class OpenApiSpecificationParser(
         apiModel: ApiModel,
         modelPackage: String,
     ): FormFields {
+        warnAboutIgnoredFields(formSchema, operationName)
         val fileClassName = "${operationName}FormFile"
         val enums = mutableListOf<ModelSpec.EnumSpec>()
         val fields =
@@ -1302,8 +1312,15 @@ public class OpenApiSpecificationParser(
             buildModelProperties(effectiveSchema, apiModel, configuration)
                 .map { prop -> interfaceProperties[prop.originalName]?.let { prop.overriding(it) } ?: prop }
 
+        val additionalProperties =
+            buildAdditionalProperties(allOfParts + schema, effectiveSchema, properties, componentName, apiModel, configuration)
+
+        // An inline object without declared property is typed as a map, not as a class.
+        val isEnum = !effectiveSchema.enum.isNullOrEmpty()
+        val hasProperties = properties.isNotEmpty() || (additionalProperties != null && componentName != null && !isEnum)
+
         return when {
-            properties.isEmpty() && effectiveSchema.enum.isNullOrEmpty() -> {
+            !hasProperties && !isEnum -> {
                 val sealedParentNames = apiModel.sealedSubTypes[componentName].orEmpty()
                 val discriminatorValue = componentName?.let { apiModel.discriminatorValue(it) }
                 ModelSpec.ObjectSpec(
@@ -1313,7 +1330,7 @@ public class OpenApiSpecificationParser(
                 )
             }
 
-            properties.isEmpty() && !effectiveSchema.enum.isNullOrEmpty() -> {
+            !hasProperties -> {
                 val enumValues =
                     effectiveSchema.enum.orEmpty().mapNotNull { e ->
                         e.contentOrNull
@@ -1328,16 +1345,45 @@ public class OpenApiSpecificationParser(
             else -> {
                 val sealedParentNames = apiModel.sealedSubTypes[componentName].orEmpty()
                 val discriminatorValue = componentName?.let { apiModel.discriminatorValue(it) }
-                if ((allOfParts + schema).any { it.acceptsAdditionalProperties }) apiModel.modelsWithIgnoredProperties += name
                 ModelSpec.DataClassSpec(
                     name = name,
                     properties = properties,
                     sealedParentNames = sealedParentNames,
                     discriminatorValue = discriminatorValue,
                     interfaceParentNames = interfaceParentNames,
+                    additionalProperties = additionalProperties,
                 )
             }
         }
+    }
+
+    /**
+     * The map of the properties that [parts], the schemas of a class, explicitly accept without declaring them. Its values can be
+     * any JSON when several parts give them different types.
+     */
+    private fun buildAdditionalProperties(
+        parts: List<Schema>,
+        effectiveSchema: Schema,
+        properties: List<ModelPropertySpec>,
+        componentName: String?,
+        apiModel: ApiModel,
+        configuration: ApiGeneratorConfiguration,
+    ): AdditionalPropertiesSpec? {
+        val openParts = parts.filter { it.acceptsAdditionalProperties }
+        val typedParts = openParts.filter { it.additionalProperties !is BooleanValue }.distinctBy { it.additionalProperties }
+        val part = typedParts.firstOrNull() ?: openParts.firstOrNull() ?: return null
+        val mapSchema = part.additionalPropertiesSchema(acceptsAnyValue = typedParts.size != 1) as SchemaOrReference
+        val declaredNames = effectiveSchema.properties.orEmpty().keys
+        val usedNames = declaredNames + properties.map { it.camelCaseName }
+        val names = sequenceOf(ADDITIONAL_PROPERTIES_NAME) + generateSequence(2) { it + 1 }.map { ADDITIONAL_PROPERTIES_NAME + it }
+        val name = names.first { it !in usedNames }
+        val property = ApiClassProperty(initialName = name, type = apiModel.getClassName(name, mapSchema), apiModel = mapSchema)
+        val discriminators =
+            apiModel.sealedSubTypes[componentName].orEmpty().mapNotNull { apiModel.sealedSchema(it)?.discriminatorPropertyName }
+        return AdditionalPropertiesSpec(
+            property = buildModelProperty(property, apiModel, configuration).copy(isEnum = false, schemaDefaultValue = EMPTY_MAP),
+            knownNames = declaredNames + discriminators,
+        )
     }
 
     /** The schemas of the `allOf` of [schema] that are generated as interfaces. */

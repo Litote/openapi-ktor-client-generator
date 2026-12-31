@@ -392,8 +392,28 @@ class too:
 
 In a form field, it is a `JsonElement`.
 
-An object that declares both `properties` and `additionalProperties` is generated with its declared properties only: the other
-ones are neither read nor sent. The generator logs a warning with the names of these classes.
+### Objects with `properties` and `additionalProperties`
+
+When a schema with `properties` also declares `additionalProperties` (`true` or a schema), its class has a map of the undeclared
+properties, as its last parameter:
+
+```kotlin
+public data class Permissions(
+    public val checks: String? = null,
+    public val issues: String? = null,
+    public val additionalProperties: Map<String, String> = emptyMap(),
+)
+```
+
+- In the JSON, these properties are at the same level as the declared ones, which are sent when a name is in both.
+- The values have the declared type, or are `JsonElement` with `additionalProperties: true`, or when the schemas of an `allOf`
+  declare different ones.
+- A schema that does not declare `additionalProperties` has no map: its undeclared properties are ignored. The `deprecated`
+  properties are not in the map either.
+- The map is named `additionalProperties2` when the schema declares a property named `additionalProperties`.
+- The interface generated for a schema only used in `allOf` does not have the map: only its classes do.
+- An `additionalProperties` that is only in the variants of a `oneOf` or `anyOf` declared next to `properties` is ignored.
+- The undeclared fields of a form cannot be sent: the generator logs a warning.
 
 ### Status code ranges and `default` responses
 

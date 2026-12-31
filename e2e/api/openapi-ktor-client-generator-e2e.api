@@ -1,3 +1,1498 @@
+public final class api/additionalproperties/client/ClientConfiguration {
+	public static final field Companion Lapi/additionalproperties/client/ClientConfiguration$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lio/ktor/client/engine/HttpClientEngineFactory;Lkotlinx/serialization/json/Json;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/ktor/client/HttpClient;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lio/ktor/client/engine/HttpClientEngineFactory;Lkotlinx/serialization/json/Json;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/ktor/client/HttpClient;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBaseUrl ()Ljava/lang/String;
+	public final fun getClient ()Lio/ktor/client/HttpClient;
+	public final fun getEngine ()Lio/ktor/client/engine/HttpClientEngineFactory;
+	public final fun getExceptionLogger ()Lkotlin/jvm/functions/Function1;
+	public final fun getHttpClientAuthorization ()Lkotlin/jvm/functions/Function1;
+	public final fun getHttpClientConfig ()Lkotlin/jvm/functions/Function1;
+	public final fun getJson ()Lkotlinx/serialization/json/Json;
+	public final fun getLogLevel ()Lio/ktor/client/plugins/logging/LogLevel;
+	public final fun getUserAgent ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ClientConfiguration$Companion {
+	public final fun defaultHttpClientConfig (Ljava/lang/String;Lkotlinx/serialization/json/Json;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lkotlin/jvm/functions/Function1;
+	public static synthetic fun defaultHttpClientConfig$default (Lapi/additionalproperties/client/ClientConfiguration$Companion;Ljava/lang/String;Lkotlinx/serialization/json/Json;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lkotlin/jvm/functions/Function1;
+	public final fun getDefaultClientConfiguration ()Lapi/additionalproperties/client/ClientConfiguration;
+}
+
+public final class api/additionalproperties/client/DefaultItemClient : api/additionalproperties/client/ItemClient {
+	public fun <init> ()V
+	public fun <init> (Lapi/additionalproperties/client/ClientConfiguration;)V
+	public synthetic fun <init> (Lapi/additionalproperties/client/ClientConfiguration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun setChild (Lapi/additionalproperties/model/Child;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setClashing (Lapi/additionalproperties/model/Clashing;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setCredential (Lapi/additionalproperties/model/Credential;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setEvent (Lapi/additionalproperties/model/Event;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setFlags (Lapi/additionalproperties/model/Flags;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setInline (Lapi/additionalproperties/client/ItemClient$SetInlineRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setInlineNested (Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setIntegration (Lapi/additionalproperties/model/Integration;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setMixed (Lapi/additionalproperties/model/Mixed;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setOtherChild (Lapi/additionalproperties/model/OtherChild;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setQuotas (Lapi/additionalproperties/model/Quotas;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setReport (Lapi/additionalproperties/model/Report;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setSettings (Lapi/additionalproperties/model/Settings;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setShape (Lapi/additionalproperties/model/Shape;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun setTree (Lapi/additionalproperties/model/Tree;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class api/additionalproperties/client/ItemClient {
+	public abstract fun setChild (Lapi/additionalproperties/model/Child;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setClashing (Lapi/additionalproperties/model/Clashing;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setCredential (Lapi/additionalproperties/model/Credential;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setEvent (Lapi/additionalproperties/model/Event;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setFlags (Lapi/additionalproperties/model/Flags;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setInline (Lapi/additionalproperties/client/ItemClient$SetInlineRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setInlineNested (Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setIntegration (Lapi/additionalproperties/model/Integration;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setMixed (Lapi/additionalproperties/model/Mixed;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setOtherChild (Lapi/additionalproperties/model/OtherChild;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setQuotas (Lapi/additionalproperties/model/Quotas;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setReport (Lapi/additionalproperties/model/Report;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setSettings (Lapi/additionalproperties/model/Settings;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setShape (Lapi/additionalproperties/model/Shape;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun setTree (Lapi/additionalproperties/model/Tree;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract class api/additionalproperties/client/ItemClient$SetChildResponse : api/additionalproperties/client/OperationResponse {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetChildResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/additionalproperties/client/ItemClient$SetChildResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/additionalproperties/client/ItemClient$SetChildResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetChildResponseSuccess : api/additionalproperties/client/ItemClient$SetChildResponse, api/additionalproperties/client/OperationResponseSuccess {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetChildResponseSuccess$Companion;
+	public fun <init> (Lapi/additionalproperties/model/Child;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/additionalproperties/model/Child;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/additionalproperties/model/Child;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/additionalproperties/model/Child;Lio/ktor/http/Headers;)Lapi/additionalproperties/client/ItemClient$SetChildResponseSuccess;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetChildResponseSuccess;Lapi/additionalproperties/model/Child;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetChildResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/additionalproperties/model/Child;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetChildResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetChildResponseUnknownFailure : api/additionalproperties/client/ItemClient$SetChildResponse, api/additionalproperties/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetChildResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/additionalproperties/client/ItemClient$SetChildResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetChildResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetChildResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetChildResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/additionalproperties/client/ItemClient$SetClashingResponse : api/additionalproperties/client/OperationResponse {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetClashingResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/additionalproperties/client/ItemClient$SetClashingResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/additionalproperties/client/ItemClient$SetClashingResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetClashingResponseSuccess : api/additionalproperties/client/ItemClient$SetClashingResponse, api/additionalproperties/client/OperationResponseSuccess {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetClashingResponseSuccess$Companion;
+	public fun <init> (Lapi/additionalproperties/model/Clashing;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/additionalproperties/model/Clashing;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/additionalproperties/model/Clashing;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/additionalproperties/model/Clashing;Lio/ktor/http/Headers;)Lapi/additionalproperties/client/ItemClient$SetClashingResponseSuccess;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetClashingResponseSuccess;Lapi/additionalproperties/model/Clashing;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetClashingResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/additionalproperties/model/Clashing;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetClashingResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetClashingResponseUnknownFailure : api/additionalproperties/client/ItemClient$SetClashingResponse, api/additionalproperties/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetClashingResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/additionalproperties/client/ItemClient$SetClashingResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetClashingResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetClashingResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetClashingResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/additionalproperties/client/ItemClient$SetCredentialResponse : api/additionalproperties/client/OperationResponse {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetCredentialResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/additionalproperties/client/ItemClient$SetCredentialResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/additionalproperties/client/ItemClient$SetCredentialResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetCredentialResponseSuccess : api/additionalproperties/client/ItemClient$SetCredentialResponse, api/additionalproperties/client/OperationResponseSuccess {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetCredentialResponseSuccess$Companion;
+	public fun <init> (Lapi/additionalproperties/model/Credential;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/additionalproperties/model/Credential;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/additionalproperties/model/Credential;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/additionalproperties/model/Credential;Lio/ktor/http/Headers;)Lapi/additionalproperties/client/ItemClient$SetCredentialResponseSuccess;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetCredentialResponseSuccess;Lapi/additionalproperties/model/Credential;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetCredentialResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/additionalproperties/model/Credential;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetCredentialResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetCredentialResponseUnknownFailure : api/additionalproperties/client/ItemClient$SetCredentialResponse, api/additionalproperties/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetCredentialResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/additionalproperties/client/ItemClient$SetCredentialResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetCredentialResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetCredentialResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetCredentialResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/additionalproperties/client/ItemClient$SetEventResponse : api/additionalproperties/client/OperationResponse {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetEventResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/additionalproperties/client/ItemClient$SetEventResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/additionalproperties/client/ItemClient$SetEventResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetEventResponseSuccess : api/additionalproperties/client/ItemClient$SetEventResponse, api/additionalproperties/client/OperationResponseSuccess {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetEventResponseSuccess$Companion;
+	public fun <init> (Lapi/additionalproperties/model/Event;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/additionalproperties/model/Event;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/additionalproperties/model/Event;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/additionalproperties/model/Event;Lio/ktor/http/Headers;)Lapi/additionalproperties/client/ItemClient$SetEventResponseSuccess;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetEventResponseSuccess;Lapi/additionalproperties/model/Event;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetEventResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/additionalproperties/model/Event;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetEventResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetEventResponseUnknownFailure : api/additionalproperties/client/ItemClient$SetEventResponse, api/additionalproperties/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetEventResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/additionalproperties/client/ItemClient$SetEventResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetEventResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetEventResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetEventResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/additionalproperties/client/ItemClient$SetFlagsResponse : api/additionalproperties/client/OperationResponse {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetFlagsResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/additionalproperties/client/ItemClient$SetFlagsResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/additionalproperties/client/ItemClient$SetFlagsResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetFlagsResponseSuccess : api/additionalproperties/client/ItemClient$SetFlagsResponse, api/additionalproperties/client/OperationResponseSuccess {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetFlagsResponseSuccess$Companion;
+	public fun <init> (Lapi/additionalproperties/model/Flags;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/additionalproperties/model/Flags;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/additionalproperties/model/Flags;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/additionalproperties/model/Flags;Lio/ktor/http/Headers;)Lapi/additionalproperties/client/ItemClient$SetFlagsResponseSuccess;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetFlagsResponseSuccess;Lapi/additionalproperties/model/Flags;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetFlagsResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/additionalproperties/model/Flags;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetFlagsResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetFlagsResponseUnknownFailure : api/additionalproperties/client/ItemClient$SetFlagsResponse, api/additionalproperties/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetFlagsResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/additionalproperties/client/ItemClient$SetFlagsResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetFlagsResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetFlagsResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetFlagsResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineNestedRequest {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$Companion;
+	public fun <init> (Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest;Ljava/util/Map;)V
+	public synthetic fun <init> (Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest;Ljava/util/Map;)Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest;Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getInlineNestedRequest ()Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineNestedRequest$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineNestedRequest$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$Companion;
+	public fun <init> (Ljava/lang/String;Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$Response;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$Response;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$Response;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$Response;Ljava/util/Map;)Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest;Ljava/lang/String;Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$Response;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getResponse ()Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$Response;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$Response {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$Response$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$Response;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$Response;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$Response;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getHandle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$Response$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$Response$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineNestedRequest$InlineNestedRequest$Response$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/additionalproperties/client/ItemClient$SetInlineNestedResponse : api/additionalproperties/client/OperationResponse {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetInlineNestedResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/additionalproperties/client/ItemClient$SetInlineNestedResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineNestedResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineNestedResponseSuccess : api/additionalproperties/client/ItemClient$SetInlineNestedResponse, api/additionalproperties/client/OperationResponseSuccess {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetInlineNestedResponseSuccess$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/ktor/http/Headers;
+	public final fun copy (Lio/ktor/http/Headers;)Lapi/additionalproperties/client/ItemClient$SetInlineNestedResponseSuccess;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetInlineNestedResponseSuccess;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetInlineNestedResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getBody ()Lkotlin/Unit;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineNestedResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineNestedResponseUnknownFailure : api/additionalproperties/client/ItemClient$SetInlineNestedResponse, api/additionalproperties/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetInlineNestedResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/additionalproperties/client/ItemClient$SetInlineNestedResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetInlineNestedResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetInlineNestedResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineNestedResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineRequest {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetInlineRequest$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lapi/additionalproperties/client/ItemClient$SetInlineRequest;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetInlineRequest;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetInlineRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineRequest$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/client/ItemClient$SetInlineRequest$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineRequest$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/additionalproperties/client/ItemClient$SetInlineResponse : api/additionalproperties/client/OperationResponse {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetInlineResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/additionalproperties/client/ItemClient$SetInlineResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineResponseBody {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetInlineResponseBody$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lapi/additionalproperties/client/ItemClient$SetInlineResponseBody;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetInlineResponseBody;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetInlineResponseBody;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineResponseBody$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/client/ItemClient$SetInlineResponseBody$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineResponseBody$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineResponseSuccess : api/additionalproperties/client/ItemClient$SetInlineResponse, api/additionalproperties/client/OperationResponseSuccess {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetInlineResponseSuccess$Companion;
+	public fun <init> (Lapi/additionalproperties/client/ItemClient$SetInlineResponseBody;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/additionalproperties/client/ItemClient$SetInlineResponseBody;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/additionalproperties/client/ItemClient$SetInlineResponseBody;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/additionalproperties/client/ItemClient$SetInlineResponseBody;Lio/ktor/http/Headers;)Lapi/additionalproperties/client/ItemClient$SetInlineResponseSuccess;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetInlineResponseSuccess;Lapi/additionalproperties/client/ItemClient$SetInlineResponseBody;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetInlineResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/additionalproperties/client/ItemClient$SetInlineResponseBody;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineResponseUnknownFailure : api/additionalproperties/client/ItemClient$SetInlineResponse, api/additionalproperties/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetInlineResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/additionalproperties/client/ItemClient$SetInlineResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetInlineResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetInlineResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetInlineResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/additionalproperties/client/ItemClient$SetIntegrationResponse : api/additionalproperties/client/OperationResponse {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetIntegrationResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/additionalproperties/client/ItemClient$SetIntegrationResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/additionalproperties/client/ItemClient$SetIntegrationResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetIntegrationResponseSuccess : api/additionalproperties/client/ItemClient$SetIntegrationResponse, api/additionalproperties/client/OperationResponseSuccess {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetIntegrationResponseSuccess$Companion;
+	public fun <init> (Lapi/additionalproperties/model/Integration;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/additionalproperties/model/Integration;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/additionalproperties/model/Integration;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/additionalproperties/model/Integration;Lio/ktor/http/Headers;)Lapi/additionalproperties/client/ItemClient$SetIntegrationResponseSuccess;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetIntegrationResponseSuccess;Lapi/additionalproperties/model/Integration;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetIntegrationResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/additionalproperties/model/Integration;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetIntegrationResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetIntegrationResponseUnknownFailure : api/additionalproperties/client/ItemClient$SetIntegrationResponse, api/additionalproperties/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetIntegrationResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/additionalproperties/client/ItemClient$SetIntegrationResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetIntegrationResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetIntegrationResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetIntegrationResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/additionalproperties/client/ItemClient$SetMixedResponse : api/additionalproperties/client/OperationResponse {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetMixedResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/additionalproperties/client/ItemClient$SetMixedResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/additionalproperties/client/ItemClient$SetMixedResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetMixedResponseSuccess : api/additionalproperties/client/ItemClient$SetMixedResponse, api/additionalproperties/client/OperationResponseSuccess {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetMixedResponseSuccess$Companion;
+	public fun <init> (Lapi/additionalproperties/model/Mixed;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/additionalproperties/model/Mixed;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/additionalproperties/model/Mixed;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/additionalproperties/model/Mixed;Lio/ktor/http/Headers;)Lapi/additionalproperties/client/ItemClient$SetMixedResponseSuccess;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetMixedResponseSuccess;Lapi/additionalproperties/model/Mixed;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetMixedResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/additionalproperties/model/Mixed;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetMixedResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetMixedResponseUnknownFailure : api/additionalproperties/client/ItemClient$SetMixedResponse, api/additionalproperties/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetMixedResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/additionalproperties/client/ItemClient$SetMixedResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetMixedResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetMixedResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetMixedResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/additionalproperties/client/ItemClient$SetOtherChildResponse : api/additionalproperties/client/OperationResponse {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetOtherChildResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/additionalproperties/client/ItemClient$SetOtherChildResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/additionalproperties/client/ItemClient$SetOtherChildResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetOtherChildResponseSuccess : api/additionalproperties/client/ItemClient$SetOtherChildResponse, api/additionalproperties/client/OperationResponseSuccess {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetOtherChildResponseSuccess$Companion;
+	public fun <init> (Lapi/additionalproperties/model/OtherChild;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/additionalproperties/model/OtherChild;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/additionalproperties/model/OtherChild;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/additionalproperties/model/OtherChild;Lio/ktor/http/Headers;)Lapi/additionalproperties/client/ItemClient$SetOtherChildResponseSuccess;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetOtherChildResponseSuccess;Lapi/additionalproperties/model/OtherChild;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetOtherChildResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/additionalproperties/model/OtherChild;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetOtherChildResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetOtherChildResponseUnknownFailure : api/additionalproperties/client/ItemClient$SetOtherChildResponse, api/additionalproperties/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetOtherChildResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/additionalproperties/client/ItemClient$SetOtherChildResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetOtherChildResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetOtherChildResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetOtherChildResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/additionalproperties/client/ItemClient$SetQuotasResponse : api/additionalproperties/client/OperationResponse {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetQuotasResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/additionalproperties/client/ItemClient$SetQuotasResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/additionalproperties/client/ItemClient$SetQuotasResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetQuotasResponseSuccess : api/additionalproperties/client/ItemClient$SetQuotasResponse, api/additionalproperties/client/OperationResponseSuccess {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetQuotasResponseSuccess$Companion;
+	public fun <init> (Lapi/additionalproperties/model/Quotas;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/additionalproperties/model/Quotas;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/additionalproperties/model/Quotas;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/additionalproperties/model/Quotas;Lio/ktor/http/Headers;)Lapi/additionalproperties/client/ItemClient$SetQuotasResponseSuccess;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetQuotasResponseSuccess;Lapi/additionalproperties/model/Quotas;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetQuotasResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/additionalproperties/model/Quotas;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetQuotasResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetQuotasResponseUnknownFailure : api/additionalproperties/client/ItemClient$SetQuotasResponse, api/additionalproperties/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetQuotasResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/additionalproperties/client/ItemClient$SetQuotasResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetQuotasResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetQuotasResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetQuotasResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/additionalproperties/client/ItemClient$SetReportResponse : api/additionalproperties/client/OperationResponse {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetReportResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/additionalproperties/client/ItemClient$SetReportResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/additionalproperties/client/ItemClient$SetReportResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetReportResponseSuccess : api/additionalproperties/client/ItemClient$SetReportResponse, api/additionalproperties/client/OperationResponseSuccess {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetReportResponseSuccess$Companion;
+	public fun <init> (Lapi/additionalproperties/model/Report;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/additionalproperties/model/Report;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/additionalproperties/model/Report;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/additionalproperties/model/Report;Lio/ktor/http/Headers;)Lapi/additionalproperties/client/ItemClient$SetReportResponseSuccess;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetReportResponseSuccess;Lapi/additionalproperties/model/Report;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetReportResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/additionalproperties/model/Report;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetReportResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetReportResponseUnknownFailure : api/additionalproperties/client/ItemClient$SetReportResponse, api/additionalproperties/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetReportResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/additionalproperties/client/ItemClient$SetReportResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetReportResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetReportResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetReportResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/additionalproperties/client/ItemClient$SetSettingsResponse : api/additionalproperties/client/OperationResponse {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetSettingsResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/additionalproperties/client/ItemClient$SetSettingsResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/additionalproperties/client/ItemClient$SetSettingsResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetSettingsResponseSuccess : api/additionalproperties/client/ItemClient$SetSettingsResponse, api/additionalproperties/client/OperationResponseSuccess {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetSettingsResponseSuccess$Companion;
+	public fun <init> (Lapi/additionalproperties/model/Settings;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/additionalproperties/model/Settings;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/additionalproperties/model/Settings;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/additionalproperties/model/Settings;Lio/ktor/http/Headers;)Lapi/additionalproperties/client/ItemClient$SetSettingsResponseSuccess;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetSettingsResponseSuccess;Lapi/additionalproperties/model/Settings;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetSettingsResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/additionalproperties/model/Settings;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetSettingsResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetSettingsResponseUnknownFailure : api/additionalproperties/client/ItemClient$SetSettingsResponse, api/additionalproperties/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetSettingsResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/additionalproperties/client/ItemClient$SetSettingsResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetSettingsResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetSettingsResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetSettingsResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/additionalproperties/client/ItemClient$SetShapeResponse : api/additionalproperties/client/OperationResponse {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetShapeResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/additionalproperties/client/ItemClient$SetShapeResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/additionalproperties/client/ItemClient$SetShapeResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetShapeResponseSuccess : api/additionalproperties/client/ItemClient$SetShapeResponse, api/additionalproperties/client/OperationResponseSuccess {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetShapeResponseSuccess$Companion;
+	public fun <init> (Lapi/additionalproperties/model/Shape;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/additionalproperties/model/Shape;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/additionalproperties/model/Shape;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/additionalproperties/model/Shape;Lio/ktor/http/Headers;)Lapi/additionalproperties/client/ItemClient$SetShapeResponseSuccess;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetShapeResponseSuccess;Lapi/additionalproperties/model/Shape;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetShapeResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/additionalproperties/model/Shape;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetShapeResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetShapeResponseUnknownFailure : api/additionalproperties/client/ItemClient$SetShapeResponse, api/additionalproperties/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetShapeResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/additionalproperties/client/ItemClient$SetShapeResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetShapeResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetShapeResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetShapeResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/additionalproperties/client/ItemClient$SetTreeResponse : api/additionalproperties/client/OperationResponse {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetTreeResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/additionalproperties/client/ItemClient$SetTreeResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/additionalproperties/client/ItemClient$SetTreeResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetTreeResponseSuccess : api/additionalproperties/client/ItemClient$SetTreeResponse, api/additionalproperties/client/OperationResponseSuccess {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetTreeResponseSuccess$Companion;
+	public fun <init> (Lapi/additionalproperties/model/Tree;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/additionalproperties/model/Tree;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/additionalproperties/model/Tree;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/additionalproperties/model/Tree;Lio/ktor/http/Headers;)Lapi/additionalproperties/client/ItemClient$SetTreeResponseSuccess;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetTreeResponseSuccess;Lapi/additionalproperties/model/Tree;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetTreeResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/additionalproperties/model/Tree;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetTreeResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetTreeResponseUnknownFailure : api/additionalproperties/client/ItemClient$SetTreeResponse, api/additionalproperties/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/additionalproperties/client/ItemClient$SetTreeResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/additionalproperties/client/ItemClient$SetTreeResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/additionalproperties/client/ItemClient$SetTreeResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient$SetTreeResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/client/ItemClient$SetTreeResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/client/ItemClientKt {
+	public static final fun ItemClient (Lapi/additionalproperties/client/ClientConfiguration;)Lapi/additionalproperties/client/ItemClient;
+	public static synthetic fun ItemClient$default (Lapi/additionalproperties/client/ClientConfiguration;ILjava/lang/Object;)Lapi/additionalproperties/client/ItemClient;
+}
+
+public abstract interface class api/additionalproperties/client/OperationResponse {
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+}
+
+public abstract interface class api/additionalproperties/client/OperationResponseFailure {
+	public abstract fun getBody ()Ljava/lang/Object;
+}
+
+public abstract interface class api/additionalproperties/client/OperationResponseSuccess : api/additionalproperties/client/OperationResponse {
+	public abstract fun getBody ()Ljava/lang/Object;
+}
+
+public abstract interface class api/additionalproperties/client/OperationResponseUnknownFailure {
+	public abstract fun getCause ()Ljava/lang/Throwable;
+	public abstract fun getRawBody ()Ljava/lang/String;
+	public abstract fun getStatusCode ()Ljava/lang/Integer;
+}
+
+public final class api/additionalproperties/model/AnyShape : api/additionalproperties/model/Shape {
+	public static final field Companion Lapi/additionalproperties/model/AnyShape$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/Map;
+	public final fun copy (Ljava/util/Map;)Lapi/additionalproperties/model/AnyShape;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/AnyShape;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/AnyShape;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/AnyShape$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/model/AnyShape$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/model/AnyShape$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class api/additionalproperties/model/Base {
+	public abstract fun getId ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Child : api/additionalproperties/model/Base {
+	public static final field Companion Lapi/additionalproperties/model/Child$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lapi/additionalproperties/model/Child;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Child;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/Child;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public fun getId ()Ljava/lang/String;
+	public final fun getLevel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Child$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/model/Child$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/model/Child$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Circle : api/additionalproperties/model/Shape {
+	public static final field Companion Lapi/additionalproperties/model/Circle$Companion;
+	public fun <init> (ILjava/util/Map;)V
+	public synthetic fun <init> (ILjava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (ILjava/util/Map;)Lapi/additionalproperties/model/Circle;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Circle;ILjava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/Circle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getRadius ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Circle$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/model/Circle$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/model/Circle$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Clashing {
+	public static final field Companion Lapi/additionalproperties/model/Clashing$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lapi/additionalproperties/model/Clashing;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Clashing;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/Clashing;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/lang/String;
+	public final fun getAdditionalProperties2 ()Ljava/lang/String;
+	public final fun getAdditionalProperties3 ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Clashing$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/model/Clashing$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/model/Clashing$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Closed : api/additionalproperties/model/Event {
+	public static final field Companion Lapi/additionalproperties/model/Closed$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lapi/additionalproperties/model/Closed;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Closed;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/Closed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Closed$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/model/Closed$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/model/Closed$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Credential {
+	public static final field Companion Lapi/additionalproperties/model/Credential$Companion;
+	public fun <init> (Lapi/additionalproperties/model/Credential$Response;)V
+	public final fun component1 ()Lapi/additionalproperties/model/Credential$Response;
+	public final fun copy (Lapi/additionalproperties/model/Credential$Response;)Lapi/additionalproperties/model/Credential;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Credential;Lapi/additionalproperties/model/Credential$Response;ILjava/lang/Object;)Lapi/additionalproperties/model/Credential;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getResponse ()Lapi/additionalproperties/model/Credential$Response;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Credential$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Credential$Response {
+	public static final field Companion Lapi/additionalproperties/model/Credential$Response$Companion;
+	public fun <init> (Ljava/lang/String;Lapi/additionalproperties/model/Credential$Response$Response;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Lapi/additionalproperties/model/Credential$Response$Response;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lapi/additionalproperties/model/Credential$Response$Response;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Lapi/additionalproperties/model/Credential$Response$Response;Ljava/util/Map;)Lapi/additionalproperties/model/Credential$Response;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Credential$Response;Ljava/lang/String;Lapi/additionalproperties/model/Credential$Response$Response;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/Credential$Response;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getResponse ()Lapi/additionalproperties/model/Credential$Response$Response;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Credential$Response$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/model/Credential$Response$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/model/Credential$Response$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Credential$Response$Response {
+	public static final field Companion Lapi/additionalproperties/model/Credential$Response$Response$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lapi/additionalproperties/model/Credential$Response$Response;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Credential$Response$Response;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/Credential$Response$Response;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getHandle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Credential$Response$Response$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/model/Credential$Response$Response$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/model/Credential$Response$Response$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class api/additionalproperties/model/Event {
+	public static final field Companion Lapi/additionalproperties/model/Event$Companion;
+}
+
+public final class api/additionalproperties/model/Event$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Flags {
+	public static final field Companion Lapi/additionalproperties/model/Flags$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lapi/additionalproperties/model/Flags;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Flags;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/Flags;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Flags$AdditionalProperties : java/lang/Enum {
+	public static final field Companion Lapi/additionalproperties/model/Flags$AdditionalProperties$Companion;
+	public static final field OFF Lapi/additionalproperties/model/Flags$AdditionalProperties;
+	public static final field ON Lapi/additionalproperties/model/Flags$AdditionalProperties;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun serialName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lapi/additionalproperties/model/Flags$AdditionalProperties;
+	public static fun values ()[Lapi/additionalproperties/model/Flags$AdditionalProperties;
+}
+
+public final class api/additionalproperties/model/Flags$AdditionalProperties$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Flags$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/model/Flags$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/model/Flags$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Integration {
+	public static final field Companion Lapi/additionalproperties/model/Integration$Companion;
+	public fun <init> (ILapi/additionalproperties/model/Integration$Permissions;)V
+	public final fun component1 ()I
+	public final fun component2 ()Lapi/additionalproperties/model/Integration$Permissions;
+	public final fun copy (ILapi/additionalproperties/model/Integration$Permissions;)Lapi/additionalproperties/model/Integration;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Integration;ILapi/additionalproperties/model/Integration$Permissions;ILjava/lang/Object;)Lapi/additionalproperties/model/Integration;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()I
+	public final fun getPermissions ()Lapi/additionalproperties/model/Integration$Permissions;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Integration$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Integration$Permissions {
+	public static final field Companion Lapi/additionalproperties/model/Integration$Permissions$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lapi/additionalproperties/model/Integration$Permissions;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Integration$Permissions;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/Integration$Permissions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getChecks ()Ljava/lang/String;
+	public final fun getIssues ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Integration$Permissions$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/model/Integration$Permissions$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/model/Integration$Permissions$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Mixed : api/additionalproperties/model/Base {
+	public static final field Companion Lapi/additionalproperties/model/Mixed$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lapi/additionalproperties/model/Mixed;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Mixed;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/Mixed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getCount ()Ljava/lang/String;
+	public fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Mixed$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/model/Mixed$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/model/Mixed$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Opened : api/additionalproperties/model/Event {
+	public static final field Companion Lapi/additionalproperties/model/Opened$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lapi/additionalproperties/model/Opened;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Opened;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/Opened;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getBy ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Opened$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/model/Opened$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/model/Opened$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/OtherChild : api/additionalproperties/model/Base {
+	public static final field Companion Lapi/additionalproperties/model/OtherChild$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lapi/additionalproperties/model/OtherChild;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/OtherChild;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/OtherChild;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public fun getId ()Ljava/lang/String;
+	public final fun getRank ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/OtherChild$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/model/OtherChild$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/model/OtherChild$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Quotas {
+	public static final field Companion Lapi/additionalproperties/model/Quotas$Companion;
+	public fun <init> (ILjava/util/Map;)V
+	public synthetic fun <init> (ILjava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (ILjava/util/Map;)Lapi/additionalproperties/model/Quotas;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Quotas;ILjava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/Quotas;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getTotal ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Quotas$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/model/Quotas$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/model/Quotas$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Report {
+	public static final field Companion Lapi/additionalproperties/model/Report$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lapi/additionalproperties/model/Report;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Report;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/Report;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Report$AdditionalProperties {
+	public static final field Companion Lapi/additionalproperties/model/Report$AdditionalProperties$Companion;
+	public fun <init> (I)V
+	public final fun component1 ()I
+	public final fun copy (I)Lapi/additionalproperties/model/Report$AdditionalProperties;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Report$AdditionalProperties;IILjava/lang/Object;)Lapi/additionalproperties/model/Report$AdditionalProperties;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLine ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Report$AdditionalProperties$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Report$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/model/Report$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/model/Report$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Settings {
+	public static final field Companion Lapi/additionalproperties/model/Settings$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Integer;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Integer;Ljava/util/Map;)Lapi/additionalproperties/model/Settings;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Settings;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/Settings;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getDisplayName ()Ljava/lang/String;
+	public final fun getSize ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Settings$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/model/Settings$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/model/Settings$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class api/additionalproperties/model/Shape {
+	public static final field Companion Lapi/additionalproperties/model/Shape$Companion;
+}
+
+public final class api/additionalproperties/model/Shape$Companion : kotlinx/serialization/json/JsonContentPolymorphicSerializer {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Square : api/additionalproperties/model/Shape {
+	public static final field Companion Lapi/additionalproperties/model/Square$Companion;
+	public fun <init> (I)V
+	public final fun component1 ()I
+	public final fun copy (I)Lapi/additionalproperties/model/Square;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Square;IILjava/lang/Object;)Lapi/additionalproperties/model/Square;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSide ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Square$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/additionalproperties/model/Tree {
+	public static final field Companion Lapi/additionalproperties/model/Tree$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lapi/additionalproperties/model/Tree;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Tree;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/Tree;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalProperties ()Ljava/util/Map;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/additionalproperties/model/Tree$AdditionalPropertiesSerializer : kotlinx/serialization/json/JsonTransformingSerializer {
+	public static final field INSTANCE Lapi/additionalproperties/model/Tree$AdditionalPropertiesSerializer;
+}
+
+public final class api/additionalproperties/model/Tree$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class api/binaryresponses/client/ClientConfiguration {
 	public static final field Companion Lapi/binaryresponses/client/ClientConfiguration$Companion;
 	public fun <init> ()V
