@@ -529,7 +529,8 @@ when (val content = response.body) {
 }
 ```
 
-The class is selected from the `discriminator` when there is one, else from the required properties.
+The class is selected from the `discriminator` when there is one, else from the required properties. When several schemas declare
+the same property with different types, the type of its value (or of its first item, for an array) is also used.
 
 A schema declared inline in the `oneOf` (without `$ref`) of a body or of a component schema gets a name: the one of the
 operation or of the component, followed by its `title`, else by the only value of one of its required properties, else by a

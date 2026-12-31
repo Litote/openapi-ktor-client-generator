@@ -43,14 +43,15 @@ private fun ApiModel.withSubtypeHints(
     val hints =
         when {
             discriminator == null -> {
-                leaves.map {
-                    SubtypeHint(
-                        subtypeName = it,
-                        requiredSerialNames = requiredProperties(it),
-                        constantValues = constantValues(it),
-                        serialNames = mergedProperties(it).keys,
-                    )
-                }
+                leaves
+                    .map {
+                        SubtypeHint(
+                            subtypeName = it,
+                            requiredSerialNames = requiredProperties(it),
+                            constantValues = constantValues(it),
+                            serialNames = mergedProperties(it).keys,
+                        )
+                    }.let { hints -> withDistinctiveKinds(hints) }
             }
 
             leaves.all { discriminator in mergedProperties(it) } -> {
@@ -70,6 +71,37 @@ private fun ApiModel.withSubtypeHints(
         valueSubtypes = valueSubtypes,
     )
 }
+
+/** Adds the kinds of the properties that tell the subtypes apart: the ones that several subtypes declare with different kinds. */
+private fun ApiModel.withDistinctiveKinds(hints: List<SubtypeHint>): List<SubtypeHint> {
+    val properties =
+        hints.associate { hint -> hint.subtypeName to mergedProperties(hint.subtypeName).mapValues { resolveSchema(it.value) } }
+    val propertyKinds = properties.mapValues { [_, schemas] -> schemas.mapValues { it.value?.propertyKind } }
+    val itemKinds = properties.mapValues { [_, schemas] -> schemas.mapValues { resolveSchema(it.value?.items)?.propertyKind } }
+    return hints.map { hint ->
+        val others = hints.filter { it != hint }.map { it.subtypeName }
+        hint.copy(
+            propertyKinds = propertyKinds.distinctive(hint.subtypeName, others),
+            itemKinds = itemKinds.distinctive(hint.subtypeName, others),
+        )
+    }
+}
+
+private fun Map<String, Map<String, JsonValueKind?>>.distinctive(
+    subtypeName: String,
+    others: List<String>,
+): Map<String, JsonValueKind> =
+    buildMap {
+        this@distinctive.getValue(subtypeName).forEach { [property, kind] ->
+            if (kind != null && others.any { other -> this@distinctive.getValue(other)[property].let { it != null && it != kind } }) {
+                put(property, kind)
+            }
+        }
+    }
+
+/** The kind of the values of this schema, null when it is not known or when there can be several ones. */
+private val Schema.propertyKind: JsonValueKind?
+    get() = jsonValueKind.takeIf { oneOfSchemas.isNullOrEmpty() && anyOfSchemas.isNullOrEmpty() }
 
 /** The sealed interface [parentName] and the ones that it contains. */
 private fun ApiModel.sealedTree(

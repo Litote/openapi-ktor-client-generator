@@ -1,0 +1,469 @@
+package variant.kinds.api.client
+
+import io.ktor.client.call.body
+import io.ktor.client.request.`get`
+import io.ktor.client.request.put
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
+import io.ktor.http.ContentType
+import io.ktor.http.Headers
+import io.ktor.http.charset
+import io.ktor.http.contentType
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
+import kotlin.Int
+import kotlin.Long
+import kotlin.String
+import kotlin.Throwable
+import kotlin.Unit
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import variant.kinds.api.client.ClientConfiguration.Companion.defaultClientConfiguration
+import variant.kinds.api.model.Error
+import variant.kinds.api.model.Labels
+import variant.kinds.api.model.Page
+import variant.kinds.api.model.Setting
+
+public interface VariantClient {
+  public suspend fun getError(): GetErrorResponse
+
+  public suspend fun setError(request: Error): SetErrorResponse
+
+  public suspend fun getLabels(): GetLabelsResponse
+
+  public suspend fun setLabels(request: Labels): SetLabelsResponse
+
+  public suspend fun getSetting(): GetSettingResponse
+
+  public suspend fun setSetting(request: Setting): SetSettingResponse
+
+  public suspend fun getPage(): GetPageResponse
+
+  public suspend fun setPage(request: Page): SetPageResponse
+
+  @Serializable
+  public sealed class GetErrorResponse : OperationResponse<Error> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetErrorResponseSuccess(
+    override val body: Error,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetErrorResponse(),
+      OperationResponseSuccess<Error>
+
+  @Serializable
+  public data class GetErrorResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetErrorResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SetErrorResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SetErrorResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SetErrorResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SetErrorResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : SetErrorResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetLabelsResponse : OperationResponse<Labels> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetLabelsResponseSuccess(
+    override val body: Labels,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetLabelsResponse(),
+      OperationResponseSuccess<Labels>
+
+  @Serializable
+  public data class GetLabelsResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetLabelsResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SetLabelsResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SetLabelsResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SetLabelsResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SetLabelsResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : SetLabelsResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetSettingResponse : OperationResponse<Setting> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetSettingResponseSuccess(
+    override val body: Setting,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetSettingResponse(),
+      OperationResponseSuccess<Setting>
+
+  @Serializable
+  public data class GetSettingResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetSettingResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SetSettingResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SetSettingResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SetSettingResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SetSettingResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : SetSettingResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetPageResponse : OperationResponse<Page> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetPageResponseSuccess(
+    override val body: Page,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetPageResponse(),
+      OperationResponseSuccess<Page>
+
+  @Serializable
+  public data class GetPageResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetPageResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SetPageResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SetPageResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SetPageResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SetPageResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : SetPageResponse(),
+      OperationResponseUnknownFailure
+}
+
+public fun VariantClient(configuration: ClientConfiguration = defaultClientConfiguration): VariantClient = DefaultVariantClient(configuration)
+
+public class DefaultVariantClient(
+  private val configuration: ClientConfiguration = defaultClientConfiguration,
+) : VariantClient {
+  override suspend fun getError(): VariantClient.GetErrorResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("error") {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> VariantClient.GetErrorResponseSuccess(response.body<Error>(), response.headers)
+        else -> VariantClient.GetErrorResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.GetErrorResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun setError(request: Error): VariantClient.SetErrorResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.put("error") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204 -> VariantClient.SetErrorResponseSuccess(response.headers)
+        else -> VariantClient.SetErrorResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.SetErrorResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun getLabels(): VariantClient.GetLabelsResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("labels") {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> VariantClient.GetLabelsResponseSuccess(response.body<Labels>(), response.headers)
+        else -> VariantClient.GetLabelsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.GetLabelsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun setLabels(request: Labels): VariantClient.SetLabelsResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.put("labels") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204 -> VariantClient.SetLabelsResponseSuccess(response.headers)
+        else -> VariantClient.SetLabelsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.SetLabelsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun getSetting(): VariantClient.GetSettingResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("setting") {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> VariantClient.GetSettingResponseSuccess(response.body<Setting>(), response.headers)
+        else -> VariantClient.GetSettingResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.GetSettingResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun setSetting(request: Setting): VariantClient.SetSettingResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.put("setting") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204 -> VariantClient.SetSettingResponseSuccess(response.headers)
+        else -> VariantClient.SetSettingResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.SetSettingResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun getPage(): VariantClient.GetPageResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("page") {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> VariantClient.GetPageResponseSuccess(response.body<Page>(), response.headers)
+        else -> VariantClient.GetPageResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.GetPageResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun setPage(request: Page): VariantClient.SetPageResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.put("page") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204 -> VariantClient.SetPageResponseSuccess(response.headers)
+        else -> VariantClient.SetPageResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.SetPageResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
+  }
+}

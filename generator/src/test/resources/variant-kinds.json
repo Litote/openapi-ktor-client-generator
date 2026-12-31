@@ -1,0 +1,394 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Variants with the same properties",
+    "version": "1"
+  },
+  "paths": {
+    "/error": {
+      "get": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "getError",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "setError",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/labels": {
+      "get": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "getLabels",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Labels"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "setLabels",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Labels"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/setting": {
+      "get": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "getSetting",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Setting"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "setSetting",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Setting"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/page": {
+      "get": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "getPage",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "setPage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Page"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DetailedError": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code"
+              ]
+            }
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "SimpleError": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "Error": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/DetailedError"
+          },
+          {
+            "$ref": "#/components/schemas/SimpleError"
+          }
+        ]
+      },
+      "NamedLabels": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DescribedLabels": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Label"
+            }
+          }
+        }
+      },
+      "Label": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "Labels": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/NamedLabels"
+          },
+          {
+            "$ref": "#/components/schemas/DescribedLabels"
+          }
+        ]
+      },
+      "TextSetting": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "NumberSetting": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "FlagSetting": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "GroupSetting": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Label"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "ListSetting": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "Setting": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TextSetting"
+          },
+          {
+            "$ref": "#/components/schemas/NumberSetting"
+          },
+          {
+            "$ref": "#/components/schemas/FlagSetting"
+          },
+          {
+            "$ref": "#/components/schemas/GroupSetting"
+          },
+          {
+            "$ref": "#/components/schemas/ListSetting"
+          }
+        ]
+      },
+      "SmallPage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "next": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "LargePage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "next": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "Page": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SmallPage"
+          },
+          {
+            "$ref": "#/components/schemas/LargePage"
+          }
+        ]
+      }
+    }
+  }
+}

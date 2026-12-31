@@ -914,7 +914,9 @@ is `JsonElement`.
 - no discriminator (requests, responses and component schemas): `JsonContentPolymorphicSerializer`, which selects the subtype from
   its required properties, and from their value when only one is allowed (`SubtypeHint.constantValues`). When several
   subtypes can match (`ApiModelGenerator.hasAmbiguousSubtypes`), the one that declares the most properties of the JSON is selected
-  (`SubtypeHint.serialNames`). A `oneOf` in a `oneOf` is replaced by its own subtypes;
+  (`SubtypeHint.serialNames`). The kind of the properties, or of the items of the arrays, that several subtypes declare with different
+  kinds is also checked (`SubtypeHint.propertyKinds` / `itemKinds`, from `withDistinctiveKinds`; rendered with the private `hasKind` /
+  `hasItemKind` functions of the companion). A `oneOf` in a `oneOf` is replaced by its own subtypes;
 - discriminator declared as a property by all the subtypes: same serializer, which reads the value of the property
   (`SubtypeHint.discriminatorValues`). The polymorphic serializer of kotlinx.serialization would fail when encoding, because
   of the property with the name of the discriminator;
