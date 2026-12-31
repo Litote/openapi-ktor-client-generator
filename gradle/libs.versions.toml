@@ -12,6 +12,7 @@ logging = "8.0.7"
 maven-publish = "0.37.0"
 mockk = "1.14.13"
 openapi-bindings = "0.4.2"
+sjf4j = "1.5.5"
 snakeyaml = "2.7"
 sonarqube = "7.6.0.18749"
 version-catalog-update = "1.1.2"
@@ -43,6 +44,7 @@ logging = { module = "io.github.oshai:kotlin-logging", version.ref = "logging" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 openapi-bindings = { module = "community.flock.kotlinx.openapi.bindings:kotlin-openapi-bindings-core", version.ref = "openapi-bindings" }
 serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+sjf4j-schema = { module = "org.sjf4j:sjf4j-schema", version.ref = "sjf4j" }
 snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
 vanniktech-maven-publish = { module = "com.vanniktech:gradle-maven-publish-plugin", version.ref = "maven-publish" }
 
