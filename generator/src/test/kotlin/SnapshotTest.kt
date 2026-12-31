@@ -224,6 +224,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN variants that differ by the type of their properties WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "variant-kinds-api",
+            openApiFile = "src/test/resources/variant-kinds.json",
+        )
+    }
+
+    @Test
     fun `GIVEN parameters declared by a path WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "path-parameters-api",

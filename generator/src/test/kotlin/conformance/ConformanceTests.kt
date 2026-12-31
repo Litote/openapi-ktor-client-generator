@@ -40,6 +40,7 @@ private val specifications =
         "json-strings-api" to "json-strings",
         "null-items-api" to "null-items",
         "inline-items-api" to "inline-items",
+        "variant-kinds-api" to "variant-kinds",
         "yaml-api" to "yaml-api",
     )
 

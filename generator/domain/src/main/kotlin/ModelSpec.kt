@@ -10,6 +10,8 @@ package org.litote.openapi.ktor.client.generator.domain
  * @param discriminatorValues values of the discriminator property that identify the subtype, when the parent has a discriminator
  * @param serialNames all the JSON property names of the subtype, required or not: they tell apart the subtypes whose required
  *   properties are all in the JSON
+ * @param propertyKinds kind of the properties that another subtype declares with another kind
+ * @param itemKinds kind of the items of the array properties that another subtype declares with other items
  */
 public data class SubtypeHint(
     val subtypeName: String,
@@ -17,9 +19,11 @@ public data class SubtypeHint(
     val constantValues: Map<String, String> = emptyMap(),
     val discriminatorValues: List<String> = emptyList(),
     val serialNames: Set<String> = emptySet(),
+    val propertyKinds: Map<String, JsonValueKind> = emptyMap(),
+    val itemKinds: Map<String, JsonValueKind> = emptyMap(),
 )
 
-/** The kind of JSON value that selects a [ValueSubtypeSpec]. */
+/** The kind of a JSON value, which selects a [ValueSubtypeSpec], or a subtype from one of its properties. */
 public enum class JsonValueKind {
     ARRAY,
     STRING,

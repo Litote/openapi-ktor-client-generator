@@ -1,11 +1,13 @@
 package org.litote.openapi.ktor.client.generator.adapter.renderer
 
 import com.squareup.kotlinpoet.AnnotationSpec
+import com.squareup.kotlinpoet.BOOLEAN
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.FileSpec
 import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.KModifier
+import com.squareup.kotlinpoet.LambdaTypeName
 import com.squareup.kotlinpoet.MemberName
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
@@ -16,6 +18,7 @@ import com.squareup.kotlinpoet.TypeAliasSpec
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.TypeSpec.Companion.anonymousClassBuilder
+import com.squareup.kotlinpoet.joinToCode
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -69,6 +72,8 @@ public class ApiModelGenerator public constructor(
             AnnotationSpec.builder(optIn).addMember("%T::class", experimentalSerializationApi).build()
         val jsonContentPolymorphicSerializer: ClassName = ClassName(KSJ_PACKAGE, "JsonContentPolymorphicSerializer")
         private const val VALUE_PROPERTY = "value"
+        private const val HAS_KIND = "hasKind"
+        private const val HAS_ITEM_KIND = "hasItemKind"
 
         val pairClass: ClassName = ClassName("kotlin", "Pair")
         val jvmInline: ClassName = ClassName("kotlin.jvm", "JvmInline")
@@ -76,6 +81,9 @@ public class ApiModelGenerator public constructor(
         val doubleOrNull: MemberName = MemberName(KSJ_PACKAGE, "doubleOrNull", isExtension = true)
         val booleanOrNull: MemberName = MemberName(KSJ_PACKAGE, "booleanOrNull", isExtension = true)
         val jsonPrimitive: ClassName = ClassName(KSJ_PACKAGE, "JsonPrimitive")
+        val jsonNull: ClassName = ClassName(KSJ_PACKAGE, "JsonNull")
+        val kindPredicate: LambdaTypeName =
+            LambdaTypeName.get(parameters = listOf(ParameterSpec.unnamed(ClassName(KSJ_PACKAGE, "JsonElement"))), returnType = BOOLEAN)
         val jsonObjectExtension: MemberName = MemberName(KSJ_PACKAGE, "jsonObject", isExtension = true)
         val serializationException: ClassName = ClassName(KS_PACKAGE, "SerializationException")
         val jsonPrimitiveFunction: MemberName = MemberName(KSJ_PACKAGE, "JsonPrimitive")
@@ -217,8 +225,40 @@ public class ApiModelGenerator public constructor(
             .superclass(superclass)
             .addSuperclassConstructorParameter("%T::class", sealedClassName)
             .addFunction(selectFun)
-            .build()
+            .apply {
+                if (discriminator == null) {
+                    if (subtypeHints.any { it.propertyKinds.isNotEmpty() }) addFunction(buildHasKindFun())
+                    if (subtypeHints.any { it.itemKinds.isNotEmpty() }) addFunction(buildHasItemKindFun())
+                }
+            }.build()
     }
+
+    /** Checks the kind of a property. A property that is absent or null has the kind of every subtype. */
+    private fun buildHasKindFun(): FunSpec =
+        FunSpec
+            .builder(HAS_KIND)
+            .addModifiers(KModifier.PRIVATE)
+            .receiver(jsonElement)
+            .addParameter("name", STRING)
+            .addParameter("isExpected", kindPredicate)
+            .returns(BOOLEAN)
+            .addStatement("val value = (this as? %T)?.get(name)", jsonObject)
+            .addStatement("return value == null || value is %T || isExpected(value)", jsonNull)
+            .build()
+
+    /** Checks the kind of the first item of an array property. An empty array has the kind of every subtype. */
+    private fun buildHasItemKindFun(): FunSpec =
+        FunSpec
+            .builder(HAS_ITEM_KIND)
+            .addModifiers(KModifier.PRIVATE)
+            .receiver(jsonElement)
+            .addParameter("name", STRING)
+            .addParameter("isExpected", kindPredicate)
+            .returns(BOOLEAN)
+            .addStatement("val items = (this as? %T)?.get(name) as? %T", jsonObject, jsonArray)
+            .addStatement("val item = items?.firstOrNull { it !is %T }", jsonNull)
+            .addStatement("return item == null || isExpected(item)")
+            .build()
 
     /** Selects the subtype from the value of the [discriminator] property. */
     private fun buildDiscriminatorSelection(
@@ -273,8 +313,8 @@ public class ApiModelGenerator public constructor(
         val sorted = subtypeHints.sortedByDescending { it.requiredSerialNames.size }
         if (hasAmbiguousSubtypes(sorted)) return buildBestSubtypeSelection(sorted, valueSubtypes, sealedInterface)
         val code = CodeBlock.builder()
-        // A subtype without required property matches any JSON: it can only be the fallback.
-        val conditionalHints = sorted.dropLast(1).filter { it.requiredSerialNames.isNotEmpty() }
+        // A subtype without required property is only recognized from the kind of its properties, else it can only be the fallback.
+        val conditionalHints = sorted.dropLast(1).filter { it.requiredSerialNames.isNotEmpty() || it.hasKinds }
         if (conditionalHints.isNotEmpty() || valueSubtypes.isEmpty()) {
             code.addStatement("val keys = (element as? %T)?.keys ?: emptySet()", jsonObject)
         }
@@ -283,7 +323,13 @@ public class ApiModelGenerator public constructor(
             code.addStatement("%L·->·%T.serializer()", condition, className)
         }
         conditionalHints.forEach { hint ->
-            code.addStatement("%L·->·%T.serializer()", subtypeCondition(hint), subtypeClassName(hint.subtypeName))
+            val condition = CodeBlock.builder()
+            if (hint.requiredSerialNames.isEmpty()) {
+                val names = (hint.propertyKinds.keys + hint.itemKinds.keys).toTypedArray()
+                condition.add("listOf(${names.joinToString { "%S" }}).any·{·it·in·keys·}·&&·", *names)
+            }
+            condition.add(subtypeCondition(hint))
+            code.addStatement("%L·->·%T.serializer()", condition.build(), subtypeClassName(hint.subtypeName))
         }
         val fallback = sorted.lastOrNull()
         if (fallback != null) {
@@ -325,7 +371,7 @@ public class ApiModelGenerator public constructor(
         sorted.forEach { hint ->
             val names = CodeBlock.of("setOf(${hint.serialNames.joinToString { "%S" }})", *hint.serialNames.toTypedArray())
             val candidate = CodeBlock.of("(%T.serializer()·to·%L)", subtypeClassName(hint.subtypeName), names)
-            if (hint.requiredSerialNames.isEmpty()) {
+            if (hint.requiredSerialNames.isEmpty() && !hint.hasKinds) {
                 code.add("%L,\n", candidate)
             } else {
                 code.add("%L.takeIf·{ %L },\n", candidate, subtypeCondition(hint))
@@ -367,23 +413,51 @@ public class ApiModelGenerator public constructor(
         }
     }
 
-    private fun valueCondition(kind: JsonValueKind): CodeBlock =
+    private fun valueCondition(
+        kind: JsonValueKind,
+        value: String = "element",
+    ): CodeBlock =
         when (kind) {
-            JsonValueKind.ARRAY -> CodeBlock.of("element·is·%T", jsonArray)
-            JsonValueKind.OBJECT -> CodeBlock.of("element·is·%T", jsonObject)
-            JsonValueKind.STRING -> CodeBlock.of("element·is·%T·&&·element.isString", jsonPrimitive)
-            JsonValueKind.NUMBER -> CodeBlock.of("element·is·%T·&&·!element.isString·&&·element.%M·!=·null", jsonPrimitive, doubleOrNull)
-            JsonValueKind.BOOLEAN -> CodeBlock.of("element·is·%T·&&·!element.isString·&&·element.%M·!=·null", jsonPrimitive, booleanOrNull)
+            JsonValueKind.ARRAY -> {
+                CodeBlock.of("%N·is·%T", value, jsonArray)
+            }
+
+            JsonValueKind.OBJECT -> {
+                CodeBlock.of("%N·is·%T", value, jsonObject)
+            }
+
+            JsonValueKind.STRING -> {
+                CodeBlock.of("%N·is·%T·&&·%N.isString", value, jsonPrimitive, value)
+            }
+
+            JsonValueKind.NUMBER -> {
+                CodeBlock.of("%N·is·%T·&&·!%N.isString·&&·%N.%M·!=·null", value, jsonPrimitive, value, value, doubleOrNull)
+            }
+
+            JsonValueKind.BOOLEAN -> {
+                CodeBlock.of("%N·is·%T·&&·!%N.isString·&&·%N.%M·!=·null", value, jsonPrimitive, value, value, booleanOrNull)
+            }
         }
 
     private fun subtypeCondition(hint: SubtypeHint): CodeBlock {
-        val placeholders = hint.requiredSerialNames.joinToString(", ") { "%S" }
-        val condition = CodeBlock.builder().add("listOf($placeholders).all·{·it·in·keys·}", *hint.requiredSerialNames.toTypedArray())
-        hint.constantValues.forEach { [name, value] ->
-            condition.add("·&&·(element.%M[%S]·as?·%T)?.content·==·%S", jsonObjectExtension, name, jsonPrimitive, value)
+        val conditions = mutableListOf<CodeBlock>()
+        if (hint.requiredSerialNames.isNotEmpty()) {
+            val placeholders = hint.requiredSerialNames.joinToString(", ") { "%S" }
+            conditions += CodeBlock.of("listOf($placeholders).all·{·it·in·keys·}", *hint.requiredSerialNames.toTypedArray())
         }
-        return condition.build()
+        hint.constantValues.forEach { [name, value] ->
+            conditions += CodeBlock.of("(element.%M[%S]·as?·%T)?.content·==·%S", jsonObjectExtension, name, jsonPrimitive, value)
+        }
+        hint.propertyKinds.forEach { [name, kind] ->
+            conditions += CodeBlock.of("element.%N(%S)·{·%L·}", HAS_KIND, name, valueCondition(kind, "it"))
+        }
+        hint.itemKinds.forEach { [name, kind] ->
+            conditions += CodeBlock.of("element.%N(%S)·{·%L·}", HAS_ITEM_KIND, name, valueCondition(kind, "it"))
+        }
+        return conditions.joinToCode("·&&·")
     }
+
+    private val SubtypeHint.hasKinds: Boolean get() = propertyKinds.isNotEmpty() || itemKinds.isNotEmpty()
 
     private fun subtypeClassName(name: String): ClassName = ClassName(modelPackageOverrides.getOrDefault(name, fallbackModelPackage), name)
 
