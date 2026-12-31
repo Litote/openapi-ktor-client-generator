@@ -176,6 +176,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN raw request bodies WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "raw-bodies-api",
+            openApiFile = "src/test/resources/raw-bodies.json",
+        )
+    }
+
+    @Test
     fun `GIVEN parameters declared by a path WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "path-parameters-api",

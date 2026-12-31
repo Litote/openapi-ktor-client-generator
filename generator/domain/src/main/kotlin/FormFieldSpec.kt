@@ -3,6 +3,7 @@ package org.litote.openapi.ktor.client.generator.domain
 /**
  * A field in a generated multipart or URL-encoded form data class.
  *
+ * @param isBinary True when the value (or the items, for an array) are files.
  * @param isEnum True when the values (or the items, for an array) are enum constants, sent with their serial name.
  * @param style The style declared by the `encoding` of a URL-encoded form, null when there is none: the objects are then
  *   sent as JSON, and the arrays with one value per item.

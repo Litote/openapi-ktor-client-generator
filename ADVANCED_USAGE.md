@@ -186,6 +186,20 @@ val fakeClient =
 
 Mocking libraries can work too.
 
+### Request body types
+
+| Request media type | Generated `request` type |
+|---|---|
+| `application/json`, `application/yaml`, `application/<name>+json`, `*/*` with a schema | The schema type |
+| `application/x-ndjson`, … with an item schema | `List<Item>` (see [JSON sequences](#json-sequences-ndjson-json-lines)) |
+| Only `text/*` types | `String` |
+| `application/octet-stream`, `image/png`, `application/xml`, … (any other type) | `ByteArray` |
+| `multipart/form-data`, `application/x-www-form-urlencoded` | A form class (see [Form fields](#form-fields)) |
+
+JSON is used when a request declares it with another type, except a form. When a text or binary request declares several media
+types, the caller chooses the one to send with the `requestContentType` parameter. A range (`image/*`) is sent with the default
+media type of Ktor: `application/octet-stream` for the bytes, `text/plain` for a text.
+
 ### Response body types
 
 The type of the `body` property of each generated response class depends on the declared media type:
@@ -573,6 +587,7 @@ arrays and objects are sent unexploded.
 |---|---|---|
 | Simple value | text | text |
 | Array | one part per item | one field per item |
+| File, array of files (`format: binary`) | file part(s), with a `filename` | not supported |
 | Object, map | JSON part (`Content-Type: application/json`) | JSON text |
 
 In a URL-encoded form, the `style` and `explode` keywords of the `encoding` of a field replace these defaults, with the same

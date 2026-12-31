@@ -65,8 +65,9 @@ public class OpenApiSpecificationParser(
         /** The field of the generated clients: a parameter with this name would hide it. */
         private const val CONFIGURATION_FIELD = "configuration"
 
+        private const val MULTIPART_FORM_MEDIA_TYPE = "multipart/form-data"
         private const val URL_ENCODED_FORM_MEDIA_TYPE = "application/x-www-form-urlencoded"
-        private val FORM_MEDIA_TYPES = setOf("multipart/form-data", URL_ENCODED_FORM_MEDIA_TYPE)
+        private val FORM_MEDIA_TYPES = setOf(MULTIPART_FORM_MEDIA_TYPE, URL_ENCODED_FORM_MEDIA_TYPE)
 
         /** The styles that OpenAPI defines for the `encoding` of a form field. */
         private val FORM_FIELD_STYLES =
@@ -542,7 +543,7 @@ public class OpenApiSpecificationParser(
     ): RequestBodySpec? {
         val content = apiModel.resolveContent(requestBody.content) ?: return null
         val spec = buildMainRequestBodySpec(requestBody, content, operationName, apiModel, configuration, modelPackage)
-        if (spec == null || spec.isMultipartFormData || spec.isUrlEncodedForm) return spec
+        if (spec == null || spec.isMultipartFormData || spec.isUrlEncodedForm || spec.representations.isNotEmpty()) return spec
         return spec.copy(representations = requestBodyRepresentations(spec, content, operationName, apiModel, modelPackage))
     }
 
@@ -607,13 +608,18 @@ public class OpenApiSpecificationParser(
                         .normalizedMediaType()
                         .isJsonSequenceMediaType()
                 }?.takeIf { content.hasStructuredSchema() }
-        val requestSchema = (bodyContent ?: content.entries.firstOrNull())?.value?.schema
         val contentTypes = content.keys.map { it.value }.toSet()
         // OpenAPI defaults `required` to false, but most specs omit it for mandatory bodies: only an explicit false is optional.
         val isRequired = requestBody.required != false
-        val isMultipartFormData = contentTypes.any { it.equals("multipart/form-data", ignoreCase = true) }
+        val isMultipartFormData = contentTypes.any { it.equals(MULTIPART_FORM_MEDIA_TYPE, ignoreCase = true) }
         val isUrlEncodedForm = contentTypes.any { it.equals(URL_ENCODED_FORM_MEDIA_TYPE, ignoreCase = true) }
         val parameterName = if (isMultipartFormData || isUrlEncodedForm) "form" else "request"
+        val requestSchema =
+            when {
+                isMultipartFormData -> content.formSchema(MULTIPART_FORM_MEDIA_TYPE)
+                isUrlEncodedForm -> content.formSchema(URL_ENCODED_FORM_MEDIA_TYPE)
+                else -> content.structuredRequestSchema() ?: (bodyContent ?: content.entries.firstOrNull())?.value?.schema
+            }
 
         val sequence =
             content.entries.firstOrNull()?.takeIf { bodyContent == null }?.let { [mediaType, mediaTypeObject] ->
@@ -660,6 +666,9 @@ public class OpenApiSpecificationParser(
             )
         }
 
+        val rawBody = rawRequestBody(content, isRequired, apiModel)
+        if (rawBody != null) return rawBody
+
         val inlineObjectSchema =
             (requestSchema as? Schema)?.takeIf {
                 it.oneOfSchemas.isNullOrEmpty() && !it.properties.isNullOrEmpty()
@@ -695,6 +704,49 @@ public class OpenApiSpecificationParser(
             formFields = emptyList(),
             inlineModels = inlineModels.toList(),
             isRequired = isRequired,
+        )
+    }
+
+    private fun Map<MediaType, MediaTypeObject>.formSchema(formMediaType: String): SchemaOrReference? =
+        entries.firstOrNull { it.key.value.equals(formMediaType, ignoreCase = true) }?.value?.schema
+
+    /** The schema of the JSON or YAML representation, which is the one sent. */
+    private fun Map<MediaType, MediaTypeObject>.structuredRequestSchema(): SchemaOrReference? =
+        REQUEST_STRUCTURED_MEDIA_TYPES.firstNotNullOfOrNull { mediaType ->
+            entries.firstOrNull { it.key.value.normalizedMediaType() == mediaType && it.value.schema != null }?.value?.schema
+        }
+
+    /**
+     * A body sent as is, null when a media type is structured (JSON, YAML): a text when all its media types are `text/…`,
+     * else bytes, like for the responses. With several media types, the caller chooses the one of the body.
+     */
+    private fun rawRequestBody(
+        content: Map<MediaType, MediaTypeObject>,
+        isRequired: Boolean,
+        apiModel: ApiModel,
+    ): RequestBodySpec? {
+        val isRaw =
+            content.entries.all { [mediaType, mediaTypeObject] ->
+                mediaType.value.normalizedMediaType().isRawMediaType() ||
+                    mediaTypeObject.schema?.let { apiModel.isBinarySchema(it) } == true
+            }
+        if (content.isEmpty() || !isRaw) return null
+        val mediaTypes = content.keys.map { it.value.normalizedMediaType() }.distinct()
+        // A range cannot be sent: Ktor uses its default media type.
+        val sentMediaTypes = mediaTypes.filterNot { '*' in it }
+        return RequestBodySpec(
+            parameterName = "request",
+            type =
+                if (mediaTypes.all { it.startsWith("text/") }) {
+                    DomainTypeSpec.PrimitiveSpec(DomainTypeSpec.PrimitiveSpec.KindSpec.STRING)
+                } else {
+                    DomainTypeSpec.BinaryTypeSpec()
+                },
+            contentTypes = sentMediaTypes.toSet(),
+            isMultipartFormData = false,
+            isUrlEncodedForm = false,
+            isRequired = isRequired,
+            representations = if (sentMediaTypes.size < 2) emptyList() else sentMediaTypes.map { RequestBodyRepresentationSpec(it) },
         )
     }
 
@@ -765,14 +817,16 @@ public class OpenApiSpecificationParser(
             formSchema.properties.orEmpty().map { [name, propertySchema] ->
                 val property = apiModel.getClassProperty(name, propertySchema, formSchema)
                 val resolvedSchema = apiModel.resolveSchema(propertySchema) ?: propertySchema as? Schema
-                val isBinary =
-                    resolvedSchema?.firstApiType == ApiSchemaType.STRING && resolvedSchema.format == "binary"
+                val isBinary = apiModel.isBinarySchema(propertySchema)
+                val isBinaryArray =
+                    resolvedSchema?.takeIf { it.firstApiType == ApiSchemaType.ARRAY }?.items?.let { apiModel.isBinarySchema(it) } == true
                 val enumName =
                     "${operationName}Form${property.camelCaseName.capitalize()}".let { if (it == fileClassName) "${it}Enum" else it }
                 val inlineEnum = propertySchema.inlineEnum(enumName)?.also { enums.add(it) }
                 val fieldType =
                     when {
                         isBinary -> DomainTypeSpec.InlineTypeSpec(fileClassName)
+                        isBinaryArray -> DomainTypeSpec.ListTypeSpec(DomainTypeSpec.InlineTypeSpec(fileClassName))
                         inlineEnum != null -> apiModel.getClassName(enumName, propertySchema).toDomainType(modelPackage)
                         else -> property.type.toDomainType(modelPackage)
                     }
@@ -789,7 +843,7 @@ public class OpenApiSpecificationParser(
                     originalName = name,
                     parameterName = property.camelCaseName,
                     type = if (isOptional) fieldType.asNullable() else fieldType,
-                    isBinary = isBinary,
+                    isBinary = isBinary || isBinaryArray,
                     isOptional = isOptional,
                     isEnum =
                         isEnumReference(propertySchema, apiModel) ||
@@ -1125,7 +1179,7 @@ public class OpenApiSpecificationParser(
             )
         }
         val mediaTypes = content.keys.map { it.value.normalizedMediaType() }
-        val rawMediaTypes = mediaTypes.filter { it.isRawResponseMediaType() }.distinct()
+        val rawMediaTypes = mediaTypes.filter { it.isRawMediaType() }.distinct()
         return when {
             rawMediaTypes.isNotEmpty() && rawMediaTypes.all { it.startsWith("text/") } -> {
                 ResponseBody(DomainTypeSpec.PrimitiveSpec(DomainTypeSpec.PrimitiveSpec.KindSpec.STRING), rawMediaTypes)
@@ -1150,9 +1204,9 @@ public class OpenApiSpecificationParser(
     }
 
     /**
-     * A media type read as raw text or bytes: not structured (JSON/YAML), not a wildcard and not SSE.
+     * A media type read or sent as raw text or bytes: not structured (JSON/YAML), not a wildcard and not SSE.
      */
-    private fun String.isRawResponseMediaType(): Boolean =
+    private fun String.isRawMediaType(): Boolean =
         isNotEmpty() &&
             this !in STRUCTURED_RESPONSE_MEDIA_TYPES &&
             this != SSE_MEDIA_TYPE &&

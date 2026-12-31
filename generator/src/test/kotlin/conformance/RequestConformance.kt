@@ -155,7 +155,7 @@ internal class RequestConformance(
             val target = form ?: remaining["request"]?.takeIf { operation.bodies.isNotEmpty() }
             if (target == null) {
                 if (operation.bodies.any { [type, content] ->
-                        type !in formTypes || hasFields(content)
+                        if (type in formTypes) hasFields(content) else isDescribed(type, content)
                     }
                 ) {
                     problems += "Body not generated: ${operation.bodies.keys}"
@@ -164,7 +164,13 @@ internal class RequestConformance(
             }
             remaining.remove(target.name)
             if (isRequiredOnly && !operation.isBodyRequired && target.isOptional) return
-            val [mediaType, content] = operation.bodies.entries.first { (it.key in formTypes) == (form != null) }
+            val candidates = operation.bodies.filterKeys { (it in formTypes) == (form != null) }
+            val [mediaType, content] = candidates.entries.firstOrNull { it.key.isStructured() } ?: candidates.entries.first()
+            if (form == null && !mediaType.isStructured()) {
+                body = JsonPrimitive(FILE_CONTENT)
+                arguments[target] = if (target.type.classifier == String::class) FILE_CONTENT else FILE_CONTENT.encodeToByteArray()
+                return
+            }
             val schema = content["schema"] ?: content["itemSchema"] ?: EMPTY_OBJECT
             val isSequence = mediaType in sequenceTypes && document.resolve(schema).text("type") != "array"
             val value = if (form == null) samples.create(schema) else formValue(schema)
@@ -179,6 +185,14 @@ internal class RequestConformance(
                     clients.decodeForm(target.type, value.asObject().mapKeys { it.key.normalized() })
                 }
         }
+
+        /** A JSON body needs a schema, unlike the raw ones. */
+        private fun isDescribed(
+            mediaType: String,
+            content: JsonObject,
+        ): Boolean = "schema" in content || "itemSchema" in content || !mediaType.isStructured()
+
+        private fun String.isStructured(): Boolean = this == "*/*" || this in yamlTypes || this in sequenceTypes || endsWith("json")
 
         /** A form that declares no field is not generated. */
         private fun hasFields(form: JsonObject): Boolean = document.resolve(form["schema"])["properties"].asObject().isNotEmpty()
@@ -275,7 +289,12 @@ internal class RequestConformance(
             val expected = body
             if (expected == null) return listOfNotNull("Unexpected body: ${request.body}".takeIf { request.body.isNotEmpty() })
             val mediaType = request.mediaType
-            val content = operation.bodies[mediaType] ?: return listOf("Content-Type $mediaType not declared: ${operation.bodies.keys}")
+            val content =
+                operation.bodies[mediaType]
+                    ?: operation.bodies.entries
+                        .firstOrNull { it.key.endsWith("*") }
+                        ?.value
+                    ?: return listOf("Content-Type $mediaType not declared: ${operation.bodies.keys}")
             if (mediaType in formTypes) {
                 // The style of a field only applies to a URL-encoded form.
                 val encodings = content["encoding"].takeUnless { mediaType == "multipart/form-data" }.asObject()
@@ -289,6 +308,9 @@ internal class RequestConformance(
                         }
                     }
                 return compareFields("form", fields, request.formFields)
+            }
+            if (mediaType == null || !mediaType.isStructured()) {
+                return listOfNotNull("Body ${request.body} instead of $expected".takeIf { request.body != expected.asText() })
             }
             val actual =
                 when (mediaType) {

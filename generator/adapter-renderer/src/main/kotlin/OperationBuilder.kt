@@ -83,6 +83,7 @@ internal class OperationBuilder(
         private const val KTOR_HTTP = "io.ktor.http"
         private const val KTOR_REQUEST = "io.ktor.client.request"
         private const val KTOR_FORMS = "io.ktor.client.request.forms"
+        private const val CALL_WITH_MEDIA_TYPE = "%M(%T.parse(%S))"
         private const val APPEND_PARAMETER = "parameters.append(%S, %L)\n"
         private const val IF_NOT_NULL = "if (%N != null)"
 
@@ -961,7 +962,7 @@ internal class OperationBuilder(
         acceptContentTypes: List<String>,
     ) {
         acceptContentTypes.forEach { contentType ->
-            builder.addStatement("%M(%T.parse(%S))", acceptMember, contentTypeClass, contentType)
+            builder.addStatement(CALL_WITH_MEDIA_TYPE, acceptMember, contentTypeClass, contentType)
         }
         addRegularHeaderParams(builder, operationParams.headerParameters)
         addCookieParams(builder, operationParams.cookieParameters)
@@ -1055,10 +1056,28 @@ internal class OperationBuilder(
                             "yaml",
                         )
                     }
+
+                    else -> {
+                        addOtherContentType(builder, requestBody)
+                    }
                 }
             }
         }
         if (!requestBody.isRequired) builder.endControlFlow()
+    }
+
+    /** The media type of a raw body, or of a JSON one declared as `application/<name>+json` or with any media type. */
+    private fun addOtherContentType(
+        builder: CodeBlock.Builder,
+        requestBody: RequestBodySpec,
+    ) {
+        val contentTypes = requestBody.contentTypes
+        val contentType = contentTypes.firstOrNull { it.endsWith("+json") } ?: contentTypes.firstOrNull { '*' !in it }
+        if (contentType != null) {
+            builder.addStatement(CALL_WITH_MEDIA_TYPE, contentTypeMember, contentTypeClass, contentType)
+        } else if (contentTypes.isNotEmpty()) {
+            builder.addStatement("%M(%T.Application.Json)", contentTypeMember, contentTypeClass)
+        }
     }
 
     /** Sends the body in the media type chosen with the `requestContentType` parameter. */
@@ -1074,7 +1093,7 @@ internal class OperationBuilder(
                 addJsonSequenceBody(builder, requestBody, mediaType)
             } else {
                 builder.addStatement("%M(%N)", setBodyMember, requestBody.parameterName)
-                builder.addStatement("%M(%T.parse(%S))", contentTypeMember, contentTypeClass, mediaType)
+                builder.addStatement(CALL_WITH_MEDIA_TYPE, contentTypeMember, contentTypeClass, mediaType)
             }
             builder.endControlFlow()
         }
@@ -1216,10 +1235,27 @@ internal class OperationBuilder(
     ) {
         val isPlainString = field.type.isString && field.type.stringFormatType(stringFormatTypes) == null
         when {
-            field.isBinary -> appendFilePart(builder, field, valueReference)
-            isPlainString -> appendFormValue(builder, field, valueReference, suffix = "")
-            field.isStructured -> builder.addStatement("$APPEND_JSON(%S, %L)", field.originalName, jsonElementCode(valueReference))
-            else -> appendFormField(builder, field, valueReference)
+            field.isBinary && field.itemType != null -> {
+                builder.beginControlFlow("%L.forEach { item ->", valueReference)
+                appendFilePart(builder, field, "item")
+                builder.endControlFlow()
+            }
+
+            field.isBinary -> {
+                appendFilePart(builder, field, valueReference)
+            }
+
+            isPlainString -> {
+                appendFormValue(builder, field, valueReference, suffix = "")
+            }
+
+            field.isStructured -> {
+                builder.addStatement("$APPEND_JSON(%S, %L)", field.originalName, jsonElementCode(valueReference))
+            }
+
+            else -> {
+                appendFormField(builder, field, valueReference)
+            }
         }
     }
 

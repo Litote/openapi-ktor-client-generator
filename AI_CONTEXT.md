@@ -702,6 +702,11 @@ ones: always read the parameters of an operation through it), `buildModelPropert
 `required` keeps the body mandatory). `OperationBuilder` then declares `request: X? = null` (or `form: XForm? = null`)
 and wraps the `setBody` code in `if (<param> != null)`.
 
+**Raw request bodies** (`rawRequestBody`): when no media type is structured (`isRawMediaType`, shared with the responses), the type is
+`String` for `text/*` only, else `BinaryTypeSpec`, whatever the schema (it can be absent, as OpenAPI 3.1 recommends).
+`contentTypes` only holds the types that can be sent (no range); with several ones, `representations` lets the caller choose.
+The schema of a request comes from the media type that is sent: the form, else JSON / YAML, else the first one.
+
 **Spec values in generated code**: never render a value of the spec with `%L` or inside a raw string: use `%S`, `%N` or a
 sanitized name. `GeneratedCodeSafetyTest` covers the paths, the defaults and the multipart filename.
 
