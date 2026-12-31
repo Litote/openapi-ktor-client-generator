@@ -70,7 +70,12 @@ internal class SampleValues(
         val nested = context.visiting(flat.references)
         val type =
             (content["type"] as? JsonPrimitive)?.content
-                ?: content["type"].asList().map { (it as JsonPrimitive).content }.firstOrNull { it != "null" }
+                ?: content["type"]
+                    .asList()
+                    .map { (it as JsonPrimitive).content }
+                    .filter { it != "null" }
+                    .ifEmpty { null }
+                    ?.pick()
         return when {
             onlyRequired && flat.isNullable && context.depth > 0 -> JsonNull
             "const" in content -> content["const"]
@@ -111,7 +116,9 @@ internal class SampleValues(
         }
         unionKeys.filter { it in declared }.forEach { key ->
             val variants = declared[key].asList().filterNot { it.asObject().text("type") == "null" }
-            isNullable = isNullable || variants.size < declared[key].asList().size
+            val hasNullVariant = variants.size < declared[key].asList().size
+            // The type of a schema does not make null valid when no variant accepts it.
+            isNullable = hasNullVariant || (isNullable && declared["type"].asList().isEmpty())
             val finite = variants.filter { flatten(it, visited) != null }
             if (finite.isEmpty()) return null
             val chosen = finite.pick()

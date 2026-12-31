@@ -58,57 +58,50 @@ import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeSpec
 
 internal enum class ApiSchemaType { STRING, NUMBER, INTEGER, BOOLEAN, ARRAY, OBJECT, NULL }
 
+/**
+ * The type of this schema, other than null. Null when it is not declared, or when there are several ones
+ * (`type: ["string", "array"]`, since OpenAPI 3.1): no Kotlin type but `JsonElement` accepts all of them.
+ */
 internal val Schema.firstApiType: ApiSchemaType?
+    get() {
+        val types = apiTypes.distinct()
+        val valueTypes = types - ApiSchemaType.NULL
+        return when {
+            valueTypes.isEmpty() -> types.firstOrNull()
+            valueTypes.toSet() == setOf(ApiSchemaType.INTEGER, ApiSchemaType.NUMBER) -> ApiSchemaType.NUMBER
+            else -> valueTypes.singleOrNull()
+        }
+    }
+
+private val Schema.apiTypes: List<ApiSchemaType>
     get() =
         when (this) {
             is OpenAPIV30Schema -> {
                 when (val t = type) {
-                    is OpenAPIV30SingleType -> t.value.toApiSchemaType()
-                    is OpenAPIV30TypeArray -> t.values.firstOrNull()?.toApiSchemaType()
-                    null -> null
+                    is OpenAPIV30SingleType -> listOf(t.value.toApiSchemaType())
+                    is OpenAPIV30TypeArray -> t.values.map { it.toApiSchemaType() }
+                    null -> emptyList()
                 }
             }
 
             is OpenAPIV31Schema -> {
                 when (val t = type) {
-                    is OpenAPIV31SingleType -> {
-                        t.value.toApiSchemaType()
-                    }
-
-                    is OpenAPIV31TypeArray -> {
-                        (
-                            t.values.firstOrNull { it != OpenAPIV31Type.NULL }
-                                ?: t.values.firstOrNull()
-                        )?.toApiSchemaType()
-                    }
-
-                    null -> {
-                        null
-                    }
+                    is OpenAPIV31SingleType -> listOf(t.value.toApiSchemaType())
+                    is OpenAPIV31TypeArray -> t.values.map { it.toApiSchemaType() }
+                    null -> emptyList()
                 }
             }
 
             is OpenAPIV32Schema -> {
                 when (val t = type) {
-                    is OpenAPIV32SingleType -> {
-                        t.value.toApiSchemaType()
-                    }
-
-                    is OpenAPIV32TypeArray -> {
-                        (
-                            t.values.firstOrNull { it != OpenAPIV32Type.NULL }
-                                ?: t.values.firstOrNull()
-                        )?.toApiSchemaType()
-                    }
-
-                    null -> {
-                        null
-                    }
+                    is OpenAPIV32SingleType -> listOf(t.value.toApiSchemaType())
+                    is OpenAPIV32TypeArray -> t.values.map { it.toApiSchemaType() }
+                    null -> emptyList()
                 }
             }
 
             else -> {
-                null
+                emptyList()
             }
         }
 

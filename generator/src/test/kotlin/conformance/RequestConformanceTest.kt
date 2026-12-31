@@ -46,6 +46,7 @@ class RequestConformanceTest {
             "union-parameters-api" to "union-parameters",
             "raw-bodies-api" to "raw-bodies",
             "subtype-selection-api" to "subtype-selection",
+            "several-types-api" to "several-types",
             "yaml-api" to "yaml-api",
         )
 

@@ -192,6 +192,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN schemas with several types WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "several-types-api",
+            openApiFile = "src/test/resources/several-types.json",
+        )
+    }
+
+    @Test
     fun `GIVEN parameters declared by a path WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "path-parameters-api",
