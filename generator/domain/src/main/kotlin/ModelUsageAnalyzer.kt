@@ -59,6 +59,7 @@ public fun collectModelRefs(model: ModelSpec): Set<String> =
 
         is ModelSpec.InterfaceSpec -> {
             val refs = mutableSetOf<String>()
+            refs.addAll(model.interfaceParentNames)
             model.properties.forEach { (val type, val nestedModels) ->
                 refs.addAll(collectModelRefs(type))
                 nestedModels.forEach { nested -> refs.addAll(collectModelRefs(nested)) }

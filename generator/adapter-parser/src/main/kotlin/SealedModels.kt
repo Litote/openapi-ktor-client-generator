@@ -224,7 +224,7 @@ private fun ApiModel.discriminatorValues(
 
 private fun ApiModel.schemaParts(name: String): List<Schema> {
     val schema = schemas[name] ?: return emptyList()
-    return listOf(schema) + schema.allOf.orEmpty().mapNotNull { resolveSchema(it) }
+    return listOf(schema) + allOfParts(schema)
 }
 
 private fun ApiModel.mergedProperties(name: String) =

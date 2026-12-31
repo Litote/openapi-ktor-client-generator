@@ -115,6 +115,9 @@ public sealed class ModelSpec {
      */
     public data class InterfaceSpec(
         override val name: String,
+        /** The properties that are not inherited from [interfaceParentNames], or that override an inherited one. */
         val properties: List<ModelPropertySpec>,
+        /** Names of the interfaces that this one extends (from its own `allOf`). */
+        val interfaceParentNames: List<String> = emptyList(),
     ) : ModelSpec()
 }

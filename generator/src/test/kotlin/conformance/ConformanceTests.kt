@@ -44,6 +44,7 @@ private val specifications =
         "variant-kinds-api" to "variant-kinds",
         "any-of-api" to "any-of",
         "nested-one-of-api" to "nested-one-of",
+        "nested-all-of-api" to "nested-all-of",
         "yaml-api" to "yaml-api",
     )
 

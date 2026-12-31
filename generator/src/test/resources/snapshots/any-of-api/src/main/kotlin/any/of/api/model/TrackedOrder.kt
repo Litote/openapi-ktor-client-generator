@@ -6,5 +6,5 @@ import kotlinx.serialization.Serializable
 @Serializable
 public data class TrackedOrder(
   public val note: String? = null,
-  public val origin: TrackedOrigin,
+  override val origin: TrackedOrigin,
 ) : Tracked
