@@ -665,6 +665,10 @@ has no request body, with a warning when the form accepts undeclared fields (`ad
 
 A property that references a nullable component schema (`nullable: true`, `type: ["object", "null"]`) is nullable
 (`ApiModel.getClassProperty`).
+The items of an array and the values of a map are nullable when null is allowed (`ApiModel.acceptsNull`: `type`, a component schema, or
+null in a `oneOf` / `anyOf`), like a required property with such a union. `JsonElement` stays as is, since it holds `JsonNull`,
+and so do the arrays of the parameters and of the form fields, where null has no representation (`withoutNullItems`). The body
+of a response that references a nullable component schema is not nullable.
 
 **Boolean `additionalProperties`** (`ApiModel.resolveObjectType`): `true` gives `Map<String, JsonElement>`, like an empty
 schema; `false` is ignored.

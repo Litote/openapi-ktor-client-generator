@@ -38,6 +38,7 @@ private val specifications =
         "subtype-selection-api" to "subtype-selection",
         "several-types-api" to "several-types",
         "json-strings-api" to "json-strings",
+        "null-items-api" to "null-items",
         "yaml-api" to "yaml-api",
     )
 

@@ -719,7 +719,7 @@ internal class ApiModel private constructor(
                 (if (schema.uniqueItems == true) SET else LIST)
                     .parameterizedBy(
                         listOf(
-                            getClassName(
+                            getItemClassName(
                                 name,
                                 schema.items ?: error("null items for $schema"),
                             ),
@@ -757,7 +757,7 @@ internal class ApiModel private constructor(
                     MAP.parameterizedBy(
                         listOf(
                             String::class.asClassName(),
-                            getClassName(name, additionalProp as SchemaOrReference),
+                            getItemClassName(name, additionalProp as SchemaOrReference),
                         ),
                     )
                 }
@@ -910,6 +910,34 @@ internal class ApiModel private constructor(
             }
         }
 
+    /** The type of the items of an array or of the values of a map, nullable when null is allowed: `JsonElement` already holds it. */
+    private fun getItemClassName(
+        name: String,
+        schemaOrReference: SchemaOrReference,
+    ): TypeName {
+        val type = getClassName(name, schemaOrReference)
+        return if (type != JsonElement::class.asClassName() && acceptsNull(schemaOrReference)) type.copy(nullable = true) else type
+    }
+
+    /** Whether the schema, or the component schema that it references, allows null. */
+    private fun acceptsNull(
+        schemaOrReference: SchemaOrReference,
+        visited: Set<String> = emptySet(),
+    ): Boolean =
+        when (schemaOrReference) {
+            is Schema -> {
+                schemaOrReference.typeIncludesNull ||
+                    schemaOrReference.unionIncludesNull ||
+                    schemaOrReference.singleReference?.let { acceptsNull(it as SchemaOrReference, visited) } == true
+            }
+
+            is Reference -> {
+                val name = schemaOrReference.refClassName
+                val target = model.componentSchemas?.get(name)
+                target != null && name !in visited && acceptsNull(target, visited + name)
+            }
+        }
+
     fun getClassProperty(
         name: String,
         schemaOrReference: SchemaOrReference,
@@ -919,7 +947,7 @@ internal class ApiModel private constructor(
         // A readOnly (or writeOnly) property is absent from requests (or responses): it is optional.
         val readOnlyOrWriteOnly = (schemaOrReference as? Schema)?.isReadOnlyOrWriteOnly == true
         val isRequired = parentSchema.required?.contains(name) == true && !readOnlyOrWriteOnly
-        val type = getClassName(name, schemaOrReference)
+        val type = getItemClassName(name, schemaOrReference)
         return ApiClassProperty(
             initialName = name,
             type = if (!isRequired || declaredSchema?.typeIncludesNull == true) type.copy(nullable = true) else type,
