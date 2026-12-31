@@ -22,6 +22,7 @@ class RequestConformanceTest {
         mapOf(
             "binary-api" to "binary-responses",
             "component-parameter-names-api" to "component-parameter-names",
+            "form-objects-api" to "form-objects",
             "inheritance-api" to "inheritance",
             "inline-enums-api" to "inline-enums",
             "inline-response-api" to "inline-responses",

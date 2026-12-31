@@ -160,6 +160,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN forms with objects WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "form-objects-api",
+            openApiFile = "src/test/resources/form-objects.json",
+        )
+    }
+
+    @Test
     fun `GIVEN parameters declared by a path WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "path-parameters-api",

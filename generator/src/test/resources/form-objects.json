@@ -1,0 +1,461 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Forms with objects",
+    "version": "1"
+  },
+  "paths": {
+    "/orders": {
+      "get": {
+        "tags": [
+          "order"
+        ],
+        "operationId": "listOrders",
+        "parameters": [
+          {
+            "name": "expand",
+            "in": "query",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "levels",
+            "in": "query",
+            "required": true,
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Level"
+              }
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Line"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "order"
+        ],
+        "operationId": "createOrder",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "address"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "$ref": "#/components/schemas/Address"
+                  },
+                  "owner": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Line"
+                    }
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "amount": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "$ref": "#/components/schemas/Address"
+                      }
+                    ]
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "levels": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Level"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/deep-orders": {
+      "post": {
+        "tags": [
+          "order"
+        ],
+        "operationId": "createDeepOrder",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "address",
+                  "tags"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "$ref": "#/components/schemas/Address"
+                  },
+                  "owner": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Line"
+                    }
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "amount": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "$ref": "#/components/schemas/Address"
+                      }
+                    ]
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "levels": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Level"
+                    }
+                  }
+                }
+              },
+              "encoding": {
+                "address": {
+                  "style": "deepObject",
+                  "explode": true
+                },
+                "owner": {
+                  "style": "deepObject",
+                  "explode": true
+                },
+                "lines": {
+                  "style": "deepObject",
+                  "explode": true
+                },
+                "metadata": {
+                  "style": "deepObject",
+                  "explode": true
+                },
+                "amount": {
+                  "style": "deepObject",
+                  "explode": true
+                },
+                "tags": {
+                  "style": "deepObject",
+                  "explode": true
+                },
+                "levels": {
+                  "style": "deepObject",
+                  "explode": true
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/styled-orders": {
+      "post": {
+        "tags": [
+          "order"
+        ],
+        "operationId": "createStyledOrder",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "exploded": {
+                    "$ref": "#/components/schemas/Address"
+                  },
+                  "joined": {
+                    "$ref": "#/components/schemas/Address"
+                  },
+                  "labels": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "csv": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "spaces": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "pipes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Level"
+                    }
+                  },
+                  "undeclaredStyle": {
+                    "$ref": "#/components/schemas/Address"
+                  }
+                }
+              },
+              "encoding": {
+                "exploded": {
+                  "style": "form"
+                },
+                "joined": {
+                  "style": "form",
+                  "explode": false
+                },
+                "labels": {
+                  "style": "form",
+                  "explode": true
+                },
+                "csv": {
+                  "explode": false
+                },
+                "spaces": {
+                  "style": "spaceDelimited",
+                  "explode": false
+                },
+                "pipes": {
+                  "style": "pipeDelimited",
+                  "explode": false
+                },
+                "undeclaredStyle": {
+                  "explode": true
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/multipart-orders": {
+      "post": {
+        "tags": [
+          "order"
+        ],
+        "operationId": "uploadOrder",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "address"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "$ref": "#/components/schemas/Address"
+                  },
+                  "owner": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Line"
+                    }
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "amount": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "$ref": "#/components/schemas/Address"
+                      }
+                    ]
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "levels": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Level"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Address": {
+        "type": "object",
+        "required": [
+          "zip_code"
+        ],
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "zip_code": {
+            "type": "string"
+          }
+        }
+      },
+      "Line": {
+        "type": "object",
+        "required": [
+          "sku"
+        ],
+        "properties": {
+          "sku": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Level": {
+        "type": "string",
+        "enum": [
+          "low",
+          "very-high"
+        ]
+      }
+    }
+  }
+}

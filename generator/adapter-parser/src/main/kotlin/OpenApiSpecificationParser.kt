@@ -2,6 +2,7 @@ package org.litote.openapi.ktor.client.generator.adapter.parser
 
 import com.squareup.kotlinpoet.STRING
 import community.flock.kotlinx.openapi.bindings.BooleanValue
+import community.flock.kotlinx.openapi.bindings.EncodingProperty
 import community.flock.kotlinx.openapi.bindings.MediaType
 import community.flock.kotlinx.openapi.bindings.MediaTypeObject
 import community.flock.kotlinx.openapi.bindings.Reference
@@ -64,7 +65,17 @@ public class OpenApiSpecificationParser(
         /** The field of the generated clients: a parameter with this name would hide it. */
         private const val CONFIGURATION_FIELD = "configuration"
 
-        private val FORM_MEDIA_TYPES = setOf("multipart/form-data", "application/x-www-form-urlencoded")
+        private const val URL_ENCODED_FORM_MEDIA_TYPE = "application/x-www-form-urlencoded"
+        private val FORM_MEDIA_TYPES = setOf("multipart/form-data", URL_ENCODED_FORM_MEDIA_TYPE)
+
+        /** The styles that OpenAPI defines for the `encoding` of a form field. */
+        private val FORM_FIELD_STYLES =
+            mapOf(
+                "form" to ParameterStyleSpec.FORM,
+                "spaceDelimited" to ParameterStyleSpec.SPACE_DELIMITED,
+                "pipeDelimited" to ParameterStyleSpec.PIPE_DELIMITED,
+                "deepObject" to ParameterStyleSpec.DEEP_OBJECT,
+            )
 
         /** Media types in which a request body is sent with a Ktor content converter, in order of preference. */
         private val REQUEST_STRUCTURED_MEDIA_TYPES = listOf(JSON_MEDIA_TYPE, YAML_MEDIA_TYPE, X_YAML_MEDIA_TYPE)
@@ -599,7 +610,7 @@ public class OpenApiSpecificationParser(
         // OpenAPI defaults `required` to false, but most specs omit it for mandatory bodies: only an explicit false is optional.
         val isRequired = requestBody.required != false
         val isMultipartFormData = contentTypes.any { it.equals("multipart/form-data", ignoreCase = true) }
-        val isUrlEncodedForm = contentTypes.any { it.equals("application/x-www-form-urlencoded", ignoreCase = true) }
+        val isUrlEncodedForm = contentTypes.any { it.equals(URL_ENCODED_FORM_MEDIA_TYPE, ignoreCase = true) }
         val parameterName = if (isMultipartFormData || isUrlEncodedForm) "form" else "request"
 
         val sequence =
@@ -626,7 +637,14 @@ public class OpenApiSpecificationParser(
             if (formSchema.properties.isNullOrEmpty()) {
                 return buildBodyWithoutForm(requestBody, content, formSchema, operationName, apiModel, configuration, modelPackage)
             }
-            (val formFields = fields, val formEnums = enums) = buildFormFields(formSchema, operationName, apiModel, modelPackage)
+            (val formFields = fields, val formEnums = enums) =
+                buildFormFields(
+                    formSchema = formSchema,
+                    encodings = if (isMultipartFormData) emptyMap() else content.urlEncodedFormEncodings(),
+                    operationName = operationName,
+                    apiModel = apiModel,
+                    modelPackage = modelPackage,
+                )
             val domainType = DomainTypeSpec.InlineTypeSpec("${operationName}Form")
             return RequestBodySpec(
                 parameterName = parameterName,
@@ -710,8 +728,31 @@ public class OpenApiSpecificationParser(
         val enums: List<ModelSpec.EnumSpec>,
     )
 
+    /** The `encoding` of the fields of the URL-encoded form. OpenAPI ignores the `style` of the ones of a multipart form. */
+    private fun Map<MediaType, MediaTypeObject>.urlEncodedFormEncodings(): Map<String, EncodingProperty> =
+        entries
+            .firstOrNull { it.key.value.normalizedMediaType() == URL_ENCODED_FORM_MEDIA_TYPE }
+            ?.value
+            ?.encoding
+            .orEmpty()
+
+    /** The style of a field of a form, null when its `encoding` does not declare one. */
+    private fun EncodingProperty.formStyle(fieldName: String): ParameterStyleSpec? =
+        when (val declared = style) {
+            null -> {
+                ParameterStyleSpec.FORM.takeIf { explode != null }
+            }
+
+            else -> {
+                FORM_FIELD_STYLES[declared].also {
+                    if (it == null) logger.warn { "Unsupported style $declared for the form field '$fieldName' - ignored" }
+                }
+            }
+        }
+
     private fun buildFormFields(
         formSchema: Schema,
+        encodings: Map<String, EncodingProperty>,
         operationName: String,
         apiModel: ApiModel,
         modelPackage: String,
@@ -740,6 +781,8 @@ public class OpenApiSpecificationParser(
                         else -> fieldType
                     }
                 val isOptional = property.type.isNullable
+                val encoding = encodings[name]
+                val style = encoding?.formStyle(name)
                 FormFieldSpec(
                     originalName = name,
                     parameterName = property.camelCaseName,
@@ -749,6 +792,11 @@ public class OpenApiSpecificationParser(
                     isEnum =
                         isEnumReference(propertySchema, apiModel) ||
                             (inlineEnum != null && valueType is DomainTypeSpec.InlineTypeSpec),
+                    style = style,
+                    explode = encoding?.explode ?: (style == null || style == ParameterStyleSpec.FORM),
+                    isObject =
+                        fieldType is DomainTypeSpec.MapTypeSpec ||
+                            (fieldType is DomainTypeSpec.ModelReferenceSpec && resolvedSchema?.isObjectSchema() == true),
                 )
             }
         return FormFields(fields, enums)

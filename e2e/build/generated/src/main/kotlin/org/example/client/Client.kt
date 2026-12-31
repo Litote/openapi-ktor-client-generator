@@ -156,7 +156,9 @@ public class DefaultClient(
   private fun ParametersBuilder.appendDeepObject(name: String, `value`: JsonElement) {
     when (value) {
       is JsonObject -> value.forEach { (key, element) -> appendDeepObject("$name[$key]", element) }
-      is JsonArray -> value.forEach { appendDeepObject(name, it) }
+      is JsonArray -> value.forEachIndexed { index, item ->
+        appendDeepObject(if (item is JsonPrimitive) "$name[]" else "$name[$index]", item)
+      }
       else -> value.toParameterValues().forEach { append(name, it) }
     }
   }

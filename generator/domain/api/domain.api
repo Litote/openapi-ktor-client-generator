@@ -278,23 +278,29 @@ public final class org/litote/openapi/ktor/client/generator/domain/EnumFieldName
 }
 
 public final class org/litote/openapi/ktor/client/generator/domain/FormFieldSpec {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;ZZZ)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;ZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;ZZZLorg/litote/openapi/ktor/client/generator/domain/ParameterStyleSpec;ZZ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;ZZZLorg/litote/openapi/ktor/client/generator/domain/ParameterStyleSpec;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;
 	public final fun component4 ()Z
 	public final fun component5 ()Z
 	public final fun component6 ()Z
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;ZZZ)Lorg/litote/openapi/ktor/client/generator/domain/FormFieldSpec;
-	public static synthetic fun copy$default (Lorg/litote/openapi/ktor/client/generator/domain/FormFieldSpec;Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;ZZZILjava/lang/Object;)Lorg/litote/openapi/ktor/client/generator/domain/FormFieldSpec;
+	public final fun component7 ()Lorg/litote/openapi/ktor/client/generator/domain/ParameterStyleSpec;
+	public final fun component8 ()Z
+	public final fun component9 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;ZZZLorg/litote/openapi/ktor/client/generator/domain/ParameterStyleSpec;ZZ)Lorg/litote/openapi/ktor/client/generator/domain/FormFieldSpec;
+	public static synthetic fun copy$default (Lorg/litote/openapi/ktor/client/generator/domain/FormFieldSpec;Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;ZZZLorg/litote/openapi/ktor/client/generator/domain/ParameterStyleSpec;ZZILjava/lang/Object;)Lorg/litote/openapi/ktor/client/generator/domain/FormFieldSpec;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExplode ()Z
 	public final fun getOriginalName ()Ljava/lang/String;
 	public final fun getParameterName ()Ljava/lang/String;
+	public final fun getStyle ()Lorg/litote/openapi/ktor/client/generator/domain/ParameterStyleSpec;
 	public final fun getType ()Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;
 	public fun hashCode ()I
 	public final fun isBinary ()Z
 	public final fun isEnum ()Z
+	public final fun isObject ()Z
 	public final fun isOptional ()Z
 	public fun toString ()Ljava/lang/String;
 }

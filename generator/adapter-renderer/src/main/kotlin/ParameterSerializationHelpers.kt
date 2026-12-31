@@ -10,6 +10,7 @@ import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.STRING
 
 private const val KOTLINX_JSON = "kotlinx.serialization.json"
+private const val KTOR_HTTP = "io.ktor.http"
 
 internal val encodeToJsonElementMember = MemberName(KOTLINX_JSON, "encodeToJsonElement")
 internal val jsonObjectMember = MemberName(KOTLINX_JSON, "jsonObject")
@@ -19,12 +20,16 @@ private val jsonObjectClass = ClassName(KOTLINX_JSON, "JsonObject")
 private val jsonArrayClass = ClassName(KOTLINX_JSON, "JsonArray")
 private val jsonPrimitiveClass = ClassName(KOTLINX_JSON, "JsonPrimitive")
 private val jsonNullClass = ClassName(KOTLINX_JSON, "JsonNull")
-private val parametersBuilderClass = ClassName("io.ktor.http", "ParametersBuilder")
+private val formBuilderClass = ClassName("io.ktor.client.request.forms", "FormBuilder")
+private val headersClass = ClassName(KTOR_HTTP, "Headers")
+private val httpHeadersClass = ClassName(KTOR_HTTP, "HttpHeaders")
+private val parametersBuilderClass = ClassName(KTOR_HTTP, "ParametersBuilder")
 
 internal const val APPEND_EXPLODED_OBJECT = "appendExplodedObject"
 internal const val APPEND_DEEP_OBJECT = "appendDeepObject"
+internal const val APPEND_JSON = "appendJson"
 internal const val TO_DELIMITED_STRING = "toDelimitedString"
-private const val TO_PARAMETER_VALUES = "toParameterValues"
+internal const val TO_PARAMETER_VALUES = "toParameterValues"
 
 /** Private helpers generated in a client class to serialize object parameters (flattened at runtime from JSON). */
 internal enum class ParameterSerializationHelper {
@@ -36,6 +41,12 @@ internal enum class ParameterSerializationHelper {
 
     /** Unexploded object: `k1,v1,k2,v2` (or `k1=v1,k2=v2` for exploded headers). */
     DELIMITED_OBJECT,
+
+    /** The texts of any JSON value: one per item of an array, the JSON of an object. */
+    PARAMETER_VALUES,
+
+    /** Any JSON value in a multipart form: one part per item of an array, a JSON part for an object. */
+    MULTIPART_JSON,
 }
 
 /** Builds the helper functions needed by [helpers], in a stable order. */
@@ -45,13 +56,15 @@ internal fun buildParameterSerializationHelpers(helpers: Set<ParameterSerializat
     } else {
         ParameterSerializationHelper.entries
             .filter { it in helpers }
-            .map { helper ->
+            .mapNotNull { helper ->
                 when (helper) {
                     ParameterSerializationHelper.EXPLODED_OBJECT -> appendExplodedObjectFun()
                     ParameterSerializationHelper.DEEP_OBJECT -> appendDeepObjectFun()
                     ParameterSerializationHelper.DELIMITED_OBJECT -> toDelimitedStringFun()
+                    ParameterSerializationHelper.PARAMETER_VALUES -> null
+                    ParameterSerializationHelper.MULTIPART_JSON -> appendJsonFun()
                 }
-            } + toParameterValuesFun()
+            } + listOfNotNull(toParameterValuesFun().takeIf { helpers.any { it != ParameterSerializationHelper.MULTIPART_JSON } })
     }
 
 private fun appendExplodedObjectFun(): FunSpec =
@@ -63,6 +76,28 @@ private fun appendExplodedObjectFun(): FunSpec =
         .addStatement("value.forEach { (key, element) -> appendAll(key, element.$TO_PARAMETER_VALUES()) }")
         .build()
 
+/** The parts of a multipart form are JSON for the objects, and texts for the simple values. */
+private fun appendJsonFun(): FunSpec =
+    FunSpec
+        .builder(APPEND_JSON)
+        .addModifiers(KModifier.PRIVATE)
+        .receiver(formBuilderClass)
+        .addParameter("name", STRING)
+        .addParameter("value", jsonElementClass)
+        .beginControlFlow("when (value)")
+        .addStatement("is %T -> Unit", jsonNullClass)
+        .addStatement("is %T -> append(name, value.content)", jsonPrimitiveClass)
+        .addStatement("is %T -> value.forEach { $APPEND_JSON(name, it) }", jsonArrayClass)
+        .addStatement(
+            "is %T -> append(name, value.toString(), %T.build { append(%T.ContentType, %S) })",
+            jsonObjectClass,
+            headersClass,
+            httpHeadersClass,
+            "application/json",
+        ).endControlFlow()
+        .build()
+
+/** The simple items of an array are sent as `name[]`, and the other ones as `name[0]`, `name[1]`, … */
 private fun appendDeepObjectFun(): FunSpec =
     FunSpec
         .builder(APPEND_DEEP_OBJECT)
@@ -72,7 +107,9 @@ private fun appendDeepObjectFun(): FunSpec =
         .addParameter("value", jsonElementClass)
         .beginControlFlow("when (value)")
         .addStatement("is %T -> value.forEach { (key, element) -> $APPEND_DEEP_OBJECT(\"\$name[\$key]\", element) }", jsonObjectClass)
-        .addStatement("is %T -> value.forEach { $APPEND_DEEP_OBJECT(name, it) }", jsonArrayClass)
+        .beginControlFlow("is %T -> value.forEachIndexed { index, item ->", jsonArrayClass)
+        .addStatement("$APPEND_DEEP_OBJECT(if (item is %T) \"\$name[]\" else \"\$name[\$index]\", item)", jsonPrimitiveClass)
+        .endControlFlow()
         .addStatement("else -> value.$TO_PARAMETER_VALUES().forEach { append(name, it) }")
         .endControlFlow()
         .build()
