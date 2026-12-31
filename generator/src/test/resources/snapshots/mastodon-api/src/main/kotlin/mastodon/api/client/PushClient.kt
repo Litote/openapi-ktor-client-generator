@@ -6,12 +6,20 @@ import io.ktor.client.request.delete
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.contentType
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Boolean
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Set
@@ -104,9 +112,12 @@ public interface PushClient {
 
   @Serializable
   public data class GetPushSubscriptionResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetPushSubscriptionResponse(),
       OperationResponseUnknownFailure
 
@@ -197,9 +208,12 @@ public interface PushClient {
 
   @Serializable
   public data class PutPushSubscriptionResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : PutPushSubscriptionResponse(),
       OperationResponseUnknownFailure
 
@@ -307,9 +321,12 @@ public interface PushClient {
 
   @Serializable
   public data class CreatePushSubscriptionResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : CreatePushSubscriptionResponse(),
       OperationResponseUnknownFailure
 
@@ -374,9 +391,12 @@ public interface PushClient {
 
   @Serializable
   public data class DeletePushSubscriptionResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : DeletePushSubscriptionResponse(),
       OperationResponseUnknownFailure
 }
@@ -387,16 +407,18 @@ public class DefaultPushClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : PushClient {
   override suspend fun getPushSubscription(): PushClient.GetPushSubscriptionResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/push/subscription") {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> PushClient.GetPushSubscriptionResponseSuccess(response.body<WebPushSubscription>(), response.headers)
         401, 404, 429, 503 -> PushClient.GetPushSubscriptionResponseFailure401(response.body<Error>(), response.headers)
         410 -> PushClient.GetPushSubscriptionResponseFailure410(response.headers)
         422 -> PushClient.GetPushSubscriptionResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> PushClient.GetPushSubscriptionResponseUnknownFailure(response.status.value, response.headers)
+        else -> PushClient.GetPushSubscriptionResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -404,11 +426,17 @@ public class DefaultPushClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return PushClient.GetPushSubscriptionResponseUnknownFailure(500)
+      return PushClient.GetPushSubscriptionResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun putPushSubscription(request: PushClient.PutPushSubscriptionRequest?): PushClient.PutPushSubscriptionResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("api/v1/push/subscription") {
         configuration.authenticate(this, OAUTH2_SECURITY)
@@ -417,12 +445,13 @@ public class DefaultPushClient(
           contentType(ContentType.Application.Json)
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> PushClient.PutPushSubscriptionResponseSuccess(response.body<WebPushSubscription>(), response.headers)
         401, 404, 429, 503 -> PushClient.PutPushSubscriptionResponseFailure401(response.body<Error>(), response.headers)
         410 -> PushClient.PutPushSubscriptionResponseFailure410(response.headers)
         422 -> PushClient.PutPushSubscriptionResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> PushClient.PutPushSubscriptionResponseUnknownFailure(response.status.value, response.headers)
+        else -> PushClient.PutPushSubscriptionResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -430,23 +459,30 @@ public class DefaultPushClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return PushClient.PutPushSubscriptionResponseUnknownFailure(500)
+      return PushClient.PutPushSubscriptionResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun createPushSubscription(request: PushClient.CreatePushSubscriptionRequest): PushClient.CreatePushSubscriptionResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("api/v1/push/subscription") {
         configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> PushClient.CreatePushSubscriptionResponseSuccess(response.body<WebPushSubscription>(), response.headers)
         401, 404, 429, 503 -> PushClient.CreatePushSubscriptionResponseFailure401(response.body<Error>(), response.headers)
         410 -> PushClient.CreatePushSubscriptionResponseFailure410(response.headers)
         422 -> PushClient.CreatePushSubscriptionResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> PushClient.CreatePushSubscriptionResponseUnknownFailure(response.status.value, response.headers)
+        else -> PushClient.CreatePushSubscriptionResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -454,21 +490,28 @@ public class DefaultPushClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return PushClient.CreatePushSubscriptionResponseUnknownFailure(500)
+      return PushClient.CreatePushSubscriptionResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun deletePushSubscription(): PushClient.DeletePushSubscriptionResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.delete("api/v1/push/subscription") {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> PushClient.DeletePushSubscriptionResponseSuccess(response.headers)
         401, 404, 429, 503 -> PushClient.DeletePushSubscriptionResponseFailure401(response.body<Error>(), response.headers)
         410 -> PushClient.DeletePushSubscriptionResponseFailure410(response.headers)
         422 -> PushClient.DeletePushSubscriptionResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> PushClient.DeletePushSubscriptionResponseUnknownFailure(response.status.value, response.headers)
+        else -> PushClient.DeletePushSubscriptionResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -476,8 +519,22 @@ public class DefaultPushClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return PushClient.DeletePushSubscriptionResponseUnknownFailure(500)
+      return PushClient.DeletePushSubscriptionResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 
   private companion object {

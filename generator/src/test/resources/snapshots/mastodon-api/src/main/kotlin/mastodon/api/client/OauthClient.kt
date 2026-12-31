@@ -4,12 +4,20 @@ import io.ktor.client.call.body
 import io.ktor.client.request.`get`
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.contentType
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Boolean
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Set
@@ -114,9 +122,12 @@ public interface OauthClient {
 
   @Serializable
   public data class GetOauthAuthorizeResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetOauthAuthorizeResponse(),
       OperationResponseUnknownFailure
 
@@ -190,9 +201,12 @@ public interface OauthClient {
 
   @Serializable
   public data class PostOauthRevokeResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : PostOauthRevokeResponse(),
       OperationResponseUnknownFailure
 
@@ -271,9 +285,12 @@ public interface OauthClient {
 
   @Serializable
   public data class PostOauthTokenResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : PostOauthTokenResponse(),
       OperationResponseUnknownFailure
 
@@ -338,9 +355,12 @@ public interface OauthClient {
 
   @Serializable
   public data class GetOauthUserinfoResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetOauthUserinfoResponse(),
       OperationResponseUnknownFailure
 }
@@ -361,6 +381,7 @@ public class DefaultOauthClient(
     scope: String?,
     state: String?,
   ): OauthClient.GetOauthAuthorizeResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("oauth/authorize") {
         url {
@@ -387,12 +408,13 @@ public class DefaultOauthClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> OauthClient.GetOauthAuthorizeResponseSuccess(response.headers)
         400, 401, 404, 429, 503 -> OauthClient.GetOauthAuthorizeResponseFailure400(response.body<Error>(), response.headers)
         410 -> OauthClient.GetOauthAuthorizeResponseFailure410(response.headers)
         422 -> OauthClient.GetOauthAuthorizeResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> OauthClient.GetOauthAuthorizeResponseUnknownFailure(response.status.value, response.headers)
+        else -> OauthClient.GetOauthAuthorizeResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -400,22 +422,29 @@ public class DefaultOauthClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return OauthClient.GetOauthAuthorizeResponseUnknownFailure(500)
+      return OauthClient.GetOauthAuthorizeResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun postOauthRevoke(request: OauthClient.PostOauthRevokeRequest): OauthClient.PostOauthRevokeResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("oauth/revoke") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> OauthClient.PostOauthRevokeResponseSuccess(response.headers)
         401, 403, 404, 429, 503 -> OauthClient.PostOauthRevokeResponseFailure401(response.body<Error>(), response.headers)
         410 -> OauthClient.PostOauthRevokeResponseFailure410(response.headers)
         422 -> OauthClient.PostOauthRevokeResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> OauthClient.PostOauthRevokeResponseUnknownFailure(response.status.value, response.headers)
+        else -> OauthClient.PostOauthRevokeResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -423,22 +452,29 @@ public class DefaultOauthClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return OauthClient.PostOauthRevokeResponseUnknownFailure(500)
+      return OauthClient.PostOauthRevokeResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun postOauthToken(request: OauthClient.PostOauthTokenRequest): OauthClient.PostOauthTokenResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("oauth/token") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> OauthClient.PostOauthTokenResponseSuccess(response.body<Token>(), response.headers)
         400, 401, 404, 429, 503 -> OauthClient.PostOauthTokenResponseFailure400(response.body<Error>(), response.headers)
         410 -> OauthClient.PostOauthTokenResponseFailure410(response.headers)
         422 -> OauthClient.PostOauthTokenResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> OauthClient.PostOauthTokenResponseUnknownFailure(response.status.value, response.headers)
+        else -> OauthClient.PostOauthTokenResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -446,21 +482,28 @@ public class DefaultOauthClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return OauthClient.PostOauthTokenResponseUnknownFailure(500)
+      return OauthClient.PostOauthTokenResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getOauthUserinfo(): OauthClient.GetOauthUserinfoResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("oauth/userinfo") {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> OauthClient.GetOauthUserinfoResponseSuccess(response.headers)
         401, 403, 404, 429, 503 -> OauthClient.GetOauthUserinfoResponseFailure401(response.body<Error>(), response.headers)
         410 -> OauthClient.GetOauthUserinfoResponseFailure410(response.headers)
         422 -> OauthClient.GetOauthUserinfoResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> OauthClient.GetOauthUserinfoResponseUnknownFailure(response.status.value, response.headers)
+        else -> OauthClient.GetOauthUserinfoResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -468,8 +511,22 @@ public class DefaultOauthClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return OauthClient.GetOauthUserinfoResponseUnknownFailure(500)
+      return OauthClient.GetOauthUserinfoResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 
   private companion object {

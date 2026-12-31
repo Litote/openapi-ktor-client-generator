@@ -2,17 +2,24 @@ package mastodon.api.client
 
 import io.ktor.client.call.body
 import io.ktor.client.request.`get`
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.encodeURLPathPart
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
-import kotlinx.serialization.json.JsonElement
 import mastodon.api.client.ClientConfiguration.Companion.defaultClientConfiguration
 import mastodon.api.model.DomainBlock
 import mastodon.api.model.Error
@@ -75,17 +82,25 @@ public interface InstanceClient {
   public suspend fun getInstanceV2(): GetInstanceV2Response
 
   @Serializable
-  public sealed class GetInstanceActivityResponse : OperationResponse<List<JsonElement>> {
+  public data class GetInstanceActivityResponseItem(
+    public val logins: String? = null,
+    public val registrations: String? = null,
+    public val statuses: String? = null,
+    public val week: String? = null,
+  )
+
+  @Serializable
+  public sealed class GetInstanceActivityResponse : OperationResponse<List<GetInstanceActivityResponseItem>> {
     abstract override val headers: Headers
   }
 
   @Serializable
   public data class GetInstanceActivityResponseSuccess(
-    override val body: List<JsonElement>,
+    override val body: List<GetInstanceActivityResponseItem>,
     @Transient
     override val headers: Headers = Headers.Empty,
   ) : GetInstanceActivityResponse(),
-      OperationResponseSuccess<List<JsonElement>> {
+      OperationResponseSuccess<List<GetInstanceActivityResponseItem>> {
     /**
      * Number of requests permitted per time period
      */
@@ -133,9 +148,12 @@ public interface InstanceClient {
 
   @Serializable
   public data class GetInstanceActivityResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetInstanceActivityResponse(),
       OperationResponseUnknownFailure
 
@@ -198,9 +216,12 @@ public interface InstanceClient {
 
   @Serializable
   public data class GetInstanceDomainBlocksResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetInstanceDomainBlocksResponse(),
       OperationResponseUnknownFailure
 
@@ -263,9 +284,12 @@ public interface InstanceClient {
 
   @Serializable
   public data class GetInstanceExtendedDescriptionResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetInstanceExtendedDescriptionResponse(),
       OperationResponseUnknownFailure
 
@@ -328,9 +352,12 @@ public interface InstanceClient {
 
   @Serializable
   public data class GetInstancePeersResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetInstancePeersResponse(),
       OperationResponseUnknownFailure
 
@@ -393,9 +420,12 @@ public interface InstanceClient {
 
   @Serializable
   public data class GetInstancePrivacyPolicyResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetInstancePrivacyPolicyResponse(),
       OperationResponseUnknownFailure
 
@@ -458,9 +488,12 @@ public interface InstanceClient {
 
   @Serializable
   public data class GetInstanceRulesResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetInstanceRulesResponse(),
       OperationResponseUnknownFailure
 
@@ -523,9 +556,12 @@ public interface InstanceClient {
 
   @Serializable
   public data class GetInstanceTermsOfServiceResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetInstanceTermsOfServiceResponse(),
       OperationResponseUnknownFailure
 
@@ -588,9 +624,12 @@ public interface InstanceClient {
 
   @Serializable
   public data class GetInstanceTermsOfServiceByDateResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetInstanceTermsOfServiceByDateResponse(),
       OperationResponseUnknownFailure
 
@@ -655,9 +694,12 @@ public interface InstanceClient {
 
   @Serializable
   public data class GetInstanceTranslationLanguagesResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetInstanceTranslationLanguagesResponse(),
       OperationResponseUnknownFailure
 
@@ -720,9 +762,12 @@ public interface InstanceClient {
 
   @Serializable
   public data class GetInstanceV2ResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetInstanceV2Response(),
       OperationResponseUnknownFailure
 }
@@ -733,15 +778,17 @@ public class DefaultInstanceClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : InstanceClient {
   override suspend fun getInstanceActivity(): InstanceClient.GetInstanceActivityResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/instance/activity") {
       }
+      receivedResponse = response
       return when (response.status.value) {
-        200 -> InstanceClient.GetInstanceActivityResponseSuccess(response.body<List<JsonElement>>(), response.headers)
+        200 -> InstanceClient.GetInstanceActivityResponseSuccess(response.body<List<InstanceClient.GetInstanceActivityResponseItem>>(), response.headers)
         401, 404, 429, 503 -> InstanceClient.GetInstanceActivityResponseFailure401(response.body<Error>(), response.headers)
         410 -> InstanceClient.GetInstanceActivityResponseFailure410(response.headers)
         422 -> InstanceClient.GetInstanceActivityResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> InstanceClient.GetInstanceActivityResponseUnknownFailure(response.status.value, response.headers)
+        else -> InstanceClient.GetInstanceActivityResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -749,21 +796,28 @@ public class DefaultInstanceClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return InstanceClient.GetInstanceActivityResponseUnknownFailure(500)
+      return InstanceClient.GetInstanceActivityResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getInstanceDomainBlocks(): InstanceClient.GetInstanceDomainBlocksResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/instance/domain_blocks") {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> InstanceClient.GetInstanceDomainBlocksResponseSuccess(response.body<List<DomainBlock>>(), response.headers)
         401, 404, 429, 503 -> InstanceClient.GetInstanceDomainBlocksResponseFailure401(response.body<Error>(), response.headers)
         410 -> InstanceClient.GetInstanceDomainBlocksResponseFailure410(response.headers)
         422 -> InstanceClient.GetInstanceDomainBlocksResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> InstanceClient.GetInstanceDomainBlocksResponseUnknownFailure(response.status.value, response.headers)
+        else -> InstanceClient.GetInstanceDomainBlocksResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -771,20 +825,27 @@ public class DefaultInstanceClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return InstanceClient.GetInstanceDomainBlocksResponseUnknownFailure(500)
+      return InstanceClient.GetInstanceDomainBlocksResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getInstanceExtendedDescription(): InstanceClient.GetInstanceExtendedDescriptionResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/instance/extended_description") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> InstanceClient.GetInstanceExtendedDescriptionResponseSuccess(response.body<ExtendedDescription>(), response.headers)
         401, 404, 429, 503 -> InstanceClient.GetInstanceExtendedDescriptionResponseFailure401(response.body<Error>(), response.headers)
         410 -> InstanceClient.GetInstanceExtendedDescriptionResponseFailure410(response.headers)
         422 -> InstanceClient.GetInstanceExtendedDescriptionResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> InstanceClient.GetInstanceExtendedDescriptionResponseUnknownFailure(response.status.value, response.headers)
+        else -> InstanceClient.GetInstanceExtendedDescriptionResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -792,20 +853,27 @@ public class DefaultInstanceClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return InstanceClient.GetInstanceExtendedDescriptionResponseUnknownFailure(500)
+      return InstanceClient.GetInstanceExtendedDescriptionResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getInstancePeers(): InstanceClient.GetInstancePeersResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/instance/peers") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> InstanceClient.GetInstancePeersResponseSuccess(response.body<List<String>>(), response.headers)
         401, 404, 429, 503 -> InstanceClient.GetInstancePeersResponseFailure401(response.body<Error>(), response.headers)
         410 -> InstanceClient.GetInstancePeersResponseFailure410(response.headers)
         422 -> InstanceClient.GetInstancePeersResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> InstanceClient.GetInstancePeersResponseUnknownFailure(response.status.value, response.headers)
+        else -> InstanceClient.GetInstancePeersResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -813,20 +881,27 @@ public class DefaultInstanceClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return InstanceClient.GetInstancePeersResponseUnknownFailure(500)
+      return InstanceClient.GetInstancePeersResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getInstancePrivacyPolicy(): InstanceClient.GetInstancePrivacyPolicyResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/instance/privacy_policy") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> InstanceClient.GetInstancePrivacyPolicyResponseSuccess(response.body<PrivacyPolicy>(), response.headers)
         401, 404, 429, 503 -> InstanceClient.GetInstancePrivacyPolicyResponseFailure401(response.body<Error>(), response.headers)
         410 -> InstanceClient.GetInstancePrivacyPolicyResponseFailure410(response.headers)
         422 -> InstanceClient.GetInstancePrivacyPolicyResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> InstanceClient.GetInstancePrivacyPolicyResponseUnknownFailure(response.status.value, response.headers)
+        else -> InstanceClient.GetInstancePrivacyPolicyResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -834,20 +909,27 @@ public class DefaultInstanceClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return InstanceClient.GetInstancePrivacyPolicyResponseUnknownFailure(500)
+      return InstanceClient.GetInstancePrivacyPolicyResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getInstanceRules(): InstanceClient.GetInstanceRulesResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/instance/rules") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> InstanceClient.GetInstanceRulesResponseSuccess(response.body<List<Rule>>(), response.headers)
         401, 404, 429, 503 -> InstanceClient.GetInstanceRulesResponseFailure401(response.body<Error>(), response.headers)
         410 -> InstanceClient.GetInstanceRulesResponseFailure410(response.headers)
         422 -> InstanceClient.GetInstanceRulesResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> InstanceClient.GetInstanceRulesResponseUnknownFailure(response.status.value, response.headers)
+        else -> InstanceClient.GetInstanceRulesResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -855,20 +937,27 @@ public class DefaultInstanceClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return InstanceClient.GetInstanceRulesResponseUnknownFailure(500)
+      return InstanceClient.GetInstanceRulesResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getInstanceTermsOfService(): InstanceClient.GetInstanceTermsOfServiceResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/instance/terms_of_service") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> InstanceClient.GetInstanceTermsOfServiceResponseSuccess(response.body<TermsOfService>(), response.headers)
         401, 404, 429, 503 -> InstanceClient.GetInstanceTermsOfServiceResponseFailure401(response.body<Error>(), response.headers)
         410 -> InstanceClient.GetInstanceTermsOfServiceResponseFailure410(response.headers)
         422 -> InstanceClient.GetInstanceTermsOfServiceResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> InstanceClient.GetInstanceTermsOfServiceResponseUnknownFailure(response.status.value, response.headers)
+        else -> InstanceClient.GetInstanceTermsOfServiceResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -876,20 +965,27 @@ public class DefaultInstanceClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return InstanceClient.GetInstanceTermsOfServiceResponseUnknownFailure(500)
+      return InstanceClient.GetInstanceTermsOfServiceResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getInstanceTermsOfServiceByDate(date: String): InstanceClient.GetInstanceTermsOfServiceByDateResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/instance/terms_of_service/{date}".replace("/{date}", "/${date.encodeURLPathPart()}")) {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> InstanceClient.GetInstanceTermsOfServiceByDateResponseSuccess(response.body<TermsOfService>(), response.headers)
         401, 404, 429, 503 -> InstanceClient.GetInstanceTermsOfServiceByDateResponseFailure401(response.body<Error>(), response.headers)
         410 -> InstanceClient.GetInstanceTermsOfServiceByDateResponseFailure410(response.headers)
         422 -> InstanceClient.GetInstanceTermsOfServiceByDateResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> InstanceClient.GetInstanceTermsOfServiceByDateResponseUnknownFailure(response.status.value, response.headers)
+        else -> InstanceClient.GetInstanceTermsOfServiceByDateResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -897,20 +993,27 @@ public class DefaultInstanceClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return InstanceClient.GetInstanceTermsOfServiceByDateResponseUnknownFailure(500)
+      return InstanceClient.GetInstanceTermsOfServiceByDateResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getInstanceTranslationLanguages(): InstanceClient.GetInstanceTranslationLanguagesResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/instance/translation_languages") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> InstanceClient.GetInstanceTranslationLanguagesResponseSuccess(response.headers)
         401, 404, 429, 503 -> InstanceClient.GetInstanceTranslationLanguagesResponseFailure401(response.body<Error>(), response.headers)
         410 -> InstanceClient.GetInstanceTranslationLanguagesResponseFailure410(response.headers)
         422 -> InstanceClient.GetInstanceTranslationLanguagesResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> InstanceClient.GetInstanceTranslationLanguagesResponseUnknownFailure(response.status.value, response.headers)
+        else -> InstanceClient.GetInstanceTranslationLanguagesResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -918,20 +1021,27 @@ public class DefaultInstanceClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return InstanceClient.GetInstanceTranslationLanguagesResponseUnknownFailure(500)
+      return InstanceClient.GetInstanceTranslationLanguagesResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getInstanceV2(): InstanceClient.GetInstanceV2Response {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v2/instance") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> InstanceClient.GetInstanceV2ResponseSuccess(response.body<Instance>(), response.headers)
         401, 404, 429, 503 -> InstanceClient.GetInstanceV2ResponseFailure401(response.body<Error>(), response.headers)
         410 -> InstanceClient.GetInstanceV2ResponseFailure410(response.headers)
         422 -> InstanceClient.GetInstanceV2ResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> InstanceClient.GetInstanceV2ResponseUnknownFailure(response.status.value, response.headers)
+        else -> InstanceClient.GetInstanceV2ResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -939,8 +1049,22 @@ public class DefaultInstanceClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return InstanceClient.GetInstanceV2ResponseUnknownFailure(500)
+      return InstanceClient.GetInstanceV2ResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 
   private companion object {

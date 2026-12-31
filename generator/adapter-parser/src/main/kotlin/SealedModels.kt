@@ -27,7 +27,8 @@ internal fun ApiModel.withSubtypeHints(
     models: List<ModelSpec>,
     modelPackage: String,
 ): List<ModelSpec> {
-    val modelsByName = models.associateBy { it.name }
+    // The model of an inlined schema (array, map) is the class of its items, not a subtype.
+    val modelsByName = models.associateBy { it.name }.filterKeys { name -> schemas[name]?.let { isInlinedSchema(name, it) } != true }
     return models.map { model -> if (model is ModelSpec.SealedClassSpec) withSubtypeHints(model, modelsByName, modelPackage) else model }
 }
 

@@ -5,10 +5,17 @@ import `inline`.response.api.model.Error
 import `inline`.response.api.model.Itinerary
 import io.ktor.client.call.body
 import io.ktor.client.request.`get`
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
+import io.ktor.http.charset
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.collections.List
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
@@ -57,9 +64,12 @@ public interface RoutingClient {
 
   @Serializable
   public data class PlanResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : PlanResponse(),
       OperationResponseUnknownFailure
 
@@ -96,9 +106,12 @@ public interface RoutingClient {
 
   @Serializable
   public data class StopsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : StopsResponse(),
       OperationResponseUnknownFailure
 
@@ -117,9 +130,12 @@ public interface RoutingClient {
 
   @Serializable
   public data class RawResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : RawResponse(),
       OperationResponseUnknownFailure
 }
@@ -130,13 +146,15 @@ public class DefaultRoutingClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : RoutingClient {
   override suspend fun plan(): RoutingClient.PlanResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("plan") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> RoutingClient.PlanResponseSuccess(response.body<RoutingClient.PlanResponseBody>(), response.headers)
         400 -> RoutingClient.PlanResponseFailure(response.body<Error>(), response.headers)
-        else -> RoutingClient.PlanResponseUnknownFailure(response.status.value, response.headers)
+        else -> RoutingClient.PlanResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -144,18 +162,25 @@ public class DefaultRoutingClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return RoutingClient.PlanResponseUnknownFailure(500)
+      return RoutingClient.PlanResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun stops(): RoutingClient.StopsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("stops") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> RoutingClient.StopsResponseSuccess(response.body<RoutingClient.StopsResponse200Body>(), response.headers)
         404 -> RoutingClient.StopsResponseFailure(response.body<RoutingClient.StopsResponse404Body>(), response.headers)
-        else -> RoutingClient.StopsResponseUnknownFailure(response.status.value, response.headers)
+        else -> RoutingClient.StopsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -163,17 +188,24 @@ public class DefaultRoutingClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return RoutingClient.StopsResponseUnknownFailure(500)
+      return RoutingClient.StopsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun raw(): RoutingClient.RawResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("raw") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> RoutingClient.RawResponseSuccess(response.body<JsonElement>(), response.headers)
-        else -> RoutingClient.RawResponseUnknownFailure(response.status.value, response.headers)
+        else -> RoutingClient.RawResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -181,7 +213,21 @@ public class DefaultRoutingClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return RoutingClient.RawResponseUnknownFailure(500)
+      return RoutingClient.RawResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

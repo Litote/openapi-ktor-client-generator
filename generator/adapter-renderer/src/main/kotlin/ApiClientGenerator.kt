@@ -136,6 +136,7 @@ public class ApiClientGenerator public constructor(
         if (context.hasJsonSequenceResponses) clientBuilder.addFunction(buildDecodeJsonSequenceFun())
         if (context.hasJsonTextSequenceResponses) clientBuilder.addFunction(buildDecodeJsonTextSequenceFun())
         if (context.hasJsonStringResponses) clientBuilder.addFunction(buildDecodeJsonStringFun())
+        if (context.hasUnknownFailures) clientBuilder.addFunction(buildRawBodyTextFun())
         context.securityRequirementConstants.companionObject()?.let { clientBuilder.addType(it) }
 
         return ClientFileContext(context, interfaceBuilder.build(), factory, clientBuilder.build())

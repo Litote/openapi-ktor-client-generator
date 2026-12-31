@@ -5,10 +5,18 @@ import io.ktor.client.request.`get`
 import io.ktor.client.request.delete
 import io.ktor.client.request.post
 import io.ktor.client.request.put
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.encodeURLPathPart
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Set
@@ -100,9 +108,12 @@ public interface AnnouncementsClient {
 
   @Serializable
   public data class GetAnnouncementsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetAnnouncementsResponse(),
       OperationResponseUnknownFailure
 
@@ -167,9 +178,12 @@ public interface AnnouncementsClient {
 
   @Serializable
   public data class PostAnnouncementDismissResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : PostAnnouncementDismissResponse(),
       OperationResponseUnknownFailure
 
@@ -226,9 +240,12 @@ public interface AnnouncementsClient {
 
   @Serializable
   public data class UpdateAnnouncementReactionResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : UpdateAnnouncementReactionResponse(),
       OperationResponseUnknownFailure
 
@@ -285,9 +302,12 @@ public interface AnnouncementsClient {
 
   @Serializable
   public data class DeleteAnnouncementReactionResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : DeleteAnnouncementReactionResponse(),
       OperationResponseUnknownFailure
 }
@@ -298,16 +318,18 @@ public class DefaultAnnouncementsClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : AnnouncementsClient {
   override suspend fun getAnnouncements(): AnnouncementsClient.GetAnnouncementsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/announcements") {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> AnnouncementsClient.GetAnnouncementsResponseSuccess(response.body<List<Announcement>>(), response.headers)
         401, 404, 429, 503 -> AnnouncementsClient.GetAnnouncementsResponseFailure401(response.body<Error>(), response.headers)
         410 -> AnnouncementsClient.GetAnnouncementsResponseFailure410(response.headers)
         422 -> AnnouncementsClient.GetAnnouncementsResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> AnnouncementsClient.GetAnnouncementsResponseUnknownFailure(response.status.value, response.headers)
+        else -> AnnouncementsClient.GetAnnouncementsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -315,21 +337,28 @@ public class DefaultAnnouncementsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return AnnouncementsClient.GetAnnouncementsResponseUnknownFailure(500)
+      return AnnouncementsClient.GetAnnouncementsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun postAnnouncementDismiss(id: String): AnnouncementsClient.PostAnnouncementDismissResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("api/v1/announcements/{id}/dismiss".replace("/{id}", "/${id.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> AnnouncementsClient.PostAnnouncementDismissResponseSuccess(response.headers)
         401, 404, 429, 503 -> AnnouncementsClient.PostAnnouncementDismissResponseFailure401(response.body<Error>(), response.headers)
         410 -> AnnouncementsClient.PostAnnouncementDismissResponseFailure410(response.headers)
         422 -> AnnouncementsClient.PostAnnouncementDismissResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> AnnouncementsClient.PostAnnouncementDismissResponseUnknownFailure(response.status.value, response.headers)
+        else -> AnnouncementsClient.PostAnnouncementDismissResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -337,20 +366,27 @@ public class DefaultAnnouncementsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return AnnouncementsClient.PostAnnouncementDismissResponseUnknownFailure(500)
+      return AnnouncementsClient.PostAnnouncementDismissResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun updateAnnouncementReaction(id: String, name: String): AnnouncementsClient.UpdateAnnouncementReactionResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("api/v1/announcements/{id}/reactions/{name}".replace("/{id}", "/${id.encodeURLPathPart()}").replace("/{name}", "/${name.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> AnnouncementsClient.UpdateAnnouncementReactionResponseSuccess(response.headers)
         401, 404, 422, 429, 503 -> AnnouncementsClient.UpdateAnnouncementReactionResponseFailure401(response.body<Error>(), response.headers)
         410 -> AnnouncementsClient.UpdateAnnouncementReactionResponseFailure(response.headers)
-        else -> AnnouncementsClient.UpdateAnnouncementReactionResponseUnknownFailure(response.status.value, response.headers)
+        else -> AnnouncementsClient.UpdateAnnouncementReactionResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -358,20 +394,27 @@ public class DefaultAnnouncementsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return AnnouncementsClient.UpdateAnnouncementReactionResponseUnknownFailure(500)
+      return AnnouncementsClient.UpdateAnnouncementReactionResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun deleteAnnouncementReaction(id: String, name: String): AnnouncementsClient.DeleteAnnouncementReactionResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.delete("api/v1/announcements/{id}/reactions/{name}".replace("/{id}", "/${id.encodeURLPathPart()}").replace("/{name}", "/${name.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> AnnouncementsClient.DeleteAnnouncementReactionResponseSuccess(response.headers)
         401, 404, 422, 429, 503 -> AnnouncementsClient.DeleteAnnouncementReactionResponseFailure401(response.body<Error>(), response.headers)
         410 -> AnnouncementsClient.DeleteAnnouncementReactionResponseFailure(response.headers)
-        else -> AnnouncementsClient.DeleteAnnouncementReactionResponseUnknownFailure(response.status.value, response.headers)
+        else -> AnnouncementsClient.DeleteAnnouncementReactionResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -379,8 +422,22 @@ public class DefaultAnnouncementsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return AnnouncementsClient.DeleteAnnouncementReactionResponseUnknownFailure(500)
+      return AnnouncementsClient.DeleteAnnouncementReactionResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 
   private companion object {

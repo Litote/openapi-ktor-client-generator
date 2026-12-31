@@ -4,13 +4,20 @@ import io.ktor.client.call.body
 import io.ktor.client.request.`get`
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.contentType
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
 import kotlin.Long
 import kotlin.Nothing
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Set
@@ -93,9 +100,12 @@ public interface PetClient {
 
   @Serializable
   public data class GetPetFindByStatusMultipleExamplesResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetPetFindByStatusMultipleExamplesResponse(),
       OperationResponseUnknownFailure
 
@@ -124,9 +134,12 @@ public interface PetClient {
 
   @Serializable
   public data class GetPetFindByStatusSingleExampleResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetPetFindByStatusSingleExampleResponse(),
       OperationResponseUnknownFailure
 
@@ -147,9 +160,12 @@ public interface PetClient {
 
   @Serializable
   public data class AddPetResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : AddPetResponse(),
       OperationResponseUnknownFailure
 }
@@ -164,6 +180,7 @@ public class DefaultPetClient(
     test: String?,
     testInt: Long?,
   ): PetClient.GetPetFindByStatusMultipleExamplesResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("pet/findByStatus/MultipleExamples") {
         url {
@@ -176,10 +193,11 @@ public class DefaultPetClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> PetClient.GetPetFindByStatusMultipleExamplesResponseSuccess(response.body<List<Pet>>(), response.headers)
         400 -> PetClient.GetPetFindByStatusMultipleExamplesResponseFailure(response.headers)
-        else -> PetClient.GetPetFindByStatusMultipleExamplesResponseUnknownFailure(response.status.value, response.headers)
+        else -> PetClient.GetPetFindByStatusMultipleExamplesResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -187,21 +205,28 @@ public class DefaultPetClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return PetClient.GetPetFindByStatusMultipleExamplesResponseUnknownFailure(500)
+      return PetClient.GetPetFindByStatusMultipleExamplesResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getPetFindByStatusSingleExample(status: List<PetClient.GetPetFindByStatusSingleExampleStatus>): PetClient.GetPetFindByStatusSingleExampleResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("pet/findByStatus/singleExample") {
         url {
           parameters.appendAll("status", status.map { it.serialName() })
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> PetClient.GetPetFindByStatusSingleExampleResponseSuccess(response.body<List<Pet>>(), response.headers)
         400 -> PetClient.GetPetFindByStatusSingleExampleResponseFailure(response.headers)
-        else -> PetClient.GetPetFindByStatusSingleExampleResponseUnknownFailure(response.status.value, response.headers)
+        else -> PetClient.GetPetFindByStatusSingleExampleResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -209,20 +234,27 @@ public class DefaultPetClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return PetClient.GetPetFindByStatusSingleExampleResponseUnknownFailure(500)
+      return PetClient.GetPetFindByStatusSingleExampleResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun addPet(request: Pet): PetClient.AddPetResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("pet") {
         configuration.authenticate(this, API_KEY_HEADER_OR_API_KEY_QUERY_PARAM_SECURITY)
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         405 -> PetClient.AddPetResponseFailure(response.headers)
-        else -> PetClient.AddPetResponseUnknownFailure(response.status.value, response.headers)
+        else -> PetClient.AddPetResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -230,8 +262,22 @@ public class DefaultPetClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return PetClient.AddPetResponseUnknownFailure(500)
+      return PetClient.AddPetResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 
   private companion object {

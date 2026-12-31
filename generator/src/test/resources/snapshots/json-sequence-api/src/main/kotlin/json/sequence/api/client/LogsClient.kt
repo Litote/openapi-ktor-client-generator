@@ -3,14 +3,21 @@ package json.sequence.api.client
 import io.ktor.client.request.`get`
 import io.ktor.client.request.accept
 import io.ktor.client.request.prepareGet
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.utils.io.ByteReadChannel
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
 import io.ktor.utils.io.readLine
+import io.ktor.utils.io.readRemaining
 import json.sequence.api.client.ClientConfiguration.Companion.defaultClientConfiguration
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.collections.List
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -45,9 +52,12 @@ public interface LogsClient {
 
   @Serializable
   public data class TailLogsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : TailLogsResponse(),
       OperationResponseUnknownFailure
 
@@ -62,8 +72,10 @@ public interface LogsClient {
       OperationResponseSuccess<Flow<TailLogsResponseItem>>
 
   public class TailLogsStreamingResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    override val cause: Throwable? = null,
   ) : TailLogsStreamingResponse(),
       OperationResponseUnknownFailure
 }
@@ -74,13 +86,15 @@ public class DefaultLogsClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : LogsClient {
   override suspend fun tailLogs(): LogsClient.TailLogsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("logs") {
         accept(ContentType.parse("application/jsonl"))
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> LogsClient.TailLogsResponseSuccess(decodeJsonSequence<LogsClient.TailLogsResponseItem>(response.bodyAsChannel()).toList(), response.headers)
-        else -> LogsClient.TailLogsResponseUnknownFailure(response.status.value, response.headers)
+        else -> LogsClient.TailLogsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -88,19 +102,26 @@ public class DefaultLogsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return LogsClient.TailLogsResponseUnknownFailure(500)
+      return LogsClient.TailLogsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun <T> tailLogsStreaming(block: suspend (LogsClient.TailLogsStreamingResponse) -> T): T {
+    var receivedResponse: HttpResponse? = null
     var blockInvoked = false
     try {
       return configuration.client.prepareGet("logs") {
         accept(ContentType.parse("application/jsonl"))
       }.execute { response ->
+        receivedResponse = response
         val result: LogsClient.TailLogsStreamingResponse = when (response.status.value) {
           200 -> LogsClient.TailLogsStreamingResponseSuccess(decodeJsonSequence<LogsClient.TailLogsResponseItem>(response.bodyAsChannel()), response.headers)
-          else -> LogsClient.TailLogsStreamingResponseUnknownFailure(response.status.value, response.headers)
+          else -> LogsClient.TailLogsStreamingResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response, 1_048_576L))
         }
         blockInvoked = true
         block(result)
@@ -112,7 +133,12 @@ public class DefaultLogsClient(
     catch(e: Exception) {
       if (blockInvoked) throw e
       configuration.exceptionLogger(e)
-      return block(LogsClient.TailLogsStreamingResponseUnknownFailure(500))
+      return block(LogsClient.TailLogsStreamingResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = null,
+        cause = e,
+      ))
     }
   }
 
@@ -121,5 +147,14 @@ public class DefaultLogsClient(
       val line = channel.readLine() ?: break
       if (line.isNotBlank()) emit(configuration.json.decodeFromString<T>(line))
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

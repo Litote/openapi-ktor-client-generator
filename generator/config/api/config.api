@@ -65,6 +65,7 @@ public abstract interface class org/litote/openapi/ktor/client/generator/ApiGene
 
 public final class org/litote/openapi/ktor/client/generator/ApiGeneratorModule$Companion {
 	public final fun getModule (Ljava/lang/String;)Lorg/litote/openapi/ktor/client/generator/ApiGeneratorModule;
+	public final fun getModuleIds ()Ljava/util/Set;
 }
 
 public final class org/litote/openapi/ktor/client/generator/ApiGeneratorModule$DefaultImpls {

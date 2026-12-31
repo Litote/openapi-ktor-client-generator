@@ -16,12 +16,19 @@ import io.ktor.client.request.delete
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.contentType
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
@@ -62,9 +69,12 @@ public interface LabelClient {
 
   @Serializable
   public data class SetLabelsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SetLabelsResponse(),
       OperationResponseUnknownFailure
 
@@ -83,9 +93,12 @@ public interface LabelClient {
 
   @Serializable
   public data class IssuesAddLabelsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : IssuesAddLabelsResponse(),
       OperationResponseUnknownFailure
 
@@ -106,9 +119,12 @@ public interface LabelClient {
 
   @Serializable
   public data class DeleteLabelsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : DeleteLabelsResponse(),
       OperationResponseUnknownFailure
 
@@ -134,9 +150,12 @@ public interface LabelClient {
 
   @Serializable
   public data class CreateCampaignResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : CreateCampaignResponse(),
       OperationResponseUnknownFailure
 
@@ -155,9 +174,12 @@ public interface LabelClient {
 
   @Serializable
   public data class SendFreeResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SendFreeResponse(),
       OperationResponseUnknownFailure
 
@@ -176,9 +198,12 @@ public interface LabelClient {
 
   @Serializable
   public data class GetUnionResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetUnionResponse(),
       OperationResponseUnknownFailure
 
@@ -197,9 +222,12 @@ public interface LabelClient {
 
   @Serializable
   public data class GetNullableResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetNullableResponse(),
       OperationResponseUnknownFailure
 
@@ -218,9 +246,12 @@ public interface LabelClient {
 
   @Serializable
   public data class MoveLabelResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : MoveLabelResponse(),
       OperationResponseUnknownFailure
 
@@ -241,9 +272,12 @@ public interface LabelClient {
 
   @Serializable
   public data class SendClosedResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SendClosedResponse(),
       OperationResponseUnknownFailure
 }
@@ -254,14 +288,16 @@ public class DefaultLabelClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : LabelClient {
   override suspend fun setLabels(request: SetLabelsRequest): LabelClient.SetLabelsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("labels") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> LabelClient.SetLabelsResponseSuccess(response.body<SetLabelsResponse>(), response.headers)
-        else -> LabelClient.SetLabelsResponseUnknownFailure(response.status.value, response.headers)
+        else -> LabelClient.SetLabelsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -269,19 +305,26 @@ public class DefaultLabelClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return LabelClient.SetLabelsResponseUnknownFailure(500)
+      return LabelClient.SetLabelsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun issuesAddLabels(request: `IssuesAdd-labelsRequest`): LabelClient.IssuesAddLabelsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("labels") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> LabelClient.IssuesAddLabelsResponseSuccess(response.body<Event>(), response.headers)
-        else -> LabelClient.IssuesAddLabelsResponseUnknownFailure(response.status.value, response.headers)
+        else -> LabelClient.IssuesAddLabelsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -289,19 +332,26 @@ public class DefaultLabelClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return LabelClient.IssuesAddLabelsResponseUnknownFailure(500)
+      return LabelClient.IssuesAddLabelsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun deleteLabels(request: DeleteLabelsRequest): LabelClient.DeleteLabelsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.delete("labels") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> LabelClient.DeleteLabelsResponseSuccess(response.headers)
-        else -> LabelClient.DeleteLabelsResponseUnknownFailure(response.status.value, response.headers)
+        else -> LabelClient.DeleteLabelsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -309,19 +359,26 @@ public class DefaultLabelClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return LabelClient.DeleteLabelsResponseUnknownFailure(500)
+      return LabelClient.DeleteLabelsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun createCampaign(request: LabelClient.CreateCampaignRequest): LabelClient.CreateCampaignResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("campaigns") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> LabelClient.CreateCampaignResponseSuccess(response.body<Settings>(), response.headers)
-        else -> LabelClient.CreateCampaignResponseUnknownFailure(response.status.value, response.headers)
+        else -> LabelClient.CreateCampaignResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -329,19 +386,26 @@ public class DefaultLabelClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return LabelClient.CreateCampaignResponseUnknownFailure(500)
+      return LabelClient.CreateCampaignResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun sendFree(request: JsonElement): LabelClient.SendFreeResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("free") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> LabelClient.SendFreeResponseSuccess(response.body<JsonElement>(), response.headers)
-        else -> LabelClient.SendFreeResponseUnknownFailure(response.status.value, response.headers)
+        else -> LabelClient.SendFreeResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -349,17 +413,24 @@ public class DefaultLabelClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return LabelClient.SendFreeResponseUnknownFailure(500)
+      return LabelClient.SendFreeResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getUnion(): LabelClient.GetUnionResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("union") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> LabelClient.GetUnionResponseSuccess(response.body<JsonElement>(), response.headers)
-        else -> LabelClient.GetUnionResponseUnknownFailure(response.status.value, response.headers)
+        else -> LabelClient.GetUnionResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -367,17 +438,24 @@ public class DefaultLabelClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return LabelClient.GetUnionResponseUnknownFailure(500)
+      return LabelClient.GetUnionResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getNullable(): LabelClient.GetNullableResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("nullable") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> LabelClient.GetNullableResponseSuccess(response.body<JsonElement>(), response.headers)
-        else -> LabelClient.GetNullableResponseUnknownFailure(response.status.value, response.headers)
+        else -> LabelClient.GetNullableResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -385,19 +463,26 @@ public class DefaultLabelClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return LabelClient.GetNullableResponseUnknownFailure(500)
+      return LabelClient.GetNullableResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun moveLabel(request: MoveLabelRequest): LabelClient.MoveLabelResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("move") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> LabelClient.MoveLabelResponseSuccess(response.body<MoveLabelResponse>(), response.headers)
-        else -> LabelClient.MoveLabelResponseUnknownFailure(response.status.value, response.headers)
+        else -> LabelClient.MoveLabelResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -405,19 +490,26 @@ public class DefaultLabelClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return LabelClient.MoveLabelResponseUnknownFailure(500)
+      return LabelClient.MoveLabelResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun sendClosed(request: SendClosedRequest): LabelClient.SendClosedResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("closed") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> LabelClient.SendClosedResponseSuccess(response.headers)
-        else -> LabelClient.SendClosedResponseUnknownFailure(response.status.value, response.headers)
+        else -> LabelClient.SendClosedResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -425,7 +517,21 @@ public class DefaultLabelClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return LabelClient.SendClosedResponseUnknownFailure(500)
+      return LabelClient.SendClosedResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

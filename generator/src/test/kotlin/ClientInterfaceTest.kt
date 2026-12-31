@@ -84,7 +84,7 @@ class ClientInterfaceTest {
         assertContains(petClientSource, "public class DefaultPetClient(")
         assertContains(implementation, ") : PetClient {")
         assertContains(implementation, "override suspend fun addPet(request: Pet): PetClient.AddPetResponse {")
-        assertFalse("= null" in implementation.substringBefore("try {"), "Overrides must not declare default values")
+        assertFalse(Regex("override suspend fun [^{]*= null") in implementation, "Overrides must not declare default values")
         assertFalse("sealed class" in implementation, "Nested types must be declared in the interface")
     }
 

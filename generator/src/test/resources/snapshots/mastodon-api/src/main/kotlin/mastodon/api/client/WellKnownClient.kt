@@ -2,9 +2,17 @@ package mastodon.api.client
 
 import io.ktor.client.call.body
 import io.ktor.client.request.`get`
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
+import io.ktor.http.charset
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
@@ -79,9 +87,12 @@ public interface WellKnownClient {
 
   @Serializable
   public data class GetWellKnownOauthAuthorizationServerResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetWellKnownOauthAuthorizationServerResponse(),
       OperationResponseUnknownFailure
 }
@@ -92,15 +103,17 @@ public class DefaultWellKnownClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : WellKnownClient {
   override suspend fun getWellKnownOauthAuthorizationServer(): WellKnownClient.GetWellKnownOauthAuthorizationServerResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`(".well-known/oauth-authorization-server") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> WellKnownClient.GetWellKnownOauthAuthorizationServerResponseSuccess(response.body<DiscoverOauthServerConfigurationResponse>(), response.headers)
         401, 404, 429, 503 -> WellKnownClient.GetWellKnownOauthAuthorizationServerResponseFailure401(response.body<Error>(), response.headers)
         410 -> WellKnownClient.GetWellKnownOauthAuthorizationServerResponseFailure410(response.headers)
         422 -> WellKnownClient.GetWellKnownOauthAuthorizationServerResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> WellKnownClient.GetWellKnownOauthAuthorizationServerResponseUnknownFailure(response.status.value, response.headers)
+        else -> WellKnownClient.GetWellKnownOauthAuthorizationServerResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -108,7 +121,21 @@ public class DefaultWellKnownClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return WellKnownClient.GetWellKnownOauthAuthorizationServerResponseUnknownFailure(500)
+      return WellKnownClient.GetWellKnownOauthAuthorizationServerResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

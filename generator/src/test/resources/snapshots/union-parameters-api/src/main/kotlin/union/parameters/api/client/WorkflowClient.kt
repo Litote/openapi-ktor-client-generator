@@ -2,12 +2,19 @@ package union.parameters.api.client
 
 import io.ktor.client.request.`get`
 import io.ktor.client.request.cookie
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
 import io.ktor.http.ParametersBuilder
+import io.ktor.http.charset
 import io.ktor.http.encodeURLPathPart
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Map
@@ -64,9 +71,12 @@ public interface WorkflowClient {
 
   @Serializable
   public data class GetWorkflowResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetWorkflowResponse(),
       OperationResponseUnknownFailure
 
@@ -87,9 +97,12 @@ public interface WorkflowClient {
 
   @Serializable
   public data class GetMapsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetMapsResponse(),
       OperationResponseUnknownFailure
 }
@@ -110,6 +123,7 @@ public class DefaultWorkflowClient(
     xTags: JsonElement?,
     theme: JsonElement?,
   ): WorkflowClient.GetWorkflowResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("workflows/{workflow_id}".replace("/{workflow_id}", "/" + configuration.json.encodeToJsonElement(workflowId).toParameterValues().joinToString(",").encodeURLPathPart())) {
         if (xVersion != null) {
@@ -139,9 +153,10 @@ public class DefaultWorkflowClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> WorkflowClient.GetWorkflowResponseSuccess(response.headers)
-        else -> WorkflowClient.GetWorkflowResponseUnknownFailure(response.status.value, response.headers)
+        else -> WorkflowClient.GetWorkflowResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -149,7 +164,12 @@ public class DefaultWorkflowClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return WorkflowClient.GetWorkflowResponseUnknownFailure(500)
+      return WorkflowClient.GetWorkflowResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -161,6 +181,7 @@ public class DefaultWorkflowClient(
     joined: Map<String, Long>?,
     xLabels: Map<String, String>?,
   ): WorkflowClient.GetMapsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("maps/{point}/{labels}".replace("/{point}", "/" + configuration.json.encodeToJsonElement(point).jsonObject.toDelimitedString(",").encodeURLPathPart()).replace("/{labels}", "/" + configuration.json.encodeToJsonElement(labels).jsonObject.toDelimitedString(",", "=").encodeURLPathPart())) {
         if (xLabels != null) {
@@ -178,9 +199,10 @@ public class DefaultWorkflowClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> WorkflowClient.GetMapsResponseSuccess(response.headers)
-        else -> WorkflowClient.GetMapsResponseUnknownFailure(response.status.value, response.headers)
+        else -> WorkflowClient.GetMapsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -188,7 +210,12 @@ public class DefaultWorkflowClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return WorkflowClient.GetMapsResponseUnknownFailure(500)
+      return WorkflowClient.GetMapsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -213,5 +240,14 @@ public class DefaultWorkflowClient(
     is JsonPrimitive -> listOf(content)
     is JsonArray -> flatMap { it.toParameterValues() }
     is JsonObject -> listOf(toString())
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

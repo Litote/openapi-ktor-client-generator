@@ -79,8 +79,6 @@ The credentials are added to each request according to the `security` of its ope
 
 The credentials are added by the generated operations only: a request sent directly with `configuration.client` carries
 none (call `configuration.authenticate(this)` in its request block to add them).
-`ClientConfiguration.defaultHttpClientConfig` keeps, for compatibility, a parameter for each API key sent in a header or
-the query: a key passed there is added to every request.
 
 The token of OAuth 2 and OpenID Connect is not refreshed: build a new `ClientConfiguration`, or install the Ktor `Auth`
 plugin with `httpClientAuthorization`. `ClientConfiguration` also exposes the generated `SecurityScheme` enum and
@@ -247,7 +245,7 @@ client.downloadFileStreaming("42") { response ->
 - The channel can only be read inside `block`: the response is released when `block` returns. The method returns the
   value returned by `block`.
 - An exception thrown before `block` is invoked (for example a connection error) is passed to `exceptionLogger`, and
-  `block` receives the `UnknownFailure(500)` response. An exception thrown by `block`, including a network error while
+  `block` receives the `UnknownFailure` response, with its `cause`. An exception thrown by `block`, including a network error while
   reading the channel, is propagated.
 - The streaming response classes are neither serializable nor data classes.
 - With the Logging plugin, `LogLevel.BODY` (or `ALL`) reads the body to log it: keep the default `LogLevel.HEADERS` for
@@ -373,6 +371,20 @@ class nested in the client interface, named `<Operation>ResponseBody` (e.g. `Pla
 of the same operation are inline objects, the status code is part of the name (`StopsResponse200Body`,
 `StopsResponse404Body`). A free-form `type: object` without `properties` is still typed `JsonElement`.
 
+### Inline objects in arrays and maps
+
+An inline object with `properties` in the `items` of an array, or in the `additionalProperties` of a map, is generated as a
+class too:
+
+| Declared in | Name of the class |
+|---|---|
+| a property of a model | the name of the property, nested in the model (`lines` of `Report` → `List<Report.Lines>`) |
+| a response body | `<Operation>ResponseItem`, or `<Operation>Response<status>Item`, nested in the client interface |
+| a request body | `<Operation>RequestItem`, nested in the client interface |
+| a component schema (`RowList: { type: array, items: { … } }`) | the name of the schema (`List<RowList>`) |
+
+In a form field, it is a `JsonElement`.
+
 ### Status code ranges and `default` responses
 
 Besides explicit status codes (`404`), a response can be declared for a range (`4XX`, `5XX`, …) or as `default`.
@@ -385,8 +397,8 @@ return when (response.status.value) {
     404 -> GetPetResponseFailure404(response.body<NotFound>(), response.headers)
     in 400..499 -> GetPetResponseFailureDefault(response.body<Error>(), response.headers) // 4XX and default share Error
     in 500..599 -> GetPetResponseFailure(response.body<ServerError>(), response.headers)
-    in 200..299 -> GetPetResponseUnknownFailure(response.status.value, response.headers) // undeclared 2xx
-    in 300..399 -> GetPetResponseUnknownFailure(response.status.value, response.headers) // undeclared 3xx
+    in 200..299 -> GetPetResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response)) // undeclared 2xx
+    in 300..399 -> GetPetResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response)) // undeclared 3xx
     else -> GetPetResponseFailureDefault(response.body<Error>(), response.headers) // default
 }
 ```
@@ -396,8 +408,7 @@ return when (response.status.value) {
   `2xx` code (e.g. a `204` when only `200` is declared) or `3xx` code (e.g. a `304` without body) is not decoded with the
   error schema and gives `*ResponseUnknownFailure` with its status code, unless the operation declares a `2XX` / `3XX` range.
 - Any other undeclared code is decoded with the `default` schema. When its body does not match (e.g. an HTML page returned
-  by a proxy with a `502`), the exception is passed to `exceptionLogger` and the result is `*ResponseUnknownFailure(500)`:
-  the actual status code is lost.
+  by a proxy with a `502`), the result is `*ResponseUnknownFailure`, see [Unknown failures](#unknown-failures).
 - When the operation declares no other success response, `default` is its success response, for the `2xx` codes only:
   the other codes stay `*ResponseUnknownFailure`.
 - When the operation has several success or failure classes, all of them but the last are named after their status:
@@ -406,6 +417,33 @@ return when (response.status.value) {
   (`UpdatePetResponse4XXBody`).
 - A response key that is neither a status code between `100` and `599`, nor a range from `1XX` to `5XX`, nor `default`
   is ignored with a warning.
+
+### Unknown failures
+
+The operations do not throw: a response that the spec does not declare, or a failure of the call, gives the
+`*ResponseUnknownFailure` class of the operation.
+
+| | `statusCode` | `headers` | `rawBody` | `cause` |
+|---|---|---|---|---|
+| Status not declared by the spec | the status | the headers | the body as text | `null` |
+| Body that cannot be read (e.g. invalid JSON) | the status | the headers | the body as text | the exception |
+| No response (network error, timeout) | `null` | empty | `null` | the exception |
+
+```kotlin
+when (val response = client.getPet(id = "42")) {
+    is GetPetResponseUnknownFailure -> {
+        val status = response.statusCode
+        if (status == null) retryLater(response.cause) else error("HTTP $status: ${response.rawBody}")
+    }
+    // …
+}
+```
+
+- The `cause` is also passed to `exceptionLogger`. A `CancellationException` is always rethrown.
+- `rawBody` is `null` when the body is empty or cannot be read as text.
+- In the `Streaming` variants, `rawBody` holds at most the first 1,048,576 bytes of the body of a status not declared by the
+  spec, and is `null` for a body that cannot be read.
+- Like `headers`, `cause` is `@Transient`.
 
 ### Response headers
 
@@ -455,7 +493,7 @@ The response types of every operation implement the interfaces generated in `Ope
 | `OperationResponse<T>` | the sealed response class of each operation | `headers` |
 | `OperationResponseSuccess<T>` | the successful responses (2xx) | `body: T` |
 | `OperationResponseFailure<E>` | the failure responses declared by the spec | `body: E` |
-| `OperationResponseUnknownFailure` | `*ResponseUnknownFailure` | `statusCode` |
+| `OperationResponseUnknownFailure` | `*ResponseUnknownFailure` | `statusCode`, `rawBody`, `cause` |
 
 `T` is the body type of the successful responses of the operation: `Unit` when they have no body, `Any?` when they
 have different body types, `Nothing` when the operation has no successful response. The `body` of a response without
@@ -468,7 +506,7 @@ fun <T> OperationResponse<T>.bodyOrThrow(): T =
     when (this) {
         is OperationResponseSuccess<T> -> body
         is OperationResponseFailure<*> -> throw ApiException("API error: $body")
-        is OperationResponseUnknownFailure -> throw ApiException("HTTP status $statusCode")
+        is OperationResponseUnknownFailure -> throw ApiException("HTTP status $statusCode", cause)
     }
 
 val user: User = client.getUser(id = "42").bodyOrThrow()
@@ -668,6 +706,8 @@ apiClientGenerator {
     }
 }
 ```
+
+The generation fails when an ID is unknown: the error lists the available modules.
 
 #### Built-in modules
 

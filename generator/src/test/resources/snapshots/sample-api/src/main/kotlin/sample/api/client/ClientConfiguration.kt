@@ -38,7 +38,7 @@ public class ClientConfiguration(
        },
   public val httpClientAuthorization: HttpClientConfig<*>.() -> Unit = {},
   public val httpClientConfig:
-      HttpClientConfig<*>.() -> Unit = defaultHttpClientConfig(baseUrl, json, logLevel, userAgent = userAgent, httpClientAuthorization = httpClientAuthorization),
+      HttpClientConfig<*>.() -> Unit = defaultHttpClientConfig(baseUrl, json, logLevel, userAgent, httpClientAuthorization),
   public val client: HttpClient = HttpClient(engine) { httpClientConfig() },
   public val exceptionLogger: Throwable.() -> Unit = { printStackTrace() },
 ) {
@@ -86,16 +86,10 @@ public class ClientConfiguration(
   public companion object {
     public val defaultClientConfiguration: ClientConfiguration by lazy { ClientConfiguration() }
 
-    /**
-     * The API key parameters are kept for compatibility: a key passed here is added to every request.
-     * Prefer the properties of ClientConfiguration, sent according to the security of each operation.
-     */
     public fun defaultHttpClientConfig(
       baseUrl: String,
       json: Json,
       logLevel: LogLevel,
-      apiKeyHeader: String? = null,
-      apiKeyQueryParam: String? = null,
       userAgent: String? = null,
       httpClientAuthorization: HttpClientConfig<*>.() -> Unit,
     ): HttpClientConfig<*>.() -> Unit = {
@@ -108,8 +102,6 @@ public class ClientConfiguration(
       }
       defaultRequest {
         url(baseUrl)
-        apiKeyHeader?.let { setHeader("X-Api-Key", it) }
-        apiKeyQueryParam?.let { url.parameters.append("api_key", it) }
       }
       if (userAgent != null) {
         install(UserAgent) {

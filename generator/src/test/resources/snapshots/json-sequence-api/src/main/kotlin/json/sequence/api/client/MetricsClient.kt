@@ -4,15 +4,23 @@ import io.ktor.client.call.body
 import io.ktor.client.request.`get`
 import io.ktor.client.request.accept
 import io.ktor.client.request.prepareGet
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.utils.io.ByteReadChannel
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
 import io.ktor.utils.io.readLine
+import io.ktor.utils.io.readRemaining
 import json.sequence.api.client.ClientConfiguration.Companion.defaultClientConfiguration
 import json.sequence.api.model.Metric
 import kotlin.ByteArray
 import kotlin.Int
+import kotlin.Long
+import kotlin.String
+import kotlin.Throwable
 import kotlin.collections.List
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -45,9 +53,12 @@ public interface MetricsClient {
 
   @Serializable
   public data class StreamMetricsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : StreamMetricsResponse(),
       OperationResponseUnknownFailure
 
@@ -62,8 +73,10 @@ public interface MetricsClient {
       OperationResponseSuccess<Flow<Metric>>
 
   public class StreamMetricsStreamingResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    override val cause: Throwable? = null,
   ) : StreamMetricsStreamingResponse(),
       OperationResponseUnknownFailure
 
@@ -82,9 +95,12 @@ public interface MetricsClient {
 
   @Serializable
   public data class DownloadRawResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : DownloadRawResponse(),
       OperationResponseUnknownFailure
 
@@ -99,8 +115,10 @@ public interface MetricsClient {
       OperationResponseSuccess<ByteReadChannel>
 
   public class DownloadRawStreamingResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    override val cause: Throwable? = null,
   ) : DownloadRawStreamingResponse(),
       OperationResponseUnknownFailure
 }
@@ -111,13 +129,15 @@ public class DefaultMetricsClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : MetricsClient {
   override suspend fun streamMetrics(): MetricsClient.StreamMetricsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("metrics") {
         accept(ContentType.parse("application/x-ndjson"))
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> MetricsClient.StreamMetricsResponseSuccess(decodeJsonSequence<Metric>(response.bodyAsChannel()).toList(), response.headers)
-        else -> MetricsClient.StreamMetricsResponseUnknownFailure(response.status.value, response.headers)
+        else -> MetricsClient.StreamMetricsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -125,19 +145,26 @@ public class DefaultMetricsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return MetricsClient.StreamMetricsResponseUnknownFailure(500)
+      return MetricsClient.StreamMetricsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun <T> streamMetricsStreaming(block: suspend (MetricsClient.StreamMetricsStreamingResponse) -> T): T {
+    var receivedResponse: HttpResponse? = null
     var blockInvoked = false
     try {
       return configuration.client.prepareGet("metrics") {
         accept(ContentType.parse("application/x-ndjson"))
       }.execute { response ->
+        receivedResponse = response
         val result: MetricsClient.StreamMetricsStreamingResponse = when (response.status.value) {
           200 -> MetricsClient.StreamMetricsStreamingResponseSuccess(decodeJsonSequence<Metric>(response.bodyAsChannel()), response.headers)
-          else -> MetricsClient.StreamMetricsStreamingResponseUnknownFailure(response.status.value, response.headers)
+          else -> MetricsClient.StreamMetricsStreamingResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response, 1_048_576L))
         }
         blockInvoked = true
         block(result)
@@ -149,18 +176,25 @@ public class DefaultMetricsClient(
     catch(e: Exception) {
       if (blockInvoked) throw e
       configuration.exceptionLogger(e)
-      return block(MetricsClient.StreamMetricsStreamingResponseUnknownFailure(500))
+      return block(MetricsClient.StreamMetricsStreamingResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = null,
+        cause = e,
+      ))
     }
   }
 
   override suspend fun downloadRaw(): MetricsClient.DownloadRawResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("raw") {
         accept(ContentType.parse("application/x-ndjson"))
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> MetricsClient.DownloadRawResponseSuccess(response.body<ByteArray>(), response.headers)
-        else -> MetricsClient.DownloadRawResponseUnknownFailure(response.status.value, response.headers)
+        else -> MetricsClient.DownloadRawResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -168,19 +202,26 @@ public class DefaultMetricsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return MetricsClient.DownloadRawResponseUnknownFailure(500)
+      return MetricsClient.DownloadRawResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun <T> downloadRawStreaming(block: suspend (MetricsClient.DownloadRawStreamingResponse) -> T): T {
+    var receivedResponse: HttpResponse? = null
     var blockInvoked = false
     try {
       return configuration.client.prepareGet("raw") {
         accept(ContentType.parse("application/x-ndjson"))
       }.execute { response ->
+        receivedResponse = response
         val result: MetricsClient.DownloadRawStreamingResponse = when (response.status.value) {
           200 -> MetricsClient.DownloadRawStreamingResponseSuccess(response.bodyAsChannel(), response.headers)
-          else -> MetricsClient.DownloadRawStreamingResponseUnknownFailure(response.status.value, response.headers)
+          else -> MetricsClient.DownloadRawStreamingResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response, 1_048_576L))
         }
         blockInvoked = true
         block(result)
@@ -192,7 +233,12 @@ public class DefaultMetricsClient(
     catch(e: Exception) {
       if (blockInvoked) throw e
       configuration.exceptionLogger(e)
-      return block(MetricsClient.DownloadRawStreamingResponseUnknownFailure(500))
+      return block(MetricsClient.DownloadRawStreamingResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = null,
+        cause = e,
+      ))
     }
   }
 
@@ -201,5 +247,14 @@ public class DefaultMetricsClient(
       val line = channel.readLine() ?: break
       if (line.isNotBlank()) emit(configuration.json.decodeFromString<T>(line))
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

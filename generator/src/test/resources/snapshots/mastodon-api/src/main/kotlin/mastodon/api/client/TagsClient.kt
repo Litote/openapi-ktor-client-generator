@@ -3,10 +3,18 @@ package mastodon.api.client
 import io.ktor.client.call.body
 import io.ktor.client.request.`get`
 import io.ktor.client.request.post
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.encodeURLPathPart
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Set
@@ -103,9 +111,12 @@ public interface TagsClient {
 
   @Serializable
   public data class PostTagFeatureResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : PostTagFeatureResponse(),
       OperationResponseUnknownFailure
 
@@ -168,9 +179,12 @@ public interface TagsClient {
 
   @Serializable
   public data class PostTagUnfeatureResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : PostTagUnfeatureResponse(),
       OperationResponseUnknownFailure
 
@@ -233,9 +247,12 @@ public interface TagsClient {
 
   @Serializable
   public data class GetTagsByNameResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetTagsByNameResponse(),
       OperationResponseUnknownFailure
 
@@ -290,9 +307,12 @@ public interface TagsClient {
 
   @Serializable
   public data class PostTagFollowResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : PostTagFollowResponse(),
       OperationResponseUnknownFailure
 
@@ -355,9 +375,12 @@ public interface TagsClient {
 
   @Serializable
   public data class PostTagUnfollowResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : PostTagUnfollowResponse(),
       OperationResponseUnknownFailure
 }
@@ -368,16 +391,18 @@ public class DefaultTagsClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : TagsClient {
   override suspend fun postTagFeature(id: String): TagsClient.PostTagFeatureResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("api/v1/tags/{id}/feature".replace("/{id}", "/${id.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TagsClient.PostTagFeatureResponseSuccess(response.body<Tag>(), response.headers)
         401, 404, 429, 503 -> TagsClient.PostTagFeatureResponseFailure401(response.body<Error>(), response.headers)
         410 -> TagsClient.PostTagFeatureResponseFailure410(response.headers)
         422 -> TagsClient.PostTagFeatureResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> TagsClient.PostTagFeatureResponseUnknownFailure(response.status.value, response.headers)
+        else -> TagsClient.PostTagFeatureResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -385,21 +410,28 @@ public class DefaultTagsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TagsClient.PostTagFeatureResponseUnknownFailure(500)
+      return TagsClient.PostTagFeatureResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun postTagUnfeature(id: String): TagsClient.PostTagUnfeatureResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("api/v1/tags/{id}/unfeature".replace("/{id}", "/${id.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TagsClient.PostTagUnfeatureResponseSuccess(response.body<Tag>(), response.headers)
         401, 404, 429, 503 -> TagsClient.PostTagUnfeatureResponseFailure401(response.body<Error>(), response.headers)
         410 -> TagsClient.PostTagUnfeatureResponseFailure410(response.headers)
         422 -> TagsClient.PostTagUnfeatureResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> TagsClient.PostTagUnfeatureResponseUnknownFailure(response.status.value, response.headers)
+        else -> TagsClient.PostTagUnfeatureResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -407,21 +439,28 @@ public class DefaultTagsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TagsClient.PostTagUnfeatureResponseUnknownFailure(500)
+      return TagsClient.PostTagUnfeatureResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getTagsByName(name: String): TagsClient.GetTagsByNameResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/tags/{name}".replace("/{name}", "/${name.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TagsClient.GetTagsByNameResponseSuccess(response.body<Tag>(), response.headers)
         401, 404, 429, 503 -> TagsClient.GetTagsByNameResponseFailure401(response.body<Error>(), response.headers)
         410 -> TagsClient.GetTagsByNameResponseFailure410(response.headers)
         422 -> TagsClient.GetTagsByNameResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> TagsClient.GetTagsByNameResponseUnknownFailure(response.status.value, response.headers)
+        else -> TagsClient.GetTagsByNameResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -429,20 +468,27 @@ public class DefaultTagsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TagsClient.GetTagsByNameResponseUnknownFailure(500)
+      return TagsClient.GetTagsByNameResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun postTagFollow(name: String): TagsClient.PostTagFollowResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("api/v1/tags/{name}/follow".replace("/{name}", "/${name.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TagsClient.PostTagFollowResponseSuccess(response.body<Tag>(), response.headers)
         401, 404, 422, 429, 503 -> TagsClient.PostTagFollowResponseFailure401(response.body<Error>(), response.headers)
         410 -> TagsClient.PostTagFollowResponseFailure(response.headers)
-        else -> TagsClient.PostTagFollowResponseUnknownFailure(response.status.value, response.headers)
+        else -> TagsClient.PostTagFollowResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -450,21 +496,28 @@ public class DefaultTagsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TagsClient.PostTagFollowResponseUnknownFailure(500)
+      return TagsClient.PostTagFollowResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun postTagUnfollow(name: String): TagsClient.PostTagUnfollowResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("api/v1/tags/{name}/unfollow".replace("/{name}", "/${name.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TagsClient.PostTagUnfollowResponseSuccess(response.body<Tag>(), response.headers)
         401, 404, 429, 503 -> TagsClient.PostTagUnfollowResponseFailure401(response.body<Error>(), response.headers)
         410 -> TagsClient.PostTagUnfollowResponseFailure410(response.headers)
         422 -> TagsClient.PostTagUnfollowResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> TagsClient.PostTagUnfollowResponseUnknownFailure(response.status.value, response.headers)
+        else -> TagsClient.PostTagUnfollowResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -472,8 +525,22 @@ public class DefaultTagsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TagsClient.PostTagUnfollowResponseUnknownFailure(500)
+      return TagsClient.PostTagUnfollowResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 
   private companion object {

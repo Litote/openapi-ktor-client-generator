@@ -1,5 +1,6 @@
 package org.litote.openapi.ktor.client.generator.plugin
 
+import org.gradle.api.GradleException
 import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.io.TempDir
 import org.litote.openapi.ktor.client.generator.ApiGeneratorModule
@@ -12,6 +13,7 @@ import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 internal class GenerateTaskTest {
@@ -55,11 +57,21 @@ internal class GenerateTaskTest {
         }
 
     @Test
-    fun `GIVEN unknown module id WHEN generating THEN warning is logged and task succeeds`() {
-        val task = buildTask()
+    fun `GIVEN unknown module id WHEN generating THEN the task fails and lists the available modules`() {
+        val task = buildTask(skip = false)
+        task.modulesIds.addAll("UnknownEnumValueModule", "BasicAuthModule")
+
+        val message = assertFailsWith<GradleException> { task.generate() }.message.orEmpty()
+
+        assertTrue("Unknown module in modulesIds: BasicAuthModule." in message, message)
+        assertTrue("UnknownEnumValueModule" in message, message)
+    }
+
+    @Test
+    fun `GIVEN unknown module id WHEN the generation is skipped THEN the task succeeds`() {
+        val task = buildTask(skip = true)
         task.modulesIds.add("NonExistentModule")
 
-        // Should not throw — unknown modules are skipped with a warning
         task.generate()
     }
 

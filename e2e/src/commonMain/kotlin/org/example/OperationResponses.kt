@@ -13,5 +13,5 @@ internal fun <T> OperationResponse<T>.bodyOrThrow(): T =
     when (this) {
         is OperationResponseSuccess<T> -> body
         is OperationResponseFailure<*> -> error("API error: $body")
-        is OperationResponseUnknownFailure -> error("HTTP status $statusCode")
+        is OperationResponseUnknownFailure -> throw IllegalStateException("HTTP status $statusCode: $rawBody", cause)
     }

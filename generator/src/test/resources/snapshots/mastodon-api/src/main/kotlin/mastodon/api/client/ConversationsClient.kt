@@ -4,11 +4,18 @@ import io.ktor.client.call.body
 import io.ktor.client.request.`get`
 import io.ktor.client.request.delete
 import io.ktor.client.request.post
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.encodeURLPathPart
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Set
@@ -106,9 +113,12 @@ public interface ConversationsClient {
 
   @Serializable
   public data class GetConversationsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetConversationsResponse(),
       OperationResponseUnknownFailure
 
@@ -173,9 +183,12 @@ public interface ConversationsClient {
 
   @Serializable
   public data class DeleteConversationResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : DeleteConversationResponse(),
       OperationResponseUnknownFailure
 
@@ -238,9 +251,12 @@ public interface ConversationsClient {
 
   @Serializable
   public data class PostConversationReadResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : PostConversationReadResponse(),
       OperationResponseUnknownFailure
 }
@@ -256,6 +272,7 @@ public class DefaultConversationsClient(
     minId: String?,
     sinceId: String?,
   ): ConversationsClient.GetConversationsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/conversations") {
         url {
@@ -274,12 +291,13 @@ public class DefaultConversationsClient(
         }
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ConversationsClient.GetConversationsResponseSuccess(response.body<List<Conversation>>(), response.headers)
         401, 404, 429, 503 -> ConversationsClient.GetConversationsResponseFailure401(response.body<Error>(), response.headers)
         410 -> ConversationsClient.GetConversationsResponseFailure410(response.headers)
         422 -> ConversationsClient.GetConversationsResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> ConversationsClient.GetConversationsResponseUnknownFailure(response.status.value, response.headers)
+        else -> ConversationsClient.GetConversationsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -287,21 +305,28 @@ public class DefaultConversationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ConversationsClient.GetConversationsResponseUnknownFailure(500)
+      return ConversationsClient.GetConversationsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun deleteConversation(id: String): ConversationsClient.DeleteConversationResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.delete("api/v1/conversations/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ConversationsClient.DeleteConversationResponseSuccess(response.headers)
         401, 404, 429, 503 -> ConversationsClient.DeleteConversationResponseFailure401(response.body<Error>(), response.headers)
         410 -> ConversationsClient.DeleteConversationResponseFailure410(response.headers)
         422 -> ConversationsClient.DeleteConversationResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> ConversationsClient.DeleteConversationResponseUnknownFailure(response.status.value, response.headers)
+        else -> ConversationsClient.DeleteConversationResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -309,21 +334,28 @@ public class DefaultConversationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ConversationsClient.DeleteConversationResponseUnknownFailure(500)
+      return ConversationsClient.DeleteConversationResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun postConversationRead(id: String): ConversationsClient.PostConversationReadResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("api/v1/conversations/{id}/read".replace("/{id}", "/${id.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ConversationsClient.PostConversationReadResponseSuccess(response.body<Conversation>(), response.headers)
         401, 404, 429, 503 -> ConversationsClient.PostConversationReadResponseFailure401(response.body<Error>(), response.headers)
         410 -> ConversationsClient.PostConversationReadResponseFailure410(response.headers)
         422 -> ConversationsClient.PostConversationReadResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> ConversationsClient.PostConversationReadResponseUnknownFailure(response.status.value, response.headers)
+        else -> ConversationsClient.PostConversationReadResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -331,8 +363,22 @@ public class DefaultConversationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ConversationsClient.PostConversationReadResponseUnknownFailure(500)
+      return ConversationsClient.PostConversationReadResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 
   private companion object {

@@ -5,11 +5,19 @@ import io.ktor.client.request.`get`
 import io.ktor.client.request.forms.FormDataContent
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
 import io.ktor.http.Parameters
+import io.ktor.http.charset
 import io.ktor.http.encodeURLPathPart
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.coroutines.cancellation.CancellationException
@@ -46,9 +54,12 @@ public interface EventClient {
 
   @Serializable
   public data class GetEventResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetEventResponse(),
       OperationResponseUnknownFailure
 
@@ -74,9 +85,12 @@ public interface EventClient {
 
   @Serializable
   public data class CreateEventResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : CreateEventResponse(),
       OperationResponseUnknownFailure
 }
@@ -93,6 +107,7 @@ public class DefaultEventClient(
     day: String?,
     tenantId: Uuid?,
   ): EventClient.GetEventResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("events/{eventId}".replace("/{eventId}", "/${eventId.toString().encodeURLPathPart()}")) {
         url {
@@ -110,9 +125,10 @@ public class DefaultEventClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> EventClient.GetEventResponseSuccess(response.body<Event>(), response.headers)
-        else -> EventClient.GetEventResponseUnknownFailure(response.status.value, response.headers)
+        else -> EventClient.GetEventResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -120,11 +136,17 @@ public class DefaultEventClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return EventClient.GetEventResponseUnknownFailure(500)
+      return EventClient.GetEventResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun createEvent(form: EventClient.CreateEventForm): EventClient.CreateEventResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("events") {
         setBody(FormDataContent(Parameters.build {
@@ -134,9 +156,10 @@ public class DefaultEventClient(
         }
         }))
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> EventClient.CreateEventResponseSuccess(response.headers)
-        else -> EventClient.CreateEventResponseUnknownFailure(response.status.value, response.headers)
+        else -> EventClient.CreateEventResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -144,7 +167,21 @@ public class DefaultEventClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return EventClient.CreateEventResponseUnknownFailure(500)
+      return EventClient.CreateEventResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

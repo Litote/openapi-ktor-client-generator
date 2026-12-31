@@ -3,10 +3,17 @@ package component.parameter.names.api.client
 import component.parameter.names.api.client.ClientConfiguration.Companion.defaultClientConfiguration
 import io.ktor.client.request.`get`
 import io.ktor.client.request.cookie
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
+import io.ktor.http.charset
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.SerialName
@@ -58,9 +65,12 @@ public interface ItemClient {
 
   @Serializable
   public data class ListItemsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ListItemsResponse(),
       OperationResponseUnknownFailure
 
@@ -81,9 +91,12 @@ public interface ItemClient {
 
   @Serializable
   public data class ListEventsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ListEventsResponse(),
       OperationResponseUnknownFailure
 
@@ -104,9 +117,12 @@ public interface ItemClient {
 
   @Serializable
   public data class ListVariablesResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ListVariablesResponse(),
       OperationResponseUnknownFailure
 
@@ -127,9 +143,12 @@ public interface ItemClient {
 
   @Serializable
   public data class ListAliasesResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ListAliasesResponse(),
       OperationResponseUnknownFailure
 
@@ -150,9 +169,12 @@ public interface ItemClient {
 
   @Serializable
   public data class ListNotificationsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ListNotificationsResponse(),
       OperationResponseUnknownFailure
 
@@ -173,9 +195,12 @@ public interface ItemClient {
 
   @Serializable
   public data class ListSecuredResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ListSecuredResponse(),
       OperationResponseUnknownFailure
 
@@ -196,9 +221,12 @@ public interface ItemClient {
 
   @Serializable
   public data class ListHyphensResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ListHyphensResponse(),
       OperationResponseUnknownFailure
 }
@@ -209,6 +237,7 @@ public class DefaultItemClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : ItemClient {
   override suspend fun listItems(perPage: Long?, page: Long?): ItemClient.ListItemsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("items") {
         url {
@@ -220,9 +249,10 @@ public class DefaultItemClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ItemClient.ListItemsResponseSuccess(response.headers)
-        else -> ItemClient.ListItemsResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemClient.ListItemsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -230,11 +260,17 @@ public class DefaultItemClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemClient.ListItemsResponseUnknownFailure(500)
+      return ItemClient.ListItemsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun listEvents(perPage: Long?, status: ItemClient.Status?): ItemClient.ListEventsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("events") {
         url {
@@ -246,9 +282,10 @@ public class DefaultItemClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ItemClient.ListEventsResponseSuccess(response.headers)
-        else -> ItemClient.ListEventsResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemClient.ListEventsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -256,11 +293,17 @@ public class DefaultItemClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemClient.ListEventsResponseUnknownFailure(500)
+      return ItemClient.ListEventsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun listVariables(perPage: Long?): ItemClient.ListVariablesResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("variables") {
         url {
@@ -269,9 +312,10 @@ public class DefaultItemClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ItemClient.ListVariablesResponseSuccess(response.headers)
-        else -> ItemClient.ListVariablesResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemClient.ListVariablesResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -279,11 +323,17 @@ public class DefaultItemClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemClient.ListVariablesResponseUnknownFailure(500)
+      return ItemClient.ListVariablesResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun listAliases(perPage: Long?): ItemClient.ListAliasesResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("aliases") {
         url {
@@ -292,9 +342,10 @@ public class DefaultItemClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ItemClient.ListAliasesResponseSuccess(response.headers)
-        else -> ItemClient.ListAliasesResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemClient.ListAliasesResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -302,11 +353,17 @@ public class DefaultItemClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemClient.ListAliasesResponseUnknownFailure(500)
+      return ItemClient.ListAliasesResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun listNotifications(perPage: Long?, status: String?): ItemClient.ListNotificationsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("notifications") {
         url {
@@ -318,9 +375,10 @@ public class DefaultItemClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ItemClient.ListNotificationsResponseSuccess(response.headers)
-        else -> ItemClient.ListNotificationsResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemClient.ListNotificationsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -328,11 +386,17 @@ public class DefaultItemClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemClient.ListNotificationsResponseUnknownFailure(500)
+      return ItemClient.ListNotificationsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun listSecured(xTraceId: String?, sessionId: String?): ItemClient.ListSecuredResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("secured") {
         if (xTraceId != null) {
@@ -342,9 +406,10 @@ public class DefaultItemClient(
           cookie("session_id", sessionId)
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ItemClient.ListSecuredResponseSuccess(response.headers)
-        else -> ItemClient.ListSecuredResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemClient.ListSecuredResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -352,11 +417,17 @@ public class DefaultItemClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemClient.ListSecuredResponseUnknownFailure(500)
+      return ItemClient.ListSecuredResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun listHyphens(perPage: Long?): ItemClient.ListHyphensResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("hyphens") {
         url {
@@ -365,9 +436,10 @@ public class DefaultItemClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ItemClient.ListHyphensResponseSuccess(response.headers)
-        else -> ItemClient.ListHyphensResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemClient.ListHyphensResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -375,7 +447,21 @@ public class DefaultItemClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemClient.ListHyphensResponseUnknownFailure(500)
+      return ItemClient.ListHyphensResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

@@ -2,13 +2,20 @@ package mastodon.api.client
 
 import io.ktor.client.call.body
 import io.ktor.client.request.`get`
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.encodeURLPathPart
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Any
 import kotlin.Boolean
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Set
@@ -182,9 +189,12 @@ public interface TimelinesClient {
 
   @Serializable
   public data class GetTimelineHomeResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetTimelineHomeResponse(),
       OperationResponseUnknownFailure
 
@@ -253,9 +263,12 @@ public interface TimelinesClient {
 
   @Serializable
   public data class GetTimelineLinkResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetTimelineLinkResponse(),
       OperationResponseUnknownFailure
 
@@ -324,9 +337,12 @@ public interface TimelinesClient {
 
   @Serializable
   public data class GetTimelinesListByListIdResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetTimelinesListByListIdResponse(),
       OperationResponseUnknownFailure
 
@@ -395,9 +411,12 @@ public interface TimelinesClient {
 
   @Serializable
   public data class GetTimelinePublicResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetTimelinePublicResponse(),
       OperationResponseUnknownFailure
 
@@ -466,9 +485,12 @@ public interface TimelinesClient {
 
   @Serializable
   public data class GetTimelinesTagByHashtagResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetTimelinesTagByHashtagResponse(),
       OperationResponseUnknownFailure
 }
@@ -484,6 +506,7 @@ public class DefaultTimelinesClient(
     minId: String?,
     sinceId: String?,
   ): TimelinesClient.GetTimelineHomeResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/timelines/home") {
         url {
@@ -502,13 +525,14 @@ public class DefaultTimelinesClient(
         }
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TimelinesClient.GetTimelineHomeResponseSuccess200(response.body<List<Status>>(), response.headers)
         206 -> TimelinesClient.GetTimelineHomeResponseSuccess(response.headers)
         401, 404, 429, 503 -> TimelinesClient.GetTimelineHomeResponseFailure401(response.body<Error>(), response.headers)
         410 -> TimelinesClient.GetTimelineHomeResponseFailure410(response.headers)
         422 -> TimelinesClient.GetTimelineHomeResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> TimelinesClient.GetTimelineHomeResponseUnknownFailure(response.status.value, response.headers)
+        else -> TimelinesClient.GetTimelineHomeResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -516,7 +540,12 @@ public class DefaultTimelinesClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TimelinesClient.GetTimelineHomeResponseUnknownFailure(500)
+      return TimelinesClient.GetTimelineHomeResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -527,6 +556,7 @@ public class DefaultTimelinesClient(
     minId: String?,
     sinceId: String?,
   ): TimelinesClient.GetTimelineLinkResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/timelines/link") {
         url {
@@ -546,12 +576,13 @@ public class DefaultTimelinesClient(
         }
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TimelinesClient.GetTimelineLinkResponseSuccess(response.body<List<Status>>(), response.headers)
         401, 404, 429, 503 -> TimelinesClient.GetTimelineLinkResponseFailure401(response.body<Error>(), response.headers)
         410 -> TimelinesClient.GetTimelineLinkResponseFailure410(response.headers)
         422 -> TimelinesClient.GetTimelineLinkResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> TimelinesClient.GetTimelineLinkResponseUnknownFailure(response.status.value, response.headers)
+        else -> TimelinesClient.GetTimelineLinkResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -559,7 +590,12 @@ public class DefaultTimelinesClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TimelinesClient.GetTimelineLinkResponseUnknownFailure(500)
+      return TimelinesClient.GetTimelineLinkResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -570,6 +606,7 @@ public class DefaultTimelinesClient(
     minId: String?,
     sinceId: String?,
   ): TimelinesClient.GetTimelinesListByListIdResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/timelines/list/{list_id}".replace("/{list_id}", "/${listId.encodeURLPathPart()}")) {
         url {
@@ -588,12 +625,13 @@ public class DefaultTimelinesClient(
         }
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TimelinesClient.GetTimelinesListByListIdResponseSuccess(response.body<List<Status>>(), response.headers)
         401, 404, 429, 503 -> TimelinesClient.GetTimelinesListByListIdResponseFailure401(response.body<Error>(), response.headers)
         410 -> TimelinesClient.GetTimelinesListByListIdResponseFailure410(response.headers)
         422 -> TimelinesClient.GetTimelinesListByListIdResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> TimelinesClient.GetTimelinesListByListIdResponseUnknownFailure(response.status.value, response.headers)
+        else -> TimelinesClient.GetTimelinesListByListIdResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -601,7 +639,12 @@ public class DefaultTimelinesClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TimelinesClient.GetTimelinesListByListIdResponseUnknownFailure(500)
+      return TimelinesClient.GetTimelinesListByListIdResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -614,6 +657,7 @@ public class DefaultTimelinesClient(
     remote: Boolean?,
     sinceId: String?,
   ): TimelinesClient.GetTimelinePublicResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/timelines/public") {
         url {
@@ -641,12 +685,13 @@ public class DefaultTimelinesClient(
         }
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TimelinesClient.GetTimelinePublicResponseSuccess(response.body<List<Status>>(), response.headers)
         401, 404, 429, 503 -> TimelinesClient.GetTimelinePublicResponseFailure401(response.body<Error>(), response.headers)
         410 -> TimelinesClient.GetTimelinePublicResponseFailure410(response.headers)
         422 -> TimelinesClient.GetTimelinePublicResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> TimelinesClient.GetTimelinePublicResponseUnknownFailure(response.status.value, response.headers)
+        else -> TimelinesClient.GetTimelinePublicResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -654,7 +699,12 @@ public class DefaultTimelinesClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TimelinesClient.GetTimelinePublicResponseUnknownFailure(500)
+      return TimelinesClient.GetTimelinePublicResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -671,6 +721,7 @@ public class DefaultTimelinesClient(
     remote: Boolean?,
     sinceId: String?,
   ): TimelinesClient.GetTimelinesTagByHashtagResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/timelines/tag/{hashtag}".replace("/{hashtag}", "/${hashtag.encodeURLPathPart()}")) {
         url {
@@ -707,12 +758,13 @@ public class DefaultTimelinesClient(
         }
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TimelinesClient.GetTimelinesTagByHashtagResponseSuccess(response.body<List<Status>>(), response.headers)
         401, 404, 429, 503 -> TimelinesClient.GetTimelinesTagByHashtagResponseFailure401(response.body<Error>(), response.headers)
         410 -> TimelinesClient.GetTimelinesTagByHashtagResponseFailure410(response.headers)
         422 -> TimelinesClient.GetTimelinesTagByHashtagResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> TimelinesClient.GetTimelinesTagByHashtagResponseUnknownFailure(response.status.value, response.headers)
+        else -> TimelinesClient.GetTimelinesTagByHashtagResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -720,8 +772,22 @@ public class DefaultTimelinesClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TimelinesClient.GetTimelinesTagByHashtagResponseUnknownFailure(500)
+      return TimelinesClient.GetTimelinesTagByHashtagResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 
   private companion object {

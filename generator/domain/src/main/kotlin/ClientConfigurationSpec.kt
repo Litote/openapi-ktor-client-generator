@@ -15,8 +15,4 @@ public data class ClientConfigurationSpec(
     val hasYamlContentType: Boolean = false,
     val serverVariables: Map<String, String> = emptyMap(),
     val hasSseOperations: Boolean = false,
-) {
-    /** The API-key schemes of [securitySchemes], the only ones supported by the previous versions. */
-    val apiKeySchemes: List<SecuritySchemeSpec.ApiKey>
-        get() = securitySchemes.filterIsInstance<SecuritySchemeSpec.ApiKey>()
-}
+)

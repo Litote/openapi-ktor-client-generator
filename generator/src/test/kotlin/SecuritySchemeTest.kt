@@ -256,22 +256,6 @@ class SecuritySchemeTest {
     }
 
     @Test
-    fun `GIVEN the previous API of the security schemes WHEN using it THEN it still gives the api keys`() {
-        val apiKey = SecuritySchemeSpec("key", "X-Key", SecuritySchemeLocationSpec.HEADER, "key")
-        val configuration =
-            ClientConfigurationSpec(
-                serverUrl = "https://example.com/",
-                securitySchemes = listOf(apiKey, SecuritySchemeSpec.HttpBearer("bearer", "bearer")),
-                componentParameters = emptyList(),
-            )
-
-        assertEquals(SecuritySchemeSpec.ApiKey("key", "X-Key", SecuritySchemeLocationSpec.HEADER, "key"), apiKey)
-        assertEquals("X-Key", apiKey.keyName)
-        assertEquals(SecuritySchemeLocationSpec.QUERY, apiKey.copy(location = SecuritySchemeLocationSpec.QUERY).location)
-        assertEquals(listOf(apiKey), configuration.apiKeySchemes)
-    }
-
-    @Test
     fun `GIVEN operations with security requirements WHEN generating THEN each distinct requirement is a constant of the client`() {
         val outputDir = Files.createTempDirectory("security-constants-test").toFile()
         try {

@@ -3,12 +3,19 @@ package mastodon.api.client
 import io.ktor.client.call.body
 import io.ktor.client.request.`get`
 import io.ktor.client.request.post
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.encodeURLPathPart
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Boolean
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Set
@@ -219,9 +226,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class GetNotificationsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetNotificationsResponse(),
       OperationResponseUnknownFailure
 
@@ -284,9 +294,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class GetNotificationResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetNotificationResponse(),
       OperationResponseUnknownFailure
 
@@ -351,9 +364,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class PostNotificationDismissResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : PostNotificationDismissResponse(),
       OperationResponseUnknownFailure
 
@@ -418,9 +434,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class CreateNotificationClearResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : CreateNotificationClearResponse(),
       OperationResponseUnknownFailure
 
@@ -489,9 +508,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class GetNotificationRequestsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetNotificationRequestsResponse(),
       OperationResponseUnknownFailure
 
@@ -554,9 +576,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class GetNotificationsRequestsByIdResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetNotificationsRequestsByIdResponse(),
       OperationResponseUnknownFailure
 
@@ -621,9 +646,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class PostNotificationsRequestsByIdAcceptResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : PostNotificationsRequestsByIdAcceptResponse(),
       OperationResponseUnknownFailure
 
@@ -688,9 +716,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class PostNotificationsRequestsByIdDismissResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : PostNotificationsRequestsByIdDismissResponse(),
       OperationResponseUnknownFailure
 
@@ -755,9 +786,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class CreateNotificationsRequestsAcceptResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : CreateNotificationsRequestsAcceptResponse(),
       OperationResponseUnknownFailure
 
@@ -822,9 +856,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class CreateNotificationsRequestsDismissResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : CreateNotificationsRequestsDismissResponse(),
       OperationResponseUnknownFailure
 
@@ -887,9 +924,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class GetNotificationsRequestsMergedResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetNotificationsRequestsMergedResponse(),
       OperationResponseUnknownFailure
 
@@ -952,9 +992,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class GetNotificationsUnreadCountResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetNotificationsUnreadCountResponse(),
       OperationResponseUnknownFailure
 
@@ -1023,9 +1066,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class GetNotificationsV2ResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetNotificationsV2Response(),
       OperationResponseUnknownFailure
 
@@ -1088,9 +1134,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class GetNotificationsByGroupKeyV2ResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetNotificationsByGroupKeyV2Response(),
       OperationResponseUnknownFailure
 
@@ -1153,9 +1202,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class GetNotificationAccountsV2ResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetNotificationAccountsV2Response(),
       OperationResponseUnknownFailure
 
@@ -1220,9 +1272,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class PostNotificationDismissV2ResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : PostNotificationDismissV2Response(),
       OperationResponseUnknownFailure
 
@@ -1285,9 +1340,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class GetNotificationPolicyV2ResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetNotificationPolicyV2Response(),
       OperationResponseUnknownFailure
 
@@ -1350,9 +1408,12 @@ public interface NotificationsClient {
 
   @Serializable
   public data class GetNotificationsUnreadCountV2ResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetNotificationsUnreadCountV2Response(),
       OperationResponseUnknownFailure
 }
@@ -1372,6 +1433,7 @@ public class DefaultNotificationsClient(
     sinceId: String?,
     types: List<NotificationTypeEnum>?,
   ): NotificationsClient.GetNotificationsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/notifications") {
         url {
@@ -1402,12 +1464,13 @@ public class DefaultNotificationsClient(
         }
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationsResponseSuccess(response.body<List<Notification>>(), response.headers)
         401, 404, 429, 503 -> NotificationsClient.GetNotificationsResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.GetNotificationsResponseFailure410(response.headers)
         422 -> NotificationsClient.GetNotificationsResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.GetNotificationsResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.GetNotificationsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1415,21 +1478,28 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.GetNotificationsResponseUnknownFailure(500)
+      return NotificationsClient.GetNotificationsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getNotification(id: String): NotificationsClient.GetNotificationResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/notifications/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationResponseSuccess(response.body<Notification>(), response.headers)
         401, 404, 429, 503 -> NotificationsClient.GetNotificationResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.GetNotificationResponseFailure410(response.headers)
         422 -> NotificationsClient.GetNotificationResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.GetNotificationResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.GetNotificationResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1437,21 +1507,28 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.GetNotificationResponseUnknownFailure(500)
+      return NotificationsClient.GetNotificationResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun postNotificationDismiss(id: String): NotificationsClient.PostNotificationDismissResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("api/v1/notifications/{id}/dismiss".replace("/{id}", "/${id.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.PostNotificationDismissResponseSuccess(response.headers)
         401, 404, 429, 503 -> NotificationsClient.PostNotificationDismissResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.PostNotificationDismissResponseFailure410(response.headers)
         422 -> NotificationsClient.PostNotificationDismissResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.PostNotificationDismissResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.PostNotificationDismissResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1459,21 +1536,28 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.PostNotificationDismissResponseUnknownFailure(500)
+      return NotificationsClient.PostNotificationDismissResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun createNotificationClear(): NotificationsClient.CreateNotificationClearResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("api/v1/notifications/clear") {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.CreateNotificationClearResponseSuccess(response.headers)
         401, 404, 429, 503 -> NotificationsClient.CreateNotificationClearResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.CreateNotificationClearResponseFailure410(response.headers)
         422 -> NotificationsClient.CreateNotificationClearResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.CreateNotificationClearResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.CreateNotificationClearResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1481,7 +1565,12 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.CreateNotificationClearResponseUnknownFailure(500)
+      return NotificationsClient.CreateNotificationClearResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -1491,6 +1580,7 @@ public class DefaultNotificationsClient(
     minId: String?,
     sinceId: String?,
   ): NotificationsClient.GetNotificationRequestsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/notifications/requests") {
         url {
@@ -1509,12 +1599,13 @@ public class DefaultNotificationsClient(
         }
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationRequestsResponseSuccess(response.body<List<NotificationRequest>>(), response.headers)
         401, 404, 429, 503 -> NotificationsClient.GetNotificationRequestsResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.GetNotificationRequestsResponseFailure410(response.headers)
         422 -> NotificationsClient.GetNotificationRequestsResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.GetNotificationRequestsResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.GetNotificationRequestsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1522,21 +1613,28 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.GetNotificationRequestsResponseUnknownFailure(500)
+      return NotificationsClient.GetNotificationRequestsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getNotificationsRequestsById(id: String): NotificationsClient.GetNotificationsRequestsByIdResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/notifications/requests/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationsRequestsByIdResponseSuccess(response.body<NotificationRequest>(), response.headers)
         401, 404, 429, 503 -> NotificationsClient.GetNotificationsRequestsByIdResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.GetNotificationsRequestsByIdResponseFailure410(response.headers)
         422 -> NotificationsClient.GetNotificationsRequestsByIdResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.GetNotificationsRequestsByIdResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.GetNotificationsRequestsByIdResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1544,21 +1642,28 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.GetNotificationsRequestsByIdResponseUnknownFailure(500)
+      return NotificationsClient.GetNotificationsRequestsByIdResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun postNotificationsRequestsByIdAccept(id: String): NotificationsClient.PostNotificationsRequestsByIdAcceptResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("api/v1/notifications/requests/{id}/accept".replace("/{id}", "/${id.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.PostNotificationsRequestsByIdAcceptResponseSuccess(response.headers)
         401, 404, 429, 503 -> NotificationsClient.PostNotificationsRequestsByIdAcceptResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.PostNotificationsRequestsByIdAcceptResponseFailure410(response.headers)
         422 -> NotificationsClient.PostNotificationsRequestsByIdAcceptResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.PostNotificationsRequestsByIdAcceptResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.PostNotificationsRequestsByIdAcceptResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1566,21 +1671,28 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.PostNotificationsRequestsByIdAcceptResponseUnknownFailure(500)
+      return NotificationsClient.PostNotificationsRequestsByIdAcceptResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun postNotificationsRequestsByIdDismiss(id: String): NotificationsClient.PostNotificationsRequestsByIdDismissResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("api/v1/notifications/requests/{id}/dismiss".replace("/{id}", "/${id.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.PostNotificationsRequestsByIdDismissResponseSuccess(response.headers)
         401, 404, 429, 503 -> NotificationsClient.PostNotificationsRequestsByIdDismissResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.PostNotificationsRequestsByIdDismissResponseFailure410(response.headers)
         422 -> NotificationsClient.PostNotificationsRequestsByIdDismissResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.PostNotificationsRequestsByIdDismissResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.PostNotificationsRequestsByIdDismissResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1588,21 +1700,28 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.PostNotificationsRequestsByIdDismissResponseUnknownFailure(500)
+      return NotificationsClient.PostNotificationsRequestsByIdDismissResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun createNotificationsRequestsAccept(): NotificationsClient.CreateNotificationsRequestsAcceptResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("api/v1/notifications/requests/accept") {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.CreateNotificationsRequestsAcceptResponseSuccess(response.headers)
         401, 404, 429, 503 -> NotificationsClient.CreateNotificationsRequestsAcceptResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.CreateNotificationsRequestsAcceptResponseFailure410(response.headers)
         422 -> NotificationsClient.CreateNotificationsRequestsAcceptResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.CreateNotificationsRequestsAcceptResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.CreateNotificationsRequestsAcceptResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1610,21 +1729,28 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.CreateNotificationsRequestsAcceptResponseUnknownFailure(500)
+      return NotificationsClient.CreateNotificationsRequestsAcceptResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun createNotificationsRequestsDismiss(): NotificationsClient.CreateNotificationsRequestsDismissResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("api/v1/notifications/requests/dismiss") {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.CreateNotificationsRequestsDismissResponseSuccess(response.headers)
         401, 404, 429, 503 -> NotificationsClient.CreateNotificationsRequestsDismissResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.CreateNotificationsRequestsDismissResponseFailure410(response.headers)
         422 -> NotificationsClient.CreateNotificationsRequestsDismissResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.CreateNotificationsRequestsDismissResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.CreateNotificationsRequestsDismissResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1632,21 +1758,28 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.CreateNotificationsRequestsDismissResponseUnknownFailure(500)
+      return NotificationsClient.CreateNotificationsRequestsDismissResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getNotificationsRequestsMerged(): NotificationsClient.GetNotificationsRequestsMergedResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/notifications/requests/merged") {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationsRequestsMergedResponseSuccess(response.body<MergedResponse>(), response.headers)
         401, 404, 429, 503 -> NotificationsClient.GetNotificationsRequestsMergedResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.GetNotificationsRequestsMergedResponseFailure410(response.headers)
         422 -> NotificationsClient.GetNotificationsRequestsMergedResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.GetNotificationsRequestsMergedResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.GetNotificationsRequestsMergedResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1654,7 +1787,12 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.GetNotificationsRequestsMergedResponseUnknownFailure(500)
+      return NotificationsClient.GetNotificationsRequestsMergedResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -1664,6 +1802,7 @@ public class DefaultNotificationsClient(
     limit: Long?,
     types: List<String>?,
   ): NotificationsClient.GetNotificationsUnreadCountResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/notifications/unread_count") {
         url {
@@ -1682,12 +1821,13 @@ public class DefaultNotificationsClient(
         }
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationsUnreadCountResponseSuccess(response.body<CountResponse>(), response.headers)
         401, 404, 429, 503 -> NotificationsClient.GetNotificationsUnreadCountResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.GetNotificationsUnreadCountResponseFailure410(response.headers)
         422 -> NotificationsClient.GetNotificationsUnreadCountResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.GetNotificationsUnreadCountResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.GetNotificationsUnreadCountResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1695,7 +1835,12 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.GetNotificationsUnreadCountResponseUnknownFailure(500)
+      return NotificationsClient.GetNotificationsUnreadCountResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -1711,6 +1856,7 @@ public class DefaultNotificationsClient(
     sinceId: String?,
     types: List<NotificationTypeEnum>?,
   ): NotificationsClient.GetNotificationsV2Response {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v2/notifications") {
         url {
@@ -1747,12 +1893,13 @@ public class DefaultNotificationsClient(
         }
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationsV2ResponseSuccess(response.body<GroupedNotificationsResults>(), response.headers)
         401, 404, 429, 503 -> NotificationsClient.GetNotificationsV2ResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.GetNotificationsV2ResponseFailure410(response.headers)
         422 -> NotificationsClient.GetNotificationsV2ResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.GetNotificationsV2ResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.GetNotificationsV2ResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1760,21 +1907,28 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.GetNotificationsV2ResponseUnknownFailure(500)
+      return NotificationsClient.GetNotificationsV2ResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getNotificationsByGroupKeyV2(groupKey: String): NotificationsClient.GetNotificationsByGroupKeyV2Response {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v2/notifications/{group_key}".replace("/{group_key}", "/${groupKey.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationsByGroupKeyV2ResponseSuccess(response.body<GroupedNotificationsResults>(), response.headers)
         401, 404, 429, 503 -> NotificationsClient.GetNotificationsByGroupKeyV2ResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.GetNotificationsByGroupKeyV2ResponseFailure410(response.headers)
         422 -> NotificationsClient.GetNotificationsByGroupKeyV2ResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.GetNotificationsByGroupKeyV2ResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.GetNotificationsByGroupKeyV2ResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1782,21 +1936,28 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.GetNotificationsByGroupKeyV2ResponseUnknownFailure(500)
+      return NotificationsClient.GetNotificationsByGroupKeyV2ResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getNotificationAccountsV2(groupKey: String): NotificationsClient.GetNotificationAccountsV2Response {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v2/notifications/{group_key}/accounts".replace("/{group_key}", "/${groupKey.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationAccountsV2ResponseSuccess(response.body<List<Account>>(), response.headers)
         401, 404, 429, 503 -> NotificationsClient.GetNotificationAccountsV2ResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.GetNotificationAccountsV2ResponseFailure410(response.headers)
         422 -> NotificationsClient.GetNotificationAccountsV2ResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.GetNotificationAccountsV2ResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.GetNotificationAccountsV2ResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1804,21 +1965,28 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.GetNotificationAccountsV2ResponseUnknownFailure(500)
+      return NotificationsClient.GetNotificationAccountsV2ResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun postNotificationDismissV2(groupKey: String): NotificationsClient.PostNotificationDismissV2Response {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("api/v2/notifications/{group_key}/dismiss".replace("/{group_key}", "/${groupKey.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.PostNotificationDismissV2ResponseSuccess(response.headers)
         401, 404, 429, 503 -> NotificationsClient.PostNotificationDismissV2ResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.PostNotificationDismissV2ResponseFailure410(response.headers)
         422 -> NotificationsClient.PostNotificationDismissV2ResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.PostNotificationDismissV2ResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.PostNotificationDismissV2ResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1826,21 +1994,28 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.PostNotificationDismissV2ResponseUnknownFailure(500)
+      return NotificationsClient.PostNotificationDismissV2ResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getNotificationPolicyV2(): NotificationsClient.GetNotificationPolicyV2Response {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v2/notifications/policy") {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationPolicyV2ResponseSuccess(response.body<NotificationPolicy>(), response.headers)
         401, 404, 429, 503 -> NotificationsClient.GetNotificationPolicyV2ResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.GetNotificationPolicyV2ResponseFailure410(response.headers)
         422 -> NotificationsClient.GetNotificationPolicyV2ResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.GetNotificationPolicyV2ResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.GetNotificationPolicyV2ResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1848,7 +2023,12 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.GetNotificationPolicyV2ResponseUnknownFailure(500)
+      return NotificationsClient.GetNotificationPolicyV2ResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -1859,6 +2039,7 @@ public class DefaultNotificationsClient(
     limit: Long?,
     types: List<String>?,
   ): NotificationsClient.GetNotificationsUnreadCountV2Response {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v2/notifications/unread_count") {
         url {
@@ -1880,12 +2061,13 @@ public class DefaultNotificationsClient(
         }
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> NotificationsClient.GetNotificationsUnreadCountV2ResponseSuccess(response.body<CountResponse>(), response.headers)
         401, 404, 429, 503 -> NotificationsClient.GetNotificationsUnreadCountV2ResponseFailure401(response.body<Error>(), response.headers)
         410 -> NotificationsClient.GetNotificationsUnreadCountV2ResponseFailure410(response.headers)
         422 -> NotificationsClient.GetNotificationsUnreadCountV2ResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> NotificationsClient.GetNotificationsUnreadCountV2ResponseUnknownFailure(response.status.value, response.headers)
+        else -> NotificationsClient.GetNotificationsUnreadCountV2ResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -1893,8 +2075,22 @@ public class DefaultNotificationsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return NotificationsClient.GetNotificationsUnreadCountV2ResponseUnknownFailure(500)
+      return NotificationsClient.GetNotificationsUnreadCountV2ResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 
   private companion object {

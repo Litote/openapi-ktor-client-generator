@@ -5,7 +5,6 @@ import kotlin.String
 import kotlin.collections.List
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonElement
 
 @Serializable
 public data class TrendsLink(
@@ -19,7 +18,7 @@ public data class TrendsLink(
   @SerialName("embed_url")
   public val embedUrl: String,
   public val height: Long,
-  public val history: List<JsonElement>,
+  public val history: List<History>,
   public val html: String,
   public val image: String? = null,
   @SerialName("provider_name")
@@ -30,4 +29,11 @@ public data class TrendsLink(
   public val type: TrendsLinkTypeEnum,
   public val url: String,
   public val width: Long,
-)
+) {
+  @Serializable
+  public data class History(
+    public val accounts: String,
+    public val day: String,
+    public val uses: String,
+  )
+}

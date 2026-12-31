@@ -5,9 +5,17 @@ import io.ktor.client.plugins.sse.ClientSSESession
 import io.ktor.client.plugins.sse.sse
 import io.ktor.client.request.`get`
 import io.ktor.client.request.post
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
+import io.ktor.http.charset
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Set
@@ -78,9 +86,12 @@ public interface ItemsClient {
 
   @Serializable
   public data class ListItemsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ListItemsResponse(),
       OperationResponseUnknownFailure
 
@@ -101,9 +112,12 @@ public interface ItemsClient {
 
   @Serializable
   public data class CreateItemResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : CreateItemResponse(),
       OperationResponseUnknownFailure
 
@@ -124,9 +138,12 @@ public interface ItemsClient {
 
   @Serializable
   public data class GetPublicResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetPublicResponse(),
       OperationResponseUnknownFailure
 
@@ -147,9 +164,12 @@ public interface ItemsClient {
 
   @Serializable
   public data class GetOptionalResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetOptionalResponse(),
       OperationResponseUnknownFailure
 
@@ -170,9 +190,12 @@ public interface ItemsClient {
 
   @Serializable
   public data class GetOidcResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetOidcResponse(),
       OperationResponseUnknownFailure
 
@@ -193,9 +216,12 @@ public interface ItemsClient {
 
   @Serializable
   public data class GetDigestResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetDigestResponse(),
       OperationResponseUnknownFailure
 
@@ -216,9 +242,12 @@ public interface ItemsClient {
 
   @Serializable
   public data class GetClientResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetClientResponse(),
       OperationResponseUnknownFailure
 
@@ -239,9 +268,12 @@ public interface ItemsClient {
 
   @Serializable
   public data class GetWithHeaderResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetWithHeaderResponse(),
       OperationResponseUnknownFailure
 }
@@ -252,13 +284,15 @@ public class DefaultItemsClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : ItemsClient {
   override suspend fun listItems(): ItemsClient.ListItemsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("items") {
         configuration.authenticate(this, BEARER_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ItemsClient.ListItemsResponseSuccess(response.body<List<String>>(), response.headers)
-        else -> ItemsClient.ListItemsResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemsClient.ListItemsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -266,18 +300,25 @@ public class DefaultItemsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemsClient.ListItemsResponseUnknownFailure(500)
+      return ItemsClient.ListItemsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun createItem(): ItemsClient.CreateItemResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("items") {
         configuration.authenticate(this, API_KEY_HEADER_AND_SESSION_OR_BASIC_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> ItemsClient.CreateItemResponseSuccess(response.headers)
-        else -> ItemsClient.CreateItemResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemsClient.CreateItemResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -285,17 +326,24 @@ public class DefaultItemsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemsClient.CreateItemResponseUnknownFailure(500)
+      return ItemsClient.CreateItemResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getPublic(): ItemsClient.GetPublicResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("public") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> ItemsClient.GetPublicResponseSuccess(response.headers)
-        else -> ItemsClient.GetPublicResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemsClient.GetPublicResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -303,18 +351,25 @@ public class DefaultItemsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemsClient.GetPublicResponseUnknownFailure(500)
+      return ItemsClient.GetPublicResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getOptional(): ItemsClient.GetOptionalResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("optional") {
         configuration.authenticate(this, PETSTORE_AUTH_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> ItemsClient.GetOptionalResponseSuccess(response.headers)
-        else -> ItemsClient.GetOptionalResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemsClient.GetOptionalResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -322,18 +377,25 @@ public class DefaultItemsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemsClient.GetOptionalResponseUnknownFailure(500)
+      return ItemsClient.GetOptionalResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getOidc(): ItemsClient.GetOidcResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("oidc") {
         configuration.authenticate(this, OIDC_OR_API_KEY_QUERY_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> ItemsClient.GetOidcResponseSuccess(response.headers)
-        else -> ItemsClient.GetOidcResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemsClient.GetOidcResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -341,17 +403,24 @@ public class DefaultItemsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemsClient.GetOidcResponseUnknownFailure(500)
+      return ItemsClient.GetOidcResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getDigest(): ItemsClient.GetDigestResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("digest") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> ItemsClient.GetDigestResponseSuccess(response.headers)
-        else -> ItemsClient.GetDigestResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemsClient.GetDigestResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -359,18 +428,25 @@ public class DefaultItemsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemsClient.GetDigestResponseUnknownFailure(500)
+      return ItemsClient.GetDigestResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getClient(): ItemsClient.GetClientResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("client") {
         configuration.authenticate(this, CLIENT_CREDENTIAL_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> ItemsClient.GetClientResponseSuccess(response.headers)
-        else -> ItemsClient.GetClientResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemsClient.GetClientResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -378,11 +454,17 @@ public class DefaultItemsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemsClient.GetClientResponseUnknownFailure(500)
+      return ItemsClient.GetClientResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getWithHeader(authorization: String?): ItemsClient.GetWithHeaderResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("header") {
         if (authorization != null) {
@@ -390,9 +472,10 @@ public class DefaultItemsClient(
         }
         configuration.authenticate(this, BEARER_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> ItemsClient.GetWithHeaderResponseSuccess(response.headers)
-        else -> ItemsClient.GetWithHeaderResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemsClient.GetWithHeaderResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -400,7 +483,12 @@ public class DefaultItemsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemsClient.GetWithHeaderResponseUnknownFailure(500)
+      return ItemsClient.GetWithHeaderResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -419,6 +507,15 @@ public class DefaultItemsClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 
   private companion object {

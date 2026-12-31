@@ -10,7 +10,6 @@ public final class org/litote/openapi/ktor/client/generator/domain/ClientConfigu
 	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/util/List;ZLjava/util/Map;Z)Lorg/litote/openapi/ktor/client/generator/domain/ClientConfigurationSpec;
 	public static synthetic fun copy$default (Lorg/litote/openapi/ktor/client/generator/domain/ClientConfigurationSpec;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ZLjava/util/Map;ZILjava/lang/Object;)Lorg/litote/openapi/ktor/client/generator/domain/ClientConfigurationSpec;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getApiKeySchemes ()Ljava/util/List;
 	public final fun getComponentParameters ()Ljava/util/List;
 	public final fun getHasSseOperations ()Z
 	public final fun getHasYamlContentType ()Z
@@ -816,10 +815,6 @@ public abstract interface class org/litote/openapi/ktor/client/generator/domain/
 
 public final class org/litote/openapi/ktor/client/generator/domain/SecuritySchemeSpec$Token$DefaultImpls {
 	public static fun getCredentialParamNames (Lorg/litote/openapi/ktor/client/generator/domain/SecuritySchemeSpec$Token;)Ljava/util/List;
-}
-
-public final class org/litote/openapi/ktor/client/generator/domain/SecuritySchemeSpecKt {
-	public static final fun SecuritySchemeSpec (Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/SecuritySchemeLocationSpec;Ljava/lang/String;)Lorg/litote/openapi/ktor/client/generator/domain/SecuritySchemeSpec$ApiKey;
 }
 
 public final class org/litote/openapi/ktor/client/generator/domain/SharedGroupSpec {
