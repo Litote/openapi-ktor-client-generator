@@ -10,6 +10,7 @@ import com.squareup.kotlinpoet.MemberName
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
+import com.squareup.kotlinpoet.SET
 import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeAliasSpec
 import com.squareup.kotlinpoet.TypeName
@@ -69,6 +70,7 @@ public class ApiModelGenerator public constructor(
         val jsonContentPolymorphicSerializer: ClassName = ClassName(KSJ_PACKAGE, "JsonContentPolymorphicSerializer")
         private const val VALUE_PROPERTY = "value"
 
+        val pairClass: ClassName = ClassName("kotlin", "Pair")
         val jvmInline: ClassName = ClassName("kotlin.jvm", "JvmInline")
         val jsonArray: ClassName = ClassName(KSJ_PACKAGE, "JsonArray")
         val doubleOrNull: MemberName = MemberName(KSJ_PACKAGE, "doubleOrNull", isExtension = true)
@@ -207,7 +209,7 @@ public class ApiModelGenerator public constructor(
                     if (discriminator != null) {
                         buildDiscriminatorSelection(subtypeHints, discriminator)
                     } else {
-                        buildSelectDeserializerBody(subtypeHints, spec.valueSubtypes)
+                        buildSelectDeserializerBody(subtypeHints, spec.valueSubtypes, sealedClassName)
                     },
                 ).build()
         return TypeSpec
@@ -266,8 +268,10 @@ public class ApiModelGenerator public constructor(
     private fun buildSelectDeserializerBody(
         subtypeHints: List<SubtypeHint>,
         valueSubtypes: List<ValueSubtypeSpec>,
+        sealedInterface: ClassName,
     ): CodeBlock {
         val sorted = subtypeHints.sortedByDescending { it.requiredSerialNames.size }
+        if (hasAmbiguousSubtypes(sorted)) return buildBestSubtypeSelection(sorted, valueSubtypes, sealedInterface)
         val code = CodeBlock.builder()
         // A subtype without required property matches any JSON: it can only be the fallback.
         val conditionalHints = sorted.dropLast(1).filter { it.requiredSerialNames.isNotEmpty() }
@@ -275,9 +279,8 @@ public class ApiModelGenerator public constructor(
             code.addStatement("val keys = (element as? %T)?.keys ?: emptySet()", jsonObject)
         }
         code.beginControlFlow("return when")
-        valueSubtypes.distinctBy { it.kind }.forEach { subtype ->
-            val className = subtypeClassName(subtype.owner).nestedClass(subtype.name)
-            code.addStatement("%L·->·%T.serializer()", valueCondition(subtype.kind), className)
+        valueSelections(valueSubtypes).forEach { [condition, className] ->
+            code.addStatement("%L·->·%T.serializer()", condition, className)
         }
         conditionalHints.forEach { hint ->
             code.addStatement("%L·->·%T.serializer()", subtypeCondition(hint), subtypeClassName(hint.subtypeName))
@@ -292,9 +295,82 @@ public class ApiModelGenerator public constructor(
         return code.build()
     }
 
+    /**
+     * Whether the JSON of a subtype can also have all the required properties of a previous one, which does not declare all its
+     * properties: some data would be lost.
+     */
+    private fun hasAmbiguousSubtypes(sorted: List<SubtypeHint>): Boolean =
+        sorted.withIndex().any { [index, hint] ->
+            sorted.drop(index + 1).any { next ->
+                next.serialNames.containsAll(hint.requiredSerialNames) &&
+                    !hint.serialNames.containsAll(next.serialNames) &&
+                    hint.constantValues.none { [name, value] -> next.constantValues.getOrDefault(name, value) != value }
+            }
+        }
+
+    /** Selects, among the subtypes whose required properties are in the JSON, the one that declares the most of its properties. */
+    private fun buildBestSubtypeSelection(
+        sorted: List<SubtypeHint>,
+        valueSubtypes: List<ValueSubtypeSpec>,
+        sealedInterface: ClassName,
+    ): CodeBlock {
+        val code = CodeBlock.builder()
+        valueSelections(valueSubtypes).forEach { [condition, className] ->
+            code.addStatement("if·(%L)·return·%T.serializer()", condition, className)
+        }
+        code.addStatement("val keys = (element as? %T)?.keys ?: emptySet()", jsonObject)
+        val strategy = deserializationStrategy.parameterizedBy(sealedInterface)
+        code.add("val candidates = listOfNotNull<%T>(\n", pairClass.parameterizedBy(strategy, SET.parameterizedBy(STRING)))
+        code.indent()
+        sorted.forEach { hint ->
+            val names = CodeBlock.of("setOf(${hint.serialNames.joinToString { "%S" }})", *hint.serialNames.toTypedArray())
+            val candidate = CodeBlock.of("(%T.serializer()·to·%L)", subtypeClassName(hint.subtypeName), names)
+            if (hint.requiredSerialNames.isEmpty()) {
+                code.add("%L,\n", candidate)
+            } else {
+                code.add("%L.takeIf·{ %L },\n", candidate, subtypeCondition(hint))
+            }
+        }
+        code.unindent()
+        code.add(")\n")
+        code.addStatement(
+            "return candidates.maxByOrNull·{ candidate -> candidate.second.count·{ it in keys } }?.first ?: %T.serializer()",
+            subtypeClassName(sorted.last().subtypeName),
+        )
+        return code.build()
+    }
+
+    /** The conditions that select the subtypes that are not objects. Several arrays are told apart by their first item. */
+    private fun valueSelections(valueSubtypes: List<ValueSubtypeSpec>): List<Pair<CodeBlock, ClassName>> =
+        valueSubtypes.groupBy { it.kind }.flatMap { [kind, sameKind] ->
+            val byItem = sameKind.distinctBy { it.itemKind }.filter { it.itemKind != null }
+            val itemSelections =
+                if (byItem.size > 1) {
+                    byItem.drop(1).mapNotNull { subtype -> subtype.itemKind?.let { itemCondition(it) to subtype.className() } }
+                } else {
+                    emptyList()
+                }
+            itemSelections + (valueCondition(kind) to (byItem.firstOrNull() ?: sameKind.first()).className())
+        }
+
+    private fun ValueSubtypeSpec.className(): ClassName = subtypeClassName(owner).nestedClass(name)
+
+    private fun itemCondition(kind: JsonValueKind): CodeBlock {
+        val item = CodeBlock.of("(element·as?·%T)?.firstOrNull()", jsonArray)
+        val primitive = CodeBlock.of("(%L·as?·%T)", item, jsonPrimitive)
+        return when (kind) {
+            JsonValueKind.ARRAY -> CodeBlock.of("%L·is·%T", item, jsonArray)
+            JsonValueKind.OBJECT -> CodeBlock.of("%L·is·%T", item, jsonObject)
+            JsonValueKind.STRING -> CodeBlock.of("%L?.isString·==·true", primitive)
+            JsonValueKind.NUMBER -> CodeBlock.of("%L?.takeIf·{·!it.isString·}?.%M·!=·null", primitive, doubleOrNull)
+            JsonValueKind.BOOLEAN -> CodeBlock.of("%L?.takeIf·{·!it.isString·}?.%M·!=·null", primitive, booleanOrNull)
+        }
+    }
+
     private fun valueCondition(kind: JsonValueKind): CodeBlock =
         when (kind) {
             JsonValueKind.ARRAY -> CodeBlock.of("element·is·%T", jsonArray)
+            JsonValueKind.OBJECT -> CodeBlock.of("element·is·%T", jsonObject)
             JsonValueKind.STRING -> CodeBlock.of("element·is·%T·&&·element.isString", jsonPrimitive)
             JsonValueKind.NUMBER -> CodeBlock.of("element·is·%T·&&·!element.isString·&&·element.%M·!=·null", jsonPrimitive, doubleOrNull)
             JsonValueKind.BOOLEAN -> CodeBlock.of("element·is·%T·&&·!element.isString·&&·element.%M·!=·null", jsonPrimitive, booleanOrNull)

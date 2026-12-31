@@ -887,8 +887,9 @@ discriminator, else the parent generated for the operation.
 
 `ApiModel.withSubtypeHints` (`SealedModels.kt`) chooses the serializer of each sealed interface:
 - no discriminator (requests, responses and component schemas): `JsonContentPolymorphicSerializer`, which selects the subtype from
-  its required properties, and from their value when only one is allowed (`SubtypeHint.constantValues`). A `oneOf` in a `oneOf` is
-  replaced by its own subtypes;
+  its required properties, and from their value when only one is allowed (`SubtypeHint.constantValues`). When several
+  subtypes can match (`ApiModelGenerator.hasAmbiguousSubtypes`), the one that declares the most properties of the JSON is selected
+  (`SubtypeHint.serialNames`). A `oneOf` in a `oneOf` is replaced by its own subtypes;
 - discriminator declared as a property by all the subtypes: same serializer, which reads the value of the property
   (`SubtypeHint.discriminatorValues`). The polymorphic serializer of kotlinx.serialization would fail when encoding, because
   of the property with the name of the discriminator;
@@ -898,7 +899,7 @@ The discriminator of an inline response `oneOf` is ignored: the subtype is selec
 
 A referenced variant that is not an object (array, string, enum, number, boolean) cannot implement the interface:
 `SealedClassSpec.valueSubtypes` (`ValueSubtypeSpec`) wraps it in a `value class` nested in the interface, transparent in the JSON
-and selected from the kind of JSON value (`JsonValueKind`). It is ignored when the `oneOf` has a discriminator. Its name does not
+and selected from the kind of JSON value (`JsonValueKind`), and of the first item for several arrays (`itemKind`). It is ignored when the `oneOf` has a discriminator. Its name does not
 repeat the name of the interface (`Choice.Mode` for `ChoiceMode`), see `valueClassName`.
 
 **Inline variants** (`declareInlineVariants`, `InlineVariants.kt`): the JSON document is rewritten before it is decoded (after

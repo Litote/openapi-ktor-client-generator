@@ -184,6 +184,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN oneOf with subtypes that share properties WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "subtype-selection-api",
+            openApiFile = "src/test/resources/subtype-selection.json",
+        )
+    }
+
+    @Test
     fun `GIVEN parameters declared by a path WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "path-parameters-api",

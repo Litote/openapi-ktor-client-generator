@@ -42,7 +42,14 @@ private fun ApiModel.withSubtypeHints(
     val hints =
         when {
             discriminator == null -> {
-                leaves.map { SubtypeHint(it, requiredProperties(it), constantValues = constantValues(it)) }
+                leaves.map {
+                    SubtypeHint(
+                        subtypeName = it,
+                        requiredSerialNames = requiredProperties(it),
+                        constantValues = constantValues(it),
+                        serialNames = mergedProperties(it).keys,
+                    )
+                }
             }
 
             leaves.all { discriminator in mergedProperties(it) } -> {
@@ -103,8 +110,10 @@ private fun ApiModel.valueSubtypes(
                 .filterNot { models[it].isClass() }
                 .mapNotNull { name -> valueSubtype(name, owner, usedNames, modelPackage) }
         }
-    subtypes.groupBy { it.kind }.filterValues { it.size > 1 }.forEach { [kind, sameKind] ->
-        logger.warn { "$parentName has several ${kind.name.lowercase()} variants: all of them are read as ${sameKind.first().name}" }
+    subtypes.groupBy { it.kind to it.itemKind }.filterValues { it.size > 1 }.forEach { [kinds, sameKind] ->
+        logger.warn {
+            "$parentName has several ${kinds.first.name.lowercase()} variants of the same type: all of them are read as ${sameKind.first().name}"
+        }
     }
     return subtypes
 }
@@ -115,15 +124,9 @@ private fun ApiModel.valueSubtype(
     usedNames: MutableSet<String>,
     modelPackage: String,
 ): ValueSubtypeSpec? {
-    val kind =
-        when (schemas[name]?.firstApiType) {
-            ApiSchemaType.ARRAY -> JsonValueKind.ARRAY
-            ApiSchemaType.STRING -> JsonValueKind.STRING
-            ApiSchemaType.NUMBER, ApiSchemaType.INTEGER -> JsonValueKind.NUMBER
-            ApiSchemaType.BOOLEAN -> JsonValueKind.BOOLEAN
-            else -> null
-        }
-    if (kind == null) {
+    val schema = schemas[name]
+    val kind = schema?.jsonValueKind
+    if (kind == null || kind == JsonValueKind.OBJECT) {
         logger.warn { "$name is not supported in the oneOf of $owner" }
         return null
     }
@@ -132,8 +135,20 @@ private fun ApiModel.valueSubtype(
         type = referencedType(name).toDomainType(modelPackage).asNonNullable(),
         kind = kind,
         owner = owner,
+        itemKind = if (kind == JsonValueKind.ARRAY) resolveSchema(schema.items)?.jsonValueKind else null,
     )
 }
+
+private val Schema.jsonValueKind: JsonValueKind?
+    get() =
+        when (firstApiType) {
+            ApiSchemaType.ARRAY -> JsonValueKind.ARRAY
+            ApiSchemaType.STRING -> JsonValueKind.STRING
+            ApiSchemaType.NUMBER, ApiSchemaType.INTEGER -> JsonValueKind.NUMBER
+            ApiSchemaType.BOOLEAN -> JsonValueKind.BOOLEAN
+            ApiSchemaType.OBJECT -> JsonValueKind.OBJECT
+            else -> JsonValueKind.OBJECT.takeIf { !properties.isNullOrEmpty() }
+        }
 
 /** The name of a value class is nested in [owner]: it does not repeat the name of the owner given to an inline variant. */
 private fun ApiModel.valueClassName(

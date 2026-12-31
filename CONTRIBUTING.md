@@ -313,6 +313,18 @@ sealed interface CreateStatusResponse {
 }
 ```
 
+When the JSON of a subtype can also have all the required properties of a previous one (`hasAmbiguousSubtypes`), this rule would
+lose data. The serializer then selects, among the subtypes whose required properties are present, the one that declares the most
+properties of the JSON (`SubtypeHint.serialNames`):
+
+```kotlin
+val candidates = listOfNotNull<Pair<DeserializationStrategy<CreateStatusRequest>, Set<String>>>(
+    (TextStatus.serializer() to setOf("status", "language")).takeIf { listOf("status").all { it in keys } },
+    (MediaStatus.serializer() to setOf("status", "language", "media_ids")).takeIf { listOf("media_ids").all { it in keys } },
+)
+return candidates.maxByOrNull { candidate -> candidate.second.count { it in keys } }?.first ?: MediaStatus.serializer()
+```
+
 The same serializer is used for the `oneOf` of request bodies and component schemas. When all the subtypes declare the
 discriminator as a property, its value selects the subtype.
 
@@ -322,10 +334,12 @@ A referenced variant that is not an object, such as an array, is wrapped in a `v
 public value class ContentDirectory(public val value: List<ContentFile>) : GetContentResponse
 ```
 
+It is selected from the kind of JSON value. Several arrays are told apart by the kind of their first item.
+
 ### Domain
 
-- `SubtypeHint` — carries, for each subtype, its required property names, the value of the ones that only accept one, and the
-  values of the discriminator
+- `SubtypeHint` — carries, for each subtype, its required property names, the value of the ones that only accept one, the
+  names of all its properties and the values of the discriminator
 - `ModelSpec.SealedClassSpec.subtypeHints: List<SubtypeHint>?` — when non-null, triggers companion generation
 
 ---

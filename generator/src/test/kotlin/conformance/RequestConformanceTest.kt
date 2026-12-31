@@ -45,14 +45,13 @@ class RequestConformanceTest {
             "string-format-api" to "string-formats",
             "union-parameters-api" to "union-parameters",
             "raw-bodies-api" to "raw-bodies",
+            "subtype-selection-api" to "subtype-selection",
             "yaml-api" to "yaml-api",
         )
 
     /** The operations with a bug to fix, and its description. */
     private val knownProblems =
-        mapOf(
-            "mastodon-api post /api/v1/statuses" to "The subtype of a oneOf is the first one whose required properties are present",
-        )
+        emptyMap<String, String>()
 
     private val conformances = mutableListOf<RequestConformance>()
 

@@ -3,6 +3,9 @@
 package shared.one.of.api.model
 
 import kotlin.OptIn
+import kotlin.Pair
+import kotlin.String
+import kotlin.collections.Set
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -15,9 +18,11 @@ public sealed interface GetErrorResponse {
   public companion object : JsonContentPolymorphicSerializer<GetErrorResponse>(GetErrorResponse::class) {
     override fun selectDeserializer(element: JsonElement): DeserializationStrategy<GetErrorResponse> {
       val keys = (element as? JsonObject)?.keys ?: emptySet()
-      return when {
-        else -> RuleError.serializer()
-      }
+      val candidates = listOfNotNull<Pair<DeserializationStrategy<GetErrorResponse>, Set<String>>>(
+        (BasicError.serializer() to setOf("message")),
+        (RuleError.serializer() to setOf("message", "rule")),
+      )
+      return candidates.maxByOrNull { candidate -> candidate.second.count { it in keys } }?.first ?: RuleError.serializer()
     }
   }
 }

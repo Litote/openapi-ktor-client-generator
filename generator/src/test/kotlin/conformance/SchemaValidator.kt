@@ -43,8 +43,8 @@ internal class SchemaValidator(
         val result = schema(converted.asObject()).formulate(registry).validate(Sjf4j.global().fromJson(value.toString()), false, false)
         return result.errors
             .orEmpty()
-            // The sample values do not follow the regular expressions, and can match several variants of a `oneOf`.
-            .filterNot { it.keyword == "pattern" || (it.keyword == "oneOf" && "at least 2" in it.message) }
+            // The sample values can match several variants of a `oneOf`.
+            .filterNot { it.keyword == "oneOf" && "at least 2" in it.message }
             .map { it.toString() }
     }
 
@@ -64,7 +64,7 @@ internal class SchemaValidator(
         if (reference != null && document.isOpenApi30) return JsonObject(mapOf(reference))
         val properties = schema["properties"].asObject()
         val content =
-            schema.mapValues { [key, value] ->
+            schema.filterNot { [key, value] -> isIgnored(key, value) }.mapValues { [key, value] ->
                 when (key) {
                     in valueKeys -> value
                     in schemaMapKeys -> JsonObject(value.asObject().mapValues { [_, it] -> convert(it) })
@@ -74,6 +74,12 @@ internal class SchemaValidator(
             } + listOfNotNull(reference)
         return if (document.isOpenApi30) convertOpenApi30(content) else JsonObject(content)
     }
+
+    /** The sample values do not follow the regular expressions. An empty enum, which is not valid, accepts any value. */
+    private fun isIgnored(
+        key: String,
+        value: JsonElement,
+    ): Boolean = key == "pattern" || (key == "enum" && value.asList().isEmpty())
 
     private fun JsonElement?.isNeverSent(): Boolean =
         asObject().flag("deprecated") == true || document.resolve(this).flag("readOnly") == true
