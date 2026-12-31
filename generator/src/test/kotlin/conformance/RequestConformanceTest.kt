@@ -44,6 +44,7 @@ class RequestConformanceTest {
             "sse-api" to "sse-events",
             "string-format-api" to "string-formats",
             "union-parameters-api" to "union-parameters",
+            "raw-bodies-api" to "raw-bodies",
             "yaml-api" to "yaml-api",
         )
 
