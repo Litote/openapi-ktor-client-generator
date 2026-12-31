@@ -5,7 +5,6 @@ import kotlin.String
 import kotlin.collections.List
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonElement
 
 @Serializable
 public data class StatusEdit(
@@ -17,7 +16,7 @@ public data class StatusEdit(
   @SerialName("media_attachments")
   public val mediaAttachments: List<MediaAttachment>,
   public val poll: Poll? = null,
-  public val quote: JsonElement? = null,
+  public val quote: StatusEditQuote? = null,
   public val sensitive: Boolean,
   @SerialName("spoiler_text")
   public val spoilerText: String,

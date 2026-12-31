@@ -527,7 +527,7 @@ The interfaces are `sealed` when the clients are generated in the same module an
 in split-by-client mode, or when `clientPackage` differs from the package of `ClientConfiguration`, the interfaces are
 not sealed and the `when` needs an `else` branch.
 
-### `oneOf` bodies
+### `oneOf`
 
 A `oneOf` of at least two schemas is a sealed interface, implemented by the classes of its schemas. A schema that is not an
 object, such as an array, a string or an enum, is wrapped in a class nested in this interface:
@@ -542,8 +542,18 @@ when (val content = response.body) {
 The class is selected from the `discriminator` when there is one, else from the required properties. When several schemas declare
 the same property with different types, the type of its value (or of its first item, for an array) is also used.
 
-A schema declared inline in the `oneOf` (without `$ref`) of a body or of a component schema gets a name: the one of the
-operation or of the component, followed by its `title`, else by the only value of one of its required properties, else by a
+The `oneOf` of a property, of the items of an array or of the values of a map is named after its position, unless a component schema
+is a `oneOf` with the same references:
+
+```kotlin
+// "Issue": { "properties": { "title": { "oneOf": [{ "type": "string" }, { "type": "integer" }] } } }
+Issue(title = IssueTitle.StringValue("bug"))
+```
+
+Its `default` is ignored, as for an object or an array.
+
+A schema declared inline in the `oneOf` (without `$ref`) gets a name: the one of the
+operation, of the component or of the property, followed by its `title`, else by the only value of one of its required properties, else by a
 required property that the other ones do not have, else by its type. For example, a request `addLabels` that accepts an object
 with a required `labels`, or an array:
 
@@ -556,8 +566,11 @@ A `oneOf` or an `anyOf` with a single schema and `null` is a nullable type: `any
 `String?`.
 
 In the other cases, the type stays `JsonElement` for:
-- the `oneOf` of a property, of the items of an array or of a parameter, when one of its schemas is inline;
-- a `oneOf` with an inline schema that is `null`, does not declare its content, or contains another `oneOf` or `anyOf`;
+- the `oneOf` of a parameter or of a form field;
+- a `oneOf` with a schema that does not declare its content;
+- the `oneOf` of a property, of items or of map values, when nothing tells two of its schemas apart: a string and a string enum, an
+  integer and a number, or two objects with the same properties;
+- a `oneOf` in a body or a component schema with an inline schema that is `null`, or contains another `oneOf` or `anyOf`;
 - an `anyOf` with several schemas other than `null` (see below), and objects that do not declare their properties.
 
 #### `anyOf` with several schemas
@@ -586,8 +599,7 @@ when (val customer = charge.customer) {
 It applies to the component schemas, the properties, the items of the arrays, the values of the maps and the bodies. When an
 object matches several schemas, the class that declares the most of its properties is selected: **the properties that only the
 other schemas declare are lost**. The type stays `JsonElement`:
-- when nothing tells two schemas apart: a string and a string enum, an integer and a number, or two objects with the same
-  properties;
+- when nothing tells two schemas apart;
 - when a schema does not declare its content;
 - in the parameters, the forms and the server-sent events.
 

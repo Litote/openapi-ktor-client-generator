@@ -67,11 +67,11 @@ class SharedOneOfTest {
     }
 
     @Test
-    fun `GIVEN inline oneOf with the subtypes of a schema that is not generated WHEN parsing THEN the schema is not used`() {
+    fun `GIVEN inline oneOf of a property with the subtypes of a schema that nothing else uses WHEN parsing THEN the schema is used`() {
         val owner = spec.models.filterIsInstance<ModelSpec.DataClassSpec>().first { it.name == "Owner" }
 
-        assertTrue(spec.models.none { it.name == "UnusedAnimal" })
-        assertEquals(DomainTypeSpec.JsonTypeSpec(), owner.properties.single().type)
+        assertTrue(spec.models.any { it.name == "UnusedAnimal" })
+        assertEquals(modelType("UnusedAnimal"), owner.properties.single().type)
     }
 
     @Test

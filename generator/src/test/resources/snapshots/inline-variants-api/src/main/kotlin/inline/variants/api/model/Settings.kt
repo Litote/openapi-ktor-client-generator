@@ -7,7 +7,7 @@ import kotlinx.serialization.json.JsonElement
 @Serializable
 public data class Settings(
   public val closed: Closed? = null,
-  public val content: JsonElement,
+  public val content: SettingsContent,
   public val free: JsonElement? = null,
   public val modalities: List<Modalities>? = null,
   public val union: JsonElement? = null,

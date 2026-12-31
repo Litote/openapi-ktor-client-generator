@@ -3184,7 +3184,7 @@ public final class api/inlinevariants/model/IssuesAddLabelsRequestLabels$Compani
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class api/inlinevariants/model/Label : api/inlinevariants/model/SetLabelsRequest, api/inlinevariants/model/SetLabelsResponse {
+public final class api/inlinevariants/model/Label : api/inlinevariants/model/SetLabelsRequest, api/inlinevariants/model/SetLabelsResponse, api/inlinevariants/model/SettingsContent {
 	public static final field Companion Lapi/inlinevariants/model/Label$Companion;
 	public fun <init> (Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -3401,18 +3401,18 @@ public final class api/inlinevariants/model/SetLabelsResponse$Companion : kotlin
 
 public final class api/inlinevariants/model/Settings {
 	public static final field Companion Lapi/inlinevariants/model/Settings$Companion;
-	public fun <init> (Lapi/inlinevariants/model/Closed;Lkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/json/JsonElement;Ljava/util/List;Lkotlinx/serialization/json/JsonElement;)V
-	public synthetic fun <init> (Lapi/inlinevariants/model/Closed;Lkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/json/JsonElement;Ljava/util/List;Lkotlinx/serialization/json/JsonElement;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lapi/inlinevariants/model/Closed;Lapi/inlinevariants/model/SettingsContent;Lkotlinx/serialization/json/JsonElement;Ljava/util/List;Lkotlinx/serialization/json/JsonElement;)V
+	public synthetic fun <init> (Lapi/inlinevariants/model/Closed;Lapi/inlinevariants/model/SettingsContent;Lkotlinx/serialization/json/JsonElement;Ljava/util/List;Lkotlinx/serialization/json/JsonElement;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lapi/inlinevariants/model/Closed;
-	public final fun component2 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun component2 ()Lapi/inlinevariants/model/SettingsContent;
 	public final fun component3 ()Lkotlinx/serialization/json/JsonElement;
 	public final fun component4 ()Ljava/util/List;
 	public final fun component5 ()Lkotlinx/serialization/json/JsonElement;
-	public final fun copy (Lapi/inlinevariants/model/Closed;Lkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/json/JsonElement;Ljava/util/List;Lkotlinx/serialization/json/JsonElement;)Lapi/inlinevariants/model/Settings;
-	public static synthetic fun copy$default (Lapi/inlinevariants/model/Settings;Lapi/inlinevariants/model/Closed;Lkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/json/JsonElement;Ljava/util/List;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Lapi/inlinevariants/model/Settings;
+	public final fun copy (Lapi/inlinevariants/model/Closed;Lapi/inlinevariants/model/SettingsContent;Lkotlinx/serialization/json/JsonElement;Ljava/util/List;Lkotlinx/serialization/json/JsonElement;)Lapi/inlinevariants/model/Settings;
+	public static synthetic fun copy$default (Lapi/inlinevariants/model/Settings;Lapi/inlinevariants/model/Closed;Lapi/inlinevariants/model/SettingsContent;Lkotlinx/serialization/json/JsonElement;Ljava/util/List;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Lapi/inlinevariants/model/Settings;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getClosed ()Lapi/inlinevariants/model/Closed;
-	public final fun getContent ()Lkotlinx/serialization/json/JsonElement;
+	public final fun getContent ()Lapi/inlinevariants/model/SettingsContent;
 	public final fun getFree ()Lkotlinx/serialization/json/JsonElement;
 	public final fun getModalities ()Ljava/util/List;
 	public final fun getUnion ()Lkotlinx/serialization/json/JsonElement;
@@ -3421,6 +3421,33 @@ public final class api/inlinevariants/model/Settings {
 }
 
 public final class api/inlinevariants/model/Settings$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class api/inlinevariants/model/SettingsContent {
+	public static final field Companion Lapi/inlinevariants/model/SettingsContent$Companion;
+}
+
+public final class api/inlinevariants/model/SettingsContent$Companion : kotlinx/serialization/json/JsonContentPolymorphicSerializer {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/inlinevariants/model/SettingsContent$StringValue : api/inlinevariants/model/SettingsContent {
+	public static final field Companion Lapi/inlinevariants/model/SettingsContent$StringValue$Companion;
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lapi/inlinevariants/model/SettingsContent$StringValue;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class api/inlinevariants/model/SettingsContent$StringValue$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -9474,7 +9501,7 @@ public final class api/sharedoneof/model/BasicError$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class api/sharedoneof/model/Cat {
+public final class api/sharedoneof/model/Cat : api/sharedoneof/model/UnusedAnimal {
 	public static final field Companion Lapi/sharedoneof/model/Cat$Companion;
 	public fun <init> (J)V
 	public final fun component1 ()J
@@ -9532,7 +9559,7 @@ public final class api/sharedoneof/model/DmChannel$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class api/sharedoneof/model/Dog {
+public final class api/sharedoneof/model/Dog : api/sharedoneof/model/UnusedAnimal {
 	public static final field Companion Lapi/sharedoneof/model/Dog$Companion;
 	public fun <init> (Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -9613,12 +9640,12 @@ public final class api/sharedoneof/model/GuildChannel$Companion {
 
 public final class api/sharedoneof/model/Owner {
 	public static final field Companion Lapi/sharedoneof/model/Owner$Companion;
-	public fun <init> (Lkotlinx/serialization/json/JsonElement;)V
-	public final fun component1 ()Lkotlinx/serialization/json/JsonElement;
-	public final fun copy (Lkotlinx/serialization/json/JsonElement;)Lapi/sharedoneof/model/Owner;
-	public static synthetic fun copy$default (Lapi/sharedoneof/model/Owner;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Lapi/sharedoneof/model/Owner;
+	public fun <init> (Lapi/sharedoneof/model/UnusedAnimal;)V
+	public final fun component1 ()Lapi/sharedoneof/model/UnusedAnimal;
+	public final fun copy (Lapi/sharedoneof/model/UnusedAnimal;)Lapi/sharedoneof/model/Owner;
+	public static synthetic fun copy$default (Lapi/sharedoneof/model/Owner;Lapi/sharedoneof/model/UnusedAnimal;ILjava/lang/Object;)Lapi/sharedoneof/model/Owner;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getAnimal ()Lkotlinx/serialization/json/JsonElement;
+	public final fun getAnimal ()Lapi/sharedoneof/model/UnusedAnimal;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -9740,6 +9767,14 @@ public final class api/sharedoneof/model/Topic {
 }
 
 public final class api/sharedoneof/model/Topic$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class api/sharedoneof/model/UnusedAnimal {
+	public static final field Companion Lapi/sharedoneof/model/UnusedAnimal$Companion;
+}
+
+public final class api/sharedoneof/model/UnusedAnimal$Companion : kotlinx/serialization/json/JsonContentPolymorphicSerializer {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 

@@ -6,7 +6,6 @@ import kotlin.String
 import kotlin.collections.List
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonElement
 
 @Serializable
 public data class Status(
@@ -36,7 +35,7 @@ public data class Status(
   public val muted: Boolean? = null,
   public val pinned: Boolean? = null,
   public val poll: Poll? = null,
-  public val quote: JsonElement? = null,
+  public val quote: StatusQuote? = null,
   @SerialName("quote_approval")
   public val quoteApproval: QuoteApproval? = null,
   @SerialName("quotes_count")

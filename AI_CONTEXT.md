@@ -668,12 +668,14 @@ has no request body, with a warning when the form accepts undeclared fields (`ad
   follows it, so a parameter or a form field is serialized like the referenced schema.
 - An `anyOf` with several variants other than null is `JsonElement`, unless `anyOfMode` is `SEALED`.
 
-**`AnyOfMode.SEALED`** (`declareAnyOfUnions`, `AnyOfUnions.kt`): the JSON document is rewritten between `simplifyNullableVariants` and
-`declareInlineVariants`, so that the code of the `oneOf` is reused. The `anyOf` of a component schema becomes a `oneOf`; another one
-becomes a reference to a new component schema (`<Owner><Property>`, `<Op>RequestBody`, `<Op>ResponseBody`, `<Schema>Value` for a
-nullable component). A property declared again by a subtype (`allOf`) keeps the schema of its parent. `SealedUnions.isSealedUnion`
-keeps the `anyOf` whose variants cannot be told apart: its criteria must stay the same as the ones of `ApiModel.withSubtypeHints`.
-Parameters, forms and `text/event-stream` are not changed.
+**Sealed unions** (`declareSealedUnions`, `SealedUnions.kt`): the JSON document is rewritten between `simplifyNullableVariants` and
+`declareInlineVariants`, so that the code of the component `oneOf` is reused. The `oneOf` of a property, of items or of map values
+becomes a reference to a component schema: the one with the same references (`declaredUnion`), else a new one (`<Owner><Property>`,
+`<Op>Request<Property>`, `<Op>ResponseBody<Property>`). With `AnyOfMode.SEALED`, an `anyOf` is processed like a `oneOf`, and also in
+the component schemas (it becomes a `oneOf`, or a reference to `<Schema>Value` when it is nullable) and in the bodies
+(`<Op>RequestBody`, `<Op>ResponseBody`). A union declared again by a subtype (`allOf`) is replaced by the one of its parent.
+`SealedUnions.isSealedUnion` keeps the unions whose variants cannot be told apart: its criteria must stay the same as the ones of
+`ApiModel.withSubtypeHints`. Parameters, forms and `text/event-stream` are not changed.
 
 A property that references a nullable component schema (`nullable: true`, `type: ["object", "null"]`) is nullable
 (`ApiModel.getClassProperty`).
@@ -949,8 +951,8 @@ repeat the name of the interface (`Choice.Mode` for `ChoiceMode`), see `valueCla
 `normalizeSchemaReferences`), so that the `oneOf` of the component schemas and of the bodies only contain references. Each
 inline variant becomes a component schema (`<Owner><Title | constant | required property | Object | ArrayValue…>`).
 - A `oneOf` next to `properties`, whose variants only restrict them (e.g. `required`), is removed.
-- It does not change when a variant is not supported (null, free-form, nested `oneOf` / `anyOf`), nor in properties, items and
-  parameters: `resolveNullableOrUnionType` gives `JsonElement` for every `oneOf` with an inline variant other than null.
+- It does not change when a variant is not supported (null, free-form, nested `oneOf` / `anyOf`), nor in parameters and
+  forms: `resolveNullableOrUnionType` gives `JsonElement` for every remaining `oneOf` with an inline variant other than null.
 
 Key classes: `SubtypeHint` (domain), `ApiModel.responseSealedParents`, `ApiModelGenerator.buildPolymorphicSerializerCompanion`.
 

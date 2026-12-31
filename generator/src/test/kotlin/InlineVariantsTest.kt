@@ -22,6 +22,7 @@ import `inline`.variants.api.model.SetLabelsRequest
 import `inline`.variants.api.model.SetLabelsRequestLabelId
 import `inline`.variants.api.model.SetLabelsResponse
 import `inline`.variants.api.model.Settings
+import `inline`.variants.api.model.SettingsContent
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -71,7 +72,7 @@ class InlineVariantsTest {
     fun `GIVEN schemas that do not describe their content THEN no data is lost`() {
         assertJson(
             """{"content":"text","free":{"a":1},"union":"u"}""",
-            Settings(content = JsonPrimitive("text"), free = buildJsonObject { put("a", 1) }, union = JsonPrimitive("u")),
+            Settings(content = SettingsContent.StringValue("text"), free = buildJsonObject { put("a", 1) }, union = JsonPrimitive("u")),
         )
     }
 
@@ -99,8 +100,8 @@ class InlineVariantsTest {
     @Test
     fun `GIVEN component array of inline enum THEN it is a list of this enum`() {
         assertJson(
-            """{"content":1,"modalities":["text","audio"]}""",
-            Settings(content = JsonPrimitive(1), modalities = listOf(Modalities.TEXT, Modalities.AUDIO)),
+            """{"content":"a","modalities":["text","audio"]}""",
+            Settings(content = SettingsContent.StringValue("a"), modalities = listOf(Modalities.TEXT, Modalities.AUDIO)),
         )
     }
 
