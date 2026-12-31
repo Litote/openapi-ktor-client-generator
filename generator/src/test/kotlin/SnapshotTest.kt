@@ -152,6 +152,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN every parameter style WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "parameter-styles-api",
+            openApiFile = "src/test/resources/parameter-styles.json",
+        )
+    }
+
+    @Test
     fun `GIVEN parameters declared by a path WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "path-parameters-api",

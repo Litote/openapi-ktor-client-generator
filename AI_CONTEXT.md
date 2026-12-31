@@ -90,6 +90,16 @@ cd e2e-split
 > The sub-modules (`generator:domain`, `generator:adapter-parser`, etc.) have **no direct test sources**.
 > They are covered by the integration tests in the root `generator` module, which exercises the full pipeline.
 
+### Request conformance (`generator/src/test/kotlin/conformance/`)
+
+`RequestConformanceTest` calls by reflection every operation of the compiled snapshots, with every argument (one call per variant of the
+unions and enums) then with the required ones only, and compares the request received by a local server with the specification.
+- To cover a new construct, add its snapshot to `generator/build.gradle.kts` and to `RequestConformanceTest.specifications`.
+- `SpecDocument` reads the specification without the parser of the generator, on purpose: do not reuse the parser there.
+- `SampleValues` creates the JSON values from the schemas. They are decoded to the Kotlin types with a strict `Json`, so a property
+  missing from a class fails the test. `SchemaValidator` checks them with the schemas (sjf4j, only used by this class).
+- An operation with a bug that is not fixed yet goes to `knownProblems`; the test fails when the problem disappears.
+
 ## Generated Files — Do Not Edit
 
 The following files are generated automatically and must never be edited manually:

@@ -17,6 +17,8 @@ dependencies {
     testImplementation(libs.coroutines)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.bundles.ktor)
+    testImplementation(libs.kotlin.reflect)
+    testImplementation(libs.sjf4j.schema)
     testImplementation(libs.snakeyaml)
 }
 
@@ -40,6 +42,8 @@ kotlin {
         "src/test/resources/snapshots/one-of-values-api/src/main/kotlin",
         "src/test/resources/snapshots/inline-variants-api/src/main/kotlin",
         "src/test/resources/snapshots/nullable-variants-api/src/main/kotlin",
+        "src/test/resources/snapshots/model-fidelity-api/src/main/kotlin",
+        "src/test/resources/snapshots/parameter-styles-api/src/main/kotlin",
         "src/test/resources/snapshots/path-parameters-api/src/main/kotlin",
         "src/test/resources/snapshots/request-one-of-api/src/main/kotlin",
         "src/test/resources/snapshots/shared-one-of-api/src/main/kotlin",
