@@ -76,6 +76,15 @@ internal class SpecDocument(
             parameters = parameters,
             isBodyRequired = body?.flag("required") != false,
             bodies = body?.get("content").asObject().mapValues { [_, mediaType] -> resolve(mediaType) },
+            responses =
+                operation["responses"].asObject().map { [status, response] ->
+                    val resolved = resolve(response)
+                    SpecResponse(
+                        status = status,
+                        content = resolved["content"].asObject().mapValues { [_, mediaType] -> resolve(mediaType) },
+                        headers = resolved["headers"].asObject().mapValues { [_, header] -> resolve(header) },
+                    )
+                },
             security = (operation["security"] ?: root["security"])?.asList()?.map { it.asObject().keys },
         )
     }
@@ -94,11 +103,20 @@ internal class SpecOperation(
     val isBodyRequired: Boolean,
     /** The media type objects of the request body, by media type. */
     val bodies: Map<String, JsonObject>,
+    val responses: List<SpecResponse>,
     /** The alternatives, each one a set of security schemes. Null when neither the operation nor the document declares them. */
     val security: List<Set<String>>?,
 ) {
     val label: String = "$method $path"
 }
+
+internal class SpecResponse(
+    /** A code, a range such as `4XX`, or `default`. */
+    val status: String,
+    /** The media type objects, by media type. */
+    val content: Map<String, JsonObject>,
+    val headers: Map<String, JsonObject>,
+)
 
 internal class SpecParameter(
     parameter: JsonObject,

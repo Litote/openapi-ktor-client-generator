@@ -21,7 +21,9 @@ private val exclusiveLimits = mapOf("exclusiveMinimum" to "minimum", "exclusiveM
 /** Validates JSON values with the schemas of a [document]. The only class that uses the JSON Schema library. */
 internal class SchemaValidator(
     private val document: SpecDocument,
+    isResponse: Boolean = false,
 ) {
+    private val neverSent = if (isResponse) "writeOnly" else "readOnly"
     private val registry =
         SchemaRegistry().apply {
             val schemas =
@@ -34,7 +36,7 @@ internal class SchemaValidator(
             index(schema(mapOf("\$id" to JsonPrimitive(DOCUMENT_ID), "components" to JsonObject(mapOf("schemas" to schemas)))))
         }
 
-    /** The errors of a [value] sent in a request, empty when it is valid. */
+    /** The errors of a [value], empty when it is valid. */
     fun validate(
         schema: JsonElement,
         value: JsonElement,
@@ -43,15 +45,16 @@ internal class SchemaValidator(
         val result = schema(converted.asObject()).formulate(registry).validate(Sjf4j.global().fromJson(value.toString()), false, false)
         return result.errors
             .orEmpty()
-            // The sample values can match several variants of a `oneOf`.
-            .filterNot { it.keyword == "oneOf" && "at least 2" in it.message }
             .map { it.toString() }
     }
 
     private fun schema(content: Map<String, JsonElement>): JsonSchema =
         JsonSchema.fromJson(JsonObject(mapOf("\$schema" to JsonPrimitive(DIALECT)) + content).toString())
 
-    /** Converts a schema of a request to JSON Schema 2020-12: OpenAPI 3.0 uses its own dialect. */
+    /**
+     * Converts a schema to JSON Schema 2020-12: OpenAPI 3.0 uses its own dialect. A `oneOf` becomes an `anyOf`, since the sample
+     * values can match several variants.
+     */
     private fun convert(element: JsonElement): JsonElement =
         when (element) {
             is JsonArray -> JsonArray(element.map(::convert))
@@ -72,7 +75,8 @@ internal class SchemaValidator(
                     else -> convert(value)
                 }
             } + listOfNotNull(reference)
-        return if (document.isOpenApi30) convertOpenApi30(content) else JsonObject(content)
+        val relaxed = content.mapKeys { [key, _] -> if (key == "oneOf" && "anyOf" !in content) "anyOf" else key }
+        return if (document.isOpenApi30) convertOpenApi30(relaxed) else JsonObject(relaxed)
     }
 
     /** The sample values do not follow the regular expressions. An empty enum, which is not valid, accepts any value. */
@@ -82,7 +86,7 @@ internal class SchemaValidator(
     ): Boolean = key == "pattern" || (key == "enum" && value.asList().isEmpty())
 
     private fun JsonElement?.isNeverSent(): Boolean =
-        asObject().flag("deprecated") == true || document.resolve(this).flag("readOnly") == true
+        asObject().flag("deprecated") == true || document.resolve(this).flag(neverSent) == true
 
     private fun convertOpenApi30(schema: Map<String, JsonElement>): JsonObject {
         val content = (schema - "nullable").toMutableMap()

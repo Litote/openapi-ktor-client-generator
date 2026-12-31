@@ -9,18 +9,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import org.yaml.snakeyaml.Yaml
 import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.reflect.KClass
-import kotlin.reflect.KParameter
-
-private const val URL_ENCODED = "application/x-www-form-urlencoded"
-private const val MULTIPART = "multipart/form-data"
-private const val MAX_VARIANTS = 30
-private val formTypes = setOf(URL_ENCODED, MULTIPART)
-
-/** OpenAPI ignores the header parameters with these names. */
-private val ignoredHeaders = setOf("accept", "content-type", "authorization")
-private val yamlTypes = setOf("application/yaml", "application/x-yaml")
-private val sequenceTypes = setOf("application/x-ndjson", "application/jsonl", "application/json-seq")
 
 /**
  * Calls the clients generated in a package from a specification, and compares the requests received by a local server with this
@@ -29,19 +17,19 @@ private val sequenceTypes = setOf("application/x-ndjson", "application/jsonl", "
 internal class RequestConformance(
     specFile: File,
     basePackage: String,
-) : AutoCloseable {
+) : Conformance {
     private val document = SpecDocument.read(specFile)
     private val validator = SchemaValidator(document)
     private val server = RecordingServer()
     private val clients = GeneratedClients(basePackage, server.baseUrl)
     private val securitySchemes = document.root["components"].asObject()["securitySchemes"].asObject()
 
-    val operations: List<SpecOperation> = document.operations.filterNot { it.isDeprecated }
+    override val operations: List<SpecOperation> = document.operations.filterNot { it.isDeprecated }
 
     override fun close() = server.close()
 
     /** The problems of the requests of an operation, empty when they all follow the specification. */
-    suspend fun problems(operation: SpecOperation): List<String> {
+    override suspend fun problems(operation: SpecOperation): List<String> {
         val functions = clients.functions(operation)
         if (functions.isEmpty()) return listOf("No function generated")
         return functions.flatMap { function ->
@@ -61,160 +49,41 @@ internal class RequestConformance(
 
     private fun GeneratedFunction.contentTypeCount(): Int = parameters.firstNotNullOfOrNull { it.enumConstants()?.size } ?: 1
 
-    private fun KParameter.enumConstants(): Array<out Any>? =
-        (type.classifier as? KClass<*>)?.takeIf { name == "requestContentType" }?.java?.enumConstants
-
     private suspend fun problems(
         operation: SpecOperation,
         function: GeneratedFunction,
         samples: SampleValues,
         case: String,
     ): List<String> {
-        val call = SampleCall(operation, function, samples, isRequiredOnly = case.startsWith("required"))
+        val sample =
+            SampleArguments(document, validator, clients, operation, function, samples, isRequiredOnly = case.startsWith("required"))
         server.requests.clear()
         clients.exceptions.clear()
         val problems =
             try {
-                val arguments = call.arguments()
+                val arguments = sample.create(noOpBlock)
                 val failure = runCatching { function.call(arguments) }.exceptionOrNull()
                 if (failure is CancellationException) throw failure
                 val request = server.requests.singleOrNull()
                 if (request == null) {
                     listOf("${server.requests.size} requests received, ${failure ?: clients.exceptions.firstOrNull()}")
                 } else {
-                    call.check(request)
+                    ExpectedRequest(operation, samples, sample).check(request)
                 }
             } catch (exception: IllegalArgumentException) {
                 // SerializationException included: the Kotlin type cannot hold the value.
                 listOf("Value refused: ${exception.message?.lines()?.first()}")
             }
-        return (call.problems + problems).map { "${function.label}, $case: $it" }
+        return (sample.problems + problems).map { "${function.label}, $case: $it" }
     }
 
-    /** A call of a function with sample values, and the request it must send. */
-    private inner class SampleCall(
+    /** The request that a function called with [sample] must send. */
+    private inner class ExpectedRequest(
         private val operation: SpecOperation,
-        private val function: GeneratedFunction,
         private val samples: SampleValues,
-        private val isRequiredOnly: Boolean,
+        private val sample: SampleArguments,
     ) {
-        val problems = mutableListOf<String>()
-        private val values = mutableMapOf<SpecParameter, JsonElement>()
-        private var bodyType: String? = null
-        private var body: JsonElement? = null
-
-        fun arguments(): Map<KParameter, Any?> {
-            val arguments = mutableMapOf<KParameter, Any?>()
-            val remaining = function.parameters.associateBy { it.name.orEmpty().normalized() }.toMutableMap()
-            remaining.remove("block")?.let { arguments[it] = noOpBlock }
-            remaining.remove("requestcontenttype")?.let { parameter ->
-                val constants = parameter.enumConstants().orEmpty()
-                arguments[parameter] = constants[samples.index % constants.size]
-            }
-            addBody(remaining, arguments)
-            operation.parameters.filter { it.isGenerated }.forEach { parameter ->
-                val name = parameter.name.normalized()
-                val target = remaining.remove(name) ?: remaining.remove("${name}parameter")
-                if (target == null) {
-                    if (parameter.location != "header" || parameter.name.lowercase() !in ignoredHeaders) {
-                        problems += "Parameter not generated: ${parameter.name} in ${parameter.location}"
-                    }
-                } else if (parameter.isRequired || !isRequiredOnly) {
-                    addParameter(parameter, target, arguments)
-                }
-            }
-            remaining.keys.forEach { problems += "Unknown parameter generated: $it" }
-            return arguments
-        }
-
-        private fun addParameter(
-            parameter: SpecParameter,
-            target: KParameter,
-            arguments: MutableMap<KParameter, Any?>,
-        ) {
-            // A header holds only ASCII characters, and a comma separates the items of a list.
-            val value =
-                if (parameter.location ==
-                    "header"
-                ) {
-                    samples.create(parameter.schema) { "s$it x" }
-                } else {
-                    samples.create(parameter.schema)
-                }
-            if (value == null) return
-            problems += validator.validate(parameter.schema ?: EMPTY_OBJECT, value).map { "Invalid sample of ${parameter.name}: $it" }
-            values[parameter] = value
-            arguments[target] = clients.decode(target.type, value)
-        }
-
-        private fun addBody(
-            remaining: MutableMap<String, KParameter>,
-            arguments: MutableMap<KParameter, Any?>,
-        ) {
-            val form = remaining["form"]?.takeIf { operation.bodies.keys.any { it in formTypes } }
-            val target = form ?: remaining["request"]?.takeIf { operation.bodies.isNotEmpty() }
-            if (target == null) {
-                if (operation.bodies.any { [type, content] ->
-                        if (type in formTypes) hasFields(content) else isDescribed(type, content)
-                    }
-                ) {
-                    problems += "Body not generated: ${operation.bodies.keys}"
-                }
-                return
-            }
-            remaining.remove(target.name)
-            if (isRequiredOnly && !operation.isBodyRequired && target.isOptional) return
-            val candidates = operation.bodies.filterKeys { (it in formTypes) == (form != null) }
-            val [mediaType, content] = candidates.entries.firstOrNull { it.key.isStructured() } ?: candidates.entries.first()
-            if (form == null && !mediaType.isStructured()) {
-                body = JsonPrimitive(FILE_CONTENT)
-                arguments[target] = if (target.type.classifier == String::class) FILE_CONTENT else FILE_CONTENT.encodeToByteArray()
-                return
-            }
-            val schema = content["schema"] ?: content["itemSchema"] ?: EMPTY_OBJECT
-            val isSequence = mediaType in sequenceTypes && document.resolve(schema).text("type") != "array"
-            val value = if (form == null) samples.create(schema) else formValue(schema)
-            if (value == null) return
-            problems += validator.validate(schema, value).map { "Invalid sample of the body: $it" }
-            body = if (isSequence) JsonArray(listOf(value)) else value
-            bodyType = mediaType
-            arguments[target] =
-                if (form == null) {
-                    clients.decode(target.type, body ?: value)
-                } else {
-                    clients.decodeForm(target.type, value.asObject().mapKeys { it.key.normalized() })
-                }
-        }
-
-        /** A JSON body needs a schema, unlike the raw ones. */
-        private fun isDescribed(
-            mediaType: String,
-            content: JsonObject,
-        ): Boolean = "schema" in content || "itemSchema" in content || !mediaType.isStructured()
-
-        private fun String.isStructured(): Boolean = this == "*/*" || this in yamlTypes || this in sequenceTypes || endsWith("json")
-
-        /** A form that declares no field is not generated. */
-        private fun hasFields(form: JsonObject): Boolean = document.resolve(form["schema"])["properties"].asObject().isNotEmpty()
-
-        /** A sample of a form, whose files all have the same content. */
-        private fun formValue(schema: JsonElement): JsonElement? {
-            val properties = document.resolve(schema)["properties"].asObject()
-            return samples.create(schema)?.let { value ->
-                JsonObject(
-                    value.asObject().mapValues { [name, field] ->
-                        val property = document.resolve(properties[name])
-                        when {
-                            property.isFile() -> JsonPrimitive(FILE_CONTENT)
-                            document.resolve(property["items"]).isFile() -> JsonArray(field.asList().map { JsonPrimitive(FILE_CONTENT) })
-                            else -> field
-                        }
-                    },
-                )
-            }
-        }
-
-        private fun JsonObject.isFile(): Boolean = text("type") == "string" && text("format") == "binary"
+        private val values: Map<SpecParameter, JsonElement> get() = sample.values
 
         fun check(request: ReceivedRequest): List<String> =
             buildList {
@@ -286,7 +155,7 @@ internal class RequestConformance(
                 }
 
         private fun checkBody(request: ReceivedRequest): List<String> {
-            val expected = body
+            val expected = sample.body
             if (expected == null) return listOfNotNull("Unexpected body: ${request.body}".takeIf { request.body.isNotEmpty() })
             val mediaType = request.mediaType
             val content =
@@ -368,10 +237,10 @@ internal class RequestConformance(
     }
 }
 
-private fun JsonElement.asText(): String = (this as? JsonPrimitive)?.content ?: toString()
+internal fun JsonElement.asText(): String = (this as? JsonPrimitive)?.content ?: toString()
 
 /** The value of a parameter sent as a single text. */
-private fun SpecParameter.delimited(value: JsonElement): String =
+internal fun SpecParameter.delimited(value: JsonElement): String =
     when (value) {
         is JsonArray -> value.joinToString(",") { it.asText() }
         is JsonObject -> value.entries.joinToString(",") { [key, item] -> "$key${if (isExploded) "=" else ","}${item.asText()}" }

@@ -90,11 +90,18 @@ cd e2e-split
 > The sub-modules (`generator:domain`, `generator:adapter-parser`, etc.) have **no direct test sources**.
 > They are covered by the integration tests in the root `generator` module, which exercises the full pipeline.
 
-### Request conformance (`generator/src/test/kotlin/conformance/`)
+### Conformance (`generator/src/test/kotlin/conformance/`)
 
-`RequestConformanceTest` calls by reflection every operation of the compiled snapshots, with every argument (one call per variant of the
-unions and enums) then with the required ones only, and compares the request received by a local server with the specification.
-- To cover a new construct, add its snapshot to `generator/build.gradle.kts` and to `RequestConformanceTest.specifications`.
+Two tests call by reflection every operation of the compiled snapshots, and compare it with the specification:
+- `RequestConformanceTest`: the request received by a local server, with every argument (one call per variant of the unions and enums)
+  then with the required ones only;
+- `ResponseConformanceTest`: the result of the function (class, body, headers) with what the server sent, for each declared status,
+  range and `default`: one response per variant, one with only the required properties (and `null` for the nullable ones), and a
+  `null` body when the schema allows it. The server chooses a media type of the `Accept` header. The redirections are sent without
+  `Location`, since the HTTP client follows them, and the server-sent events are not covered (`SseEventsTest`).
+
+Rules:
+- To cover a new construct, add its snapshot to `generator/build.gradle.kts` and to `ConformanceTests.kt`.
 - `SpecDocument` reads the specification without the parser of the generator, on purpose: do not reuse the parser there.
 - `SampleValues` creates the JSON values from the schemas. They are decoded to the Kotlin types with a strict `Json`, so a property
   missing from a class fails the test. `SchemaValidator` checks them with the schemas (sjf4j, only used by this class).
