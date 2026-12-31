@@ -39,6 +39,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import org.litote.openapi.ktor.client.generator.AnyOfMode
 import org.litote.openapi.ktor.client.generator.ApiGeneratorConfiguration
 import org.litote.openapi.ktor.client.generator.domain.OperationMetaSpec
 import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeSpec
@@ -150,8 +151,10 @@ internal class ApiModel private constructor(
                     rawContent
                 }
 
-            val normalizedContent =
-                declareInlineVariants(simplifyNullableVariants(normalizeSchemaReferences(inlinePathParameters(jsonContent))))
+            val simplifiedContent = simplifyNullableVariants(normalizeSchemaReferences(inlinePathParameters(jsonContent)))
+            val unionContent =
+                if (configuration.anyOfMode == AnyOfMode.SEALED) declareAnyOfUnions(simplifiedContent) else simplifiedContent
+            val normalizedContent = declareInlineVariants(unionContent)
             return ApiModel(openApiParser.decodeFromString(normalizedContent), configuration)
         }
 

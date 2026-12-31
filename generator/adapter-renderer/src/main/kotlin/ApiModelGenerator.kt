@@ -343,13 +343,15 @@ public class ApiModelGenerator public constructor(
 
     /**
      * Whether the JSON of a subtype can also have all the required properties of a previous one, which does not declare all its
-     * properties: some data would be lost.
+     * properties: some data would be lost. A subtype that nothing identifies is never selected before the last one, which must then
+     * declare all its properties.
      */
     private fun hasAmbiguousSubtypes(sorted: List<SubtypeHint>): Boolean =
         sorted.withIndex().any { [index, hint] ->
             sorted.drop(index + 1).any { next ->
+                val isUnidentified = hint.requiredSerialNames.isEmpty() && !hint.hasKinds
                 next.serialNames.containsAll(hint.requiredSerialNames) &&
-                    !hint.serialNames.containsAll(next.serialNames) &&
+                    (!hint.serialNames.containsAll(next.serialNames) || (isUnidentified && hint.serialNames != next.serialNames)) &&
                     hint.constantValues.none { [name, value] -> next.constantValues.getOrDefault(name, value) != value }
             }
         }

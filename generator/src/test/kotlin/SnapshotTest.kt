@@ -240,6 +240,15 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN anyOf generated as sealed interfaces WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "any-of-api",
+            openApiFile = "src/test/resources/any-of.json",
+            anyOfMode = AnyOfMode.SEALED,
+        )
+    }
+
+    @Test
     fun `GIVEN parameters declared by a path WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "path-parameters-api",
@@ -336,6 +345,7 @@ class SnapshotTest {
         snapshotName: String,
         openApiFile: String,
         modules: List<ApiGeneratorModule> = emptyList(),
+        anyOfMode: AnyOfMode = AnyOfMode.JSON,
     ) {
         // Given
         val config =
@@ -344,6 +354,7 @@ class SnapshotTest {
                 outputDirectory = "$OUTPUT_DIR/$snapshotName",
                 basePackage = snapshotName.replace('-', '.'),
                 modules = modules,
+                anyOfMode = anyOfMode,
             )
 
         // Clean output directory

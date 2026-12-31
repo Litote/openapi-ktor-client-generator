@@ -85,16 +85,19 @@ public fun parseClientNames(
  *
  * @param openApiFilePath Path to the OpenAPI specification file
  * @param splitGranularity Granularity used to group operations into clients
+ * @param anyOfMode Type of the `anyOf`, which changes the generated models
  * @return List of shared client groups (only groups with 2+ clients)
  */
 public fun parseSharedClientGroups(
     openApiFilePath: String,
     splitGranularity: SplitGranularity = SplitGranularity.BY_TAG,
+    anyOfMode: AnyOfMode = AnyOfMode.JSON,
 ): List<SharedClientGroup> {
     val configuration =
         ApiGeneratorConfiguration(
             openApiFile = openApiFilePath,
             splitGranularity = splitGranularity,
+            anyOfMode = anyOfMode,
         )
     val spec = OpenApiSpecificationParser(configuration).parse(configuration.operationFilter)
     val partitioned = GenerationSpecPartitioner().partition(spec)
@@ -122,16 +125,19 @@ public fun parseSharedClientGroups(
  *
  * @param openApiFilePath Path to the OpenAPI specification file
  * @param splitGranularity Granularity used to group operations into clients
+ * @param anyOfMode Type of the `anyOf`, which changes the generated models
  * @return map from each [SharedClientGroup] to the set of [SharedClientGroup]s it directly depends on
  */
 public fun computeSharedGroupDependencies(
     openApiFilePath: String,
     splitGranularity: SplitGranularity = SplitGranularity.BY_TAG,
+    anyOfMode: AnyOfMode = AnyOfMode.JSON,
 ): Map<SharedClientGroup, Set<SharedClientGroup>> {
     val configuration =
         ApiGeneratorConfiguration(
             openApiFile = openApiFilePath,
             splitGranularity = splitGranularity,
+            anyOfMode = anyOfMode,
         )
     val spec = OpenApiSpecificationParser(configuration).parse(configuration.operationFilter)
     val partitioned = GenerationSpecPartitioner().partition(spec)

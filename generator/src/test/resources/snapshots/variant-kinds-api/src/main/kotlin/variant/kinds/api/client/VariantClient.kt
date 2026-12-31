@@ -24,6 +24,7 @@ import kotlinx.serialization.Transient
 import variant.kinds.api.client.ClientConfiguration.Companion.defaultClientConfiguration
 import variant.kinds.api.model.Error
 import variant.kinds.api.model.Labels
+import variant.kinds.api.model.OptionalMessage
 import variant.kinds.api.model.Page
 import variant.kinds.api.model.Setting
 
@@ -43,6 +44,10 @@ public interface VariantClient {
   public suspend fun getPage(): GetPageResponse
 
   public suspend fun setPage(request: Page): SetPageResponse
+
+  public suspend fun getOptionalMessage(): GetOptionalMessageResponse
+
+  public suspend fun setOptionalMessage(request: OptionalMessage): SetOptionalMessageResponse
 
   @Serializable
   public sealed class GetErrorResponse : OperationResponse<Error> {
@@ -242,6 +247,56 @@ public interface VariantClient {
     @Transient
     override val cause: Throwable? = null,
   ) : SetPageResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetOptionalMessageResponse : OperationResponse<OptionalMessage> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetOptionalMessageResponseSuccess(
+    override val body: OptionalMessage,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetOptionalMessageResponse(),
+      OperationResponseSuccess<OptionalMessage>
+
+  @Serializable
+  public data class GetOptionalMessageResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetOptionalMessageResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SetOptionalMessageResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SetOptionalMessageResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SetOptionalMessageResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SetOptionalMessageResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : SetOptionalMessageResponse(),
       OperationResponseUnknownFailure
 }
 
@@ -450,6 +505,58 @@ public class DefaultVariantClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return VariantClient.SetPageResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun getOptionalMessage(): VariantClient.GetOptionalMessageResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("optional-messages") {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> VariantClient.GetOptionalMessageResponseSuccess(response.body<OptionalMessage>(), response.headers)
+        else -> VariantClient.GetOptionalMessageResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.GetOptionalMessageResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun setOptionalMessage(request: OptionalMessage): VariantClient.SetOptionalMessageResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.put("optional-messages") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204 -> VariantClient.SetOptionalMessageResponseSuccess(response.headers)
+        else -> VariantClient.SetOptionalMessageResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.SetOptionalMessageResponseUnknownFailure(
         statusCode = receivedResponse?.status?.value,
         headers = receivedResponse?.headers ?: Headers.Empty,
         rawBody = receivedResponse?.let { rawBodyText(it) },

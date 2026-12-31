@@ -53,6 +53,7 @@ kotlin {
         "src/test/resources/snapshots/null-items-api/src/main/kotlin",
         "src/test/resources/snapshots/inline-items-api/src/main/kotlin",
         "src/test/resources/snapshots/variant-kinds-api/src/main/kotlin",
+        "src/test/resources/snapshots/any-of-api/src/main/kotlin",
         "src/test/resources/snapshots/path-parameters-api/src/main/kotlin",
         "src/test/resources/snapshots/ignored-elements-api/src/main/kotlin",
         "src/test/resources/snapshots/request-one-of-api/src/main/kotlin",

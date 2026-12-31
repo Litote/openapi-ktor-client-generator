@@ -1,12 +1,12 @@
 public final class org/litote/openapi/ktor/client/generator/ApiGeneratorKt {
-	public static final fun computeSharedGroupDependencies (Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;)Ljava/util/Map;
-	public static synthetic fun computeSharedGroupDependencies$default (Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;ILjava/lang/Object;)Ljava/util/Map;
+	public static final fun computeSharedGroupDependencies (Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;Lorg/litote/openapi/ktor/client/generator/AnyOfMode;)Ljava/util/Map;
+	public static synthetic fun computeSharedGroupDependencies$default (Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;Lorg/litote/openapi/ktor/client/generator/AnyOfMode;ILjava/lang/Object;)Ljava/util/Map;
 	public static final fun generate (Lorg/litote/openapi/ktor/client/generator/ApiGeneratorConfiguration;)Lorg/litote/openapi/ktor/client/generator/GenerationResult;
 	public static final fun main ([Ljava/lang/String;)V
 	public static final fun parseClientNames (Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;)Ljava/util/List;
 	public static synthetic fun parseClientNames$default (Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;ILjava/lang/Object;)Ljava/util/List;
-	public static final fun parseSharedClientGroups (Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;)Ljava/util/List;
-	public static synthetic fun parseSharedClientGroups$default (Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;ILjava/lang/Object;)Ljava/util/List;
+	public static final fun parseSharedClientGroups (Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;Lorg/litote/openapi/ktor/client/generator/AnyOfMode;)Ljava/util/List;
+	public static synthetic fun parseSharedClientGroups$default (Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;Lorg/litote/openapi/ktor/client/generator/AnyOfMode;ILjava/lang/Object;)Ljava/util/List;
 }
 
 public final class org/litote/openapi/ktor/client/generator/SharedClientGroup {

@@ -8,6 +8,7 @@ import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
+import org.litote.openapi.ktor.client.generator.AnyOfMode
 import org.litote.openapi.ktor.client.generator.ApiGeneratorConfiguration
 import org.litote.openapi.ktor.client.generator.ApiGeneratorModule
 import org.litote.openapi.ktor.client.generator.SharedModelGranularity
@@ -105,6 +106,12 @@ public abstract class ApiClientGenerator
          */
         public val engine: Property<String> = objects.property(String::class.java)
 
+        /**
+         * The type generated for an `anyOf` with several schemas other than null.
+         * Defaults to [AnyOfMode.JSON] (a `JsonElement`).
+         */
+        public val anyOfMode: Property<AnyOfMode> = objects.property(AnyOfMode::class.java)
+
         internal fun initConventions(project: Project) {
             openApiFile.convention(project.layout.projectDirectory.file("src/main/openapi/$name.json"))
             basePackage.convention("org.example")
@@ -120,5 +127,6 @@ public abstract class ApiClientGenerator
             targetSharedGroup.convention(null as String?)
             additionalSharedGroupPackages.convention(emptyMap())
             engine.convention(ApiGeneratorConfiguration.CIO_ENGINE)
+            anyOfMode.convention(AnyOfMode.JSON)
         }
     }

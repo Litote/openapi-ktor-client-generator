@@ -56,6 +56,11 @@ public data class ApiGeneratorConfiguration(
      * Defaults to [CIO_ENGINE], which supports HTTPS only on the JVM.
      */
     val engine: String = CIO_ENGINE,
+    /**
+     * The type generated for an `anyOf` with several schemas other than null.
+     * Defaults to [AnyOfMode.JSON] (a `JsonElement`).
+     */
+    val anyOfMode: AnyOfMode = AnyOfMode.JSON,
 ) {
     public companion object {
         /** The Ktor CIO engine, the default [engine]. */

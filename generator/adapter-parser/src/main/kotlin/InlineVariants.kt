@@ -164,10 +164,8 @@ private class InlineVariantDeclarations(
      * type. Null when it is not supported.
      */
     private fun JsonObject.variantLabel(others: List<JsonElement>): String? {
-        if ((this["nullable"] as? JsonPrimitive)?.booleanOrNull == true) return null
-        if (ONE_OF_KEY in this || "anyOf" in this) return null
+        if (!isVariant()) return null
         val valueLabel = valueLabels[type()]
-        if (valueLabel == null && !isDeclaredObject()) return null
         val title = (this[TITLE_KEY] as? JsonPrimitive)?.contentOrNull?.toLabel()
         val otherNames = others.flatMap { (it as? JsonObject)?.requiredNames().orEmpty() }.toSet()
         return title
@@ -175,13 +173,6 @@ private class InlineVariantDeclarations(
             ?: constantValue()?.toLabel()
             ?: requiredNames().firstOrNull { it !in otherNames }?.toLabel()
             ?: "Object"
-    }
-
-    private fun JsonObject.isDeclaredObject(): Boolean {
-        val type = type()
-        if (type != null && type != OBJECT_TYPE) return false
-        val isClosed = type != null && (this[ADDITIONAL_PROPERTIES_KEY] as? JsonPrimitive)?.booleanOrNull == false
-        return properties().isNotEmpty() || "allOf" in this || isClosed
     }
 
     private fun JsonObject.constantValue(): String? {
@@ -202,16 +193,6 @@ private class InlineVariantDeclarations(
     private fun String.toLabel(): String? =
         split("[^A-Za-z0-9]+".toRegex()).joinToString("") { it.snakeToCamelCase().capitalize() }.ifEmpty { null }
 
-    /** The type of this schema, `null` for several ones. */
-    private fun JsonObject.type(): String? =
-        when (val type = this[TYPE_KEY]) {
-            is JsonPrimitive -> type.contentOrNull
-            is JsonArray -> (type.singleOrNull() as? JsonPrimitive)?.contentOrNull ?: NULL_TYPE
-            else -> null
-        }
-
-    private fun JsonObject.properties(): JsonObject = objectAt(PROPERTIES_KEY)
-
     private fun JsonElement.isReference(): Boolean = this is JsonObject && REF_KEY in this
 
     private fun className(name: String): String = name.toKotlinName().snakeToCamelCase().capitalize()
@@ -221,8 +202,6 @@ private class InlineVariantDeclarations(
         return JsonObject(this + ("content" to transform(content)))
     }
 
-    private fun JsonObject.objectAt(key: String): JsonObject = this[key] as? JsonObject ?: JsonObject(emptyMap())
-
     private fun JsonObject.replacing(
         key: String,
         value: Map<String, JsonElement>,
@@ -231,3 +210,43 @@ private class InlineVariantDeclarations(
     private fun JsonObject.mapObject(transform: (Map.Entry<String, JsonElement>) -> JsonElement): JsonObject =
         JsonObject(mapValues(transform))
 }
+
+/** Whether this schema can be a variant of a sealed interface: an object that declares its content, or a value with a single type. */
+internal fun JsonObject.isVariant(): Boolean =
+    (this["nullable"] as? JsonPrimitive)?.booleanOrNull != true &&
+        ONE_OF_KEY !in this &&
+        "anyOf" !in this &&
+        (type() in valueLabels || isDeclaredObject())
+
+/** The kind of JSON value of this variant, the same for an integer and a number. Null for an object. */
+internal fun JsonObject.variantKind(): String? = type()?.takeIf { it in valueLabels }?.let { if (it == "integer") "number" else it }
+
+/** The kind of the JSON values of this schema, the same for an integer and a number. Null when it is not known. */
+internal fun JsonObject.jsonKind(): String? =
+    when (val type = (this[TYPE_KEY] as? JsonArray)?.singleValueType() ?: type()) {
+        "integer" -> "number"
+        NULL_TYPE -> null
+        else -> type
+    }
+
+/** The type other than null, `["array", "null"]` -> `array`. */
+private fun JsonArray.singleValueType(): String? = mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.singleOrNull { it != NULL_TYPE }
+
+private fun JsonObject.isDeclaredObject(): Boolean {
+    val type = type()
+    if (type != null && type != OBJECT_TYPE) return false
+    val isClosed = type != null && (this[ADDITIONAL_PROPERTIES_KEY] as? JsonPrimitive)?.booleanOrNull == false
+    return properties().isNotEmpty() || "allOf" in this || isClosed
+}
+
+/** The type of this schema, `null` for several ones. */
+private fun JsonObject.type(): String? =
+    when (val type = this[TYPE_KEY]) {
+        is JsonPrimitive -> type.contentOrNull
+        is JsonArray -> (type.singleOrNull() as? JsonPrimitive)?.contentOrNull ?: NULL_TYPE
+        else -> null
+    }
+
+private fun JsonObject.properties(): JsonObject = objectAt(PROPERTIES_KEY)
+
+internal fun JsonObject.objectAt(key: String): JsonObject = this[key] as? JsonObject ?: JsonObject(emptyMap())
