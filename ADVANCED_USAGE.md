@@ -212,6 +212,9 @@ The type of the `body` property of each generated response class depends on the 
 | `application/octet-stream`, `image/png`, `application/pdf`, … (any other non-JSON type) | `ByteArray` |
 | `text/event-stream` | SSE operation (a `block: suspend ClientSSESession.() -> Unit` callback, plus a `Flow` of typed events with an `itemSchema`, see [Server-sent events](#server-sent-events)) |
 
+A JSON string body is encoded and decoded: `setGreeting("hi")` sends `"hi"`, with its quotes. A response declared as a JSON string but
+sent as a plain text, without quotes, is returned as is.
+
 For text and binary responses, the generated method also sends an `Accept` header with the declared media types.
 When a response declares both JSON and a binary type, the JSON schema is used.
 

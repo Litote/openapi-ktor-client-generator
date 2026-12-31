@@ -56,6 +56,7 @@ internal class ResponseBuilder(
         val isStreamedBody: Boolean,
         val jsonSequenceItemTypeName: TypeName?,
         val isJsonTextSequence: Boolean,
+        val isJsonString: Boolean,
     ) {
         /**
          * Tells apart the classes of an operation: `Default` for the group of the `default` response, which covers
@@ -151,6 +152,7 @@ internal class ResponseBuilder(
                     isStreamedBody = isStreamedBody,
                     jsonSequenceItemTypeName = jsonSequenceItemTypeName,
                     isJsonTextSequence = entry.isJsonTextSequence,
+                    isJsonString = entry.isJsonString(stringFormatTypes),
                 )
             }
 
@@ -182,6 +184,7 @@ internal class ResponseBuilder(
                 isStreamedBody = group.isStreamedBody,
                 jsonSequenceItemTypeName = group.jsonSequenceItemTypeName,
                 isJsonTextSequence = group.isJsonTextSequence,
+                isJsonString = group.isJsonString,
             )
         }
 
@@ -319,6 +322,8 @@ internal data class RenderedResponseEntry(
     val jsonSequenceItemTypeName: TypeName? = null,
     /** True when the JSON sequence is an `application/json-seq` body, whose records are separated by RS, not by lines. */
     val isJsonTextSequence: Boolean = false,
+    /** True when the body is a JSON string, which Ktor would return with its quotes. */
+    val isJsonString: Boolean = false,
 )
 
 /** True when this response is an `application/json-seq` sequence (RFC 7464), whose records can span several lines. */
