@@ -468,6 +468,12 @@ requests to `http://localhost`. With server variables, `ApiClientConfigurationGe
 and adds `SERVER_URL_TEMPLATE`, `DEFAULT_SERVER_VARIABLES` and `serverUrl(...)` (which rejects unknown names) to the companion.
 Without variables, the generated code is unchanged.
 
+Elements ignored with a warning (`OpenApiSpecificationParser.warnAboutIgnoredElements`): the `servers` of the paths and operations
+that are not the one of the document (`ApiModel.ignoredServers`), and the `additionalProperties` of the classes that also have
+`properties` (`ApiModel.modelsWithIgnoredProperties`).
+
+Ktor has no `trace` function: `OperationBuilder` calls `request` / `prepareRequest` and sets the method for a `TRACE` operation.
+
 `ClientConfiguration` always has a `userAgent: String?` parameter (after the module parameters, before `engine`), whose default is
 `ApiGeneratorConfiguration.userAgent` (Gradle DSL `userAgent`). `defaultHttpClientConfig(..., userAgent: String? = null, httpClientAuthorization)`
 installs the Ktor `UserAgent` plugin when it is not null, before calling `httpClientAuthorization()`.
@@ -848,6 +854,8 @@ and the private helper `decodeJsonString`, which returns a text without quotes a
 - **Parameters of a path item** (`inlinePathParameters`, `PathParameters.kt`): the JSON document is rewritten before it is decoded,
   so that each operation holds the parameters of its path, before its own ones. A parameter that the operation declares too
   (same name and `in`) is not copied. A path variable without parameter is reported with a warning.
+- A parameter is identified by its name **and** its location. `OpenApiSpecificationParser.uniqueParameterNames` adds the location to
+  the Kotlin name of a parameter when a previous one has it (`idQuery`); its inline type has the same name (`KindQuery`).
 - `OperationParameterSpec` carries `location` (incl. `COOKIE`), `style: ParameterStyleSpec`, `explode` and `isObject`.
   The parser always stores **resolved** values: OpenAPI defaults when undeclared (`FORM` + `explode=true` for query/cookie,
   `SIMPLE` + `explode=false` for path/header). The domain constructor has the same defaults.

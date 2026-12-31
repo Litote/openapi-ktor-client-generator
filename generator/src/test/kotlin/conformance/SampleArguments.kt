@@ -51,9 +51,17 @@ internal class SampleArguments(
             arguments[parameter] = constants[samples.index % constants.size]
         }
         addBody(remaining, arguments)
+        val names = mutableSetOf<String>()
         operation.parameters.filter { it.isGenerated }.forEach { parameter ->
             val name = parameter.name.normalized()
-            val target = remaining.remove(name) ?: remaining.remove("${name}parameter")
+            // The parameters after the first one with a name have a suffix: their location, and a number if this name is used too.
+            val candidates =
+                if (names.add(name)) {
+                    listOf(name, "${name}parameter")
+                } else {
+                    listOf("$name${parameter.location}2", "$name${parameter.location}")
+                }
+            val target = candidates.firstNotNullOfOrNull { remaining.remove(it) }
             if (target == null) {
                 if (parameter.location != "header" || parameter.name.lowercase() !in ignoredHeaders) {
                     problems += "Parameter not generated: ${parameter.name} in ${parameter.location}"

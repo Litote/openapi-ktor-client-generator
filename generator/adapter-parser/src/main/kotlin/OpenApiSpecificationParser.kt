@@ -100,12 +100,23 @@ public class OpenApiSpecificationParser(
         val clientConfigurationSpec = buildClientConfigurationSpec(apiModel, configuration)
         val modelSpecs = buildModelSpecs(apiModel, configuration)
         val clientSpecs = buildClientSpecs(apiModel, configuration, modelPackage)
+        warnAboutIgnoredElements(apiModel)
 
         return GenerationSpec(
             clientConfiguration = clientConfigurationSpec,
             clients = clientSpecs,
             models = modelSpecs,
         )
+    }
+
+    private fun warnAboutIgnoredElements(apiModel: ApiModel) {
+        apiModel.ignoredServers.forEach { [url, operations] ->
+            logger.warn { "Server ignored: $url - use it as the baseUrl of the client that calls ${operations.joinToString()}" }
+        }
+        if (apiModel.modelsWithIgnoredProperties.isNotEmpty()) {
+            val models = apiModel.modelsWithIgnoredProperties.joinToString()
+            logger.warn { "Additional properties ignored: $models - only the declared properties are generated" }
+        }
     }
 
     private fun buildClientConfigurationSpec(
@@ -357,19 +368,42 @@ public class OpenApiSpecificationParser(
         apiModel: ApiModel,
         configuration: ApiGeneratorConfiguration,
         modelPackage: String,
-    ): List<OperationParameterSpec> =
-        apiModel
-            .generatedParameters(operation)
-            .distinctBy { it.name }
-            .map { parameter -> buildOperationParameter(parameter, apiModel, configuration, modelPackage) }
+    ): List<OperationParameterSpec> {
+        // A parameter is identified by its name and its location.
+        val parameters = apiModel.generatedParameters(operation).distinctBy { it.name to it.parameterLocation }
+        return parameters.zip(uniqueParameterNames(parameters)) { parameter, name ->
+            buildOperationParameter(parameter, name, apiModel, configuration, modelPackage)
+        }
+    }
+
+    /** The Kotlin names of [parameters]: the location is added to the ones that a previous parameter already has (`idQuery`). */
+    private fun uniqueParameterNames(parameters: List<community.flock.kotlinx.openapi.bindings.Parameter>): List<String> {
+        val ownNames =
+            parameters.map { parameter ->
+                parameterVariableName(parameter.name).let { if (it == CONFIGURATION_FIELD) "${it}Parameter" else it }
+            }
+        val usedNames = ownNames.toMutableSet()
+        return parameters.mapIndexed { index, parameter ->
+            val ownName = ownNames[index]
+            if (ownNames.indexOf(ownName) == index) {
+                ownName
+            } else {
+                val location = parameter.parameterLocation ?: ParameterLocationSpec.QUERY
+                val name = ownName + location.name.lowercase().capitalize()
+                generateSequence(1) { it + 1 }.map { if (it == 1) name else "$name$it" }.first { usedNames.add(it) }
+            }
+        }
+    }
 
     private fun buildOperationParameter(
         parameter: community.flock.kotlinx.openapi.bindings.Parameter,
+        paramName: String,
         apiModel: ApiModel,
         configuration: ApiGeneratorConfiguration,
         modelPackage: String,
     ): OperationParameterSpec {
-        val paramBaseName = parameterTypeBaseName(parameter.name)
+        // The inline type of a renamed parameter is named after it, like its additional model.
+        val paramBaseName = if (paramName == parameterVariableName(parameter.name)) parameterTypeBaseName(parameter.name) else paramName
         val parameterTypeName =
             parameter.schema?.let { schema ->
                 val type = apiModel.getClassName(paramBaseName, schema).withoutNullItems()
@@ -383,7 +417,6 @@ public class OpenApiSpecificationParser(
             constName
                 ?.takeIf { defaultLiteral != null && parameterTypeName.isPrimitive() }
                 ?.let { "${it}_DEFAULT_VALUE" }
-        val paramName = parameterVariableName(parameter.name).let { if (it == CONFIGURATION_FIELD) "${it}Parameter" else it }
         val rawDomainType = parameterTypeName.toDomainType(modelPackage)
         val additionalTypeName = computeAdditionalTypeName(parameter, parameterTypeName, paramName)
         val additionalModel =
@@ -748,7 +781,7 @@ public class OpenApiSpecificationParser(
         }
         val acceptsFields =
             listOf(formSchema.allOf, formSchema.oneOfSchemas, formSchema.anyOfSchemas).any { !it.isNullOrEmpty() } ||
-                (formSchema.additionalProperties != null && (formSchema.additionalProperties as? BooleanValue)?.value != false)
+                formSchema.acceptsAdditionalProperties
         if (acceptsFields) {
             logger.warn { "The form of $operationName does not declare its fields in properties - request body ignored" }
         }
@@ -1322,6 +1355,7 @@ public class OpenApiSpecificationParser(
             else -> {
                 val sealedParentNames = apiModel.sealedSubTypes[componentName].orEmpty()
                 val discriminatorValue = componentName?.let { apiModel.discriminatorValue(it) }
+                if ((allOfParts + schema).any { it.acceptsAdditionalProperties }) apiModel.modelsWithIgnoredProperties += name
                 ModelSpec.DataClassSpec(
                     name = name,
                     properties = properties,
