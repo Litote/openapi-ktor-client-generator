@@ -1,0 +1,429 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "allOf on several levels",
+    "version": "1"
+  },
+  "paths": {
+    "/child": {
+      "get": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "getChild",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Child"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "setChild",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Child"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/strict": {
+      "get": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "getStrict",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Strict"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "setStrict",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Strict"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/narrow": {
+      "get": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "getNarrow",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NarrowChild"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "setNarrow",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NarrowChild"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/shared": {
+      "get": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "getShared",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shared"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "setShared",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Shared"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/shared-child": {
+      "get": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "getSharedChild",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedChild"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "setSharedChild",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharedChild"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/pair": {
+      "get": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "getPair",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pair"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "setPair",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Pair"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Base": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off"
+            ]
+          },
+          "comment": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "Middle": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Base"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "string"
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "high"
+                ]
+              }
+            },
+            "required": [
+              "origin"
+            ]
+          }
+        ]
+      },
+      "Child": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Middle"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "Strict": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Middle"
+          },
+          {
+            "required": [
+              "comment",
+              "status"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "size": {
+                "type": "integer",
+                "format": "int32"
+              }
+            },
+            "required": [
+              "size"
+            ]
+          }
+        ]
+      },
+      "Narrow": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Base"
+          }
+        ],
+        "type": "object",
+        "required": [
+          "comment"
+        ],
+        "properties": {
+          "comment": {
+            "type": "string"
+          },
+          "extra": {
+            "type": "string"
+          }
+        }
+      },
+      "NarrowChild": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Narrow"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "rank": {
+                "type": "integer",
+                "format": "int32"
+              }
+            },
+            "required": [
+              "rank"
+            ]
+          }
+        ]
+      },
+      "Shared": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Base"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "owner"
+            ]
+          }
+        ]
+      },
+      "SharedChild": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Shared"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "detail"
+            ]
+          }
+        ]
+      },
+      "Pair": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Child"
+          },
+          {
+            "$ref": "#/components/schemas/Strict"
+          }
+        ]
+      }
+    }
+  }
+}

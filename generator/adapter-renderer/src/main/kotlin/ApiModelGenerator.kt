@@ -162,9 +162,11 @@ public class ApiModelGenerator public constructor(
         TypeSpec
             .interfaceBuilder(spec.name)
             .apply {
-                spec.properties.forEach { (val type, val camelCaseName, val nestedModels) ->
+                addParents(spec.interfaceParentNames, discriminatorValue = null)
+                spec.properties.forEach { (val type, val camelCaseName, val nestedModels, val isOverride) ->
                     val typeName = type.toTypeName(fallbackModelPackage, modelPackageOverrides, stringFormatTypes)
-                    addProperty(PropertySpec.builder(camelCaseName, typeName).build())
+                    val modifiers = listOfNotNull(KModifier.OVERRIDE.takeIf { isOverride })
+                    addProperty(PropertySpec.builder(camelCaseName, typeName, modifiers).build())
                     nestedModels.forEach { nestedModel -> buildModel(nestedModel)?.let { addType(it) } }
                 }
             }.build()

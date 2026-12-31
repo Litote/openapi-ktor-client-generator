@@ -718,6 +718,20 @@ internal class ApiModel private constructor(
             }
         }
 
+    /**
+     * The schemas of the `allOf` of [schema], including the ones of their own `allOf`. A schema comes after the ones that it
+     * contains, since its properties replace theirs.
+     */
+    internal fun allOfParts(
+        schema: Schema,
+        visited: Set<String> = emptySet(),
+    ): List<Schema> =
+        schema.allOf.orEmpty().flatMap { part ->
+            val name = (part as? Reference)?.refClassName
+            val resolved = if (name in visited) null else resolveSchema(part)
+            resolved?.let { allOfParts(it, visited + setOfNotNull(name)) + it }.orEmpty()
+        }
+
     private fun getClassName(
         name: String,
         schema: Schema,

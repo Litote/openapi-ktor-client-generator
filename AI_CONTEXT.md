@@ -901,6 +901,7 @@ and the private helper `decodeJsonString`, which returns a text without quotes a
 ## allOf with `$ref` — Interface Generation
 
 See [CONTRIBUTING.md — allOf-only schemas → Kotlin interface](CONTRIBUTING.md#allof-only-schemas--kotlin-interface).
+Always read the merged properties of a schema through `ApiModel.allOfParts`, which follows the `allOf` of its parts.
 
 > ⚠️ **`ModelUsageAnalyzer.kt` — `collectModelRefs(DataClassSpec)` maintenance rule**
 >
@@ -908,7 +909,8 @@ See [CONTRIBUTING.md — allOf-only schemas → Kotlin interface](CONTRIBUTING.m
 >
 > Current relationships collected:
 > - `sealedParentNames` — the sealed interfaces this data class implements (one per `oneOf`)
-> - `interfaceParentNames` — the interfaces this data class implements (via `allOf $ref`)
+> - `interfaceParentNames` — the interfaces this data class implements (via `allOf $ref`); `InterfaceSpec` has the same field
+>   for the interfaces that it extends
 > - property types (via `collectModelRefs(DomainTypeSpec)`)
 > - nested model types inside properties
 >

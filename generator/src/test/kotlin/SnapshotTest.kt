@@ -257,6 +257,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN allOf on several levels WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "nested-all-of-api",
+            openApiFile = "src/test/resources/nested-all-of.json",
+        )
+    }
+
+    @Test
     fun `GIVEN parameters declared by a path WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "path-parameters-api",

@@ -1281,8 +1281,7 @@ public class OpenApiSpecificationParser(
         componentName: String? = name,
     ): ModelSpec {
         if (componentName in apiModel.allOfOnlySchemas) {
-            val properties = buildModelProperties(schema, apiModel, configuration)
-            return ModelSpec.InterfaceSpec(name = name, properties = properties)
+            return buildInterfaceSpec(name, schema, apiModel, configuration)
         }
 
         val oneOfRefs = schema.oneOfSchemas?.filterIsInstance<Reference>()
@@ -1294,36 +1293,10 @@ public class OpenApiSpecificationParser(
             )
         }
 
-        val interfaceParentNames: List<String> =
-            schema.allOf
-                ?.mapNotNull { part ->
-                    (part as? Reference)
-                        ?.refClassName
-                        ?.takeIf { it in apiModel.allOfOnlySchemas }
-                }
-                ?: emptyList()
-
-        val interfaceProperties: Map<String, ModelPropertySpec> =
-            interfaceParentNames
-                .flatMap { refName ->
-                    apiModel.schemas[refName]
-                        ?.let { buildModelProperties(it, apiModel, configuration) }
-                        .orEmpty()
-                        .map { it.copy(type = it.type.withInlineOwner(refName)) }
-                }.associateBy { it.originalName }
-
-        val allOfParts: List<Schema> = schema.allOf?.mapNotNull { apiModel.resolveSchema(it) } ?: emptyList()
-        val mergedProperties =
-            (schema.properties ?: emptyMap()) +
-                allOfParts.flatMap { it.properties?.entries ?: emptyList() }.associate { it.key to it.value }
-        val mergedRequired =
-            ((schema.required ?: emptyList()) + allOfParts.flatMap { it.required ?: emptyList() }).distinct()
-        val effectiveSchema: Schema =
-            if (allOfParts.isNotEmpty()) {
-                buildEffectiveSchema(schema, mergedProperties, mergedRequired)
-            } else {
-                schema
-            }
+        val interfaceParentNames = apiModel.interfaceParentNames(schema)
+        val interfaceProperties = interfaceProperties(interfaceParentNames, apiModel, configuration)
+        val allOfParts = apiModel.allOfParts(schema)
+        val effectiveSchema = mergeParts(schema, allOfParts)
 
         val properties =
             buildModelProperties(effectiveSchema, apiModel, configuration)
@@ -1367,6 +1340,59 @@ public class OpenApiSpecificationParser(
         }
     }
 
+    /** The schemas of the `allOf` of [schema] that are generated as interfaces. */
+    private fun ApiModel.interfaceParentNames(schema: Schema): List<String> =
+        schema.allOf.orEmpty().mapNotNull { part -> (part as? Reference)?.refClassName?.takeIf { it in allOfOnlySchemas } }
+
+    /** The interface only declares the properties that it adds to the ones of its parents, or that it declares again. */
+    private fun buildInterfaceSpec(
+        name: String,
+        schema: Schema,
+        apiModel: ApiModel,
+        configuration: ApiGeneratorConfiguration,
+    ): ModelSpec.InterfaceSpec {
+        val parentNames = apiModel.interfaceParentNames(schema)
+        val inheritedProperties = interfaceProperties(parentNames, apiModel, configuration)
+        val ownParts =
+            schema.allOf
+                .orEmpty()
+                .filterNot { (it as? Reference)?.refClassName in parentNames }
+                .mapNotNull { apiModel.resolveSchema(it) }
+                .flatMap { apiModel.allOfParts(it) + it }
+        val properties =
+            buildModelProperties(mergeParts(schema, ownParts), apiModel, configuration)
+                .map { property -> inheritedProperties[property.originalName]?.let { property.overriding(it) } ?: property }
+        return ModelSpec.InterfaceSpec(name = name, properties = properties, interfaceParentNames = parentNames)
+    }
+
+    /** The properties of the interfaces [names] and of their parents, by name. Their inline types refer to the declaring interface. */
+    private fun interfaceProperties(
+        names: List<String>,
+        apiModel: ApiModel,
+        configuration: ApiGeneratorConfiguration,
+        visited: Set<String> = emptySet(),
+    ): Map<String, ModelPropertySpec> =
+        names
+            .filterNot { it in visited }
+            .mapNotNull { name -> apiModel.schemas[name]?.let { name to it } }
+            .fold(emptyMap()) { properties, [name, schema] ->
+                val spec = buildInterfaceSpec(name, schema, apiModel, configuration)
+                properties +
+                    interfaceProperties(spec.interfaceParentNames, apiModel, configuration, visited + name) +
+                    spec.properties.associate { it.originalName to it.copy(type = it.type.withInlineOwner(name)) }
+            }
+
+    /** [schema] with the properties of [parts]. */
+    private fun mergeParts(
+        schema: Schema,
+        parts: List<Schema>,
+    ): Schema {
+        if (parts.isEmpty()) return schema
+        val properties = schema.properties.orEmpty() + parts.flatMap { it.properties?.entries.orEmpty() }.associate { it.key to it.value }
+        val required = (schema.required.orEmpty() + parts.flatMap { it.required.orEmpty() }).distinct()
+        return buildEffectiveSchema(schema, properties, required)
+    }
+
     /**
      * This property as an override of [interfaceProperty]. A class nested in the implementation is not a subtype of the
      * type of the interface: when one of them is an inline type, the type of the interface is used.
@@ -1396,7 +1422,7 @@ public class OpenApiSpecificationParser(
     /** This type with its inline types declared by the model [owner], to reference them from another model. */
     private fun DomainTypeSpec.withInlineOwner(owner: String): DomainTypeSpec =
         when (this) {
-            is DomainTypeSpec.InlineTypeSpec -> copy(owner = owner)
+            is DomainTypeSpec.InlineTypeSpec -> copy(owner = this.owner ?: owner)
             is DomainTypeSpec.ListTypeSpec -> copy(element = element.withInlineOwner(owner))
             is DomainTypeSpec.SetTypeSpec -> copy(element = element.withInlineOwner(owner))
             is DomainTypeSpec.MapTypeSpec -> copy(value = value.withInlineOwner(owner))

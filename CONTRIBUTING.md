@@ -264,6 +264,8 @@ This preserves the composition relationship. The implementing classes can also i
 - Domain: `ModelSpec.InterfaceSpec`
 - Renderer: `ApiModelGenerator.buildInterfaceClass`
 - Implementing classes gain `interfaceParentNames`, and inherited properties get `isOverride = true`
+- The parts of an `allOf` can also have an `allOf` (`ApiModel.allOfParts`): the class has the properties of every level, and an interface
+  extends the ones of its own `allOf` (`interface Middle : Base`), with only the properties that it adds or declares again
 
 Example result for `BaseStatus` (allOf-only) and `TextStatus`:
 ```kotlin
