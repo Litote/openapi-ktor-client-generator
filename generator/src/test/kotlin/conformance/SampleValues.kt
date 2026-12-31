@@ -126,13 +126,23 @@ internal class SampleValues(
         return FlatSchema(JsonObject(content - "allOf" - unionKeys.toSet()), visited, isNullable)
     }
 
+    private fun JsonObject.allowedValues(): List<JsonElement> = this["const"]?.let { listOf(it) } ?: this["enum"].asList()
+
     private fun JsonObject.merge(other: JsonObject): JsonObject {
         val merged = this + other
         val properties = this["properties"].asObject() + other["properties"].asObject()
         val required = (this["required"].asList() + other["required"].asList()).distinct()
+        // A more specific schema can restrict the values, and declare a constant with an enum.
+        val values =
+            other
+                .allowedValues()
+                .filter { it in allowedValues() }
+                .ifEmpty { other.allowedValues() }
+                .ifEmpty { allowedValues() }
         return JsonObject(
-            merged +
+            merged - "const" - "enum" +
                 listOfNotNull(
+                    ("enum" to JsonArray(values)).takeIf { values.isNotEmpty() },
                     ("properties" to JsonObject(properties)).takeIf { properties.isNotEmpty() },
                     ("required" to JsonArray(required)).takeIf { required.isNotEmpty() },
                 ),
@@ -166,10 +176,12 @@ internal class SampleValues(
     ): JsonObject? {
         val required = schema["required"].asList().map { (it as JsonPrimitive).content }
         val properties = schema["properties"].asObject()
+        val minimum = (schema["minProperties"] as? JsonPrimitive)?.intOrNull ?: 0
+        val added = (properties.keys - required.toSet()).take(maxOf(0, minimum - required.size))
         val nested = context.visiting(context.references, context.depth + 1)
         val values =
             properties.mapNotNull { [name, property] ->
-                val isRequired = name in required
+                val isRequired = name in required || name in added
                 val resolved = document.resolve(property)
                 when {
                     // A reference next to `deprecated` only declares the type: the keyword is ignored, as in OpenAPI 3.0.

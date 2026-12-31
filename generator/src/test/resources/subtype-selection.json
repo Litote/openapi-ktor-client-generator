@@ -1,0 +1,304 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Subtypes that share properties",
+    "version": "1"
+  },
+  "paths": {
+    "/statuses": {
+      "post": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "createStatus",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/TextStatus"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MediaStatus"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PollStatus"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/filters": {
+      "post": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "createFilter",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/NameFilter"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DateFilter"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/labels": {
+      "put": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "setLabels",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/LabelNames"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Labels"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LabelIds"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/attachments": {
+      "put": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "setAttachments",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/LabelNames"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TextStatus"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PollStatus"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/cells": {
+      "put": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "setCells",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Labels"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LabelNames"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Flags"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Rows"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LabelIds"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TextStatus": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          }
+        }
+      },
+      "MediaStatus": {
+        "type": "object",
+        "required": [
+          "media_ids"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "media_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PollStatus": {
+        "type": "object",
+        "required": [
+          "poll"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "poll": {
+            "$ref": "#/components/schemas/Label"
+          }
+        }
+      },
+      "NameFilter": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          }
+        }
+      },
+      "DateFilter": {
+        "type": "object",
+        "properties": {
+          "after": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          }
+        }
+      },
+      "Label": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "LabelNames": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "Labels": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Label"
+        }
+      },
+      "LabelIds": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "Flags": {
+        "type": "array",
+        "items": {
+          "type": "boolean"
+        }
+      },
+      "Rows": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
