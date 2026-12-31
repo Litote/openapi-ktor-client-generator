@@ -42,6 +42,7 @@ internal class OperationBuilder(
         val headerParameters: List<OperationParameterSpec>,
         val cookieParameters: List<OperationParameterSpec>,
         val trimmedPath: CodeBlock,
+        val isTrace: Boolean,
         /** The statement that adds the credentials to the request, or null when the operation needs none. */
         val authentication: CodeBlock?,
     )
@@ -178,6 +179,7 @@ internal class OperationBuilder(
                 headerParameters = headerParameters,
                 cookieParameters = cookieParameters,
                 trimmedPath = trimmedPath,
+                isTrace = operationInfo.isTrace,
                 authentication = authenticateStatement(operationInfo.security, context.securityRequirementConstants),
             )
 
@@ -219,7 +221,7 @@ internal class OperationBuilder(
                 modelPackageOverrides,
             )
 
-        val methodMember = MemberName(KTOR_REQUEST, operationInfo.method)
+        val methodMember = MemberName(KTOR_REQUEST, if (operationInfo.isTrace) "request" else operationInfo.method)
         val funBuilder =
             declareOperation(interfaceBuilder, interfaceClass, operationInfo, functionName, operationParams) {
                 returns(responseSealedClass)
@@ -283,6 +285,9 @@ internal class OperationBuilder(
             )
         }
     }
+
+    /** Ktor has no function for the `TRACE` method, unlike the other ones: the generic one is called. */
+    private val OperationSpec.isTrace: Boolean get() = method.equals("trace", ignoreCase = true)
 
     private fun OperationSpec.successContentTypes(): List<String> =
         responses
@@ -350,7 +355,8 @@ internal class OperationBuilder(
                 addParameter(ParameterSpec.builder("block", blockType).build())
                 returns(resultType)
             }
-        val prepareMember = MemberName(KTOR_REQUEST, "prepare" + operationInfo.method.capitalize())
+        val prepareMember =
+            MemberName(KTOR_REQUEST, "prepare" + if (operationInfo.isTrace) "Request" else operationInfo.method.capitalize())
         funBuilder.addCode(
             buildStreamingFunctionBody(
                 prepareMember = prepareMember,
@@ -988,6 +994,8 @@ internal class OperationBuilder(
         requestBodyCtx: RequestBodyContext,
         acceptContentTypes: List<String>,
     ) {
+        // `this`, since the operation can have a parameter named `method`.
+        if (operationParams.isTrace) builder.addStatement("this.method = %T.parse(%S)", httpMethodClass, "TRACE")
         acceptContentTypes.forEach { contentType ->
             builder.addStatement(CALL_WITH_MEDIA_TYPE, acceptMember, contentTypeClass, contentType)
         }

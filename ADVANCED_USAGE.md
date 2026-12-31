@@ -41,6 +41,13 @@ does not compile for such a spec.
 A relative server URL (`/api/v1`) is not supported: Ktor would send the requests to `http://localhost`. The generator
 logs a warning and uses `http://localhost:8080/`, so pass `baseUrl` explicitly.
 
+The `servers` of a path or of an operation are not used: all the requests of a client are sent to its `baseUrl`. The generator
+logs a warning with the operations that declare another server than the one of the document. Call them with another client:
+
+```kotlin
+val uploadClient = UploadClient(ClientConfiguration(baseUrl = "https://uploads.example.com/"))
+```
+
 ### Authentication
 
 Each security scheme of the spec (`components.securitySchemes`) adds `String? = null` parameters to `ClientConfiguration`,
@@ -385,6 +392,9 @@ class too:
 
 In a form field, it is a `JsonElement`.
 
+An object that declares both `properties` and `additionalProperties` is generated with its declared properties only: the other
+ones are neither read nor sent. The generator logs a warning with the names of these classes.
+
 ### Status code ranges and `default` responses
 
 Besides explicit status codes (`404`), a response can be declared for a range (`4XX`, `5XX`, …) or as `default`.
@@ -618,6 +628,9 @@ properties) is sent as JSON.
 
 A parameter that accepts several types (`oneOf` / `anyOf`) is a `JsonElement`, sent like a parameter of the type of its value:
 `JsonPrimitive("ci.yml")` gives `ci.yml`, without quotes, and a `JsonArray` follows the rules of the arrays.
+
+When several parameters of an operation have the same Kotlin name (`id` in the path and in the query, or `user_id` and `userId`),
+the first one keeps it and the location is added to the name of the next ones: `id`, `idQuery`.
 
 Unsupported combinations (`matrix` and `label` styles, `deepObject` on a scalar, a delimited style outside query, …)
 log a warning at generation time and fall back to the default style of the parameter location. Exploded cookie

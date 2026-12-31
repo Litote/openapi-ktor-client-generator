@@ -12,6 +12,7 @@ private val specifications =
         "binary-api" to "binary-responses",
         "component-parameter-names-api" to "component-parameter-names",
         "form-objects-api" to "form-objects",
+        "ignored-elements-api" to "ignored-elements",
         "inheritance-api" to "inheritance",
         "inline-enums-api" to "inline-enums",
         "inline-response-api" to "inline-responses",

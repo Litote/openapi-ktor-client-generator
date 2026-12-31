@@ -1,5 +1,6 @@
 package org.litote.openapi.ktor.client.generator.adapter.parser
 
+import community.flock.kotlinx.openapi.bindings.BooleanValue
 import community.flock.kotlinx.openapi.bindings.Header
 import community.flock.kotlinx.openapi.bindings.HeaderOrReference
 import community.flock.kotlinx.openapi.bindings.MediaType
@@ -333,6 +334,10 @@ internal val RequestBodyOrReference.asRequestBody: community.flock.kotlinx.opena
             is OpenAPIV32RequestBody -> this
             else -> null
         }
+
+/** Whether this schema explicitly accepts properties that it does not declare. */
+internal val Schema.acceptsAdditionalProperties: Boolean
+    get() = additionalProperties != null && (additionalProperties as? BooleanValue)?.value != false
 
 internal val OpenAPIV3Model.apiServers: List<Server>?
     get() =

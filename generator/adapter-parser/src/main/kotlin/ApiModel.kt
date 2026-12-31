@@ -57,6 +57,9 @@ internal class ApiModel private constructor(
 ) {
     internal companion object {
         private val logger = KotlinLogging.logger {}
+
+        /** The URL of the server when the document declares none. */
+        private const val ROOT_SERVER_URL = "/"
         private const val DEFAULT_SERVER_URL = "http://localhost:8080/"
         private val openApiParser = OpenAPIV3(Json { ignoreUnknownKeys = true })
 
@@ -222,6 +225,9 @@ internal class ApiModel private constructor(
                 }
             }.toMap()
 
+    /** The names of the generated models whose schema accepts other properties than the declared ones, which are lost. */
+    val modelsWithIgnoredProperties: MutableSet<String> = sortedSetOf()
+
     /** The operations to generate, by tag: the ones kept by the operation filter that are not `deprecated`. */
     val pathsByTags: Map<String, List<ApiOperation>> =
         model.paths
@@ -271,6 +277,29 @@ internal class ApiModel private constructor(
             .flatten()
             .distinctBy { (val path, val method) -> path to method }
             .map { it.operation }
+
+    /**
+     * The operations that declare another server than the one of the document, by URL of this server. The servers of an operation
+     * replace the ones of its path.
+     */
+    val ignoredServers: Map<String, List<String>> by lazy {
+        val documentUrl = model.apiServers.mainUrl() ?: ROOT_SERVER_URL
+        val pathServers =
+            model.paths
+                .orEmpty()
+                .entries
+                .associate { [path, item] -> path.value to item.servers.mainUrl() }
+        pathsByTags
+            .values
+            .flatten()
+            .distinctBy { (val path, val method) -> path to method }
+            .mapNotNull { (val path, val method, val operation) ->
+                val url = operation.servers.mainUrl() ?: pathServers[path]
+                url?.takeIf { it != documentUrl }?.let { it to "$method $path" }
+            }.groupBy({ it.first }, { it.second })
+    }
+
+    private fun List<Server>?.mainUrl(): String? = this?.firstOrNull()?.url?.let { if (it == ROOT_SERVER_URL) it else it.trimEnd('/') }
 
     val schemaParentMap: Map<String, Set<String>> =
         model.componentSchemas

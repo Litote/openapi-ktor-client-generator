@@ -232,6 +232,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN TRACE operations and parameters with the same name WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "ignored-elements-api",
+            openApiFile = "src/test/resources/ignored-elements.json",
+        )
+    }
+
+    @Test
     fun `GIVEN parameters declared by a path WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "path-parameters-api",
