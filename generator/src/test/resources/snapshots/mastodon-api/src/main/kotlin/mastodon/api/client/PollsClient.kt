@@ -13,7 +13,7 @@ import io.ktor.http.contentType
 import io.ktor.http.encodeURLPathPart
 import io.ktor.utils.io.charsets.Charsets
 import io.ktor.utils.io.core.readText
-import io.ktor.utils.io.readRemaining
+import io.ktor.utils.io.readAvailable
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
@@ -22,6 +22,7 @@ import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Set
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.io.Buffer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import mastodon.api.client.ClientConfiguration.Companion.defaultClientConfiguration
@@ -240,7 +241,15 @@ public class DefaultPollsClient(
 
   private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
     val charset = response.charset() ?: Charsets.UTF_8
-    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+    val channel = response.bodyAsChannel()
+    val content = Buffer()
+    val chunk = ByteArray(8_192)
+    while (content.size < limit) {
+      val size = channel.readAvailable(chunk)
+      if (size < 0) break
+      content.write(chunk, 0, size)
+    }
+    content.readText(charset).ifEmpty { null }
   } catch (e: CancellationException) {
     throw e
   } catch (_: Exception) {

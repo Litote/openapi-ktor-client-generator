@@ -14,6 +14,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class UnknownFailureTest {
     private val server = RecordingServer()
@@ -61,6 +62,18 @@ class UnknownFailureTest {
             respond(503, "text/plain", null)
 
             assertNull(download().rawBody)
+        }
+
+    @Test
+    fun `GIVEN a large body WHEN calling the operation THEN only the streaming variant truncates it`() =
+        runTest {
+            val body = "0123456789".repeat(150_000)
+            respond(503, "text/plain", body)
+
+            assertEquals(body, download().rawBody)
+            val streamedBody = assertNotNull(downloadStreaming().rawBody)
+            assertTrue(streamedBody.length in 1_048_576..<1_100_000, "${streamedBody.length}")
+            assertTrue(body.startsWith(streamedBody))
         }
 
     @Test

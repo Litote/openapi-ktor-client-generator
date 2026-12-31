@@ -6,7 +6,7 @@ import io.ktor.http.content.OutgoingContent
 import io.ktor.serialization.ContentConverter
 import io.ktor.util.reflect.TypeInfo
 import io.ktor.utils.io.ByteReadChannel
-import io.ktor.utils.io.readRemaining
+import io.ktor.utils.io.readBuffer
 import kotlinx.io.readByteArray
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.Json
@@ -30,7 +30,7 @@ internal class YamlContentConverter(private val json: Json) : ContentConverter {
 
     override suspend fun deserialize(charset: Charset, typeInfo: TypeInfo, content: ByteReadChannel): Any? {
         val kotlinType = typeInfo.kotlinType ?: return null
-        val bytes = content.readRemaining().readByteArray()
+        val bytes = content.readBuffer().readByteArray()
         val yamlText = bytes.toString(charset)
         val raw = snakeYaml.load<Any>(yamlText) ?: return null
         val jsonElement = anyToJsonElement(raw)

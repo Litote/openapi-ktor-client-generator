@@ -20,7 +20,7 @@ import io.ktor.http.ParametersBuilder
 import io.ktor.http.charset
 import io.ktor.utils.io.charsets.Charsets
 import io.ktor.utils.io.core.readText
-import io.ktor.utils.io.readRemaining
+import io.ktor.utils.io.readAvailable
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
@@ -29,6 +29,7 @@ import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Map
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.io.Buffer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.JsonArray
@@ -282,7 +283,7 @@ public class DefaultOrderClient(
     try {
       val response = configuration.client.post("orders") {
         setBody(FormDataContent(Parameters.build {
-        append("title", form.title.toString())
+        append("title", form.title)
         appendAll("address", configuration.json.encodeToJsonElement(form.address).toParameterValues())
         form.owner?.let { value ->
           appendAll("owner", configuration.json.encodeToJsonElement(value).toParameterValues())
@@ -330,7 +331,7 @@ public class DefaultOrderClient(
       val response = configuration.client.post("deep-orders") {
         setBody(FormDataContent(Parameters.build {
         form.title?.let { value ->
-          append("title", value.toString())
+          append("title", value)
         }
         appendDeepObject("address", configuration.json.encodeToJsonElement(form.address))
         form.owner?.let { value ->
@@ -500,7 +501,15 @@ public class DefaultOrderClient(
 
   private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
     val charset = response.charset() ?: Charsets.UTF_8
-    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+    val channel = response.bodyAsChannel()
+    val content = Buffer()
+    val chunk = ByteArray(8_192)
+    while (content.size < limit) {
+      val size = channel.readAvailable(chunk)
+      if (size < 0) break
+      content.write(chunk, 0, size)
+    }
+    content.readText(charset).ifEmpty { null }
   } catch (e: CancellationException) {
     throw e
   } catch (_: Exception) {
