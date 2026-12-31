@@ -12,7 +12,10 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.util.UUID
 
-private const val MAX_DEPTH = 4
+private const val REQUEST_DEPTH = 4
+
+/** The responses have more nested objects than the requests. */
+private const val RESPONSE_DEPTH = 3
 private val unionKeys = listOf("oneOf", "anyOf")
 private val typeKeys = setOf("type", "properties", "additionalProperties", "items", "enum", "const", "allOf", "oneOf", "anyOf", REF)
 
@@ -21,13 +24,17 @@ private val typeKeys = setOf("type", "properties", "additionalProperties", "item
  *
  * @property index the index of the variant of the unions and of the value of the enums
  * @property onlyRequired whether the optional properties are omitted, and the nullable ones null
+ * @property isResponse whether the values are read by the client: `readOnly` properties are present, `writeOnly` ones absent
  */
 internal class SampleValues(
     private val document: SpecDocument,
     val index: Int = 0,
     private val onlyRequired: Boolean = false,
+    private val isResponse: Boolean = false,
 ) {
     private var counter = index * 100
+    private val maxDepth = if (isResponse) RESPONSE_DEPTH else REQUEST_DEPTH
+    private val neverSent = if (isResponse) "writeOnly" else "readOnly"
 
     /** The number of variants of the largest union or enum met. */
     var variantCount: Int = 1
@@ -38,6 +45,8 @@ internal class SampleValues(
         schema: JsonElement?,
         text: (Int) -> String = { "s$it é/&=?+%" },
     ): JsonElement? = create(schema, Context(text))
+
+    fun isNullable(schema: JsonElement?): Boolean = flatten(schema, emptySet())?.isNullable == true
 
     /** Whether [schema] declares its properties, or the schema of any property. */
     fun hasProperties(schema: JsonElement?): Boolean =
@@ -81,6 +90,7 @@ internal class SampleValues(
             "const" in content -> content["const"]
             onlyRequired && content["default"].let { it != null && it != JsonNull } -> content["default"]
             "enum" in content -> content["enum"].asList().filter { it != JsonNull }.pick()
+            type == "null" -> JsonNull
             type == "array" || (type == null && "items" in content) -> array(content, nested)
             type == "boolean" -> JsonPrimitive(content.flag("default") != true)
             type == "integer" -> JsonPrimitive(integer(content))
@@ -109,10 +119,15 @@ internal class SampleValues(
         var visited = references
         var isNullable = declared.flag("nullable") == true || declared["type"].asList().any { it == JsonPrimitive("null") }
 
-        declared["allOf"].asList().forEach { part ->
-            val flat = flatten(part, visited) ?: return null
-            visited = visited + flat.references
-            content = flat.content.merge(content)
+        val parts = declared["allOf"].asList()
+        if (parts.isNotEmpty()) {
+            var merged = EMPTY_OBJECT
+            parts.forEach { part ->
+                val flat = flatten(part, visited) ?: return null
+                visited = visited + flat.references
+                merged = merged.merge(flat.content)
+            }
+            content = merged.merge(declared)
         }
         unionKeys.filter { it in declared }.forEach { key ->
             val variants = declared[key].asList().filterNot { it.asObject().text("type") == "null" }
@@ -137,7 +152,18 @@ internal class SampleValues(
 
     private fun JsonObject.merge(other: JsonObject): JsonObject {
         val merged = this + other
-        val properties = this["properties"].asObject() + other["properties"].asObject()
+        val declared = this["properties"].asObject()
+        val properties =
+            declared +
+                other["properties"].asObject().mapValues { [name, property] ->
+                    // A property declared twice follows both schemas.
+                    val previous = declared[name]
+                    if (previous == null || previous == property) {
+                        property
+                    } else {
+                        JsonObject(mapOf("allOf" to JsonArray(listOf(previous, property))))
+                    }
+                }
         val required = (this["required"].asList() + other["required"].asList()).distinct()
         // A more specific schema can restrict the values, and declare a constant with an enum.
         val values =
@@ -196,18 +222,18 @@ internal class SampleValues(
                         null
                     }
 
-                    property.asObject().flag("readOnly") == true || resolved.flag("readOnly") == true -> {
+                    property.asObject().flag(neverSent) == true || resolved.flag(neverSent) == true -> {
                         null
                     }
 
-                    !isRequired && (onlyRequired || context.depth >= MAX_DEPTH) -> {
+                    !isRequired && (onlyRequired || context.depth >= maxDepth) -> {
                         null
                     }
 
                     else -> {
                         val value = create(property, nested) ?: if (isRequired) return null else return@mapNotNull null
-                        // An optional property with its default value is not sent.
-                        (name to value).takeIf { isRequired || value != resolved["default"] }
+                        // An optional property with its default value is not sent in a request.
+                        (name to value).takeIf { isRequired || isResponse || value != resolved["default"] }
                     }
                 }
             }
@@ -215,7 +241,9 @@ internal class SampleValues(
         val hasFreeProperties = additional is JsonObject || (additional != JsonPrimitive(false) && properties.isEmpty())
         val free =
             if (properties.isEmpty() && hasFreeProperties && !onlyRequired) {
-                create(additional as? JsonObject, nested)?.let { mapOf("key ${counter++}" to it) }.orEmpty()
+                val names = schema["propertyNames"].asObject()["enum"].asList()
+                val name = if (names.isEmpty()) "key ${counter++}" else names.pick().asText()
+                create(additional as? JsonObject, nested)?.let { mapOf(name to it) }.orEmpty()
             } else {
                 emptyMap()
             }

@@ -52,12 +52,22 @@ internal class ReceivedRequest(
     }
 }
 
-/** Records the requests and answers to all of them with an empty response. */
+/** The response of the server, without body when [body] is null. */
+internal class SentResponse(
+    val status: Int = 204,
+    val headers: Map<String, String> = emptyMap(),
+    val body: String? = null,
+)
+
+/** Records the requests and answers to all of them with [response], an empty one by default. */
 internal class RecordingServer : AutoCloseable {
+    @Volatile
+    var response: (ReceivedRequest) -> SentResponse = { SentResponse() }
+
     private val server =
         HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0).apply {
             createContext("/") { exchange ->
-                requests +=
+                val request =
                     ReceivedRequest(
                         method = exchange.requestMethod.lowercase(),
                         rawPath = exchange.requestURI.rawPath,
@@ -65,7 +75,13 @@ internal class RecordingServer : AutoCloseable {
                         headers = exchange.requestHeaders.entries.associate { it.key.lowercase() to it.value.toList() },
                         body = exchange.requestBody.readAllBytes().decodeToString(),
                     )
-                exchange.sendResponseHeaders(204, -1)
+                requests += request
+                val sent = response(request)
+                val body = sent.body?.encodeToByteArray()
+                sent.headers.forEach { [name, value] -> exchange.responseHeaders[name] = value }
+                // The length is -1 without body: 0 would start a chunked one.
+                exchange.sendResponseHeaders(sent.status, body?.size?.toLong()?.takeIf { it > 0 } ?: -1)
+                if (body != null && body.isNotEmpty()) exchange.responseBody.write(body)
                 exchange.close()
             }
             start()

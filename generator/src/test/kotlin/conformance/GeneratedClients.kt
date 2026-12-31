@@ -40,12 +40,13 @@ internal class GeneratedFunction(
     val parameters: List<KParameter> = function.parameters.filter { it.kind == KParameter.Kind.VALUE }
     val label: String = "${function.name}(${parameters.joinToString { it.name.orEmpty() }})"
 
-    suspend fun call(arguments: Map<KParameter, Any?>) {
+    /** The value returned by the function, whose events are only collected when it is a `Flow`. */
+    suspend fun call(arguments: Map<KParameter, Any?>): Any? {
         val allArguments = arguments + (function.parameters.first { it.kind == KParameter.Kind.INSTANCE } to client)
-        try {
+        return try {
             // The time of `runTest` is virtual: the timeout needs another dispatcher.
             withContext(Dispatchers.IO) {
-                withTimeout(CALL_TIMEOUT) { (function.callSuspendBy(allArguments) as? Flow<*>)?.collect() }
+                withTimeout(CALL_TIMEOUT) { function.callSuspendBy(allArguments).also { (it as? Flow<*>)?.collect() } }
             }
         } catch (exception: InvocationTargetException) {
             throw exception.targetException
@@ -62,7 +63,10 @@ internal class GeneratedClients(
     val exceptions = CopyOnWriteArrayList<Throwable>()
 
     /** Unlike the one of the clients, it rejects the properties that the classes do not declare. */
-    private val strictJson = Json
+    private val strictJson = Json { encodeDefaults = true }
+
+    private val successClass = responseClass("Success")
+    private val failureClass = responseClass("Failure")
 
     private val configurationClass: KClass<*> = Class.forName("$basePackage.client.ClientConfiguration").kotlin
 
@@ -127,6 +131,23 @@ internal class GeneratedClients(
             Flow::class -> (value as JsonArray).map { decode(requireNotNull(type.arguments.single().type), it) }.asFlow()
             else -> strictJson.decodeFromJsonElement(strictJson.serializersModule.serializer(type), value)
         }
+
+    /** The JSON of a [value] of the Kotlin [type]. */
+    fun encode(
+        type: KType,
+        value: Any?,
+    ): JsonElement =
+        if (type.classifier == Flow::class) {
+            JsonArray((value as List<*>).map { encode(requireNotNull(type.arguments.single().type), it) })
+        } else {
+            strictJson.encodeToJsonElement(strictJson.serializersModule.serializer(type), value)
+        }
+
+    fun isSuccess(response: Any): Boolean = successClass.isInstance(response)
+
+    fun isFailure(response: Any): Boolean = failureClass.isInstance(response)
+
+    private fun responseClass(kind: String): KClass<*> = Class.forName("$basePackage.client.OperationResponse$kind").kotlin
 
     /** The form class of [type], with the values of [fields] by normalized name. */
     fun decodeForm(
