@@ -39,7 +39,9 @@ internal class SampleValues(
         text: (Int) -> String = { "s$it é/&=?+%" },
     ): JsonElement? = create(schema, Context(text))
 
-    fun hasProperties(schema: JsonElement?): Boolean = flatten(schema, emptySet())?.content.orEmpty().containsKey("properties")
+    /** Whether [schema] declares its properties, or the schema of any property. */
+    fun hasProperties(schema: JsonElement?): Boolean =
+        flatten(schema, emptySet())?.content.orEmpty().let { "properties" in it || "additionalProperties" in it }
 
     private class Context(
         val text: (Int) -> String,

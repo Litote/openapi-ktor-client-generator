@@ -401,10 +401,12 @@ public class OpenApiSpecificationParser(
         val defaultValue = defaultLiteral?.let { buildDefaultValueFromCodeBlock(it, parameterTypeName) }
         val location = parameter.parameterLocation ?: ParameterLocationSpec.QUERY // extension on Parameter in SchemaAdapter
         val resolvedSchema = apiModel.resolveSchema(parameter.schema)
-        val isObject = resolvedSchema?.isObjectSchema() == true
-        val isArray = resolvedSchema?.firstApiType == ApiSchemaType.ARRAY
-        val style = resolveParameterStyle(parameter, location, isObject || isArray)
-        val explode = resolveParameterExplode(parameter, location, style, isObject || isArray)
+        val isObject = resolvedSchema?.isObjectSchema() == true || domainType is DomainTypeSpec.MapTypeSpec
+        // A `JsonElement` can hold an object or an array.
+        val isStructured =
+            isObject || resolvedSchema?.firstApiType == ApiSchemaType.ARRAY || domainType is DomainTypeSpec.JsonTypeSpec
+        val style = resolveParameterStyle(parameter, location, isStructured)
+        val explode = resolveParameterExplode(parameter, location, style, isStructured)
 
         return OperationParameterSpec(
             originalName = parameter.name,

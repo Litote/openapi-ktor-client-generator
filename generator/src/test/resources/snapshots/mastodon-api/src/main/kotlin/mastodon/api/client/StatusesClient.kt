@@ -21,7 +21,12 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.encodeToJsonElement
 import mastodon.api.client.ClientConfiguration.Companion.defaultClientConfiguration
 import mastodon.api.model.Account
 import mastodon.api.model.Context
@@ -1811,7 +1816,7 @@ public class DefaultStatusesClient(
     try {
       val response = configuration.client.post("api/v1/statuses") {
         if (idempotencyKey != null) {
-          setHeader("Idempotency-Key", idempotencyKey)
+          setHeader("Idempotency-Key", configuration.json.encodeToJsonElement(idempotencyKey).toParameterValues().joinToString(","))
         }
         configuration.authenticate(this, OAUTH2_SECURITY)
         setBody(request)
@@ -2382,6 +2387,13 @@ public class DefaultStatusesClient(
       configuration.exceptionLogger(e)
       return StatusesClient.PostStatusUnreblogResponseUnknownFailure(500)
     }
+  }
+
+  private fun JsonElement.toParameterValues(): List<String> = when (this) {
+    is JsonNull -> emptyList()
+    is JsonPrimitive -> listOf(content)
+    is JsonArray -> flatMap { it.toParameterValues() }
+    is JsonObject -> listOf(toString())
   }
 
   private companion object {

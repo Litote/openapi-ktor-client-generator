@@ -826,8 +826,11 @@ Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, 
 - `OpenApiSpecificationParser.resolveParameterStyle` falls back to the location default with a `logger.warn` for
   `matrix`/`label` (parsed as `ApiParameterStyle` in `SchemaAdapter.kt`), `deepObject`/`spaceDelimited`/`pipeDelimited`
   outside query or on a scalar. Cookie arrays/objects are always `explode=false`.
-- `isObject` is true only for a resolved schema with declared `properties` (inline or `$ref`), never for free-form objects,
-  whose Kotlin type is `JsonElement` and whose value can be any JSON.
+- `isObject` is true only for a map or a resolved schema with declared `properties` (inline or `$ref`), never for free-form
+  objects, whose Kotlin type is `JsonElement` and whose value can be any JSON.
+- A parameter (or the items of an array) that is neither an object, an enum nor a primitive (`OperationParameterSpec.isJsonValue`:
+  `JsonElement`, sealed interface, list of models) is sent from its JSON form with `toParameterValues`, never with `toString()`,
+  which would quote the strings.
 - `OperationBuilder` renders query arrays with `parameters.appendAll` (exploded form) or `joinToString(",", " ", "|")`.
   Objects are flattened **at runtime** from `configuration.json.encodeToJsonElement(value)` through private helpers
   (`appendExplodedObject`, `appendDeepObject`, `toDelimitedString`, `toParameterValues`) generated as members of each client
@@ -838,7 +841,7 @@ Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, 
   (`EncodingProperty.formStyle`, null when undeclared; ignored for multipart, as OpenAPI requires). A field that can hold objects
   (`FormFieldSpec.isStructured`: model, map, `JsonElement`, or a list of them) is always sent from its JSON form
   (`PARAMETER_VALUES`, or `MULTIPART_JSON` for JSON parts), never with `toString()`.
-- Cookies use Ktor `cookie(name, value)`. Path parameters still use the `simple` style only.
+- Cookies use Ktor `cookie(name, value)`. Path parameters use the `simple` style only.
 - Inline parameter models (`OperationParameterSpec.additionalModel`) are kept **only** when they are an `EnumSpec` or a
   `DataClassSpec` (object with properties); the parameter is then typed with the nested `InlineTypeSpec` (e.g. `Filter`).
   Primitive arrays, `$ref` items and free-form objects get no inline model.

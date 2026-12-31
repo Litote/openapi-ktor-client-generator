@@ -110,7 +110,9 @@ class ParameterStylesTest {
     @Test
     fun `GIVEN free-form object parameter WHEN generating THEN it is not flattened`() {
         assertFalse(parameter("X-Free-Form").isObject)
-        assertGenerated("setHeader(\"X-Free-Form\", xFreeForm)")
+        assertGenerated(
+            "setHeader(\"X-Free-Form\", configuration.json.encodeToJsonElement(xFreeForm).toParameterValues().joinToString(\",\"))",
+        )
     }
 
     @Test
