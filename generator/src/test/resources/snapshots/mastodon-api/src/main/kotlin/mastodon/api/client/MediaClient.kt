@@ -8,14 +8,22 @@ import io.ktor.client.request.forms.formData
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
+import io.ktor.http.charset
 import io.ktor.http.encodeURLPathPart
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Any
 import kotlin.ByteArray
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Set
@@ -127,9 +135,12 @@ public interface MediaClient {
 
   @Serializable
   public data class GetMediaResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetMediaResponse(),
       OperationResponseUnknownFailure
 
@@ -196,9 +207,12 @@ public interface MediaClient {
 
   @Serializable
   public data class UpdateMediaResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : UpdateMediaResponse(),
       OperationResponseUnknownFailure
 
@@ -263,9 +277,12 @@ public interface MediaClient {
 
   @Serializable
   public data class DeleteMediaResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : DeleteMediaResponse(),
       OperationResponseUnknownFailure
 
@@ -333,9 +350,12 @@ public interface MediaClient {
 
   @Serializable
   public data class CreateMediaV2ResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : CreateMediaV2Response(),
       OperationResponseUnknownFailure
 }
@@ -346,16 +366,18 @@ public class DefaultMediaClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : MediaClient {
   override suspend fun getMedia(id: String): MediaClient.GetMediaResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/media/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> MediaClient.GetMediaResponseSuccess200(response.body<MediaAttachment>(), response.headers)
         206 -> MediaClient.GetMediaResponseSuccess(response.headers)
         401, 404, 422, 429, 503 -> MediaClient.GetMediaResponseFailure401(response.body<Error>(), response.headers)
         410 -> MediaClient.GetMediaResponseFailure(response.headers)
-        else -> MediaClient.GetMediaResponseUnknownFailure(response.status.value, response.headers)
+        else -> MediaClient.GetMediaResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -363,11 +385,17 @@ public class DefaultMediaClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return MediaClient.GetMediaResponseUnknownFailure(500)
+      return MediaClient.GetMediaResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun updateMedia(form: MediaClient.UpdateMediaForm?, id: String): MediaClient.UpdateMediaResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("api/v1/media/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
@@ -388,11 +416,12 @@ public class DefaultMediaClient(
           }))
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> MediaClient.UpdateMediaResponseSuccess(response.body<MediaAttachment>(), response.headers)
         401, 404, 422, 429, 503 -> MediaClient.UpdateMediaResponseFailure401(response.body<Error>(), response.headers)
         410 -> MediaClient.UpdateMediaResponseFailure(response.headers)
-        else -> MediaClient.UpdateMediaResponseUnknownFailure(response.status.value, response.headers)
+        else -> MediaClient.UpdateMediaResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -400,21 +429,28 @@ public class DefaultMediaClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return MediaClient.UpdateMediaResponseUnknownFailure(500)
+      return MediaClient.UpdateMediaResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun deleteMedia(id: String): MediaClient.DeleteMediaResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.delete("api/v1/media/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> MediaClient.DeleteMediaResponseSuccess(response.headers)
         401, 404, 429, 503 -> MediaClient.DeleteMediaResponseFailure401(response.body<Error>(), response.headers)
         410 -> MediaClient.DeleteMediaResponseFailure410(response.headers)
         422 -> MediaClient.DeleteMediaResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> MediaClient.DeleteMediaResponseUnknownFailure(response.status.value, response.headers)
+        else -> MediaClient.DeleteMediaResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -422,11 +458,17 @@ public class DefaultMediaClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return MediaClient.DeleteMediaResponseUnknownFailure(500)
+      return MediaClient.DeleteMediaResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun createMediaV2(form: MediaClient.CreateMediaV2Form): MediaClient.CreateMediaV2Response {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("api/v2/media") {
         configuration.authenticate(this, OAUTH2_SECURITY)
@@ -449,11 +491,12 @@ public class DefaultMediaClient(
         }
         }))
       }
+      receivedResponse = response
       return when (response.status.value) {
         200, 202 -> MediaClient.CreateMediaV2ResponseSuccess(response.body<MediaAttachment>(), response.headers)
         401, 404, 422, 429, 500, 503 -> MediaClient.CreateMediaV2ResponseFailure401(response.body<Error>(), response.headers)
         410 -> MediaClient.CreateMediaV2ResponseFailure(response.headers)
-        else -> MediaClient.CreateMediaV2ResponseUnknownFailure(response.status.value, response.headers)
+        else -> MediaClient.CreateMediaV2ResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -461,8 +504,22 @@ public class DefaultMediaClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return MediaClient.CreateMediaV2ResponseUnknownFailure(500)
+      return MediaClient.CreateMediaV2ResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 
   private companion object {

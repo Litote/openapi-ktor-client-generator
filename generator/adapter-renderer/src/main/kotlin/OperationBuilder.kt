@@ -14,7 +14,6 @@ import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.TypeVariableName
 import com.squareup.kotlinpoet.UNIT
-import io.ktor.http.HttpStatusCode.Companion.InternalServerError
 import org.litote.openapi.ktor.client.generator.domain.DomainTypeSpec
 import org.litote.openapi.ktor.client.generator.domain.FormFieldSpec
 import org.litote.openapi.ktor.client.generator.domain.OperationParameterSpec
@@ -84,6 +83,7 @@ internal class OperationBuilder(
         private const val KTOR_REQUEST = "io.ktor.client.request"
         private const val KTOR_FORMS = "io.ktor.client.request.forms"
         private const val CALL_WITH_MEDIA_TYPE = "%M(%T.parse(%S))"
+        private const val UNKNOWN_FAILURE = "%T(response.status.value, response.headers, %L)"
         private const val APPEND_PARAMETER = "parameters.append(%S, %L)\n"
         private const val IF_NOT_NULL = "if (%N != null)"
 
@@ -111,6 +111,8 @@ internal class OperationBuilder(
         const val STREAMING_SUFFIX = "Streaming"
         const val CATCH_EXCEPTION = "catch(e: Exception)"
         const val BLOCK_INVOKED = "blockInvoked"
+        const val RECEIVED_RESPONSE = "receivedResponse"
+        val httpResponseClass = ClassName("io.ktor.client.statement", "HttpResponse")
         const val REQUEST_CONTENT_TYPE = "requestContentType"
         val FLOW_REQUEST_OVERLOAD = OperationOverload(flowRequestBody = true, kdoc = FLOW_REQUEST_KDOC)
         const val TYPED_SSE_KDOC =
@@ -198,6 +200,7 @@ internal class OperationBuilder(
             return
         }
 
+        context.hasUnknownFailures = true
         val acceptContentTypes = operationInfo.successContentTypes()
         operationInfo.responses.filter { it.isJsonSequence }.forEach { entry ->
             if (entry.isJsonTextSequence) context.hasJsonTextSequenceResponses = true else context.hasJsonSequenceResponses = true
@@ -901,10 +904,12 @@ internal class OperationBuilder(
         responseCtx: ResponseBuildContext,
     ): CodeBlock {
         val builder = CodeBlock.builder()
+        builder.addStatement("var %N: %T? = null", RECEIVED_RESPONSE, httpResponseClass)
         builder.beginControlFlow("try")
         builder.beginControlFlow("val response = configuration.client.%M(%L)", methodMember, operationParams.trimmedPath)
         addRequestConfiguration(builder, operationParams, requestBodyCtx, responseCtx.acceptContentTypes)
         builder.endControlFlow()
+        builder.addStatement("%N = response", RECEIVED_RESPONSE)
         builder.beginControlFlow("return when (response.status.value)")
         addResponseCases(builder, responseCtx)
         builder.endControlFlow()
@@ -912,7 +917,9 @@ internal class OperationBuilder(
         addCancellationRethrow(builder)
         builder.beginControlFlow(CATCH_EXCEPTION)
         addExceptionLogging(builder)
-        builder.addStatement("return %T(%L)", responseCtx.unknownFailureClass, InternalServerError.value)
+        builder.add("return ")
+        addFailedCall(builder, responseCtx, CodeBlock.of("%N?.let { %N(it) }", RECEIVED_RESPONSE, RAW_BODY_TEXT))
+        builder.add("\n")
         builder.endControlFlow()
         return builder.build()
     }
@@ -929,6 +936,7 @@ internal class OperationBuilder(
         responseCtx: ResponseBuildContext,
     ): CodeBlock {
         val builder = CodeBlock.builder()
+        builder.addStatement("var %N: %T? = null", RECEIVED_RESPONSE, httpResponseClass)
         builder.addStatement("var %N = false", BLOCK_INVOKED)
         builder.beginControlFlow("try")
         builder.beginControlFlow("return configuration.client.%M(%L)", prepareMember, operationParams.trimmedPath)
@@ -936,8 +944,9 @@ internal class OperationBuilder(
         builder.unindent()
         builder.add("}.execute { response ->\n")
         builder.indent()
+        builder.addStatement("%N = response", RECEIVED_RESPONSE)
         builder.beginControlFlow("val result: %T = when (response.status.value)", responseCtx.sealedClass)
-        addResponseCases(builder, responseCtx)
+        addResponseCases(builder, responseCtx, streaming = true)
         builder.endControlFlow()
         builder.addStatement("%N = true", BLOCK_INVOKED)
         builder.addStatement("block(result)")
@@ -947,9 +956,26 @@ internal class OperationBuilder(
         builder.beginControlFlow(CATCH_EXCEPTION)
         builder.addStatement("if (%N) throw e", BLOCK_INVOKED)
         addExceptionLogging(builder)
-        builder.addStatement("return block(%T(%L))", responseCtx.unknownFailureClass, InternalServerError.value)
+        builder.add("return block(")
+        // The body cannot be read any more: the response is released when `execute` returns.
+        addFailedCall(builder, responseCtx, CodeBlock.of("null"))
+        builder.add(")\n")
         builder.endControlFlow()
         return builder.build()
+    }
+
+    /** The unknown failure of a call stopped by the exception `e`: it has a status only when a response was received. */
+    private fun addFailedCall(
+        builder: CodeBlock.Builder,
+        responseCtx: ResponseBuildContext,
+        rawBody: CodeBlock,
+    ) {
+        builder.add("%T(\n", responseCtx.unknownFailureClass).indent()
+        builder.add("statusCode = %N?.status?.value,\n", RECEIVED_RESPONSE)
+        builder.add("headers = %N?.headers ?: %T.Empty,\n", RECEIVED_RESPONSE, headersClass)
+        builder.add("rawBody = %L,\n", rawBody)
+        builder.add("cause = e,\n")
+        builder.unindent().add(")")
     }
 
     private fun addExceptionLogging(builder: CodeBlock.Builder) {
@@ -1156,7 +1182,14 @@ internal class OperationBuilder(
     private fun addResponseCases(
         builder: CodeBlock.Builder,
         responseCtx: ResponseBuildContext,
+        streaming: Boolean = false,
     ) {
+        val rawBody =
+            if (streaming) {
+                CodeBlock.of("%N(response, %LL)", RAW_BODY_TEXT, STREAMING_RAW_BODY_LIMIT)
+            } else {
+                CodeBlock.of("%N(response)", RAW_BODY_TEXT)
+            }
         // By precedence: explicit codes, then ranges, then `default`.
         val entries = responseCtx.entries
         entries.filter { it.statusCodes.isNotEmpty() }.forEach { addResponseCase(builder, it.statusCodes.joinToString(), it) }
@@ -1172,15 +1205,16 @@ internal class OperationBuilder(
                 .filter { range -> entries.none { range in it.statusRanges } }
                 .forEach { range ->
                     builder.addStatement(
-                        "in %L00..%L99 -> %T(response.status.value, response.headers)",
+                        "in %L00..%L99 -> $UNKNOWN_FAILURE",
                         range,
                         range,
                         responseCtx.unknownFailureClass,
+                        rawBody,
                     )
                 }
             addResponseCase(builder, "else", default)
         } else {
-            builder.addStatement("else -> %T(response.status.value, response.headers)", responseCtx.unknownFailureClass)
+            builder.addStatement("else -> $UNKNOWN_FAILURE", responseCtx.unknownFailureClass, rawBody)
         }
     }
 

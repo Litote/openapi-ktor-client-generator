@@ -51,6 +51,7 @@ kotlin {
         "src/test/resources/snapshots/several-types-api/src/main/kotlin",
         "src/test/resources/snapshots/json-strings-api/src/main/kotlin",
         "src/test/resources/snapshots/null-items-api/src/main/kotlin",
+        "src/test/resources/snapshots/inline-items-api/src/main/kotlin",
         "src/test/resources/snapshots/path-parameters-api/src/main/kotlin",
         "src/test/resources/snapshots/request-one-of-api/src/main/kotlin",
         "src/test/resources/snapshots/shared-one-of-api/src/main/kotlin",

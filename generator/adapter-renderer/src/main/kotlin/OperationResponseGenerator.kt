@@ -6,6 +6,8 @@ import com.squareup.kotlinpoet.INT
 import com.squareup.kotlinpoet.KModifier
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
+import com.squareup.kotlinpoet.STRING
+import com.squareup.kotlinpoet.THROWABLE
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.TypeVariableName
 import org.litote.openapi.ktor.client.generator.port.ApiFileSystemWriter
@@ -73,10 +75,25 @@ internal class OperationResponseGenerator(
                 ).addType(
                     interfaceBuilder(types.unknownFailure)
                         .addKdoc(
-                            "Response with a status not declared by the specification, or failure of the call " +
-                                "(network error, unreadable body: status 500).\n",
-                        ).addProperty(PropertySpec.builder("statusCode", INT).build())
-                        .build(),
+                            "Response with a status not declared by the specification, or failure of the call.\n",
+                        ).addProperty(
+                            PropertySpec
+                                .builder("statusCode", INT.copy(nullable = true))
+                                .addKdoc("The status of the response, null when none was received (e.g. network error).\n")
+                                .build(),
+                        ).addProperty(
+                            PropertySpec
+                                .builder("rawBody", STRING.copy(nullable = true))
+                                .addKdoc("The body of the response as text, null when it is empty or could not be read.\n")
+                                .build(),
+                        ).addProperty(
+                            PropertySpec
+                                .builder("cause", THROWABLE.copy(nullable = true))
+                                .addKdoc(
+                                    "The exception that stopped the call (network error, unreadable body), " +
+                                        "null for a status not declared by the specification.\n",
+                                ).build(),
+                        ).build(),
                 ).build()
         fileSystemWriter.write(fileSpec.toGeneratedFile(), outputDirectory)
     }

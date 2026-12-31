@@ -11,13 +11,20 @@ import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.Parameters
 import io.ktor.http.ParametersBuilder
+import io.ktor.http.charset
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Map
@@ -70,9 +77,12 @@ public interface OrderClient {
 
   @Serializable
   public data class ListOrdersResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ListOrdersResponse(),
       OperationResponseUnknownFailure
 
@@ -104,9 +114,12 @@ public interface OrderClient {
 
   @Serializable
   public data class CreateOrderResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : CreateOrderResponse(),
       OperationResponseUnknownFailure
 
@@ -138,9 +151,12 @@ public interface OrderClient {
 
   @Serializable
   public data class CreateDeepOrderResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : CreateDeepOrderResponse(),
       OperationResponseUnknownFailure
 
@@ -171,9 +187,12 @@ public interface OrderClient {
 
   @Serializable
   public data class CreateStyledOrderResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : CreateStyledOrderResponse(),
       OperationResponseUnknownFailure
 
@@ -205,9 +224,12 @@ public interface OrderClient {
 
   @Serializable
   public data class UploadOrderResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : UploadOrderResponse(),
       OperationResponseUnknownFailure
 }
@@ -222,6 +244,7 @@ public class DefaultOrderClient(
     levels: List<Level>,
     filter: OrderClient.Filter?,
   ): OrderClient.ListOrdersResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("orders") {
         url {
@@ -234,9 +257,10 @@ public class DefaultOrderClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> OrderClient.ListOrdersResponseSuccess(response.headers)
-        else -> OrderClient.ListOrdersResponseUnknownFailure(response.status.value, response.headers)
+        else -> OrderClient.ListOrdersResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -244,11 +268,17 @@ public class DefaultOrderClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return OrderClient.ListOrdersResponseUnknownFailure(500)
+      return OrderClient.ListOrdersResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun createOrder(form: OrderClient.CreateOrderForm): OrderClient.CreateOrderResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("orders") {
         setBody(FormDataContent(Parameters.build {
@@ -274,9 +304,10 @@ public class DefaultOrderClient(
         }
         }))
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> OrderClient.CreateOrderResponseSuccess(response.headers)
-        else -> OrderClient.CreateOrderResponseUnknownFailure(response.status.value, response.headers)
+        else -> OrderClient.CreateOrderResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -284,11 +315,17 @@ public class DefaultOrderClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return OrderClient.CreateOrderResponseUnknownFailure(500)
+      return OrderClient.CreateOrderResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun createDeepOrder(form: OrderClient.CreateDeepOrderForm): OrderClient.CreateDeepOrderResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("deep-orders") {
         setBody(FormDataContent(Parameters.build {
@@ -314,9 +351,10 @@ public class DefaultOrderClient(
         }
         }))
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> OrderClient.CreateDeepOrderResponseSuccess(response.headers)
-        else -> OrderClient.CreateDeepOrderResponseUnknownFailure(response.status.value, response.headers)
+        else -> OrderClient.CreateDeepOrderResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -324,11 +362,17 @@ public class DefaultOrderClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return OrderClient.CreateDeepOrderResponseUnknownFailure(500)
+      return OrderClient.CreateDeepOrderResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun createStyledOrder(form: OrderClient.CreateStyledOrderForm): OrderClient.CreateStyledOrderResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("styled-orders") {
         setBody(FormDataContent(Parameters.build {
@@ -355,9 +399,10 @@ public class DefaultOrderClient(
         }
         }))
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> OrderClient.CreateStyledOrderResponseSuccess(response.headers)
-        else -> OrderClient.CreateStyledOrderResponseUnknownFailure(response.status.value, response.headers)
+        else -> OrderClient.CreateStyledOrderResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -365,11 +410,17 @@ public class DefaultOrderClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return OrderClient.CreateStyledOrderResponseUnknownFailure(500)
+      return OrderClient.CreateStyledOrderResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun uploadOrder(form: OrderClient.UploadOrderForm): OrderClient.UploadOrderResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("multipart-orders") {
         setBody(MultiPartFormDataContent(formData {
@@ -395,9 +446,10 @@ public class DefaultOrderClient(
         }
         }))
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> OrderClient.UploadOrderResponseSuccess(response.headers)
-        else -> OrderClient.UploadOrderResponseUnknownFailure(response.status.value, response.headers)
+        else -> OrderClient.UploadOrderResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -405,7 +457,12 @@ public class DefaultOrderClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return OrderClient.UploadOrderResponseUnknownFailure(500)
+      return OrderClient.UploadOrderResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -439,5 +496,14 @@ public class DefaultOrderClient(
     is JsonPrimitive -> listOf(content)
     is JsonArray -> flatMap { it.toParameterValues() }
     is JsonObject -> listOf(toString())
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

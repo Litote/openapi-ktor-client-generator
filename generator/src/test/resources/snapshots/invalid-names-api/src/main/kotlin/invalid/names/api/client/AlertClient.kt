@@ -8,11 +8,19 @@ import io.ktor.client.request.`get`
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.contentType
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.coroutines.cancellation.CancellationException
@@ -48,9 +56,12 @@ public interface AlertClient {
 
   @Serializable
   public data class AlertsListAllResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : AlertsListAllResponse(),
       OperationResponseUnknownFailure
 
@@ -69,9 +80,12 @@ public interface AlertClient {
 
   @Serializable
   public data class AlertsCreateResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : AlertsCreateResponse(),
       OperationResponseUnknownFailure
 
@@ -92,9 +106,12 @@ public interface AlertClient {
 
   @Serializable
   public data class AlertsMetadataResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : AlertsMetadataResponse(),
       OperationResponseUnknownFailure
 
@@ -113,9 +130,12 @@ public interface AlertClient {
 
   @Serializable
   public data class AlertsAnyResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : AlertsAnyResponse(),
       OperationResponseUnknownFailure
 
@@ -136,9 +156,12 @@ public interface AlertClient {
 
   @Serializable
   public data class GetAResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetAResponse(),
       OperationResponseUnknownFailure
 
@@ -159,9 +182,12 @@ public interface AlertClient {
 
   @Serializable
   public data class GetBResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetBResponse(),
       OperationResponseUnknownFailure
 }
@@ -172,12 +198,14 @@ public class DefaultAlertClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : AlertClient {
   override suspend fun alertsListAll(): AlertClient.AlertsListAllResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("alerts") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> AlertClient.AlertsListAllResponseSuccess(response.body<List<BillingAlert_2>>(), response.headers)
-        else -> AlertClient.AlertsListAllResponseUnknownFailure(response.status.value, response.headers)
+        else -> AlertClient.AlertsListAllResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -185,19 +213,26 @@ public class DefaultAlertClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return AlertClient.AlertsListAllResponseUnknownFailure(500)
+      return AlertClient.AlertsListAllResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun alertsCreate(request: JsonElement): AlertClient.AlertsCreateResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("alerts") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> AlertClient.AlertsCreateResponseSuccess(response.body<BillingAlert_2>(), response.headers)
-        else -> AlertClient.AlertsCreateResponseUnknownFailure(response.status.value, response.headers)
+        else -> AlertClient.AlertsCreateResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -205,17 +240,24 @@ public class DefaultAlertClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return AlertClient.AlertsCreateResponseUnknownFailure(500)
+      return AlertClient.AlertsCreateResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun alertsMetadata(): AlertClient.AlertsMetadataResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("alerts/metadata") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> AlertClient.AlertsMetadataResponseSuccess(response.headers)
-        else -> AlertClient.AlertsMetadataResponseUnknownFailure(response.status.value, response.headers)
+        else -> AlertClient.AlertsMetadataResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -223,11 +265,17 @@ public class DefaultAlertClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return AlertClient.AlertsMetadataResponseUnknownFailure(500)
+      return AlertClient.AlertsMetadataResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun alertsAny(configurationParameter: String?): AlertClient.AlertsAnyResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("alerts/any") {
         url {
@@ -236,9 +284,10 @@ public class DefaultAlertClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> AlertClient.AlertsAnyResponseSuccess(response.body<AlertsAnyResponse>(), response.headers)
-        else -> AlertClient.AlertsAnyResponseUnknownFailure(response.status.value, response.headers)
+        else -> AlertClient.AlertsAnyResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -246,17 +295,24 @@ public class DefaultAlertClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return AlertClient.AlertsAnyResponseUnknownFailure(500)
+      return AlertClient.AlertsAnyResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getA(): AlertClient.GetAResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("a") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> AlertClient.GetAResponseSuccess(response.headers)
-        else -> AlertClient.GetAResponseUnknownFailure(response.status.value, response.headers)
+        else -> AlertClient.GetAResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -264,17 +320,24 @@ public class DefaultAlertClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return AlertClient.GetAResponseUnknownFailure(500)
+      return AlertClient.GetAResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getB(): AlertClient.GetBResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("b") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> AlertClient.GetBResponseSuccess(response.headers)
-        else -> AlertClient.GetBResponseUnknownFailure(response.status.value, response.headers)
+        else -> AlertClient.GetBResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -282,7 +345,21 @@ public class DefaultAlertClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return AlertClient.GetBResponseUnknownFailure(500)
+      return AlertClient.GetBResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

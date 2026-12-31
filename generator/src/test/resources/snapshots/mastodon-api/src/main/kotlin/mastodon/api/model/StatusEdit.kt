@@ -24,6 +24,11 @@ public data class StatusEdit(
 ) {
   @Serializable
   public data class Poll(
-    public val options: List<JsonElement>,
-  )
+    public val options: List<Options>,
+  ) {
+    @Serializable
+    public data class Options(
+      public val title: String,
+    )
+  }
 }

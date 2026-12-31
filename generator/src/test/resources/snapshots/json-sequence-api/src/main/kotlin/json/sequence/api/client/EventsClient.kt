@@ -7,14 +7,19 @@ import io.ktor.client.request.post
 import io.ktor.client.request.prepareGet
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.content.ChannelWriterContent
 import io.ktor.http.content.TextContent
 import io.ktor.http.contentType
 import io.ktor.utils.io.ByteReadChannel
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
 import io.ktor.utils.io.readLine
+import io.ktor.utils.io.readRemaining
 import io.ktor.utils.io.writeStringUtf8
 import json.sequence.api.client.ClientConfiguration.Companion.defaultClientConfiguration
 import json.sequence.api.model.Error
@@ -22,6 +27,7 @@ import json.sequence.api.model.Event
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.coroutines.cancellation.CancellationException
@@ -115,9 +121,12 @@ public interface EventsClient {
 
   @Serializable
   public data class ListEventsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ListEventsResponse(),
       OperationResponseUnknownFailure
 
@@ -138,8 +147,10 @@ public interface EventsClient {
       OperationResponseFailure<Error>
 
   public class ListEventsStreamingResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    override val cause: Throwable? = null,
   ) : ListEventsStreamingResponse(),
       OperationResponseUnknownFailure
 
@@ -160,9 +171,12 @@ public interface EventsClient {
 
   @Serializable
   public data class ImportEventsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ImportEventsResponse(),
       OperationResponseUnknownFailure
 
@@ -181,9 +195,12 @@ public interface EventsClient {
 
   @Serializable
   public data class ListRecordsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ListRecordsResponse(),
       OperationResponseUnknownFailure
 
@@ -198,8 +215,10 @@ public interface EventsClient {
       OperationResponseSuccess<Flow<Event>>
 
   public class ListRecordsStreamingResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    override val cause: Throwable? = null,
   ) : ListRecordsStreamingResponse(),
       OperationResponseUnknownFailure
 
@@ -220,9 +239,12 @@ public interface EventsClient {
 
   @Serializable
   public data class ReplaceRecordsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ReplaceRecordsResponse(),
       OperationResponseUnknownFailure
 
@@ -241,9 +263,12 @@ public interface EventsClient {
 
   @Serializable
   public data class ListPrettyRecordsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ListPrettyRecordsResponse(),
       OperationResponseUnknownFailure
 
@@ -258,8 +283,10 @@ public interface EventsClient {
       OperationResponseSuccess<Flow<Event>>
 
   public class ListPrettyRecordsStreamingResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    override val cause: Throwable? = null,
   ) : ListPrettyRecordsStreamingResponse(),
       OperationResponseUnknownFailure
 
@@ -288,9 +315,12 @@ public interface EventsClient {
 
   @Serializable
   public data class ImportBatchJsonFirstResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ImportBatchJsonFirstResponse(),
       OperationResponseUnknownFailure
 
@@ -319,9 +349,12 @@ public interface EventsClient {
 
   @Serializable
   public data class ImportBatchSequenceFirstResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ImportBatchSequenceFirstResponse(),
       OperationResponseUnknownFailure
 
@@ -342,9 +375,12 @@ public interface EventsClient {
 
   @Serializable
   public data class ImportSingleOrSequenceResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ImportSingleOrSequenceResponse(),
       OperationResponseUnknownFailure
 
@@ -363,9 +399,12 @@ public interface EventsClient {
 
   @Serializable
   public data class ListLegacyEventsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ListLegacyEventsResponse(),
       OperationResponseUnknownFailure
 
@@ -380,8 +419,10 @@ public interface EventsClient {
       OperationResponseSuccess<Flow<Event>>
 
   public class ListLegacyEventsStreamingResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    override val cause: Throwable? = null,
   ) : ListLegacyEventsStreamingResponse(),
       OperationResponseUnknownFailure
 }
@@ -392,6 +433,7 @@ public class DefaultEventsClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : EventsClient {
   override suspend fun listEvents(since: Long?): EventsClient.ListEventsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("events") {
         accept(ContentType.parse("application/x-ndjson"))
@@ -401,10 +443,11 @@ public class DefaultEventsClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> EventsClient.ListEventsResponseSuccess(decodeJsonSequence<Event>(response.bodyAsChannel()).toList(), response.headers)
         404 -> EventsClient.ListEventsResponseFailure(response.body<Error>(), response.headers)
-        else -> EventsClient.ListEventsResponseUnknownFailure(response.status.value, response.headers)
+        else -> EventsClient.ListEventsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -412,11 +455,17 @@ public class DefaultEventsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return EventsClient.ListEventsResponseUnknownFailure(500)
+      return EventsClient.ListEventsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun <T> listEventsStreaming(since: Long?, block: suspend (EventsClient.ListEventsStreamingResponse) -> T): T {
+    var receivedResponse: HttpResponse? = null
     var blockInvoked = false
     try {
       return configuration.client.prepareGet("events") {
@@ -427,10 +476,11 @@ public class DefaultEventsClient(
           }
         }
       }.execute { response ->
+        receivedResponse = response
         val result: EventsClient.ListEventsStreamingResponse = when (response.status.value) {
           200 -> EventsClient.ListEventsStreamingResponseSuccess(decodeJsonSequence<Event>(response.bodyAsChannel()), response.headers)
           404 -> EventsClient.ListEventsStreamingResponseFailure(response.body<Error>(), response.headers)
-          else -> EventsClient.ListEventsStreamingResponseUnknownFailure(response.status.value, response.headers)
+          else -> EventsClient.ListEventsStreamingResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response, 1_048_576L))
         }
         blockInvoked = true
         block(result)
@@ -442,18 +492,25 @@ public class DefaultEventsClient(
     catch(e: Exception) {
       if (blockInvoked) throw e
       configuration.exceptionLogger(e)
-      return block(EventsClient.ListEventsStreamingResponseUnknownFailure(500))
+      return block(EventsClient.ListEventsStreamingResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = null,
+        cause = e,
+      ))
     }
   }
 
   override suspend fun importEvents(request: List<Event>): EventsClient.ImportEventsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("events") {
         setBody(TextContent(request.joinToString(separator = "") { item -> configuration.json.encodeToString(item) + "\n" }, ContentType.parse("application/x-ndjson")))
       }
+      receivedResponse = response
       return when (response.status.value) {
         202 -> EventsClient.ImportEventsResponseSuccess(response.headers)
-        else -> EventsClient.ImportEventsResponseUnknownFailure(response.status.value, response.headers)
+        else -> EventsClient.ImportEventsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -461,11 +518,17 @@ public class DefaultEventsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return EventsClient.ImportEventsResponseUnknownFailure(500)
+      return EventsClient.ImportEventsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun importEvents(request: Flow<Event>): EventsClient.ImportEventsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("events") {
         setBody(ChannelWriterContent(body = {
@@ -475,9 +538,10 @@ public class DefaultEventsClient(
           }
         }, contentType = ContentType.parse("application/x-ndjson")))
       }
+      receivedResponse = response
       return when (response.status.value) {
         202 -> EventsClient.ImportEventsResponseSuccess(response.headers)
-        else -> EventsClient.ImportEventsResponseUnknownFailure(response.status.value, response.headers)
+        else -> EventsClient.ImportEventsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -485,18 +549,25 @@ public class DefaultEventsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return EventsClient.ImportEventsResponseUnknownFailure(500)
+      return EventsClient.ImportEventsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun listRecords(): EventsClient.ListRecordsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("records") {
         accept(ContentType.parse("application/json-seq"))
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> EventsClient.ListRecordsResponseSuccess(decodeJsonTextSequence<Event>(response.bodyAsChannel()).toList(), response.headers)
-        else -> EventsClient.ListRecordsResponseUnknownFailure(response.status.value, response.headers)
+        else -> EventsClient.ListRecordsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -504,19 +575,26 @@ public class DefaultEventsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return EventsClient.ListRecordsResponseUnknownFailure(500)
+      return EventsClient.ListRecordsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun <T> listRecordsStreaming(block: suspend (EventsClient.ListRecordsStreamingResponse) -> T): T {
+    var receivedResponse: HttpResponse? = null
     var blockInvoked = false
     try {
       return configuration.client.prepareGet("records") {
         accept(ContentType.parse("application/json-seq"))
       }.execute { response ->
+        receivedResponse = response
         val result: EventsClient.ListRecordsStreamingResponse = when (response.status.value) {
           200 -> EventsClient.ListRecordsStreamingResponseSuccess(decodeJsonTextSequence<Event>(response.bodyAsChannel()), response.headers)
-          else -> EventsClient.ListRecordsStreamingResponseUnknownFailure(response.status.value, response.headers)
+          else -> EventsClient.ListRecordsStreamingResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response, 1_048_576L))
         }
         blockInvoked = true
         block(result)
@@ -528,20 +606,27 @@ public class DefaultEventsClient(
     catch(e: Exception) {
       if (blockInvoked) throw e
       configuration.exceptionLogger(e)
-      return block(EventsClient.ListRecordsStreamingResponseUnknownFailure(500))
+      return block(EventsClient.ListRecordsStreamingResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = null,
+        cause = e,
+      ))
     }
   }
 
   override suspend fun replaceRecords(request: List<Event>?): EventsClient.ReplaceRecordsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("records") {
         if (request != null) {
           setBody(TextContent(request.joinToString(separator = "") { item -> "\u001e" + configuration.json.encodeToString(item) + "\n" }, ContentType.parse("application/json-seq")))
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> EventsClient.ReplaceRecordsResponseSuccess(response.headers)
-        else -> EventsClient.ReplaceRecordsResponseUnknownFailure(response.status.value, response.headers)
+        else -> EventsClient.ReplaceRecordsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -549,11 +634,17 @@ public class DefaultEventsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return EventsClient.ReplaceRecordsResponseUnknownFailure(500)
+      return EventsClient.ReplaceRecordsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun replaceRecords(request: Flow<Event>): EventsClient.ReplaceRecordsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("records") {
         setBody(ChannelWriterContent(body = {
@@ -563,9 +654,10 @@ public class DefaultEventsClient(
           }
         }, contentType = ContentType.parse("application/json-seq")))
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> EventsClient.ReplaceRecordsResponseSuccess(response.headers)
-        else -> EventsClient.ReplaceRecordsResponseUnknownFailure(response.status.value, response.headers)
+        else -> EventsClient.ReplaceRecordsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -573,18 +665,25 @@ public class DefaultEventsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return EventsClient.ReplaceRecordsResponseUnknownFailure(500)
+      return EventsClient.ReplaceRecordsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun listPrettyRecords(): EventsClient.ListPrettyRecordsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("pretty-records") {
         accept(ContentType.parse("application/json-seq"))
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> EventsClient.ListPrettyRecordsResponseSuccess(decodeJsonTextSequence<Event>(response.bodyAsChannel()).toList(), response.headers)
-        else -> EventsClient.ListPrettyRecordsResponseUnknownFailure(response.status.value, response.headers)
+        else -> EventsClient.ListPrettyRecordsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -592,19 +691,26 @@ public class DefaultEventsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return EventsClient.ListPrettyRecordsResponseUnknownFailure(500)
+      return EventsClient.ListPrettyRecordsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun <T> listPrettyRecordsStreaming(block: suspend (EventsClient.ListPrettyRecordsStreamingResponse) -> T): T {
+    var receivedResponse: HttpResponse? = null
     var blockInvoked = false
     try {
       return configuration.client.prepareGet("pretty-records") {
         accept(ContentType.parse("application/json-seq"))
       }.execute { response ->
+        receivedResponse = response
         val result: EventsClient.ListPrettyRecordsStreamingResponse = when (response.status.value) {
           200 -> EventsClient.ListPrettyRecordsStreamingResponseSuccess(decodeJsonTextSequence<Event>(response.bodyAsChannel()), response.headers)
-          else -> EventsClient.ListPrettyRecordsStreamingResponseUnknownFailure(response.status.value, response.headers)
+          else -> EventsClient.ListPrettyRecordsStreamingResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response, 1_048_576L))
         }
         blockInvoked = true
         block(result)
@@ -616,11 +722,17 @@ public class DefaultEventsClient(
     catch(e: Exception) {
       if (blockInvoked) throw e
       configuration.exceptionLogger(e)
-      return block(EventsClient.ListPrettyRecordsStreamingResponseUnknownFailure(500))
+      return block(EventsClient.ListPrettyRecordsStreamingResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = null,
+        cause = e,
+      ))
     }
   }
 
   override suspend fun importBatchJsonFirst(request: List<Event>, requestContentType: EventsClient.ImportBatchJsonFirstRequestContentType): EventsClient.ImportBatchJsonFirstResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("batch") {
         when (requestContentType) {
@@ -633,9 +745,10 @@ public class DefaultEventsClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         202 -> EventsClient.ImportBatchJsonFirstResponseSuccess(response.headers)
-        else -> EventsClient.ImportBatchJsonFirstResponseUnknownFailure(response.status.value, response.headers)
+        else -> EventsClient.ImportBatchJsonFirstResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -643,11 +756,17 @@ public class DefaultEventsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return EventsClient.ImportBatchJsonFirstResponseUnknownFailure(500)
+      return EventsClient.ImportBatchJsonFirstResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun importBatchJsonFirst(request: Flow<Event>): EventsClient.ImportBatchJsonFirstResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("batch") {
         setBody(ChannelWriterContent(body = {
@@ -657,9 +776,10 @@ public class DefaultEventsClient(
           }
         }, contentType = ContentType.parse("application/x-ndjson")))
       }
+      receivedResponse = response
       return when (response.status.value) {
         202 -> EventsClient.ImportBatchJsonFirstResponseSuccess(response.headers)
-        else -> EventsClient.ImportBatchJsonFirstResponseUnknownFailure(response.status.value, response.headers)
+        else -> EventsClient.ImportBatchJsonFirstResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -667,11 +787,17 @@ public class DefaultEventsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return EventsClient.ImportBatchJsonFirstResponseUnknownFailure(500)
+      return EventsClient.ImportBatchJsonFirstResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun importBatchSequenceFirst(request: List<Event>, requestContentType: EventsClient.ImportBatchSequenceFirstRequestContentType): EventsClient.ImportBatchSequenceFirstResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("batch") {
         when (requestContentType) {
@@ -684,9 +810,10 @@ public class DefaultEventsClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         202 -> EventsClient.ImportBatchSequenceFirstResponseSuccess(response.headers)
-        else -> EventsClient.ImportBatchSequenceFirstResponseUnknownFailure(response.status.value, response.headers)
+        else -> EventsClient.ImportBatchSequenceFirstResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -694,11 +821,17 @@ public class DefaultEventsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return EventsClient.ImportBatchSequenceFirstResponseUnknownFailure(500)
+      return EventsClient.ImportBatchSequenceFirstResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun importBatchSequenceFirst(request: Flow<Event>): EventsClient.ImportBatchSequenceFirstResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("batch") {
         setBody(ChannelWriterContent(body = {
@@ -708,9 +841,10 @@ public class DefaultEventsClient(
           }
         }, contentType = ContentType.parse("application/x-ndjson")))
       }
+      receivedResponse = response
       return when (response.status.value) {
         202 -> EventsClient.ImportBatchSequenceFirstResponseSuccess(response.headers)
-        else -> EventsClient.ImportBatchSequenceFirstResponseUnknownFailure(response.status.value, response.headers)
+        else -> EventsClient.ImportBatchSequenceFirstResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -718,19 +852,26 @@ public class DefaultEventsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return EventsClient.ImportBatchSequenceFirstResponseUnknownFailure(500)
+      return EventsClient.ImportBatchSequenceFirstResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun importSingleOrSequence(request: Event): EventsClient.ImportSingleOrSequenceResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("single") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         202 -> EventsClient.ImportSingleOrSequenceResponseSuccess(response.headers)
-        else -> EventsClient.ImportSingleOrSequenceResponseUnknownFailure(response.status.value, response.headers)
+        else -> EventsClient.ImportSingleOrSequenceResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -738,18 +879,25 @@ public class DefaultEventsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return EventsClient.ImportSingleOrSequenceResponseUnknownFailure(500)
+      return EventsClient.ImportSingleOrSequenceResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun listLegacyEvents(): EventsClient.ListLegacyEventsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("legacy") {
         accept(ContentType.parse("application/x-ndjson"))
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> EventsClient.ListLegacyEventsResponseSuccess(decodeJsonSequence<Event>(response.bodyAsChannel()).toList(), response.headers)
-        else -> EventsClient.ListLegacyEventsResponseUnknownFailure(response.status.value, response.headers)
+        else -> EventsClient.ListLegacyEventsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -757,19 +905,26 @@ public class DefaultEventsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return EventsClient.ListLegacyEventsResponseUnknownFailure(500)
+      return EventsClient.ListLegacyEventsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun <T> listLegacyEventsStreaming(block: suspend (EventsClient.ListLegacyEventsStreamingResponse) -> T): T {
+    var receivedResponse: HttpResponse? = null
     var blockInvoked = false
     try {
       return configuration.client.prepareGet("legacy") {
         accept(ContentType.parse("application/x-ndjson"))
       }.execute { response ->
+        receivedResponse = response
         val result: EventsClient.ListLegacyEventsStreamingResponse = when (response.status.value) {
           200 -> EventsClient.ListLegacyEventsStreamingResponseSuccess(decodeJsonSequence<Event>(response.bodyAsChannel()), response.headers)
-          else -> EventsClient.ListLegacyEventsStreamingResponseUnknownFailure(response.status.value, response.headers)
+          else -> EventsClient.ListLegacyEventsStreamingResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response, 1_048_576L))
         }
         blockInvoked = true
         block(result)
@@ -781,7 +936,12 @@ public class DefaultEventsClient(
     catch(e: Exception) {
       if (blockInvoked) throw e
       configuration.exceptionLogger(e)
-      return block(EventsClient.ListLegacyEventsStreamingResponseUnknownFailure(500))
+      return block(EventsClient.ListLegacyEventsStreamingResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = null,
+        cause = e,
+      ))
     }
   }
 
@@ -805,5 +965,14 @@ public class DefaultEventsClient(
       }
     }
     if (record.isNotBlank()) emit(configuration.json.decodeFromString<T>(record.toString()))
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

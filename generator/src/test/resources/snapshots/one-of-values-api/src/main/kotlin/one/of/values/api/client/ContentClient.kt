@@ -4,10 +4,19 @@ import io.ktor.client.call.body
 import io.ktor.client.request.`get`
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.contentType
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
+import kotlin.Long
+import kotlin.String
+import kotlin.Throwable
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -41,9 +50,12 @@ public interface ContentClient {
 
   @Serializable
   public data class GetContentResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetContentResponse(),
       OperationResponseUnknownFailure
 
@@ -62,9 +74,12 @@ public interface ContentClient {
 
   @Serializable
   public data class SendChoiceResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SendChoiceResponse(),
       OperationResponseUnknownFailure
 
@@ -83,9 +98,12 @@ public interface ContentClient {
 
   @Serializable
   public data class GetScalarResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetScalarResponse(),
       OperationResponseUnknownFailure
 
@@ -104,9 +122,12 @@ public interface ContentClient {
 
   @Serializable
   public data class GetAnyResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetAnyResponse(),
       OperationResponseUnknownFailure
 }
@@ -117,12 +138,14 @@ public class DefaultContentClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : ContentClient {
   override suspend fun getContent(): ContentClient.GetContentResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("content") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ContentClient.GetContentResponseSuccess(response.body<`Get-contentResponse`>(), response.headers)
-        else -> ContentClient.GetContentResponseUnknownFailure(response.status.value, response.headers)
+        else -> ContentClient.GetContentResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -130,19 +153,26 @@ public class DefaultContentClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ContentClient.GetContentResponseUnknownFailure(500)
+      return ContentClient.GetContentResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun sendChoice(request: Choice): ContentClient.SendChoiceResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("choice") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ContentClient.SendChoiceResponseSuccess(response.body<Choice>(), response.headers)
-        else -> ContentClient.SendChoiceResponseUnknownFailure(response.status.value, response.headers)
+        else -> ContentClient.SendChoiceResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -150,17 +180,24 @@ public class DefaultContentClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ContentClient.SendChoiceResponseUnknownFailure(500)
+      return ContentClient.SendChoiceResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getScalar(): ContentClient.GetScalarResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("scalar") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ContentClient.GetScalarResponseSuccess(response.body<Scalar>(), response.headers)
-        else -> ContentClient.GetScalarResponseUnknownFailure(response.status.value, response.headers)
+        else -> ContentClient.GetScalarResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -168,17 +205,24 @@ public class DefaultContentClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ContentClient.GetScalarResponseUnknownFailure(500)
+      return ContentClient.GetScalarResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getAny(): ContentClient.GetAnyResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("any") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ContentClient.GetAnyResponseSuccess(response.body<AnyContent>(), response.headers)
-        else -> ContentClient.GetAnyResponseUnknownFailure(response.status.value, response.headers)
+        else -> ContentClient.GetAnyResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -186,7 +230,21 @@ public class DefaultContentClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ContentClient.GetAnyResponseUnknownFailure(500)
+      return ContentClient.GetAnyResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

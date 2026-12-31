@@ -4,10 +4,18 @@ import io.ktor.client.call.body
 import io.ktor.client.plugins.sse.ClientSSESession
 import io.ktor.client.plugins.sse.sse
 import io.ktor.client.request.`get`
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
+import io.ktor.http.charset
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Boolean
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Set
@@ -130,9 +138,12 @@ public interface StreamingClient {
 
   @Serializable
   public data class GetStreamingHealthResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetStreamingHealthResponse(),
       OperationResponseUnknownFailure
 }
@@ -200,15 +211,17 @@ public class DefaultStreamingClient(
   }
 
   override suspend fun getStreamingHealth(): StreamingClient.GetStreamingHealthResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/streaming/health") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> StreamingClient.GetStreamingHealthResponseSuccess(response.headers)
         401, 404, 429, 503 -> StreamingClient.GetStreamingHealthResponseFailure401(response.body<Error>(), response.headers)
         410 -> StreamingClient.GetStreamingHealthResponseFailure410(response.headers)
         422 -> StreamingClient.GetStreamingHealthResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> StreamingClient.GetStreamingHealthResponseUnknownFailure(response.status.value, response.headers)
+        else -> StreamingClient.GetStreamingHealthResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -216,7 +229,12 @@ public class DefaultStreamingClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return StreamingClient.GetStreamingHealthResponseUnknownFailure(500)
+      return StreamingClient.GetStreamingHealthResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -338,6 +356,15 @@ public class DefaultStreamingClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 
   private companion object {

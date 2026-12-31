@@ -90,7 +90,7 @@ class OperationResponseTest {
         assertContains(client, ") : GetItemResponse(),\n      OperationResponseFailure<Error>")
         assertContains(client, "override val body: Error,")
         assertContains(client, ") : GetItemResponse(),\n      OperationResponseUnknownFailure")
-        assertContains(client, "override val statusCode: Int,")
+        assertContains(client, "override val statusCode: Int?,")
     }
 
     @Test

@@ -4,11 +4,19 @@ import io.ktor.client.call.body
 import io.ktor.client.request.`get`
 import io.ktor.client.request.delete
 import io.ktor.client.request.put
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.encodeURLPathPart
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Any
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.coroutines.cancellation.CancellationException
@@ -46,9 +54,12 @@ public interface PetClient {
 
   @Serializable
   public data class ListPetsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ListPetsResponse(),
       OperationResponseUnknownFailure
 
@@ -94,9 +105,12 @@ public interface PetClient {
 
   @Serializable
   public data class GetPetResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetPetResponse(),
       OperationResponseUnknownFailure
 
@@ -133,9 +147,12 @@ public interface PetClient {
 
   @Serializable
   public data class UpdatePetResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : UpdatePetResponse(),
       OperationResponseUnknownFailure
 
@@ -164,9 +181,12 @@ public interface PetClient {
 
   @Serializable
   public data class DeletePetResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : DeletePetResponse(),
       OperationResponseUnknownFailure
 
@@ -211,9 +231,12 @@ public interface PetClient {
 
   @Serializable
   public data class GetPetStatusResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetPetStatusResponse(),
       OperationResponseUnknownFailure
 }
@@ -224,12 +247,14 @@ public class DefaultPetClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : PetClient {
   override suspend fun listPets(): PetClient.ListPetsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("pets") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         in 200..299 -> PetClient.ListPetsResponseSuccess(response.body<List<Pet>>(), response.headers)
-        else -> PetClient.ListPetsResponseUnknownFailure(response.status.value, response.headers)
+        else -> PetClient.ListPetsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -237,21 +262,28 @@ public class DefaultPetClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return PetClient.ListPetsResponseUnknownFailure(500)
+      return PetClient.ListPetsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getPet(id: String): PetClient.GetPetResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("pets/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> PetClient.GetPetResponseSuccess(response.body<Pet>(), response.headers)
         404 -> PetClient.GetPetResponseFailure404(response.body<NotFound>(), response.headers)
         in 400..499 -> PetClient.GetPetResponseFailureDefault(response.body<Error>(), response.headers)
         in 500..599 -> PetClient.GetPetResponseFailure(response.body<ServerError>(), response.headers)
-        in 200..299 -> PetClient.GetPetResponseUnknownFailure(response.status.value, response.headers)
-        in 300..399 -> PetClient.GetPetResponseUnknownFailure(response.status.value, response.headers)
+        in 200..299 -> PetClient.GetPetResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+        in 300..399 -> PetClient.GetPetResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
         else -> PetClient.GetPetResponseFailureDefault(response.body<Error>(), response.headers)
       }
     }
@@ -260,18 +292,25 @@ public class DefaultPetClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return PetClient.GetPetResponseUnknownFailure(500)
+      return PetClient.GetPetResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun updatePet(id: String): PetClient.UpdatePetResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("pets/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> PetClient.UpdatePetResponseSuccess(response.body<PetClient.UpdatePetResponse200Body>(), response.headers)
         in 400..499 -> PetClient.UpdatePetResponseFailure(response.body<PetClient.UpdatePetResponse4XXBody>(), response.headers)
-        else -> PetClient.UpdatePetResponseUnknownFailure(response.status.value, response.headers)
+        else -> PetClient.UpdatePetResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -279,17 +318,24 @@ public class DefaultPetClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return PetClient.UpdatePetResponseUnknownFailure(500)
+      return PetClient.UpdatePetResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun deletePet(id: String): PetClient.DeletePetResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.delete("pets/{id}".replace("/{id}", "/${id.encodeURLPathPart()}")) {
       }
+      receivedResponse = response
       return when (response.status.value) {
         in 200..299 -> PetClient.DeletePetResponseSuccess(response.headers)
-        in 300..399 -> PetClient.DeletePetResponseUnknownFailure(response.status.value, response.headers)
+        in 300..399 -> PetClient.DeletePetResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
         else -> PetClient.DeletePetResponseFailure(response.body<Error>(), response.headers)
       }
     }
@@ -298,19 +344,26 @@ public class DefaultPetClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return PetClient.DeletePetResponseUnknownFailure(500)
+      return PetClient.DeletePetResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getPetStatus(id: String): PetClient.GetPetStatusResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("pets/{id}/status".replace("/{id}", "/${id.encodeURLPathPart()}")) {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> PetClient.GetPetStatusResponseSuccess200(response.body<Pet>(), response.headers)
         404 -> PetClient.GetPetStatusResponseFailure404(response.body<NotFound>(), response.headers)
         in 200..299 -> PetClient.GetPetStatusResponseSuccess(response.headers)
-        in 300..399 -> PetClient.GetPetStatusResponseUnknownFailure(response.status.value, response.headers)
+        in 300..399 -> PetClient.GetPetStatusResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
         else -> PetClient.GetPetStatusResponseFailure(response.body<Error>(), response.headers)
       }
     }
@@ -319,7 +372,21 @@ public class DefaultPetClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return PetClient.GetPetStatusResponseUnknownFailure(500)
+      return PetClient.GetPetStatusResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

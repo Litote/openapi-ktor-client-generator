@@ -2,6 +2,8 @@ package range.response.api.client
 
 import io.ktor.http.Headers
 import kotlin.Int
+import kotlin.String
+import kotlin.Throwable
 
 /**
  * Response of an operation: [T] is the body type of its successful responses.
@@ -25,8 +27,21 @@ public sealed interface OperationResponseFailure<out E> {
 }
 
 /**
- * Response with a status not declared by the specification, or failure of the call (network error, unreadable body: status 500).
+ * Response with a status not declared by the specification, or failure of the call.
  */
 public sealed interface OperationResponseUnknownFailure {
-  public val statusCode: Int
+  /**
+   * The status of the response, null when none was received (e.g. network error).
+   */
+  public val statusCode: Int?
+
+  /**
+   * The body of the response as text, null when it is empty or could not be read.
+   */
+  public val rawBody: String?
+
+  /**
+   * The exception that stopped the call (network error, unreadable body), null for a status not declared by the specification.
+   */
+  public val cause: Throwable?
 }

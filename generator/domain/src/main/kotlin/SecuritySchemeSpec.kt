@@ -61,16 +61,3 @@ public sealed interface SecuritySchemeSpec {
         override val paramName: String,
     ) : Token
 }
-
-/**
- * Creates an API-key security scheme, as the constructor of the previous `SecuritySchemeSpec` data class did.
- * Kept for compatibility: prefer [SecuritySchemeSpec.ApiKey]. Named like the previous class, it returns the API key
- * type, so that the previous calls and the reads of [SecuritySchemeSpec.ApiKey.keyName] still compile.
- */
-@Suppress("ktlint:standard:function-naming")
-public fun SecuritySchemeSpec(
-    name: String,
-    keyName: String,
-    location: SecuritySchemeLocationSpec,
-    paramName: String,
-): SecuritySchemeSpec.ApiKey = SecuritySchemeSpec.ApiKey(name, keyName, location, paramName)

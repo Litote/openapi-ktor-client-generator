@@ -11,14 +11,21 @@ import io.ktor.client.request.forms.FormDataContent
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.Parameters
+import io.ktor.http.charset
 import io.ktor.http.contentType
 import io.ktor.http.encodeURLPathPart
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Map
@@ -81,9 +88,12 @@ public interface ItemClient {
 
   @Serializable
   public data class GetTeamsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetTeamsResponse(),
       OperationResponseUnknownFailure
 
@@ -104,9 +114,12 @@ public interface ItemClient {
 
   @Serializable
   public data class SetTeamsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SetTeamsResponse(),
       OperationResponseUnknownFailure
 
@@ -125,9 +138,12 @@ public interface ItemClient {
 
   @Serializable
   public data class GetMembersResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetMembersResponse(),
       OperationResponseUnknownFailure
 
@@ -148,9 +164,12 @@ public interface ItemClient {
 
   @Serializable
   public data class SetMembersResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SetMembersResponse(),
       OperationResponseUnknownFailure
 
@@ -169,9 +188,12 @@ public interface ItemClient {
 
   @Serializable
   public data class GetEventsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetEventsResponse(),
       OperationResponseUnknownFailure
 
@@ -192,9 +214,12 @@ public interface ItemClient {
 
   @Serializable
   public data class SetEventsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SetEventsResponse(),
       OperationResponseUnknownFailure
 
@@ -213,9 +238,12 @@ public interface ItemClient {
 
   @Serializable
   public data class GetBoardResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetBoardResponse(),
       OperationResponseUnknownFailure
 
@@ -236,9 +264,12 @@ public interface ItemClient {
 
   @Serializable
   public data class SetBoardResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SetBoardResponse(),
       OperationResponseUnknownFailure
 
@@ -264,9 +295,12 @@ public interface ItemClient {
 
   @Serializable
   public data class SearchResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SearchResponse(),
       OperationResponseUnknownFailure
 }
@@ -277,12 +311,14 @@ public class DefaultItemClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : ItemClient {
   override suspend fun getTeams(): ItemClient.GetTeamsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("teams") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ItemClient.GetTeamsResponseSuccess(response.body<List<Team?>>(), response.headers)
-        else -> ItemClient.GetTeamsResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemClient.GetTeamsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -290,19 +326,26 @@ public class DefaultItemClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemClient.GetTeamsResponseUnknownFailure(500)
+      return ItemClient.GetTeamsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun setTeams(request: List<Team?>): ItemClient.SetTeamsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("teams") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> ItemClient.SetTeamsResponseSuccess(response.headers)
-        else -> ItemClient.SetTeamsResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemClient.SetTeamsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -310,17 +353,24 @@ public class DefaultItemClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemClient.SetTeamsResponseUnknownFailure(500)
+      return ItemClient.SetTeamsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getMembers(): ItemClient.GetMembersResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("members") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ItemClient.GetMembersResponseSuccess(response.body<Map<String, Team?>>(), response.headers)
-        else -> ItemClient.GetMembersResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemClient.GetMembersResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -328,19 +378,26 @@ public class DefaultItemClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemClient.GetMembersResponseUnknownFailure(500)
+      return ItemClient.GetMembersResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun setMembers(request: Map<String, Team?>): ItemClient.SetMembersResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("members") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> ItemClient.SetMembersResponseSuccess(response.headers)
-        else -> ItemClient.SetMembersResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemClient.SetMembersResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -348,17 +405,24 @@ public class DefaultItemClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemClient.SetMembersResponseUnknownFailure(500)
+      return ItemClient.SetMembersResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getEvents(): ItemClient.GetEventsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("events") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ItemClient.GetEventsResponseSuccess(response.body<List<Event?>>(), response.headers)
-        else -> ItemClient.GetEventsResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemClient.GetEventsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -366,19 +430,26 @@ public class DefaultItemClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemClient.GetEventsResponseUnknownFailure(500)
+      return ItemClient.GetEventsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun setEvents(request: List<Event?>): ItemClient.SetEventsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("events") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> ItemClient.SetEventsResponseSuccess(response.headers)
-        else -> ItemClient.SetEventsResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemClient.SetEventsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -386,17 +457,24 @@ public class DefaultItemClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemClient.SetEventsResponseUnknownFailure(500)
+      return ItemClient.SetEventsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getBoard(): ItemClient.GetBoardResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("board") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> ItemClient.GetBoardResponseSuccess(response.body<Board>(), response.headers)
-        else -> ItemClient.GetBoardResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemClient.GetBoardResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -404,19 +482,26 @@ public class DefaultItemClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemClient.GetBoardResponseUnknownFailure(500)
+      return ItemClient.GetBoardResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun setBoard(request: Board): ItemClient.SetBoardResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("board") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> ItemClient.SetBoardResponseSuccess(response.headers)
-        else -> ItemClient.SetBoardResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemClient.SetBoardResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -424,7 +509,12 @@ public class DefaultItemClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemClient.SetBoardResponseUnknownFailure(500)
+      return ItemClient.SetBoardResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -436,6 +526,7 @@ public class DefaultItemClient(
     days: List<ItemClient.Days>?,
     xIds: List<Long>?,
   ): ItemClient.SearchResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("search/{ids}".replace("/{ids}", "/${ids.joinToString(",").encodeURLPathPart()}")) {
         if (xIds != null) {
@@ -461,9 +552,10 @@ public class DefaultItemClient(
         }
         }))
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> ItemClient.SearchResponseSuccess(response.headers)
-        else -> ItemClient.SearchResponseUnknownFailure(response.status.value, response.headers)
+        else -> ItemClient.SearchResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -471,7 +563,21 @@ public class DefaultItemClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return ItemClient.SearchResponseUnknownFailure(500)
+      return ItemClient.SearchResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

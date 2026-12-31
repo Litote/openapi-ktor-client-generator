@@ -172,7 +172,7 @@ class BinaryResponseTest {
         assertTrue(".execute { response ->" in clientSource, clientSource)
         assertTrue("DownloadFileStreamingResponseSuccess(response.bodyAsChannel(), response.headers)" in clientSource, clientSource)
         assertTrue("if (blockInvoked) throw e" in clientSource, clientSource)
-        assertTrue("return block(FilesClient.DownloadFileStreamingResponseUnknownFailure(500))" in clientSource, clientSource)
+        assertTrue("return block(FilesClient.DownloadFileStreamingResponseUnknownFailure(" in clientSource, clientSource)
     }
 
     @Test

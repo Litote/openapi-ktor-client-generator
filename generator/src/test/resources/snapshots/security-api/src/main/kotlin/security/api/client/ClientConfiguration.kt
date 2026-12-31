@@ -105,7 +105,7 @@ public class ClientConfiguration(
        },
   public val httpClientAuthorization: HttpClientConfig<*>.() -> Unit = {},
   public val httpClientConfig:
-      HttpClientConfig<*>.() -> Unit = defaultHttpClientConfig(baseUrl, json, logLevel, userAgent = userAgent, httpClientAuthorization = httpClientAuthorization),
+      HttpClientConfig<*>.() -> Unit = defaultHttpClientConfig(baseUrl, json, logLevel, userAgent, httpClientAuthorization),
   public val client: HttpClient = HttpClient(engine) { httpClientConfig() },
   public val exceptionLogger: Throwable.() -> Unit = { printStackTrace() },
 ) {
@@ -250,23 +250,10 @@ public class ClientConfiguration(
   public companion object {
     public val defaultClientConfiguration: ClientConfiguration by lazy { ClientConfiguration() }
 
-    /**
-     * The API key parameters are kept for compatibility: a key passed here is added to every request.
-     * Prefer the properties of ClientConfiguration, sent according to the security of each operation.
-     */
     public fun defaultHttpClientConfig(
       baseUrl: String,
       json: Json,
       logLevel: LogLevel,
-      apiKeyHeader: String? = null,
-      apiKeyQuery: String? = null,
-      clientCredential: String? = null,
-      requestCredential: String? = null,
-      basicPasswordCredential: String? = null,
-      basicCredential: String? = null,
-      levelCredential: String? = null,
-      urlCredential: String? = null,
-      tokenHeader: String? = null,
       userAgent: String? = null,
       httpClientAuthorization: HttpClientConfig<*>.() -> Unit,
     ): HttpClientConfig<*>.() -> Unit = {
@@ -280,15 +267,6 @@ public class ClientConfiguration(
       install(SSE)
       defaultRequest {
         url(baseUrl)
-        apiKeyHeader?.let { setHeader("X-Api-Key", it) }
-        apiKeyQuery?.let { url.parameters.append("api_key", it) }
-        clientCredential?.let { setHeader("X-Client", it) }
-        requestCredential?.let { setHeader("X-Request", it) }
-        basicPasswordCredential?.let { setHeader("X-Basic-Password", it) }
-        basicCredential?.let { setHeader("X-Basic", it) }
-        levelCredential?.let { setHeader("X-Level", it) }
-        urlCredential?.let { url.parameters.append("url_key", it) }
-        tokenHeader?.let { setHeader("Authorization", it) }
       }
       if (userAgent != null) {
         install(UserAgent) {

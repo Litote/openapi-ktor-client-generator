@@ -117,6 +117,9 @@ class ResponseHeadersTest {
         assertTrue("get() = headers[\"Link\"]\n" in clientSource, clientSource)
         assertTrue("ListItemsResponseSuccess(response.body<List<Item>>(), response.headers)" in clientSource, clientSource)
         assertTrue("ListItemsResponseFailure(response.headers)" in clientSource, clientSource)
-        assertTrue("ListItemsResponseUnknownFailure(response.status.value, response.headers)" in clientSource, clientSource)
+        assertTrue(
+            "ListItemsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))" in clientSource,
+            clientSource,
+        )
     }
 }

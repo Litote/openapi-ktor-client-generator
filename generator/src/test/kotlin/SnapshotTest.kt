@@ -216,6 +216,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN inline objects in arrays and maps WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "inline-items-api",
+            openApiFile = "src/test/resources/inline-items.json",
+        )
+    }
+
+    @Test
     fun `GIVEN parameters declared by a path WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "path-parameters-api",

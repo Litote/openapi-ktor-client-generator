@@ -389,6 +389,7 @@ Used by both `generator/` and `gradle-plugin/`.
 See [ADVANCED_USAGE.md — Modules](ADVANCED_USAGE.md#modules) for the full module documentation and hook reference.
 
 Built-in module IDs: `"UnknownEnumValueModule"`, `"LoggingSl4jModule"`, `"LoggingKotlinModule"`, `"KotlinTimeInstantModule"`, `"KotlinxDateTimeLocalDateModule"`, `"KotlinUuidModule"`.
+`GenerateTask` fails for an ID that no module of the classpath has (`ApiGeneratorModule.moduleIds`).
 Hooks are declared on `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConfig`, `ApiModelGeneratorConfig`.
 
 > ⚠️ **Every new module must be added as an `implementation` dependency in `gradle-plugin/build.gradle.kts`** — otherwise the SPI `ServiceLoader` cannot find it at runtime when the plugin is applied. Currently declared: `module:unknown-enum-value`, `module:logging-kotlin`, `module:logging-sl4j`, `module:kotlin-time-instant`, `module:kotlinx-datetime-local-date`, `module:kotlin-uuid`.
@@ -431,8 +432,7 @@ Hooks are declared on `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConf
   `HttpBearer(bearerFormat)`, `OAuth2`, `OpenIdConnect`. `ClientConfigurationSpec.securitySchemes` lists them.
   `OperationSpec.security: List<Set<SecuritySchemeSpec>>?` holds the resolved requirements (alternatives of schemes used
   together): `null` when neither the operation nor the root declares `security`, empty for `security: []` or when the
-  spec has no supported scheme; empty by default. Compatibility API: `ClientConfigurationSpec.apiKeySchemes`
-  and the `SecuritySchemeSpec(name, keyName, location, paramName)` factory.
+  spec has no supported scheme; empty by default.
 - Parser: `SchemaAdapter.apiSecurityScheme` (version-agnostic `ApiSecurityScheme`) + `ApiSecurityScheme.toSpec`. Other
   `http` schemes, `$ref` schemes and invalid `apiKey`s are ignored with a warning (`ApiModel.securitySchemes`). The param
   name (`securitySchemeParamName`: words split on non-alphanumeric characters, all-caps words lowercased, leading capitals
@@ -452,15 +452,13 @@ Hooks are declared on `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConf
   API key when its header / query parameter is already set; cookie API keys go through the generated private
   `addCookie` (Ktor `cookie` URL-encodes the value, `addCookie` renders it with `CookieEncoding.RAW`); operations call
   `authenticate` after their header, cookie and query parameters, so an `Authorization` header parameter wins.
-  The constructor does not pass the credentials to `defaultHttpClientConfig` any more; for compatibility, it keeps an
-  optional parameter per `header` / `query` API key (sent with `defaultRequest`), so its default call names `userAgent`
-  and `httpClientAuthorization`.
+  The constructor does not pass the credentials to `defaultHttpClientConfig`.
   `OperationBuilder` emits `configuration.authenticate(this[, X_OR_Y_AND_Z_SECURITY])` in the request block (regular,
   streaming and SSE operations), and nothing when no non-empty requirement remains. Each distinct list of requirements is
   a private constant of the `Default*` client's private companion object (`SecurityRequirementConstants`, held by
   `ClientGenerationContext`): `_AND_` within a requirement, `_OR_` between alternatives, a `_2` suffix on a clash.
 - Tests: `SecuritySchemeTest` (parsing, names: `security-names.json`), `SecurityAuthenticationTest` (runs `authenticate`
-  from the compiled `security-api` snapshot of `security.json`), `DefaultHttpClientConfigCompatibilityTest`.
+  from the compiled `security-api` snapshot of `security.json`).
 
 `ClientConfigurationSpec.serverUrl` is the URL of the first server (`ApiModel.serverUrl`), a template when the server has
 variables, and `ClientConfigurationSpec.serverVariables` holds their `default` values (a variable without `default` is ignored
@@ -701,6 +699,16 @@ Always render them with `%N` (`1d` → `` `1D` ``).
 would omit them. The class has an `@OptIn`: the annotation is experimental in kotlinx.serialization 1.9. The default value set by
 `defaultEnumValue` (`UnknownEnumValueModule`) is not a value of the spec, so it is never sent.
 
+**Inline objects in arrays and maps** (`InlineItems.kt`): `ApiModel.getItemClassName` gives `ClassName("", inlineTypeName(name))`
+for them, so every `getClassName(name, schema)` call that can meet one must generate the class of `inlineItemObject()` with the
+same name, or replace it with `withoutInlineItems()` (forms, and parameters, whose class comes from `buildAdditionalModel`).
+- model property: nested in the model, named after the property;
+- request / response body: `<Op>RequestItem`, `<Op>ResponseItem` (or `<Op>Response<status>Item`), see `buildNestedType`;
+- component schema (array or map, inlined): a model named after the schema. It is the class of the items, not a subtype of the
+  `oneOf` of the schema: `withSubtypeHints` ignores the models of the inlined schemas.
+
+Build the model of any inline object with `buildInlineModel`: a component schema with the same name is not related to it.
+
 **`readOnly` / `writeOnly` properties**: `ApiModel.getClassProperty` makes them nullable even when `required`
 (`Schema.isReadOnlyOrWriteOnly` in `SchemaAdapter.kt`), so the renderer gives them a `null` default, not encoded
 (`encodeDefaults = false`). `resolveRequiredProperties` drops `writeOnly` names from the `SubtypeHint.requiredSerialNames`
@@ -750,7 +758,7 @@ and the private helper `decodeJsonString`, which returns a text without quotes a
   no `@Transient`, no `data` modifier. Other bodies keep their type and are read with `body<T>()`.
 - Body: `configuration.client.prepare<Method>(path) { …same request configuration… }.execute { response -> … block(result) }`
   (`bodyAsChannel()` for streamed entries). A `var blockInvoked` guard: exceptions before `block` → `exceptionLogger` +
-  `block(UnknownFailure(500))`; after → rethrown, so `block` is never invoked twice.
+  `block(UnknownFailure(…, cause = e))`; after → rethrown, so `block` is never invoked twice.
 
 ### JSON sequences — NDJSON, JSON Lines, json-seq (`OpenApiSpecificationParser.jsonSequenceItem`)
 
@@ -808,13 +816,14 @@ and the private helper `decodeJsonString`, which returns a text without quotes a
 
 ### Common response interfaces (`OperationResponseGenerator`, `ResponseBuilder`)
 
-- `ApiClientConfigurationGenerator.render()` also writes `OperationResponse.kt` in `clientPackage` (next to `ClientConfiguration`, so in the global shared subproject in split mode): `OperationResponse<out T>` (`headers`), `OperationResponseSuccess<out T> : OperationResponse<T>` (`body: T`), `OperationResponseFailure<out E>` (`body: E`) and `OperationResponseUnknownFailure` (`statusCode`). They are `sealed` unless `splitByClient` or `configPackage != clientPackage` (a sealed type requires its implementations in the same module and package), so that a `when` on them is exhaustive; `e2e/src/commonMain/.../OperationResponses.kt` compiles such a `when` without `else`.
+- `ApiClientConfigurationGenerator.render()` also writes `OperationResponse.kt` in `clientPackage` (next to `ClientConfiguration`, so in the global shared subproject in split mode): `OperationResponse<out T>` (`headers`), `OperationResponseSuccess<out T> : OperationResponse<T>` (`body: T`), `OperationResponseFailure<out E>` (`body: E`) and `OperationResponseUnknownFailure` (`statusCode: Int?`, `rawBody: String?`, `cause: Throwable?`). They are `sealed` unless `splitByClient` or `configPackage != clientPackage` (a sealed type requires its implementations in the same module and package), so that a `when` on them is exhaustive; `e2e/src/commonMain/.../OperationResponses.kt` compiles such a `when` without `else`.
 - `ResponseBuilder` references them through `OperationResponseTypes(configuration.configPackage)` and builds the sealed class itself (in `buildResponseTypes`), as an `OperationResponse<T>`: `T` is the distinct success body type (`Unit` for a success without body), `Any?` when the success types differ, `Nothing` without success entry.
 - Success classes implement `OperationResponseSuccess<T>` with the `T` of the sealed class (a class cannot implement `OperationResponse` with two type arguments), overriding `body` with their own (sub)type. Failure classes implement `OperationResponseFailure<body type or Unit>`, which does not extend `OperationResponse` for the same reason. A response without body gets `override val body: Unit get() = Unit` (not serialized).
 
 ### Response headers (`OpenApiSpecificationParser.buildResponseHeaders`)
 
-- Every response class is a `data class` (never an `object`) with `@Transient override val headers: Headers = Headers.Empty`. The sealed base declares `abstract override val headers: Headers` (from `OperationResponse`), and `OperationBuilder` passes `response.headers` in every `when` branch. The exception branch (`UnknownFailure(500)`) uses the empty default.
+- Every response class is a `data class` (never an `object`) with `@Transient override val headers: Headers = Headers.Empty`. The sealed base declares `abstract override val headers: Headers` (from `OperationResponse`), and `OperationBuilder` passes `response.headers` in every `when` branch. The exception branch uses the ones of the `receivedResponse` variable, or `Headers.Empty`.
+- `*ResponseUnknownFailure(statusCode, headers, rawBody, cause)`: `cause` is null for an undeclared status, `statusCode` is null when no response was received. `OperationBuilder.addFailedCall` renders the exception branch; the private `rawBodyText` helper (`UnknownFailureHelpers.kt`) reads the body as text, up to `STREAMING_RAW_BODY_LIMIT` bytes in the streaming variants.
 - `ResponseEntrySpec` groups the responses by body type and success; besides `statusCodes`, it carries `statusRanges`
   (`4` for `4XX`) and `isDefault`. `OpenApiSpecificationParser.parseResponseStatus` parses the keys (other keys are
   ignored with a warning, as are codes outside `100..599`); entries are sorted by precedence (codes, ranges, `default`),

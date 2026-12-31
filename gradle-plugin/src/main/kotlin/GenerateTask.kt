@@ -1,6 +1,7 @@
 package org.litote.openapi.ktor.client.generator.plugin
 
 import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.MapProperty
@@ -131,6 +132,10 @@ public abstract class GenerateTask : DefaultTask() {
 
     @TaskAction
     public fun generate() {
+        if (skip.get()) {
+            logger.info("skip generation for ${openApiFile.get().asFile}")
+            return
+        }
         val allowedPaths = allowedPaths.get()
         val openApiFilePath = openApiFile.get().asFile.absolutePath
         val splitGranularityValue = splitGranularity.get()
@@ -170,16 +175,7 @@ public abstract class GenerateTask : DefaultTask() {
                     val path = operation.path
                     allowedPaths.isEmpty() || allowedPaths.contains(path)
                 },
-                modules =
-                    modulesIds
-                        .get()
-                        .mapNotNull { moduleId ->
-                            getModule(moduleId)
-                                ?: run {
-                                    logger.warn("Module identifier $moduleId not found on classpath — skipping")
-                                    null
-                                }
-                        } + customModules,
+                modules = findModules(modulesIds.get()) + customModules,
                 splitByClient = splitByClient.get(),
                 targetClientName = targetClientName.orNull,
                 sharedBasePackage = sharedBasePackage.orNull,
@@ -191,19 +187,27 @@ public abstract class GenerateTask : DefaultTask() {
                 engine = engine.getOrElse(ApiGeneratorConfiguration.CIO_ENGINE),
             )
 
-        if (skip.get()) {
-            logger.info("skip generation for ${config.openApiFile}")
-        } else {
-            when (val result = generate(config)) {
-                is GenerationResult.Success -> {
-                    GeneratedFilesManifest(outputDirectory.get().asFile, name).update(result.generatedFiles)
-                    logger.info("Generated ${result.clientsGenerated} clients and ${result.modelsGenerated} models")
-                }
+        when (val result = generate(config)) {
+            is GenerationResult.Success -> {
+                GeneratedFilesManifest(outputDirectory.get().asFile, name).update(result.generatedFiles)
+                logger.info("Generated ${result.clientsGenerated} clients and ${result.modelsGenerated} models")
+            }
 
-                is GenerationResult.Failure -> {
-                    throw org.gradle.api.GradleException(result.message, result.error)
-                }
+            is GenerationResult.Failure -> {
+                throw GradleException(result.message, result.error)
             }
         }
+    }
+
+    /** Fails for an unknown ID: the client would be generated without the behavior of the module. */
+    private fun findModules(ids: Set<String>): List<ApiGeneratorModule> {
+        val unknownIds = ids.filter { getModule(it) == null }
+        if (unknownIds.isNotEmpty()) {
+            throw GradleException(
+                "Unknown module in modulesIds: ${unknownIds.joinToString()}. " +
+                    "Available modules: ${ApiGeneratorModule.moduleIds.sorted().joinToString()}",
+            )
+        }
+        return ids.mapNotNull(::getModule)
     }
 }

@@ -49,6 +49,9 @@ public interface ApiGeneratorModule {
                 .associateBy { it.id }
         }
 
+        /** The IDs of the modules found on the classpath. */
+        public val moduleIds: Set<String> get() = modules.keys
+
         public fun getModule(id: String): ApiGeneratorModule? = modules[id]
     }
 }

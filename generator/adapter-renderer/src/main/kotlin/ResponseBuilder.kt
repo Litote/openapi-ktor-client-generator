@@ -10,6 +10,8 @@ import com.squareup.kotlinpoet.NOTHING
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
+import com.squareup.kotlinpoet.STRING
+import com.squareup.kotlinpoet.THROWABLE
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.UNIT
@@ -44,6 +46,10 @@ internal class ResponseBuilder(
         val flowClass: ClassName = ClassName("kotlinx.coroutines.flow", "Flow")
         const val HEADERS_PROPERTY = "headers"
         const val BODY_PROPERTY = "body"
+        const val STATUS_CODE_PROPERTY = "statusCode"
+        const val RAW_BODY_PROPERTY = "rawBody"
+        const val CAUSE_PROPERTY = "cause"
+        val nullableInt: TypeName = INT.copy(nullable = true)
     }
 
     private data class ResponseGroup(
@@ -258,6 +264,23 @@ internal class ResponseBuilder(
         )
     }
 
+    private fun addOptionalProperty(
+        constructorBuilder: FunSpec.Builder,
+        typeBuilder: TypeSpec.Builder,
+        name: String,
+        type: TypeName,
+        isTransient: Boolean = false,
+    ) {
+        constructorBuilder.addParameter(ParameterSpec.builder(name, type).defaultValue("null").build())
+        typeBuilder.addProperty(
+            PropertySpec
+                .builder(name, type, KModifier.OVERRIDE)
+                .apply { if (isTransient) addAnnotation(transientAnnotation) }
+                .initializer(name)
+                .build(),
+        )
+    }
+
     private fun buildTypedHeaderProperty(header: ResponseHeaderSpec): PropertySpec {
         val conversion =
             when (header.type.kind) {
@@ -292,12 +315,15 @@ internal class ResponseBuilder(
                 .classBuilder("${responseBaseName}ResponseUnknownFailure")
                 .dataUnless(streaming)
                 .serializableUnless(streaming)
-                .addProperty(PropertySpec.builder("statusCode", INT, KModifier.OVERRIDE).initializer("statusCode").build())
-                .superclass(superclass)
+                .addProperty(
+                    PropertySpec.builder(STATUS_CODE_PROPERTY, nullableInt, KModifier.OVERRIDE).initializer(STATUS_CODE_PROPERTY).build(),
+                ).superclass(superclass)
                 .addSuperinterface(responseTypes.unknownFailure)
                 .apply {
-                    val constructorBuilder = FunSpec.constructorBuilder().addParameter("statusCode", INT)
+                    val constructorBuilder = FunSpec.constructorBuilder().addParameter(STATUS_CODE_PROPERTY, nullableInt)
                     addHeadersProperty(constructorBuilder, this, streaming)
+                    addOptionalProperty(constructorBuilder, this, RAW_BODY_PROPERTY, STRING.copy(nullable = true))
+                    addOptionalProperty(constructorBuilder, this, CAUSE_PROPERTY, THROWABLE.copy(nullable = true), isTransient = !streaming)
                     primaryConstructor(constructorBuilder.build())
                 }.build(),
         )

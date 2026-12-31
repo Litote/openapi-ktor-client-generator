@@ -3,10 +3,19 @@ package request.one.of.api.client
 import io.ktor.client.call.body
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.contentType
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
+import kotlin.Long
+import kotlin.String
+import kotlin.Throwable
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -44,9 +53,12 @@ public interface RuleClient {
 
   @Serializable
   public data class SendInlineResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SendInlineResponse(),
       OperationResponseUnknownFailure
 
@@ -65,9 +77,12 @@ public interface RuleClient {
 
   @Serializable
   public data class SendRuleResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SendRuleResponse(),
       OperationResponseUnknownFailure
 
@@ -86,9 +101,12 @@ public interface RuleClient {
 
   @Serializable
   public data class SendPetResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SendPetResponse(),
       OperationResponseUnknownFailure
 
@@ -107,9 +125,12 @@ public interface RuleClient {
 
   @Serializable
   public data class SendShapeResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SendShapeResponse(),
       OperationResponseUnknownFailure
 
@@ -128,9 +149,12 @@ public interface RuleClient {
 
   @Serializable
   public data class SendItemResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SendItemResponse(),
       OperationResponseUnknownFailure
 }
@@ -141,14 +165,16 @@ public class DefaultRuleClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : RuleClient {
   override suspend fun sendInline(request: SendInlineRequest): RuleClient.SendInlineResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("inline") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> RuleClient.SendInlineResponseSuccess(response.body<Creation>(), response.headers)
-        else -> RuleClient.SendInlineResponseUnknownFailure(response.status.value, response.headers)
+        else -> RuleClient.SendInlineResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -156,19 +182,26 @@ public class DefaultRuleClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return RuleClient.SendInlineResponseUnknownFailure(500)
+      return RuleClient.SendInlineResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun sendRule(request: Rule): RuleClient.SendRuleResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("rule") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> RuleClient.SendRuleResponseSuccess(response.body<Rule>(), response.headers)
-        else -> RuleClient.SendRuleResponseUnknownFailure(response.status.value, response.headers)
+        else -> RuleClient.SendRuleResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -176,19 +209,26 @@ public class DefaultRuleClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return RuleClient.SendRuleResponseUnknownFailure(500)
+      return RuleClient.SendRuleResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun sendPet(request: Pet): RuleClient.SendPetResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("pet") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> RuleClient.SendPetResponseSuccess(response.body<Pet>(), response.headers)
-        else -> RuleClient.SendPetResponseUnknownFailure(response.status.value, response.headers)
+        else -> RuleClient.SendPetResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -196,19 +236,26 @@ public class DefaultRuleClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return RuleClient.SendPetResponseUnknownFailure(500)
+      return RuleClient.SendPetResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun sendShape(request: Shape): RuleClient.SendShapeResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("shape") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> RuleClient.SendShapeResponseSuccess(response.body<Shape>(), response.headers)
-        else -> RuleClient.SendShapeResponseUnknownFailure(response.status.value, response.headers)
+        else -> RuleClient.SendShapeResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -216,19 +263,26 @@ public class DefaultRuleClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return RuleClient.SendShapeResponseUnknownFailure(500)
+      return RuleClient.SendShapeResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun sendItem(request: Item): RuleClient.SendItemResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("item") {
         setBody(request)
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> RuleClient.SendItemResponseSuccess(response.body<Item>(), response.headers)
-        else -> RuleClient.SendItemResponseUnknownFailure(response.status.value, response.headers)
+        else -> RuleClient.SendItemResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -236,7 +290,21 @@ public class DefaultRuleClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return RuleClient.SendItemResponseUnknownFailure(500)
+      return RuleClient.SendItemResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

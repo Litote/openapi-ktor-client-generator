@@ -2,10 +2,17 @@ package mastodon.api.client
 
 import io.ktor.client.call.body
 import io.ktor.client.request.`get`
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
+import io.ktor.http.charset
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.coroutines.cancellation.CancellationException
@@ -93,9 +100,12 @@ public interface TrendsClient {
 
   @Serializable
   public data class GetTrendLinksResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetTrendLinksResponse(),
       OperationResponseUnknownFailure
 
@@ -158,9 +168,12 @@ public interface TrendsClient {
 
   @Serializable
   public data class GetTrendStatusesResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetTrendStatusesResponse(),
       OperationResponseUnknownFailure
 
@@ -223,9 +236,12 @@ public interface TrendsClient {
 
   @Serializable
   public data class GetTrendTagsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetTrendTagsResponse(),
       OperationResponseUnknownFailure
 }
@@ -236,6 +252,7 @@ public class DefaultTrendsClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : TrendsClient {
   override suspend fun getTrendLinks(limit: Long?, offset: Long?): TrendsClient.GetTrendLinksResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/trends/links") {
         url {
@@ -247,12 +264,13 @@ public class DefaultTrendsClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TrendsClient.GetTrendLinksResponseSuccess(response.body<List<TrendsLink>>(), response.headers)
         401, 404, 429, 503 -> TrendsClient.GetTrendLinksResponseFailure401(response.body<Error>(), response.headers)
         410 -> TrendsClient.GetTrendLinksResponseFailure410(response.headers)
         422 -> TrendsClient.GetTrendLinksResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> TrendsClient.GetTrendLinksResponseUnknownFailure(response.status.value, response.headers)
+        else -> TrendsClient.GetTrendLinksResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -260,11 +278,17 @@ public class DefaultTrendsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TrendsClient.GetTrendLinksResponseUnknownFailure(500)
+      return TrendsClient.GetTrendLinksResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getTrendStatuses(limit: Long?, offset: Long?): TrendsClient.GetTrendStatusesResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/trends/statuses") {
         url {
@@ -276,12 +300,13 @@ public class DefaultTrendsClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TrendsClient.GetTrendStatusesResponseSuccess(response.body<List<Status>>(), response.headers)
         401, 404, 429, 503 -> TrendsClient.GetTrendStatusesResponseFailure401(response.body<Error>(), response.headers)
         410 -> TrendsClient.GetTrendStatusesResponseFailure410(response.headers)
         422 -> TrendsClient.GetTrendStatusesResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> TrendsClient.GetTrendStatusesResponseUnknownFailure(response.status.value, response.headers)
+        else -> TrendsClient.GetTrendStatusesResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -289,11 +314,17 @@ public class DefaultTrendsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TrendsClient.GetTrendStatusesResponseUnknownFailure(500)
+      return TrendsClient.GetTrendStatusesResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getTrendTags(limit: Long?, offset: Long?): TrendsClient.GetTrendTagsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/trends/tags") {
         url {
@@ -305,12 +336,13 @@ public class DefaultTrendsClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TrendsClient.GetTrendTagsResponseSuccess(response.body<List<Tag>>(), response.headers)
         401, 404, 429, 503 -> TrendsClient.GetTrendTagsResponseFailure401(response.body<Error>(), response.headers)
         410 -> TrendsClient.GetTrendTagsResponseFailure410(response.headers)
         422 -> TrendsClient.GetTrendTagsResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> TrendsClient.GetTrendTagsResponseUnknownFailure(response.status.value, response.headers)
+        else -> TrendsClient.GetTrendTagsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -318,7 +350,21 @@ public class DefaultTrendsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TrendsClient.GetTrendTagsResponseUnknownFailure(500)
+      return TrendsClient.GetTrendTagsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

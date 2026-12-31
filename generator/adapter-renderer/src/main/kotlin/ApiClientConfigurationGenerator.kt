@@ -91,15 +91,6 @@ public class ApiClientConfigurationGenerator public constructor(
             it.location == SecuritySchemeLocationSpec.HEADER
         }
 
-    /**
-     * The API keys sent in a header or the query: `defaultHttpClientConfig` keeps a parameter for each of them, as in the
-     * previous versions, so that the existing calls still compile and still send the keys.
-     */
-    private val defaultConfigApiKeys: List<SecuritySchemeSpec.ApiKey> =
-        securitySchemes.filterIsInstance<SecuritySchemeSpec.ApiKey>().filter {
-            it.location != SecuritySchemeLocationSpec.COOKIE
-        }
-
     /** Lowercase names of the headers that carry credentials: masked in the logs. */
     private val sensitiveHeaders: List<String> =
         (listOf("authorization", "cookie", "set-cookie") + headerApiKeys.map { it.keyName.lowercase() }).distinct()
@@ -157,13 +148,6 @@ public class ApiClientConfigurationGenerator public constructor(
         builder
             .beginControlFlow("%M", MemberName("io.ktor.client.plugins", "defaultRequest"))
             .addStatement("url(%N)", "baseUrl")
-        defaultConfigApiKeys.forEach { (val location, val paramName, val keyName) ->
-            if (location == SecuritySchemeLocationSpec.HEADER) {
-                builder.addStatement("%N?.let { %L(%S, it) }", paramName, ALIAS_HEADER, keyName)
-            } else {
-                builder.addStatement("%N?.let { url.parameters.append(%S, it) }", paramName, keyName)
-            }
-        }
         builder
             .endControlFlow()
             .beginControlFlow("if (%N != null)", "userAgent")
@@ -184,22 +168,6 @@ public class ApiClientConfigurationGenerator public constructor(
                 .addParameter("baseUrl", String::class)
                 .addParameter("json", Json::class)
                 .addParameter("logLevel", logLevelClass)
-
-        if (defaultConfigApiKeys.isNotEmpty()) {
-            funBuilder.addKdoc(
-                "%L\n",
-                "The API key parameters are kept for compatibility: a key passed here is added to every request.\n" +
-                    "Prefer the properties of ClientConfiguration, sent according to the security of each operation.",
-            )
-        }
-        defaultConfigApiKeys.forEach { scheme ->
-            funBuilder.addParameter(
-                ParameterSpec
-                    .builder(scheme.paramName, nullableStringType)
-                    .defaultValue("null")
-                    .build(),
-            )
-        }
 
         funBuilder
             .addParameter(
@@ -339,12 +307,7 @@ public class ApiClientConfigurationGenerator public constructor(
 
         val httpClientConfigDefaultValue =
             CodeBlock.of(
-                // after the API key parameters of defaultHttpClientConfig, the arguments are named
-                if (defaultConfigApiKeys.isEmpty()) {
-                    "%N(%N, %N, %N, %N, %N)"
-                } else {
-                    "%N(%N, %N, %N, userAgent = %N, httpClientAuthorization = %N)"
-                },
+                "%N(%N, %N, %N, %N, %N)",
                 "defaultHttpClientConfig",
                 "baseUrl",
                 "json",

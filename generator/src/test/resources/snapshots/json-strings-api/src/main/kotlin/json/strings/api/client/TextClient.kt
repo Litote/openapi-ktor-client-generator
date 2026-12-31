@@ -6,13 +6,20 @@ import io.ktor.client.request.accept
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.contentType
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import json.strings.api.client.ClientConfiguration.Companion.defaultClientConfiguration
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
@@ -58,9 +65,12 @@ public interface TextClient {
 
   @Serializable
   public data class GetGreetingResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetGreetingResponse(),
       OperationResponseUnknownFailure
 
@@ -81,9 +91,12 @@ public interface TextClient {
 
   @Serializable
   public data class SetGreetingResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SetGreetingResponse(),
       OperationResponseUnknownFailure
 
@@ -102,9 +115,12 @@ public interface TextClient {
 
   @Serializable
   public data class GetNoteResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetNoteResponse(),
       OperationResponseUnknownFailure
 
@@ -125,9 +141,12 @@ public interface TextClient {
 
   @Serializable
   public data class SetNoteResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SetNoteResponse(),
       OperationResponseUnknownFailure
 
@@ -146,9 +165,12 @@ public interface TextClient {
 
   @Serializable
   public data class GetMottoResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetMottoResponse(),
       OperationResponseUnknownFailure
 
@@ -177,9 +199,12 @@ public interface TextClient {
 
   @Serializable
   public data class SetMottoResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SetMottoResponse(),
       OperationResponseUnknownFailure
 
@@ -198,9 +223,12 @@ public interface TextClient {
 
   @Serializable
   public data class GetRawResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetRawResponse(),
       OperationResponseUnknownFailure
 
@@ -221,9 +249,12 @@ public interface TextClient {
 
   @Serializable
   public data class SetRawResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : SetRawResponse(),
       OperationResponseUnknownFailure
 }
@@ -234,13 +265,15 @@ public class DefaultTextClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : TextClient {
   override suspend fun getGreeting(): TextClient.GetGreetingResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("greeting") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TextClient.GetGreetingResponseSuccess(decodeJsonString<String>(response), response.headers)
         404 -> TextClient.GetGreetingResponseFailure(decodeJsonString<String>(response), response.headers)
-        else -> TextClient.GetGreetingResponseUnknownFailure(response.status.value, response.headers)
+        else -> TextClient.GetGreetingResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -248,19 +281,26 @@ public class DefaultTextClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TextClient.GetGreetingResponseUnknownFailure(500)
+      return TextClient.GetGreetingResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun setGreeting(request: String): TextClient.SetGreetingResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("greeting") {
         setBody(configuration.json.encodeToString(request))
         contentType(ContentType.Application.Json)
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> TextClient.SetGreetingResponseSuccess(response.headers)
-        else -> TextClient.SetGreetingResponseUnknownFailure(response.status.value, response.headers)
+        else -> TextClient.SetGreetingResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -268,17 +308,24 @@ public class DefaultTextClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TextClient.SetGreetingResponseUnknownFailure(500)
+      return TextClient.SetGreetingResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getNote(): TextClient.GetNoteResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("note") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TextClient.GetNoteResponseSuccess(decodeJsonString<String?>(response), response.headers)
-        else -> TextClient.GetNoteResponseUnknownFailure(response.status.value, response.headers)
+        else -> TextClient.GetNoteResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -286,11 +333,17 @@ public class DefaultTextClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TextClient.GetNoteResponseUnknownFailure(500)
+      return TextClient.GetNoteResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun setNote(request: String?): TextClient.SetNoteResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("note") {
         if (request != null) {
@@ -298,9 +351,10 @@ public class DefaultTextClient(
           contentType(ContentType.parse("application/merge-patch+json"))
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> TextClient.SetNoteResponseSuccess(response.headers)
-        else -> TextClient.SetNoteResponseUnknownFailure(response.status.value, response.headers)
+        else -> TextClient.SetNoteResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -308,17 +362,24 @@ public class DefaultTextClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TextClient.SetNoteResponseUnknownFailure(500)
+      return TextClient.SetNoteResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getMotto(): TextClient.GetMottoResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("motto") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TextClient.GetMottoResponseSuccess(decodeJsonString<String>(response), response.headers)
-        else -> TextClient.GetMottoResponseUnknownFailure(response.status.value, response.headers)
+        else -> TextClient.GetMottoResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -326,11 +387,17 @@ public class DefaultTextClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TextClient.GetMottoResponseUnknownFailure(500)
+      return TextClient.GetMottoResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun setMotto(request: String, requestContentType: TextClient.SetMottoRequestContentType): TextClient.SetMottoResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("motto") {
         when (requestContentType) {
@@ -344,9 +411,10 @@ public class DefaultTextClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> TextClient.SetMottoResponseSuccess(response.headers)
-        else -> TextClient.SetMottoResponseUnknownFailure(response.status.value, response.headers)
+        else -> TextClient.SetMottoResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -354,18 +422,25 @@ public class DefaultTextClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TextClient.SetMottoResponseUnknownFailure(500)
+      return TextClient.SetMottoResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getRaw(): TextClient.GetRawResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("raw") {
         accept(ContentType.parse("text/plain"))
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> TextClient.GetRawResponseSuccess(response.body<String>(), response.headers)
-        else -> TextClient.GetRawResponseUnknownFailure(response.status.value, response.headers)
+        else -> TextClient.GetRawResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -373,19 +448,26 @@ public class DefaultTextClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TextClient.GetRawResponseUnknownFailure(500)
+      return TextClient.GetRawResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun setRaw(request: String): TextClient.SetRawResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("raw") {
         setBody(request)
         contentType(ContentType.parse("text/plain"))
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> TextClient.SetRawResponseSuccess(response.headers)
-        else -> TextClient.SetRawResponseUnknownFailure(response.status.value, response.headers)
+        else -> TextClient.SetRawResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -393,7 +475,12 @@ public class DefaultTextClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return TextClient.SetRawResponseUnknownFailure(500)
+      return TextClient.SetRawResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -401,5 +488,14 @@ public class DefaultTextClient(
     val text = response.bodyAsText()
     val isJson = text.trimStart().startsWith('"') || (null is T && text.trim() == "null")
     return if (isJson) configuration.json.decodeFromString<T>(text) else text as T
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

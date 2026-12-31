@@ -113,8 +113,8 @@ class RangeResponseTest {
                 "404 -> PetClient.GetPetResponseFailure404(response.body<NotFound>(), response.headers)",
                 "in 400..499 -> PetClient.GetPetResponseFailureDefault(response.body<Error>(), response.headers)",
                 "in 500..599 -> PetClient.GetPetResponseFailure(response.body<ServerError>(), response.headers)",
-                "in 200..299 -> PetClient.GetPetResponseUnknownFailure(response.status.value, response.headers)",
-                "in 300..399 -> PetClient.GetPetResponseUnknownFailure(response.status.value, response.headers)",
+                "in 200..299 -> PetClient.GetPetResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))",
+                "in 300..399 -> PetClient.GetPetResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))",
                 "else -> PetClient.GetPetResponseFailureDefault(response.body<Error>(), response.headers)",
             ),
             whenBranches("getPet"),
@@ -126,7 +126,7 @@ class RangeResponseTest {
         assertEquals(
             listOf(
                 "in 200..299 -> PetClient.ListPetsResponseSuccess(response.body<List<Pet>>(), response.headers)",
-                "else -> PetClient.ListPetsResponseUnknownFailure(response.status.value, response.headers)",
+                "else -> PetClient.ListPetsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))",
             ),
             whenBranches("listPets"),
         )
@@ -137,7 +137,7 @@ class RangeResponseTest {
         assertEquals(
             listOf(
                 "in 200..299 -> PetClient.DeletePetResponseSuccess(response.headers)",
-                "in 300..399 -> PetClient.DeletePetResponseUnknownFailure(response.status.value, response.headers)",
+                "in 300..399 -> PetClient.DeletePetResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))",
                 "else -> PetClient.DeletePetResponseFailure(response.body<Error>(), response.headers)",
             ),
             whenBranches("deletePet"),
@@ -151,7 +151,7 @@ class RangeResponseTest {
                 "200 -> PetClient.GetPetStatusResponseSuccess200(response.body<Pet>(), response.headers)",
                 "404 -> PetClient.GetPetStatusResponseFailure404(response.body<NotFound>(), response.headers)",
                 "in 200..299 -> PetClient.GetPetStatusResponseSuccess(response.headers)",
-                "in 300..399 -> PetClient.GetPetStatusResponseUnknownFailure(response.status.value, response.headers)",
+                "in 300..399 -> PetClient.GetPetStatusResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))",
                 "else -> PetClient.GetPetStatusResponseFailure(response.body<Error>(), response.headers)",
             ),
             whenBranches("getPetStatus"),

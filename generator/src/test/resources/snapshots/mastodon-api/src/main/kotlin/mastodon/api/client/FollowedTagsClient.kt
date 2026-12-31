@@ -2,10 +2,17 @@ package mastodon.api.client
 
 import io.ktor.client.call.body
 import io.ktor.client.request.`get`
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
+import io.ktor.http.charset
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Set
@@ -93,9 +100,12 @@ public interface FollowedTagsClient {
 
   @Serializable
   public data class GetFollowedTagsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetFollowedTagsResponse(),
       OperationResponseUnknownFailure
 }
@@ -111,6 +121,7 @@ public class DefaultFollowedTagsClient(
     minId: String?,
     sinceId: String?,
   ): FollowedTagsClient.GetFollowedTagsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("api/v1/followed_tags") {
         url {
@@ -129,12 +140,13 @@ public class DefaultFollowedTagsClient(
         }
         configuration.authenticate(this, OAUTH2_SECURITY)
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> FollowedTagsClient.GetFollowedTagsResponseSuccess(response.body<List<Tag>>(), response.headers)
         401, 404, 429, 503 -> FollowedTagsClient.GetFollowedTagsResponseFailure401(response.body<Error>(), response.headers)
         410 -> FollowedTagsClient.GetFollowedTagsResponseFailure410(response.headers)
         422 -> FollowedTagsClient.GetFollowedTagsResponseFailure(response.body<ValidationError>(), response.headers)
-        else -> FollowedTagsClient.GetFollowedTagsResponseUnknownFailure(response.status.value, response.headers)
+        else -> FollowedTagsClient.GetFollowedTagsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -142,8 +154,22 @@ public class DefaultFollowedTagsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return FollowedTagsClient.GetFollowedTagsResponseUnknownFailure(500)
+      return FollowedTagsClient.GetFollowedTagsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 
   private companion object {

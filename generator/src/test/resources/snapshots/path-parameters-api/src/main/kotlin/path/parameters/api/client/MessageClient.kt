@@ -2,12 +2,19 @@ package path.parameters.api.client
 
 import io.ktor.client.request.`get`
 import io.ktor.client.request.put
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.encodeURLPathPart
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Boolean
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
+import kotlin.Throwable
 import kotlin.Unit
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
@@ -57,9 +64,12 @@ public interface MessageClient {
 
   @Serializable
   public data class GetMessageResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetMessageResponse(),
       OperationResponseUnknownFailure
 
@@ -80,9 +90,12 @@ public interface MessageClient {
 
   @Serializable
   public data class UpdateMessageResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : UpdateMessageResponse(),
       OperationResponseUnknownFailure
 
@@ -103,9 +116,12 @@ public interface MessageClient {
 
   @Serializable
   public data class GetFileResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetFileResponse(),
       OperationResponseUnknownFailure
 
@@ -126,9 +142,12 @@ public interface MessageClient {
 
   @Serializable
   public data class GetUndeclaredResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : GetUndeclaredResponse(),
       OperationResponseUnknownFailure
 }
@@ -144,6 +163,7 @@ public class DefaultMessageClient(
     locale: String?,
     xTrace: String?,
   ): MessageClient.GetMessageResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("channels/{channel_id}/messages/{message_id}".replace("/{channel_id}", "/${channelId.serialName().encodeURLPathPart()}").replace("/{message_id}", "/${messageId.encodeURLPathPart()}")) {
         if (xTrace != null) {
@@ -155,9 +175,10 @@ public class DefaultMessageClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> MessageClient.GetMessageResponseSuccess(response.headers)
-        else -> MessageClient.GetMessageResponseUnknownFailure(response.status.value, response.headers)
+        else -> MessageClient.GetMessageResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -165,7 +186,12 @@ public class DefaultMessageClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return MessageClient.GetMessageResponseUnknownFailure(500)
+      return MessageClient.GetMessageResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -176,6 +202,7 @@ public class DefaultMessageClient(
     silent: Boolean?,
     xTrace: String?,
   ): MessageClient.UpdateMessageResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.put("channels/{channel_id}/messages/{message_id}".replace("/{channel_id}", "/${channelId.serialName().encodeURLPathPart()}").replace("/{message_id}", "/${messageId.toString().encodeURLPathPart()}")) {
         if (xTrace != null) {
@@ -188,9 +215,10 @@ public class DefaultMessageClient(
           }
         }
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> MessageClient.UpdateMessageResponseSuccess(response.headers)
-        else -> MessageClient.UpdateMessageResponseUnknownFailure(response.status.value, response.headers)
+        else -> MessageClient.UpdateMessageResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -198,7 +226,12 @@ public class DefaultMessageClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return MessageClient.UpdateMessageResponseUnknownFailure(500)
+      return MessageClient.UpdateMessageResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
@@ -207,12 +240,14 @@ public class DefaultMessageClient(
     name: String,
     ext: String,
   ): MessageClient.GetFileResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("{tenant}/files/{name}.{ext}".replace("{tenant}", "${tenant.encodeURLPathPart()}").replace("/{name}", "/${name.encodeURLPathPart()}").replace("{ext}", "${ext.encodeURLPathPart()}")) {
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> MessageClient.GetFileResponseSuccess(response.headers)
-        else -> MessageClient.GetFileResponseUnknownFailure(response.status.value, response.headers)
+        else -> MessageClient.GetFileResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -220,17 +255,24 @@ public class DefaultMessageClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return MessageClient.GetFileResponseUnknownFailure(500)
+      return MessageClient.GetFileResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun getUndeclared(): MessageClient.GetUndeclaredResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("undeclared/{id}") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         204 -> MessageClient.GetUndeclaredResponseSuccess(response.headers)
-        else -> MessageClient.GetUndeclaredResponseUnknownFailure(response.status.value, response.headers)
+        else -> MessageClient.GetUndeclaredResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -238,7 +280,21 @@ public class DefaultMessageClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return MessageClient.GetUndeclaredResponseUnknownFailure(500)
+      return MessageClient.GetUndeclaredResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

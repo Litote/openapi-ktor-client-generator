@@ -4,10 +4,19 @@ import io.ktor.client.call.body
 import io.ktor.client.request.`get`
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
+import io.ktor.http.charset
 import io.ktor.http.contentType
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.readText
+import io.ktor.utils.io.readRemaining
 import kotlin.Int
+import kotlin.Long
+import kotlin.String
+import kotlin.Throwable
 import kotlin.collections.List
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
@@ -41,9 +50,12 @@ public interface DocumentsClient {
 
   @Serializable
   public data class ListDocumentsResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : ListDocumentsResponse(),
       OperationResponseUnknownFailure
 
@@ -62,9 +74,12 @@ public interface DocumentsClient {
 
   @Serializable
   public data class CreateDocumentResponseUnknownFailure(
-    override val statusCode: Int,
+    override val statusCode: Int?,
     @Transient
     override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
   ) : CreateDocumentResponse(),
       OperationResponseUnknownFailure
 }
@@ -75,12 +90,14 @@ public class DefaultDocumentsClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : DocumentsClient {
   override suspend fun listDocuments(): DocumentsClient.ListDocumentsResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.`get`("documents") {
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> DocumentsClient.ListDocumentsResponseSuccess(response.body<List<Document>>(), response.headers)
-        else -> DocumentsClient.ListDocumentsResponseUnknownFailure(response.status.value, response.headers)
+        else -> DocumentsClient.ListDocumentsResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -88,19 +105,26 @@ public class DefaultDocumentsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return DocumentsClient.ListDocumentsResponseUnknownFailure(500)
+      return DocumentsClient.ListDocumentsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
   }
 
   override suspend fun createDocument(request: Document): DocumentsClient.CreateDocumentResponse {
+    var receivedResponse: HttpResponse? = null
     try {
       val response = configuration.client.post("documents") {
         setBody(request)
         contentType(ContentType("application", "yaml"))
       }
+      receivedResponse = response
       return when (response.status.value) {
         200 -> DocumentsClient.CreateDocumentResponseSuccess(response.body<Document>(), response.headers)
-        else -> DocumentsClient.CreateDocumentResponseUnknownFailure(response.status.value, response.headers)
+        else -> DocumentsClient.CreateDocumentResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
       }
     }
     catch(e: CancellationException) {
@@ -108,7 +132,21 @@ public class DefaultDocumentsClient(
     }
     catch(e: Exception) {
       configuration.exceptionLogger(e)
-      return DocumentsClient.CreateDocumentResponseUnknownFailure(500)
+      return DocumentsClient.CreateDocumentResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
     }
+  }
+
+  private suspend fun rawBodyText(response: HttpResponse, limit: Long = Long.MAX_VALUE): String? = try {
+    val charset = response.charset() ?: Charsets.UTF_8
+    response.bodyAsChannel().readRemaining(limit).readText(charset).ifEmpty { null }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 }

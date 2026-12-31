@@ -870,17 +870,17 @@ internal class ApiModel private constructor(
         if (!isInlinedSchema(refName, schema)) return null
         if (!inliningSchemaNames.add(refName)) return JsonElement::class.asClassName()
         return try {
-            getClassName(refName, schema as SchemaOrReference).withEnumModel(refName)
+            getClassName(refName, schema as SchemaOrReference).withInlineModel(refName)
         } finally {
             inliningSchemaNames.remove(refName)
         }
     }
 
-    /** Replaces the inline enum of an inlined component schema by the model generated for it, named after the schema. */
-    private fun TypeName.withEnumModel(modelName: String): TypeName =
+    /** Replaces the inline enum or object of an inlined component schema by the model generated for it, named after the schema. */
+    private fun TypeName.withInlineModel(modelName: String): TypeName =
         when (this) {
             is ParameterizedTypeName -> {
-                rawType.parameterizedBy(typeArguments.map { it.withEnumModel(modelName) }).copy(nullable = isNullable)
+                rawType.parameterizedBy(typeArguments.map { it.withInlineModel(modelName) }).copy(nullable = isNullable)
             }
 
             is ClassName if packageName.isEmpty() -> {
@@ -924,9 +924,12 @@ internal class ApiModel private constructor(
         name: String,
         schemaOrReference: SchemaOrReference,
     ): TypeName {
-        val type = getClassName(name, schemaOrReference)
-        return if (type != JsonElement::class.asClassName() && acceptsNull(schemaOrReference)) type.copy(nullable = true) else type
+        val type = schemaOrReference.inlineObject()?.let { ClassName("", inlineTypeName(name)) } ?: getClassName(name, schemaOrReference)
+        return type.nullableIfAccepted(schemaOrReference)
     }
+
+    private fun TypeName.nullableIfAccepted(schemaOrReference: SchemaOrReference): TypeName =
+        if (this != JsonElement::class.asClassName() && acceptsNull(schemaOrReference)) copy(nullable = true) else this
 
     /** Whether the schema, or the component schema that it references, allows null. */
     private fun acceptsNull(
@@ -956,7 +959,7 @@ internal class ApiModel private constructor(
         // A readOnly (or writeOnly) property is absent from requests (or responses): it is optional.
         val readOnlyOrWriteOnly = (schemaOrReference as? Schema)?.isReadOnlyOrWriteOnly == true
         val isRequired = parentSchema.required?.contains(name) == true && !readOnlyOrWriteOnly
-        val type = getItemClassName(name, schemaOrReference)
+        val type = getClassName(name, schemaOrReference).nullableIfAccepted(schemaOrReference)
         return ApiClassProperty(
             initialName = name,
             type = if (!isRequired || declaredSchema?.typeIncludesNull == true) type.copy(nullable = true) else type,
