@@ -202,6 +202,7 @@ internal class OperationBuilder(
         operationInfo.responses.filter { it.isJsonSequence }.forEach { entry ->
             if (entry.isJsonTextSequence) context.hasJsonTextSequenceResponses = true else context.hasJsonSequenceResponses = true
         }
+        if (operationInfo.responses.any { it.isJsonString(stringFormatTypes) }) context.hasJsonStringResponses = true
 
         val responseSealedName = "${responseBaseName}Response"
         val responseSealedClass = interfaceClass.nestedClass(responseSealedName)
@@ -1041,7 +1042,7 @@ internal class OperationBuilder(
             }
 
             else -> {
-                builder.addStatement("%M(%N)", setBodyMember, requestBody.parameterName)
+                addValueBody(builder, requestBody)
                 when {
                     requestBodyCtx.hasJsonContentType -> {
                         builder.addStatement("%M(%T.Application.Json)", contentTypeMember, contentTypeClass)
@@ -1064,6 +1065,15 @@ internal class OperationBuilder(
             }
         }
         if (!requestBody.isRequired) builder.endControlFlow()
+    }
+
+    /** Sends the parameter as is, encoded by Ktor, except for a JSON string that Ktor would send without quotes. */
+    private fun addValueBody(
+        builder: CodeBlock.Builder,
+        requestBody: RequestBodySpec,
+    ) {
+        val value = if (requestBody.isJsonString(stringFormatTypes)) "configuration.json.encodeToString(%N)" else "%N"
+        builder.addStatement("%M($value)", setBodyMember, requestBody.parameterName)
     }
 
     /** The media type of a raw body, or of a JSON one declared as `application/<name>+json` or with any media type. */
@@ -1092,7 +1102,7 @@ internal class OperationBuilder(
             if (isJsonSequence) {
                 addJsonSequenceBody(builder, requestBody, mediaType)
             } else {
-                builder.addStatement("%M(%N)", setBodyMember, requestBody.parameterName)
+                addValueBody(builder, requestBody)
                 builder.addStatement(CALL_WITH_MEDIA_TYPE, contentTypeMember, contentTypeClass, mediaType)
             }
             builder.endControlFlow()
@@ -1194,6 +1204,16 @@ internal class OperationBuilder(
                     jsonSequenceItemTypeName,
                     bodyAsChannelMember,
                     if (entry.isStreamedBody) CodeBlock.of("") else CodeBlock.of(".%M()", flowToListMember),
+                )
+            }
+
+            entry.isJsonString -> {
+                builder.addStatement(
+                    "%L -> %T(%N<%T>(response), response.headers)",
+                    condition,
+                    entry.className,
+                    DECODE_JSON_STRING,
+                    entry.bodyTypeName,
                 )
             }
 

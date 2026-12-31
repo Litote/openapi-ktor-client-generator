@@ -733,6 +733,8 @@ sanitized name. `GeneratedCodeSafetyTest` covers the paths, the defaults and the
 
 `OperationBuilder` emits `accept(ContentType.parse(...))` for the `contentTypes` of success entries, because `ContentNegotiation` only adds `Accept: application/json`.
 Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, which `ContentNegotiation` ignores by default.
+A JSON (or YAML) string body is encoded and decoded by the generated code, for the same reason (`JsonStringHelpers.kt`): `json.encodeToString(request)`,
+and the private helper `decodeJsonString`, which returns a text without quotes as is (servers often send it with `application/json`).
 
 ### Streaming variant of binary operations (`OperationBuilder.buildStreamingOperation`)
 

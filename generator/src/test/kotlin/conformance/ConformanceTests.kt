@@ -37,6 +37,7 @@ private val specifications =
         "raw-bodies-api" to "raw-bodies",
         "subtype-selection-api" to "subtype-selection",
         "several-types-api" to "several-types",
+        "json-strings-api" to "json-strings",
         "yaml-api" to "yaml-api",
     )
 
