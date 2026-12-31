@@ -243,7 +243,8 @@ internal class SampleValues(
             if (properties.isEmpty() && hasFreeProperties && !onlyRequired) {
                 val names = schema["propertyNames"].asObject()["enum"].asList()
                 val name = if (names.isEmpty()) "key ${counter++}" else names.pick().asText()
-                create(additional as? JsonObject, nested)?.let { mapOf(name to it) }.orEmpty()
+                val nullValues = if (names.isEmpty() && isNullable(additional)) mapOf("null key" to JsonNull) else emptyMap()
+                create(additional as? JsonObject, nested)?.let { mapOf(name to it) + nullValues }.orEmpty()
             } else {
                 emptyMap()
             }
@@ -257,9 +258,13 @@ internal class SampleValues(
         val minimum = (schema["minItems"] as? JsonPrimitive)?.intOrNull ?: if (onlyRequired) 1 else 2
         val maximum = (schema["maxItems"] as? JsonPrimitive)?.intOrNull ?: Int.MAX_VALUE
         val items = List(minOf(minimum, maximum)) { create(schema["items"], context.visiting(context.references, context.depth + 1)) }
-        val values = items.filterNotNull()
+        val values = items.filterNotNull().withNull(schema["items"])
         return JsonArray(if (schema.flag("uniqueItems") == true) values.distinct() else values)
     }
+
+    /** The last of several items is null when their [schema] allows it. */
+    private fun List<JsonElement>.withNull(schema: JsonElement?): List<JsonElement> =
+        if (size > 1 && isNullable(schema)) dropLast(1) + JsonNull else this
 
     private fun integer(schema: JsonObject): Long {
         val minimum = (schema["minimum"] as? JsonPrimitive)?.longOrNull

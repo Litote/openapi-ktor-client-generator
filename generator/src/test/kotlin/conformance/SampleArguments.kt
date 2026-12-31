@@ -2,6 +2,7 @@ package org.litote.openapi.ktor.client.generator.conformance
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.reflect.KClass
@@ -75,9 +76,9 @@ internal class SampleArguments(
             if (parameter.location ==
                 "header"
             ) {
-                samples.create(parameter.schema) { "s$it x" }
+                samples.create(parameter.schema) { "s$it x" }?.withoutNullItems()
             } else {
-                samples.create(parameter.schema)
+                samples.create(parameter.schema)?.withoutNullItems()
             }
         if (value == null) return
         problems += validator.validate(parameter.schema ?: EMPTY_OBJECT, value).map { "Invalid sample of ${parameter.name}: $it" }
@@ -142,7 +143,7 @@ internal class SampleArguments(
                     when {
                         property.isFile() -> JsonPrimitive(FILE_CONTENT)
                         document.resolve(property["items"]).isFile() -> JsonArray(field.asList().map { JsonPrimitive(FILE_CONTENT) })
-                        else -> field
+                        else -> field.withoutNullItems()
                     }
                 },
             )
@@ -151,3 +152,6 @@ internal class SampleArguments(
 
     private fun JsonObject.isFile(): Boolean = text("type") == "string" && text("format") == "binary"
 }
+
+/** Null has no representation in the arrays of the parameters and of the forms. */
+private fun JsonElement.withoutNullItems(): JsonElement = if (this is JsonArray) JsonArray(filter { it != JsonNull }) else this

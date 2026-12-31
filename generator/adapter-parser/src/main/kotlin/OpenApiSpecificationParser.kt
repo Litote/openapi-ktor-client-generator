@@ -372,7 +372,7 @@ public class OpenApiSpecificationParser(
         val paramBaseName = parameterTypeBaseName(parameter.name)
         val parameterTypeName =
             parameter.schema?.let { schema ->
-                apiModel.getClassName(paramBaseName, schema)
+                apiModel.getClassName(paramBaseName, schema).withoutNullItems()
             } ?: STRING
         val defaultLiteral = parameterDefaultLiteral(parameter.schema, parameterTypeName)
         val isOptional = !parameter.isRequired // extension on Parameter in SchemaAdapter
@@ -827,8 +827,8 @@ public class OpenApiSpecificationParser(
                     when {
                         isBinary -> DomainTypeSpec.InlineTypeSpec(fileClassName)
                         isBinaryArray -> DomainTypeSpec.ListTypeSpec(DomainTypeSpec.InlineTypeSpec(fileClassName))
-                        inlineEnum != null -> apiModel.getClassName(enumName, propertySchema).toDomainType(modelPackage)
-                        else -> property.type.toDomainType(modelPackage)
+                        inlineEnum != null -> apiModel.getClassName(enumName, propertySchema).withoutNullItems().toDomainType(modelPackage)
+                        else -> property.type.withoutNullItems().toDomainType(modelPackage)
                     }
                 val valueType =
                     when (fieldType) {

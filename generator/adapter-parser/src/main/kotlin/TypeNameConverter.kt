@@ -9,6 +9,7 @@ import com.squareup.kotlinpoet.LIST
 import com.squareup.kotlinpoet.LONG
 import com.squareup.kotlinpoet.MAP
 import com.squareup.kotlinpoet.ParameterizedTypeName
+import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.SET
 import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeName
@@ -92,3 +93,11 @@ internal fun TypeName.toDomainType(modelPackage: String): DomainTypeSpec {
         }
     return if (isNullable) base.asNullable() else base
 }
+
+/** The type of an array sent in a parameter or in a form field, where null has no representation. */
+internal fun TypeName.withoutNullItems(): TypeName =
+    if (this is ParameterizedTypeName && (rawType == LIST || rawType == SET)) {
+        rawType.parameterizedBy(typeArguments.map { it.copy(nullable = false) }).copy(nullable = isNullable)
+    } else {
+        this
+    }

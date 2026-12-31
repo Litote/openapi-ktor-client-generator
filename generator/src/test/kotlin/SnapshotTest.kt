@@ -208,6 +208,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN null items of arrays and maps WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "null-items-api",
+            openApiFile = "src/test/resources/null-items.json",
+        )
+    }
+
+    @Test
     fun `GIVEN parameters declared by a path WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "path-parameters-api",
