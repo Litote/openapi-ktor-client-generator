@@ -7998,6 +7998,28 @@ sealed interface api.inlinevariants.model/SetLabelsResponse { // api.inlinevaria
     }
 }
 
+sealed interface api.inlinevariants.model/SettingsContent { // api.inlinevariants.model/SettingsContent|null[0]
+    final value class StringValue : api.inlinevariants.model/SettingsContent { // api.inlinevariants.model/SettingsContent.StringValue|null[0]
+        constructor <init>(kotlin/String) // api.inlinevariants.model/SettingsContent.StringValue.<init>|<init>(kotlin.String){}[0]
+
+        final val value // api.inlinevariants.model/SettingsContent.StringValue.value|{}value[0]
+            final fun <get-value>(): kotlin/String // api.inlinevariants.model/SettingsContent.StringValue.value.<get-value>|<get-value>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.inlinevariants.model/SettingsContent.StringValue.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.inlinevariants.model/SettingsContent.StringValue.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.inlinevariants.model/SettingsContent.StringValue.toString|toString(){}[0]
+
+        final object Companion { // api.inlinevariants.model/SettingsContent.StringValue.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.inlinevariants.model/SettingsContent.StringValue> // api.inlinevariants.model/SettingsContent.StringValue.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory, kotlinx.serialization.json/JsonContentPolymorphicSerializer<api.inlinevariants.model/SettingsContent> { // api.inlinevariants.model/SettingsContent.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<api.inlinevariants.model/SettingsContent> // api.inlinevariants.model/SettingsContent.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.inlinevariants.model/SettingsContent.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
 sealed interface api.invalidnames.client/OperationResponseUnknownFailure { // api.invalidnames.client/OperationResponseUnknownFailure|null[0]
     abstract val cause // api.invalidnames.client/OperationResponseUnknownFailure.cause|{}cause[0]
         abstract fun <get-cause>(): kotlin/Throwable? // api.invalidnames.client/OperationResponseUnknownFailure.cause.<get-cause>|<get-cause>(){}[0]
@@ -8346,6 +8368,13 @@ sealed interface api.sharedoneof.model/Shape { // api.sharedoneof.model/Shape|nu
     final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.sharedoneof.model/Shape.Companion|null[0]
         final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.model/Shape> // api.sharedoneof.model/Shape.Companion.serializer|serializer(){}[0]
         final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.sharedoneof.model/Shape.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+sealed interface api.sharedoneof.model/UnusedAnimal { // api.sharedoneof.model/UnusedAnimal|null[0]
+    final object Companion : kotlinx.serialization.internal/SerializerFactory, kotlinx.serialization.json/JsonContentPolymorphicSerializer<api.sharedoneof.model/UnusedAnimal> { // api.sharedoneof.model/UnusedAnimal.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.model/UnusedAnimal> // api.sharedoneof.model/UnusedAnimal.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.sharedoneof.model/UnusedAnimal.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
     }
 }
 
@@ -9176,7 +9205,7 @@ final class api.inlinevariants.model/IssuesAddLabelsRequestLabels : api.inlineva
     }
 }
 
-final class api.inlinevariants.model/Label : api.inlinevariants.model/SetLabelsRequest, api.inlinevariants.model/SetLabelsResponse { // api.inlinevariants.model/Label|null[0]
+final class api.inlinevariants.model/Label : api.inlinevariants.model/SetLabelsRequest, api.inlinevariants.model/SetLabelsResponse, api.inlinevariants.model/SettingsContent { // api.inlinevariants.model/Label|null[0]
     constructor <init>(kotlin/String) // api.inlinevariants.model/Label.<init>|<init>(kotlin.String){}[0]
 
     final val name // api.inlinevariants.model/Label.name|{}name[0]
@@ -9262,12 +9291,12 @@ final class api.inlinevariants.model/SetLabelsRequestLabelId : api.inlinevariant
 }
 
 final class api.inlinevariants.model/Settings { // api.inlinevariants.model/Settings|null[0]
-    constructor <init>(api.inlinevariants.model/Closed? = ..., kotlinx.serialization.json/JsonElement, kotlinx.serialization.json/JsonElement? = ..., kotlin.collections/List<api.inlinevariants.model/Modalities>? = ..., kotlinx.serialization.json/JsonElement? = ...) // api.inlinevariants.model/Settings.<init>|<init>(api.inlinevariants.model.Closed?;kotlinx.serialization.json.JsonElement;kotlinx.serialization.json.JsonElement?;kotlin.collections.List<api.inlinevariants.model.Modalities>?;kotlinx.serialization.json.JsonElement?){}[0]
+    constructor <init>(api.inlinevariants.model/Closed? = ..., api.inlinevariants.model/SettingsContent, kotlinx.serialization.json/JsonElement? = ..., kotlin.collections/List<api.inlinevariants.model/Modalities>? = ..., kotlinx.serialization.json/JsonElement? = ...) // api.inlinevariants.model/Settings.<init>|<init>(api.inlinevariants.model.Closed?;api.inlinevariants.model.SettingsContent;kotlinx.serialization.json.JsonElement?;kotlin.collections.List<api.inlinevariants.model.Modalities>?;kotlinx.serialization.json.JsonElement?){}[0]
 
     final val closed // api.inlinevariants.model/Settings.closed|{}closed[0]
         final fun <get-closed>(): api.inlinevariants.model/Closed? // api.inlinevariants.model/Settings.closed.<get-closed>|<get-closed>(){}[0]
     final val content // api.inlinevariants.model/Settings.content|{}content[0]
-        final fun <get-content>(): kotlinx.serialization.json/JsonElement // api.inlinevariants.model/Settings.content.<get-content>|<get-content>(){}[0]
+        final fun <get-content>(): api.inlinevariants.model/SettingsContent // api.inlinevariants.model/Settings.content.<get-content>|<get-content>(){}[0]
     final val free // api.inlinevariants.model/Settings.free|{}free[0]
         final fun <get-free>(): kotlinx.serialization.json/JsonElement? // api.inlinevariants.model/Settings.free.<get-free>|<get-free>(){}[0]
     final val modalities // api.inlinevariants.model/Settings.modalities|{}modalities[0]
@@ -9276,11 +9305,11 @@ final class api.inlinevariants.model/Settings { // api.inlinevariants.model/Sett
         final fun <get-union>(): kotlinx.serialization.json/JsonElement? // api.inlinevariants.model/Settings.union.<get-union>|<get-union>(){}[0]
 
     final fun component1(): api.inlinevariants.model/Closed? // api.inlinevariants.model/Settings.component1|component1(){}[0]
-    final fun component2(): kotlinx.serialization.json/JsonElement // api.inlinevariants.model/Settings.component2|component2(){}[0]
+    final fun component2(): api.inlinevariants.model/SettingsContent // api.inlinevariants.model/Settings.component2|component2(){}[0]
     final fun component3(): kotlinx.serialization.json/JsonElement? // api.inlinevariants.model/Settings.component3|component3(){}[0]
     final fun component4(): kotlin.collections/List<api.inlinevariants.model/Modalities>? // api.inlinevariants.model/Settings.component4|component4(){}[0]
     final fun component5(): kotlinx.serialization.json/JsonElement? // api.inlinevariants.model/Settings.component5|component5(){}[0]
-    final fun copy(api.inlinevariants.model/Closed? = ..., kotlinx.serialization.json/JsonElement = ..., kotlinx.serialization.json/JsonElement? = ..., kotlin.collections/List<api.inlinevariants.model/Modalities>? = ..., kotlinx.serialization.json/JsonElement? = ...): api.inlinevariants.model/Settings // api.inlinevariants.model/Settings.copy|copy(api.inlinevariants.model.Closed?;kotlinx.serialization.json.JsonElement;kotlinx.serialization.json.JsonElement?;kotlin.collections.List<api.inlinevariants.model.Modalities>?;kotlinx.serialization.json.JsonElement?){}[0]
+    final fun copy(api.inlinevariants.model/Closed? = ..., api.inlinevariants.model/SettingsContent = ..., kotlinx.serialization.json/JsonElement? = ..., kotlin.collections/List<api.inlinevariants.model/Modalities>? = ..., kotlinx.serialization.json/JsonElement? = ...): api.inlinevariants.model/Settings // api.inlinevariants.model/Settings.copy|copy(api.inlinevariants.model.Closed?;api.inlinevariants.model.SettingsContent;kotlinx.serialization.json.JsonElement?;kotlin.collections.List<api.inlinevariants.model.Modalities>?;kotlinx.serialization.json.JsonElement?){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // api.inlinevariants.model/Settings.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // api.inlinevariants.model/Settings.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // api.inlinevariants.model/Settings.toString|toString(){}[0]
@@ -10668,7 +10697,7 @@ final class api.sharedoneof.model/BasicError : api.sharedoneof.model/GetErrorRes
     }
 }
 
-final class api.sharedoneof.model/Cat { // api.sharedoneof.model/Cat|null[0]
+final class api.sharedoneof.model/Cat : api.sharedoneof.model/UnusedAnimal { // api.sharedoneof.model/Cat|null[0]
     constructor <init>(kotlin/Long) // api.sharedoneof.model/Cat.<init>|<init>(kotlin.Long){}[0]
 
     final val lives // api.sharedoneof.model/Cat.lives|{}lives[0]
@@ -10722,7 +10751,7 @@ final class api.sharedoneof.model/DmChannel : api.sharedoneof.model/CreateDmResp
     }
 }
 
-final class api.sharedoneof.model/Dog { // api.sharedoneof.model/Dog|null[0]
+final class api.sharedoneof.model/Dog : api.sharedoneof.model/UnusedAnimal { // api.sharedoneof.model/Dog|null[0]
     constructor <init>(kotlin/String) // api.sharedoneof.model/Dog.<init>|<init>(kotlin.String){}[0]
 
     final val breed // api.sharedoneof.model/Dog.breed|{}breed[0]
@@ -10785,13 +10814,13 @@ final class api.sharedoneof.model/GuildChannel : api.sharedoneof.model/GetChanne
 }
 
 final class api.sharedoneof.model/Owner { // api.sharedoneof.model/Owner|null[0]
-    constructor <init>(kotlinx.serialization.json/JsonElement) // api.sharedoneof.model/Owner.<init>|<init>(kotlinx.serialization.json.JsonElement){}[0]
+    constructor <init>(api.sharedoneof.model/UnusedAnimal) // api.sharedoneof.model/Owner.<init>|<init>(api.sharedoneof.model.UnusedAnimal){}[0]
 
     final val animal // api.sharedoneof.model/Owner.animal|{}animal[0]
-        final fun <get-animal>(): kotlinx.serialization.json/JsonElement // api.sharedoneof.model/Owner.animal.<get-animal>|<get-animal>(){}[0]
+        final fun <get-animal>(): api.sharedoneof.model/UnusedAnimal // api.sharedoneof.model/Owner.animal.<get-animal>|<get-animal>(){}[0]
 
-    final fun component1(): kotlinx.serialization.json/JsonElement // api.sharedoneof.model/Owner.component1|component1(){}[0]
-    final fun copy(kotlinx.serialization.json/JsonElement = ...): api.sharedoneof.model/Owner // api.sharedoneof.model/Owner.copy|copy(kotlinx.serialization.json.JsonElement){}[0]
+    final fun component1(): api.sharedoneof.model/UnusedAnimal // api.sharedoneof.model/Owner.component1|component1(){}[0]
+    final fun copy(api.sharedoneof.model/UnusedAnimal = ...): api.sharedoneof.model/Owner // api.sharedoneof.model/Owner.copy|copy(api.sharedoneof.model.UnusedAnimal){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // api.sharedoneof.model/Owner.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // api.sharedoneof.model/Owner.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // api.sharedoneof.model/Owner.toString|toString(){}[0]

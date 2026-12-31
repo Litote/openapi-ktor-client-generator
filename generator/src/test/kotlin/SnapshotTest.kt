@@ -249,6 +249,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN oneOf in properties and items WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "nested-one-of-api",
+            openApiFile = "src/test/resources/nested-one-of.json",
+        )
+    }
+
+    @Test
     fun `GIVEN parameters declared by a path WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "path-parameters-api",

@@ -17,7 +17,7 @@ public data class Issue(
   public val content: JsonElement? = null,
   public val metadata: Map<String, JsonElement>? = null,
   @EncodeDefault
-  public val milestone: JsonElement? = null,
+  public val milestone: IssueMilestone? = null,
   public val reference: JsonElement? = null,
   @EncodeDefault
   public val title: String? = null,

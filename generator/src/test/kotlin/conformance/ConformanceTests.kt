@@ -43,6 +43,7 @@ private val specifications =
         "inline-items-api" to "inline-items",
         "variant-kinds-api" to "variant-kinds",
         "any-of-api" to "any-of",
+        "nested-one-of-api" to "nested-one-of",
         "yaml-api" to "yaml-api",
     )
 

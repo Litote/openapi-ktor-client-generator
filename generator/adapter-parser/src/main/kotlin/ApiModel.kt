@@ -152,8 +152,7 @@ internal class ApiModel private constructor(
                 }
 
             val simplifiedContent = simplifyNullableVariants(normalizeSchemaReferences(inlinePathParameters(jsonContent)))
-            val unionContent =
-                if (configuration.anyOfMode == AnyOfMode.SEALED) declareAnyOfUnions(simplifiedContent) else simplifiedContent
+            val unionContent = declareSealedUnions(simplifiedContent, includesAnyOf = configuration.anyOfMode == AnyOfMode.SEALED)
             val normalizedContent = declareInlineVariants(unionContent)
             return ApiModel(openApiParser.decodeFromString(normalizedContent), configuration)
         }

@@ -6,4 +6,4 @@ import kotlinx.serialization.Serializable
 @Serializable
 public data class Cat(
   public val lives: Long,
-)
+) : UnusedAnimal

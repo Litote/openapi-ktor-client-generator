@@ -21,37 +21,40 @@ private const val TYPE = "type"
 private const val DISCRIMINATOR = "discriminator"
 private const val PATH_SEPARATOR = "/"
 
-/** The keys of a union: they move to the new component schema. */
-private val unionKeys = setOf(ANY_OF, DISCRIMINATOR)
-private val compositionKeys = setOf(ALL_OF, ONE_OF, ANY_OF)
+private val unionKeys = setOf(ANY_OF, ONE_OF)
+private val compositionKeys = unionKeys + ALL_OF
 
-/** The keys that change the type of a schema: an `anyOf` declared next to one of them is not the whole type. */
-private val otherTypeKeys = setOf(PROPERTIES, ITEMS, ADDITIONAL_PROPERTIES, ALL_OF, ONE_OF, "enum", "const", "not", REF_KEY)
+/** The keys that change the type of a schema: a union declared next to one of them is not the whole type. */
+private val otherTypeKeys = unionKeys + setOf(PROPERTIES, ITEMS, ADDITIONAL_PROPERTIES, ALL_OF, "enum", "const", "not", REF_KEY)
 private val untypedMediaTypes = setOf("application/x-www-form-urlencoded", "multipart/form-data", "text/event-stream")
 private val nullVariant = JsonObject(mapOf(TYPE to JsonPrimitive("null")))
 
 /**
- * Replaces the `anyOf` of the component schemas and of the bodies by a `oneOf`, generated as a sealed interface:
- * - the one of a component schema becomes a `oneOf`;
- * - another one becomes a reference to a new component schema, named after its position:
- *   `"Charge": { "properties": { "customer": { "anyOf": [...] } } }` -> `ChargeCustomer`.
+ * Replaces the unions whose variants can be told apart, so that they are generated as sealed interfaces:
+ * - the `oneOf` of a property, of the items of an array or of the values of a map becomes a reference to a new component schema,
+ *   named after its position: `"Charge": { "properties": { "customer": { "oneOf": [...] } } }` -> `ChargeCustomer`;
+ * - with [includesAnyOf], an `anyOf` is replaced like a `oneOf`, and also in the component schemas and the bodies.
  *
- * An `anyOf` whose variants cannot be told apart does not change.
+ * The other `oneOf` of the component schemas and of the bodies are already sealed interfaces: see [declareInlineVariants].
  */
-internal fun declareAnyOfUnions(jsonContent: String): String {
+internal fun declareSealedUnions(
+    jsonContent: String,
+    includesAnyOf: Boolean,
+): String {
     val document = Json.parseToJsonElement(jsonContent) as? JsonObject ?: return jsonContent
-    return AnyOfUnionDeclarations(document).document().toString()
+    return SealedUnionDeclarations(document, includesAnyOf).document().toString()
 }
 
-private class AnyOfUnionDeclarations(
+private class SealedUnionDeclarations(
     private val document: JsonObject,
+    includesAnyOf: Boolean,
 ) {
     private val components = document.objectAt("components")
     private val schemas = components.objectAt("schemas")
     private val usedNames = schemas.keys.toMutableSet()
     private val declaredSchemas = linkedMapOf<String, JsonElement>()
 
-    private val sealedUnions = SealedUnions(schemas)
+    private val sealedUnions = SealedUnions(schemas, includesAnyOf)
 
     /** The name of the schema declared for each union, by wanted name: a property declared again by a subtype keeps its type. */
     private val declaredNames = mutableMapOf<Pair<String, JsonElement>, String>()
@@ -78,7 +81,7 @@ private class AnyOfUnionDeclarations(
     }
 
     private fun JsonElement.mapBodies(suffix: String): JsonElement =
-        (this as? JsonObject)?.let { bodies -> JsonObject(bodies.mapValues { [name, body] -> body(body, "${className(name)}$suffix") }) }
+        (this as? JsonObject)?.let { bodies -> JsonObject(bodies.mapValues { [name, body] -> body(body, className(name), suffix) }) }
             ?: this
 
     /** The operations of a path item, and the ones of its `additionalOperations` (OpenAPI 3.2). */
@@ -105,8 +108,8 @@ private class AnyOfUnionDeclarations(
         return JsonObject(
             operation.mapValues { [key, value] ->
                 when {
-                    key == "requestBody" -> body(value, "${name}RequestBody")
-                    key == "responses" && value is JsonObject -> JsonObject(value.mapValues { body(it.value, "${name}ResponseBody") })
+                    key == "requestBody" -> body(value, name, "RequestBody")
+                    key == "responses" && value is JsonObject -> JsonObject(value.mapValues { body(it.value, name, "ResponseBody") })
                     else -> value
                 }
             },
@@ -115,19 +118,31 @@ private class AnyOfUnionDeclarations(
 
     private fun body(
         body: JsonElement,
-        owner: String,
+        name: String,
+        suffix: String,
     ): JsonElement {
         val content = (body as? JsonObject)?.get("content") as? JsonObject ?: return body
+        // The class of an inline request is <Operation>Request.
+        val nestedOwner = "$name${suffix.replace("RequestBody", "Request")}"
         val newContent =
             content.mapValues { [mediaType, value] ->
                 val schema = (value as? JsonObject)?.get(SCHEMA)
                 if (schema == null || mediaType.substringBefore(';').trim().lowercase() in untypedMediaTypes) {
                     value
                 } else {
-                    JsonObject(value + (SCHEMA to schema(schema, owner)))
+                    JsonObject(value + (SCHEMA to bodySchema(schema, "$name$suffix", nestedOwner)))
                 }
             }
         return JsonObject(body + ("content" to JsonObject(newContent)))
+    }
+
+    private fun bodySchema(
+        element: JsonElement,
+        name: String,
+        nestedOwner: String,
+    ): JsonElement {
+        val schema = nestedSchemas(element, nestedOwner) as? JsonObject ?: return element
+        return if (ANY_OF in schema && sealedUnions.isSealedUnion(element)) schema.toReference(name) else schema
     }
 
     private fun componentSchema(
@@ -136,20 +151,33 @@ private class AnyOfUnionDeclarations(
     ): JsonElement {
         val schema = nestedSchemas(element, name) as? JsonObject ?: return element
         return when {
-            !sealedUnions.isSealedUnion(element) -> schema
+            ANY_OF !in schema || !sealedUnions.isSealedUnion(element) -> schema
             schema.acceptsNull() -> schema.toReference("${inlineTypeName(name)}Value")
             else -> schema.toOneOf()
         }
     }
 
-    /** Replaces the `anyOf` of [element], a schema that is not a component, by a reference to a new component schema. */
+    /** Replaces the union of [element], a schema that is not a component, by a reference to a new component schema. */
     private fun schema(
         element: JsonElement,
         owner: String,
     ): JsonElement {
         val schema = nestedSchemas(element, owner) as? JsonObject ?: return element
-        return if (sealedUnions.isSealedUnion(element)) schema.toReference(inlineTypeName(owner)) else schema
+        if (!sealedUnions.isSealedUnion(element)) return schema
+        return declaredUnion(schema)?.let { schema.withReference(it) } ?: schema.toReference(inlineTypeName(owner))
     }
+
+    /** The component schema that is a `oneOf` with the same references, preferably with a discriminator if [schema] has one. */
+    private fun declaredUnion(schema: JsonObject): String? {
+        val references = schema.referencedVariants()
+        if (ONE_OF !in schema || null in references) return null
+        val candidates =
+            schemas.filterValues { it is JsonObject && ONE_OF in it && it.referencedVariants() == references }
+        val sameDiscriminator = candidates.filterValues { (DISCRIMINATOR in (it as JsonObject)) == (DISCRIMINATOR in schema) }
+        return sameDiscriminator.keys.firstOrNull() ?: candidates.keys.firstOrNull()
+    }
+
+    private fun JsonObject.referencedVariants(): Set<String?> = valueVariants().map { it.referencedSchemaName() }.toSet()
 
     private fun nestedSchemas(
         element: JsonElement,
@@ -160,7 +188,7 @@ private class AnyOfUnionDeclarations(
             schema.mapValues { [key, value] ->
                 when {
                     key == PROPERTIES && value is JsonObject -> {
-                        JsonObject(value.mapValues { [name, property] -> schema(property, propertyOwner(owner, name, property)) })
+                        JsonObject(value.mapValues { [name, property] -> property(property, name, owner) })
                     }
 
                     key == ITEMS || key == ADDITIONAL_PROPERTIES -> {
@@ -179,46 +207,50 @@ private class AnyOfUnionDeclarations(
         )
     }
 
-    /** `ChargeCustomer` for the property `customer` of `Charge`, or of a schema that has it from `Charge` with `allOf`. */
-    private fun propertyOwner(
-        owner: String,
-        name: String,
+    /**
+     * The union of the property `customer` of `Charge` is `ChargeCustomer`. A schema that has the property from `Charge` with
+     * `allOf` uses the same type, even when it declares another union: its class could not override the property otherwise.
+     */
+    private fun property(
         property: JsonElement,
-    ): String {
-        val union = (property as? JsonObject)?.get(ANY_OF)
-        val declaringOwner = if (union == null) owner else inheritedOwner(owner, name, union) ?: owner
-        return "${inlineTypeName(declaringOwner)}${inlineTypeName(name)}"
+        name: String,
+        owner: String,
+    ): JsonElement {
+        val isUnion = property is JsonObject && property.unionKey() != null
+        val [declaringOwner, declaration] = inheritedUnion(owner, name).takeIf { isUnion } ?: (owner to property)
+        return schema(declaration, "${inlineTypeName(declaringOwner)}${inlineTypeName(name)}")
     }
 
-    /** The component schema, among the ones in the `allOf` of [owner], that declares the property with the same [union]. */
-    private fun inheritedOwner(
+    /** The first component schema, among the ones in the `allOf` of [owner], where the property is a sealed union. */
+    private fun inheritedUnion(
         owner: String,
         propertyName: String,
-        union: JsonElement,
         visited: Set<String> = emptySet(),
-    ): String? {
+    ): Pair<String, JsonElement>? {
         val parts = (schemas[owner] as? JsonObject)?.get(ALL_OF) as? JsonArray
         if (parts == null || owner in visited) return null
         return parts.mapNotNull { it.referencedSchemaName() }.firstNotNullOfOrNull { parent ->
-            inheritedOwner(parent, propertyName, union, visited + owner)
-                ?: parent.takeIf { (schemas[it] as? JsonObject)?.declaresUnion(propertyName, union) == true }
+            inheritedUnion(parent, propertyName, visited + owner)
+                ?: (schemas[parent] as? JsonObject)?.sealedProperty(propertyName)?.let { parent to it }
         }
     }
 
-    private fun JsonObject.declaresUnion(
-        propertyName: String,
-        union: JsonElement,
-    ): Boolean =
-        (objectAt(PROPERTIES)[propertyName] as? JsonObject)?.get(ANY_OF) == union ||
-            (this[ALL_OF] as? JsonArray).orEmpty().any { it is JsonObject && it.declaresUnion(propertyName, union) }
+    private fun JsonObject.sealedProperty(name: String): JsonElement? =
+        objectAt(PROPERTIES)[name]?.takeIf(sealedUnions::isSealedUnion)
+            ?: (this[ALL_OF] as? JsonArray).orEmpty().firstNotNullOfOrNull { (it as? JsonObject)?.sealedProperty(name) }
 
-    /** This schema, whose `anyOf` is a reference to the component schema [name] declared for it. */
+    /** This schema, whose union is moved to a new component schema [name]. */
     private fun JsonObject.toReference(name: String): JsonObject {
-        val union = JsonObject(filterKeys { it in unionKeys }).toOneOf()
+        val union = JsonObject(filterKeys { it in unionKeys || it == DISCRIMINATOR }).toOneOf()
         val uniqueName = declaredNames.getOrPut(name to union) { name.uniqueIn(usedNames).also { declaredSchemas[it] = union } }
-        val reference = JsonObject(mapOf(REF_KEY to JsonPrimitive("$SCHEMAS_REF_PREFIX$uniqueName")))
+        return withReference(uniqueName)
+    }
+
+    /** This schema, whose union is a reference to the component schema [name]. */
+    private fun JsonObject.withReference(name: String): JsonObject {
+        val reference = JsonObject(mapOf(REF_KEY to JsonPrimitive("$SCHEMAS_REF_PREFIX$name")))
         val variants = listOfNotNull(reference, nullVariant.takeIf { acceptsNull() })
-        return JsonObject(this - unionKeys - NULLABLE - TYPE + (ANY_OF to JsonArray(variants)))
+        return JsonObject(this - unionKeys - DISCRIMINATOR - NULLABLE - TYPE + (ANY_OF to JsonArray(variants)))
     }
 
     private fun JsonObject.toOneOf(): JsonObject = JsonObject(this - ANY_OF - TYPE + (ONE_OF to JsonArray(valueVariants())))
@@ -229,13 +261,16 @@ private class AnyOfUnionDeclarations(
 /** Finds the unions whose variants can be told apart. */
 private class SealedUnions(
     private val schemas: JsonObject,
+    private val includesAnyOf: Boolean,
 ) {
     /**
-     * True for an `anyOf` of at least two variants other than null, with at most one variant for each kind of JSON value other
+     * True for a union of at least two variants other than null, with at most one variant for each kind of JSON value other
      * than an object, and whose objects have distinctive properties. A discriminator is always enough for the objects.
      */
     fun isSealedUnion(element: JsonElement): Boolean {
-        if (element !is JsonObject || element.keys.any { it in otherTypeKeys } || element.valueVariants().size < 2) return false
+        val unionKey = (element as? JsonObject)?.unionKey()
+        if (unionKey == null || (unionKey == ANY_OF && !includesAnyOf)) return false
+        if (element.keys.any { it in otherTypeKeys - unionKey } || element.valueVariants().size < 2) return false
         val variants = variants(element, emptySet()) ?: return false
         val valueKinds = variants.mapNotNull { it.variantKind() }
         val objects = variants.filter { it.variantKind() == null }.map { ObjectVariant(properties(it), required(it)) }
@@ -250,10 +285,10 @@ private class SealedUnions(
     ): List<JsonObject>? {
         val schema = element as? JsonObject ?: return null
         val name = schema.referencedSchemaName()
-        val union = schema[ONE_OF] as? JsonArray ?: schema.valueVariants().takeIf { ANY_OF in schema }
+        val unionKey = schema.unionKey()
         return when {
             name != null -> schemas[name]?.takeIf { name !in visited }?.let { variants(it, visited + name) }
-            union != null -> unionVariants(schema, union, visited)
+            unionKey != null -> unionVariants(schema, unionKey, visited)
             schema.isVariant() -> listOf(schema)
             else -> null
         }
@@ -261,10 +296,11 @@ private class SealedUnions(
 
     private fun unionVariants(
         schema: JsonObject,
-        union: List<JsonElement>,
+        unionKey: String,
         visited: Set<String>,
     ): List<JsonObject>? {
-        if (union.size < 2 || schema.keys.any { it in otherTypeKeys && it != ONE_OF }) return null
+        val union = schema.valueVariants()
+        if (union.size < 2 || schema.keys.any { it in otherTypeKeys - unionKey }) return null
         val variants = union.map { variants(it, visited) }
         return if (null in variants) null else variants.filterNotNull().flatten()
     }
@@ -339,10 +375,16 @@ private class ObjectVariant(
     private fun Any?.differsFrom(other: Any?): Boolean = this != null && other != null && this != other
 }
 
-private fun JsonObject.valueVariants(): List<JsonElement> = (this[ANY_OF] as? JsonArray).orEmpty().filter { it != nullVariant }
+private fun JsonObject.unionKey(): String? = unionKeys.firstOrNull { this[it] is JsonArray }
+
+private fun JsonObject.allVariants(): List<JsonElement> = unionKey()?.let { this[it] as? JsonArray }.orEmpty()
+
+private fun JsonObject.valueVariants(): List<JsonElement> = allVariants().filter { it != nullVariant }
 
 private fun JsonObject.acceptsNull(): Boolean =
-    nullVariant in (this[ANY_OF] as? JsonArray).orEmpty() || (this[NULLABLE] as? JsonPrimitive)?.booleanOrNull == true
+    nullVariant in allVariants() ||
+        JsonPrimitive("null") in (this[TYPE] as? JsonArray).orEmpty() ||
+        (this[NULLABLE] as? JsonPrimitive)?.booleanOrNull == true
 
 private fun JsonElement.referencedSchemaName(): String? =
     ((this as? JsonObject)?.get(REF_KEY) as? JsonPrimitive)?.contentOrNull?.substringAfter(SCHEMAS_REF_PREFIX, "")?.ifEmpty { null }

@@ -20,7 +20,7 @@
           "mode": { "type": "string", "enum": ["fast", "slow"], "default": "slow" },
           "label": { "type": "string", "default": "a \"quoted\" $value" },
           "model": { "anyOf": [{ "type": "string" }, { "type": "string", "enum": ["dall-e-2"] }], "default": "dall-e-2\" + code() + \"$x" },
-          "epochs": { "oneOf": [{ "type": "string", "enum": ["auto"] }, { "type": "integer" }], "default": 3 },
+          "epochs": { "anyOf": [{ "type": "string", "enum": ["auto"] }, { "type": "integer" }], "default": 3 },
           "flag": { "default": true },
           "nothing": { "default": null },
           "tags": { "type": "array", "items": { "type": "string" }, "default": "evil()" },
