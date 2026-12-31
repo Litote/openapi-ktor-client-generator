@@ -9,6 +9,7 @@ import org.gradle.api.file.Directory
 import org.gradle.api.file.SourceDirectorySet
 import org.gradle.api.provider.Provider
 import org.gradle.jvm.tasks.Jar
+import org.litote.openapi.ktor.client.generator.AnyOfMode
 import org.litote.openapi.ktor.client.generator.SharedModelGranularity
 import org.litote.openapi.ktor.client.generator.SplitGranularity
 import org.litote.openapi.ktor.client.generator.shared.capitalize
@@ -45,6 +46,7 @@ public class GeneratorPlugin : Plugin<Project> {
                 task.splitByClient.set(project.findProperty("splitByClient")?.toString()?.toBoolean() ?: false)
                 task.splitGranularity.set(project.findEnumProperty<SplitGranularity>("splitGranularity"))
                 task.sharedModelGranularity.set(project.findEnumProperty<SharedModelGranularity>("sharedModelGranularity"))
+                task.anyOfMode.set(project.findEnumProperty<AnyOfMode>("anyOfMode"))
                 task.subprojectRootDirectory.set(
                     (project.findProperty("subprojectRootDirectory") as String?)
                         ?: extension.initSubproject.subprojectRootDirectory.orNull,
@@ -84,6 +86,7 @@ public class GeneratorPlugin : Plugin<Project> {
                         task.additionalSharedGroupPackages.set(generatorExtension.additionalSharedGroupPackages)
                         task.userAgent.set(generatorExtension.userAgent)
                         task.engine.set(generatorExtension.engine)
+                        task.anyOfMode.set(generatorExtension.anyOfMode)
                         val generatorSkip: Boolean? = generatorExtension.skip.getOrNull()
                         if (skip == true && generatorSkip != false) {
                             task.skip.set(true)

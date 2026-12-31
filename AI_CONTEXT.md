@@ -134,7 +134,7 @@ See [CONTRIBUTING.md — Gradle Dependency Graph](CONTRIBUTING.md#gradle-depende
 |---|---|---|
 | `generator:domain` | `*.domain` | `GenerationSpec`, `ClientSpec`, `OperationSpec`, `ModelSpec` (sealed), `SubtypeHint`, `DomainTypeSpec` (sealed), `ModelPropertySpec`, `OperationParameterSpec`, `RequestBodySpec`, `RequestBodyRepresentationSpec`, `SseEventSpec` (+ `sseEventClassName`), `ResponseEntrySpec`, `ResponseHeaderSpec`, `FormFieldSpec`, `ClientConfigurationSpec`, `SecuritySchemeSpec` (sealed), `SecuritySchemeLocationSpec` (HEADER, QUERY, COOKIE), `ComponentParameterSpec`, `DefaultValueSpec`, `OperationMetaSpec`, `ParameterLocationSpec` (HEADER, PATH, QUERY, COOKIE), `ParameterStyleSpec`, `ModelUsageAnalyzer` (top-level fns), `PartitionedGenerationSpec`, `PerClientGenerationSpec`, `SharedGroupSpec`, `GeneratedFileSpec` |
 | `generator:port` | `*.port` | `ApiSpecificationParser` (parse takes only `operationFilter`), `ApiTypeMappingConfig`, `StringFormatType`, `ApiConfigurationRenderer`, `ApiClientRenderer`, `ApiModelRenderer`, `ApiFileSystemWriter`, `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConfig`, `ApiModelGeneratorConfig` |
-| `generator:config` | `*.generator` | `ApiGeneratorConfiguration`, `ApiGeneratorModule`, `GenerationResult`, `SplitGranularity`, `SharedModelGranularity` |
+| `generator:config` | `*.generator` | `ApiGeneratorConfiguration`, `ApiGeneratorModule`, `GenerationResult`, `SplitGranularity`, `SharedModelGranularity`, `AnyOfMode` |
 | `generator:application` | `*.application` | `GenerateCodeService`, `GenerationSpecPartitioner` |
 | `generator:adapter-writer` | `*.adapter.writer` | `KotlinPoetFileWriter` |
 | `generator:adapter-parser` | `*.adapter.parser` | `OpenApiSpecificationParser(configuration)`, `ApiModel`, `SchemaAdapter` (version-agnostic extensions), `TypeNameConverter`, `ParserNames`, `ParserTypes`, `ApiOperation`, `ApiClassProperty` |
@@ -167,10 +167,10 @@ fun generate(configuration: ApiGeneratorConfiguration): GenerationResult
 fun parseClientNames(openApiFilePath: String, splitGranularity: SplitGranularity = BY_TAG): List<String>
 
 // Returns all shared client groups (models shared between a specific set of clients)
-fun parseSharedClientGroups(openApiFilePath: String, splitGranularity: SplitGranularity = BY_TAG): List<SharedClientGroup>
+fun parseSharedClientGroups(openApiFilePath: String, splitGranularity: SplitGranularity = BY_TAG, anyOfMode: AnyOfMode = JSON): List<SharedClientGroup>
 
 // Computes the direct Gradle compile-time dependency graph between per-group shared subprojects
-fun computeSharedGroupDependencies(openApiFilePath: String, splitGranularity: SplitGranularity = BY_TAG): Map<SharedClientGroup, Set<SharedClientGroup>>
+fun computeSharedGroupDependencies(openApiFilePath: String, splitGranularity: SplitGranularity = BY_TAG, anyOfMode: AnyOfMode = JSON): Map<SharedClientGroup, Set<SharedClientGroup>>
 
 data class SharedClientGroup(
     val clientGroup: Set<String>,          // exact set of clients sharing these models
@@ -199,6 +199,7 @@ data class ApiGeneratorConfiguration(
     val modelPackageOverrides: Map<String, String> = emptyMap(), // model name → package
     val userAgent: String? = null,             // default of ClientConfiguration.userAgent (Ktor UserAgent plugin)
     val engine: String = CIO_ENGINE,           // default engine: qualified HttpClientEngineFactory name, or PLATFORM_ENGINE ("platform")
+    val anyOfMode: AnyOfMode = JSON,           // anyOf with several schemas: JSON (JsonElement) or SEALED (sealed interface)
 )
 ```
 
@@ -252,13 +253,13 @@ Map of model name → package to use when generating type references. Applied in
 |------|------|
 | `GeneratorPlugin.kt` | `Plugin<Project>` — registers tasks, wires source sets |
 | `ApiClientGeneratorsExtension.kt` | Root DSL: `apiClientGenerator { generators { }; skip; initSubproject { } }` |
-| `ApiClientGenerator.kt` | Per-generator DSL: `openApiFile`, `outputDirectory`, `basePackage`, `allowedPaths`, `modulesIds`, `customModules`, `skip`, `splitByClient`, `targetClientName`, `sharedBasePackage`, `splitGranularity`, `sharedModelGranularity`, `targetSharedGroup`, `additionalSharedGroupPackages`, `userAgent`, `engine` |
+| `ApiClientGenerator.kt` | Per-generator DSL: `openApiFile`, `outputDirectory`, `basePackage`, `allowedPaths`, `modulesIds`, `customModules`, `skip`, `splitByClient`, `targetClientName`, `sharedBasePackage`, `splitGranularity`, `sharedModelGranularity`, `targetSharedGroup`, `additionalSharedGroupPackages`, `userAgent`, `engine`, `anyOfMode` |
 | `GenerateTask.kt` | `@CacheableTask` — calls `generate(ApiGeneratorConfiguration)`. `customModules` is `@Internal`: its inputs are `customModuleTypes` (an input of type `Class` makes Gradle hash the code of its class loader) and `customModuleKeys` (`ApiGeneratorModule.cacheKey`, the options); without `cacheKey`, the task is never up to date nor cached |
 | `GeneratedFilesManifest.kt` | Deletes the files that are no longer generated: compares `GenerationResult.Success.generatedFiles` (from `KotlinPoetFileWriter.writtenFiles`) with `.generated-files-<task>.txt` in `outputDirectory`. Never deletes a file that is not listed, listed by another task, or outside `src/main/kotlin` |
 | `InitSubprojectTask.kt` | Generates a new Gradle subproject from an OpenAPI spec |
 | `InitSubprojectExtension.kt` | DSL for `initSubproject { }`: version overrides (`kotlinVersion`, `ktorVersion`, …), `buildScriptTemplate`, `generatorConfigExtra`, `multiplatform` (KMP mode), `subprojectRootDirectory` |
 
-`splitGranularity` and `sharedModelGranularity` are enum properties (`SplitGranularity`, `SharedModelGranularity`) in the DSL and
+`splitGranularity`, `sharedModelGranularity` and `anyOfMode` are enum properties (`SplitGranularity`, `SharedModelGranularity`, `AnyOfMode`) in the DSL and
 the tasks. `GeneratorPlugin.findEnumProperty` parses the `-P` values, and `initApiClientSubproject` writes the qualified
 constants in the generated build scripts (no import, because of `buildScriptTemplate`). `engine` and `modulesIds` stay strings,
 since their values are open.
@@ -665,7 +666,14 @@ has no request body, with a warning when the form accepts undeclared fields (`ad
 - An inline variant replaces the union (`type: ["string", "null"]`, or `nullable: true` with OpenAPI 3.0).
 - A reference stays in the union: read it with `Schema.singleReference` / `Schema.unionIncludesNull`. `ApiModel.resolveSchema`
   follows it, so a parameter or a form field is serialized like the referenced schema.
-- An `anyOf` with several variants other than null is `JsonElement`.
+- An `anyOf` with several variants other than null is `JsonElement`, unless `anyOfMode` is `SEALED`.
+
+**`AnyOfMode.SEALED`** (`declareAnyOfUnions`, `AnyOfUnions.kt`): the JSON document is rewritten between `simplifyNullableVariants` and
+`declareInlineVariants`, so that the code of the `oneOf` is reused. The `anyOf` of a component schema becomes a `oneOf`; another one
+becomes a reference to a new component schema (`<Owner><Property>`, `<Op>RequestBody`, `<Op>ResponseBody`, `<Schema>Value` for a
+nullable component). A property declared again by a subtype (`allOf`) keeps the schema of its parent. `SealedUnions.isSealedUnion`
+keeps the `anyOf` whose variants cannot be told apart: its criteria must stay the same as the ones of `ApiModel.withSubtypeHints`.
+Parameters, forms and `text/event-stream` are not changed.
 
 A property that references a nullable component schema (`nullable: true`, `type: ["object", "null"]`) is nullable
 (`ApiModel.getClassProperty`).

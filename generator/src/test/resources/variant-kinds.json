@@ -168,6 +168,47 @@
           }
         }
       }
+    },
+    "/optional-messages": {
+      "get": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "getOptionalMessage",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionalMessage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "setOptionalMessage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptionalMessage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -386,6 +427,35 @@
           },
           {
             "$ref": "#/components/schemas/LargePage"
+          }
+        ]
+      },
+      "FullMessage": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "tts": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PartialMessage": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          }
+        }
+      },
+      "OptionalMessage": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/FullMessage"
+          },
+          {
+            "$ref": "#/components/schemas/PartialMessage"
           }
         ]
       }

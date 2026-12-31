@@ -558,7 +558,38 @@ A `oneOf` or an `anyOf` with a single schema and `null` is a nullable type: `any
 In the other cases, the type stays `JsonElement` for:
 - the `oneOf` of a property, of the items of an array or of a parameter, when one of its schemas is inline;
 - a `oneOf` with an inline schema that is `null`, does not declare its content, or contains another `oneOf` or `anyOf`;
-- an `anyOf` with several schemas other than `null`, and objects that do not declare their properties.
+- an `anyOf` with several schemas other than `null` (see below), and objects that do not declare their properties.
+
+#### `anyOf` with several schemas
+
+A value can match several schemas of an `anyOf`, so its type is `JsonElement` by default, which keeps all its data. With
+`anyOfMode = AnyOfMode.SEALED`, it is a sealed interface, like a `oneOf`:
+
+```kotlin
+import org.litote.openapi.ktor.client.generator.AnyOfMode
+
+apiClientGenerator {
+    generators {
+        create("stripe") { anyOfMode = AnyOfMode.SEALED }
+    }
+}
+```
+
+```kotlin
+// "customer": { "anyOf": [{ "type": "string" }, { "$ref": "#/components/schemas/customer" }] }
+when (val customer = charge.customer) {
+    is ChargeCustomer.StringValue -> customer.value
+    is Customer -> customer.id
+}
+```
+
+It applies to the component schemas, the properties, the items of the arrays, the values of the maps and the bodies. When an
+object matches several schemas, the class that declares the most of its properties is selected: **the properties that only the
+other schemas declare are lost**. The type stays `JsonElement`:
+- when nothing tells two schemas apart: a string and a string enum, an integer and a number, or two objects with the same
+  properties;
+- when a schema does not declare its content;
+- in the parameters, the forms and the server-sent events.
 
 ### Optional request bodies
 
@@ -672,6 +703,7 @@ results as for a query parameter. For example, `style: deepObject` sends `addres
 | `splitByClient`    | Enable split-by-client mode — see [PROJECT_GENERATION.md](PROJECT_GENERATION.md#multi-subproject-generation--psplitbyclienttrue) | `false`                                 | Boolean                                                                 |
 | `userAgent`        | Default `User-Agent` header sent by the generated clients (default value of the `userAgent` parameter of `ClientConfiguration`, see [User-Agent](#user-agent)) | not set (Ktor default `ktor-client`) | Any string, e.g. `"MyApp/1.0 (+https://example.com)"` |
 | `engine`           | Default Ktor engine of `ClientConfiguration`: fully qualified name of an `HttpClientEngineFactory`, or `"platform"` to let Ktor select the engine of each platform (see [HTTP engine](#http-engine)) | `"io.ktor.client.engine.cio.CIO"` | e.g. `"io.ktor.client.engine.okhttp.OkHttp"`, `"platform"` |
+| `anyOfMode`        | Type of an `anyOf` with several schemas — see [`anyOf` with several schemas](#anyof-with-several-schemas) | `AnyOfMode.JSON` (`JsonElement`) | `AnyOfMode.JSON`, `SEALED` |
 | `targetClientName` | In split mode: name of the client to generate (`null` = shared subproject) — see [PROJECT_GENERATION.md](PROJECT_GENERATION.md#multi-subproject-generation--psplitbyclienttrue) | `null`                                  | Any tag-derived client name from the spec                               |
 | `sharedBasePackage` | In split mode: base package of the shared subproject, where `ClientConfiguration` and the shared models are generated | `null` (`basePackage`) | Any valid package name |
 | `splitGranularity` | In split mode: how operations are grouped into clients — see [PROJECT_GENERATION.md](PROJECT_GENERATION.md#split-granularity) | `SplitGranularity.BY_TAG` | `SplitGranularity.BY_TAG`, `BY_TAG_AND_PATH`, `BY_TAG_AND_OPERATION` |
@@ -679,7 +711,7 @@ results as for a query parameter. For example, `style: deepObject` sends `addres
 | `targetSharedGroup` | With `SHARED_PER_GROUP` and no `targetClientName`: the client group whose shared models are generated, as a sorted comma-separated list | `null` | e.g. `"OrderClient,UserClient"` |
 | `additionalSharedGroupPackages` | With `SHARED_PER_GROUP`, in a client subproject: base package of each shared group subproject it depends on | empty | e.g. `mapOf("OrderClient,UserClient" to "org.example.sharedOrderUser")` |
 
-`SplitGranularity` and `SharedModelGranularity` are enums to import in the build script:
+`SplitGranularity`, `SharedModelGranularity` and `AnyOfMode` are enums to import in the build script:
 
 ```kotlin
 import org.litote.openapi.ktor.client.generator.SharedModelGranularity

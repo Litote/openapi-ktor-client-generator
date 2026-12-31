@@ -10,6 +10,7 @@ import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
+import org.litote.openapi.ktor.client.generator.AnyOfMode
 import org.litote.openapi.ktor.client.generator.ApiGeneratorConfiguration
 import org.litote.openapi.ktor.client.generator.SharedModelGranularity
 import org.litote.openapi.ktor.client.generator.SplitGranularity
@@ -37,6 +38,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
         val multiplatform: Boolean = false,
         val additionalDependencies: List<String> = emptyList(),
         val additionalTargets: List<String> = emptyList(),
+        val anyOfMode: AnyOfMode = AnyOfMode.JSON,
     )
 
     /** Groups spec identification fields shared across multi-module build-file generators. */
@@ -145,6 +147,15 @@ public abstract class InitSubprojectTask : DefaultTask() {
     public abstract val sharedModelGranularity: Property<SharedModelGranularity>
 
     /**
+     * The type generated for an `anyOf` with several schemas other than null.
+     * Defaults to [AnyOfMode.JSON].
+     * Passed via -PanyOfMode=...
+     */
+    @get:Input
+    @get:Optional
+    public abstract val anyOfMode: Property<AnyOfMode>
+
+    /**
      * Optional intermediate directory name used to group all generated multi-module subprojects
      * under a common subdirectory. When set to e.g. `"clients"`, modules `shared` and `user-client`
      * are created at `clients/shared` and `clients/user-client`, and the settings include becomes
@@ -249,6 +260,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                         multiplatform = multiplatform.getOrElse(false),
                         additionalDependencies = additionalDependencies.getOrElse(emptyList()),
                         additionalTargets = additionalTargets.getOrElse(emptyList()),
+                        anyOfMode = anyOfMode.getOrElse(AnyOfMode.JSON),
                     ),
             ),
         )
@@ -297,6 +309,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                     multiplatform = multiplatform.getOrElse(false),
                     additionalDependencies = additionalDependencies.getOrElse(emptyList()),
                     additionalTargets = additionalTargets.getOrElse(emptyList()),
+                    anyOfMode = anyOfMode.getOrElse(AnyOfMode.JSON),
                 ),
             subprojectRootDirectory = subprojectRootDirectoryValue,
         )
@@ -350,7 +363,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
         subprojectRootDirectoryValue: String? = null,
     ) {
         val clientNames = parseClientNames(openApiSourceFile.absolutePath, granularity)
-        val sharedGroups = parseSharedClientGroups(openApiSourceFile.absolutePath, granularity)
+        val sharedGroups = parseSharedClientGroups(openApiSourceFile.absolutePath, granularity, anyOfMode.getOrElse(AnyOfMode.JSON))
         val ctx = buildMultiModuleContext(openApiSourceFile, granularity, subprojectRootDirectoryValue)
         val basePackage = ctx.spec.basePackage
 
@@ -373,7 +386,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
             }
         // Compute which groups each group directly depends on (for cross-group model references)
         val groupDepsMap =
-            computeSharedGroupDependencies(openApiSourceFile.absolutePath, granularity)
+            computeSharedGroupDependencies(openApiSourceFile.absolutePath, granularity, anyOfMode.getOrElse(AnyOfMode.JSON))
                 .entries
                 .associate { [group, deps] ->
                     group.clientGroup.toTargetSharedGroupString() to
@@ -506,6 +519,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                     properties = listOf("""openApiFile = file("$OPENAPI_SRC_DIR/$openApiFileName")"""),
                     generatorConfigExtra = options.generatorConfigExtra,
                     multiplatform = options.multiplatform,
+                    anyOfMode = options.anyOfMode,
                 )
             return "$header\n\n$generatorBlock"
         }
@@ -537,6 +551,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                     properties = properties,
                     generatorConfigExtra = options.generatorConfigExtra,
                     multiplatform = options.multiplatform,
+                    anyOfMode = options.anyOfMode,
                 )
             return "$header\n\n$generatorBlock"
         }
@@ -594,6 +609,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                     properties = properties,
                     generatorConfigExtra = options.generatorConfigExtra,
                     multiplatform = options.multiplatform,
+                    anyOfMode = options.anyOfMode,
                 )
             return "$header\n\n$generatorBlock"
         }
@@ -636,6 +652,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                     properties = properties,
                     generatorConfigExtra = options.generatorConfigExtra,
                     multiplatform = options.multiplatform,
+                    anyOfMode = options.anyOfMode,
                 )
             return "$header\n\n$generatorBlock"
         }
@@ -712,6 +729,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                     properties = properties,
                     generatorConfigExtra = options.generatorConfigExtra,
                     multiplatform = options.multiplatform,
+                    anyOfMode = options.anyOfMode,
                 )
             return "$header\n\n$generatorBlock"
         }
@@ -1022,6 +1040,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
             properties: List<String>,
             generatorConfigExtra: String?,
             multiplatform: Boolean,
+            anyOfMode: AnyOfMode,
         ): String =
             buildString {
                 appendLine("apiClientGenerator {")
@@ -1029,6 +1048,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                 appendLine("        create(\"$generatorName\") {")
                 properties.forEach { prop -> appendLine("            $prop") }
                 if (multiplatform) appendLine("            $PLATFORM_ENGINE_PROPERTY")
+                if (anyOfMode != AnyOfMode.JSON) appendLine("            anyOfMode.set(${anyOfMode.toQualifiedName()})")
                 generatorConfigExtra?.trimIndent()?.lines()?.forEach { line ->
                     if (line.isBlank()) appendLine() else appendLine("            $line")
                 }

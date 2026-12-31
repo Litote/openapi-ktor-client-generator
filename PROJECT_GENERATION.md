@@ -13,6 +13,7 @@ You can see a (complex) usage example in [Mastodon Ktor SDK project](https://git
   [-PsplitByClient=true] \
   [-PsplitGranularity=BY_TAG|BY_TAG_AND_PATH|BY_TAG_AND_OPERATION] \
   [-PsharedModelGranularity=SHARED_ALL|SHARED_PER_GROUP] \
+  [-PanyOfMode=JSON|SEALED] \
   [-PsubprojectRootDirectory=<directory-name>] \
   [-PmultiplatformTargets=true]
 ```
@@ -25,6 +26,7 @@ You can see a (complex) usage example in [Mastodon Ktor SDK project](https://git
 | `-PsplitByClient`          | Generate one subproject per client + one shared subproject. Defaults to `false`                    | No       |
 | `-PsplitGranularity`       | Controls how operations are grouped into clients. See [Split granularity](#split-granularity) below | No       |
 | `-PsharedModelGranularity` | Controls how shared models are grouped. See [Shared model granularity](#shared-model-granularity) below | No   |
+| `-PanyOfMode`              | Type of the `anyOf` with several schemas, written in the generated build scripts. See [ADVANCED_USAGE.md](ADVANCED_USAGE.md#anyof-with-several-schemas). Defaults to `JSON` | No |
 | `-PsubprojectRootDirectory`        | Optional subdirectory to nest all generated multi-module subprojects under (e.g. `clients`). Only used with `-PsplitByClient=true`. | No |
 | `-PmultiplatformTargets`           | When `true`, generated `build.gradle.kts` files use `kotlin("multiplatform")` instead of `kotlin("jvm")`. Defaults to `false`.     | No |
 

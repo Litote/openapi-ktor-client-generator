@@ -2,6 +2,7 @@ public abstract class org/litote/openapi/ktor/client/generator/plugin/ApiClientG
 	public fun <init> (Lorg/gradle/api/model/ObjectFactory;Ljava/lang/String;)V
 	public final fun getAdditionalSharedGroupPackages ()Lorg/gradle/api/provider/MapProperty;
 	public final fun getAllowedPaths ()Lorg/gradle/api/provider/SetProperty;
+	public final fun getAnyOfMode ()Lorg/gradle/api/provider/Property;
 	public final fun getBasePackage ()Lorg/gradle/api/provider/Property;
 	public final fun getCustomModules ()Ljava/util/List;
 	public final fun getEngine ()Lorg/gradle/api/provider/Property;
@@ -32,6 +33,7 @@ public abstract class org/litote/openapi/ktor/client/generator/plugin/GenerateTa
 	public final fun generate ()V
 	public abstract fun getAdditionalSharedGroupPackages ()Lorg/gradle/api/provider/MapProperty;
 	public abstract fun getAllowedPaths ()Lorg/gradle/api/provider/SetProperty;
+	public abstract fun getAnyOfMode ()Lorg/gradle/api/provider/Property;
 	public abstract fun getBasePackage ()Lorg/gradle/api/provider/Property;
 	public final fun getCustomModuleKeys ()Ljava/util/List;
 	public final fun getCustomModuleTypes ()Ljava/util/List;
@@ -74,6 +76,7 @@ public abstract class org/litote/openapi/ktor/client/generator/plugin/InitSubpro
 	public fun <init> ()V
 	public abstract fun getAdditionalDependencies ()Lorg/gradle/api/provider/ListProperty;
 	public abstract fun getAdditionalTargets ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getAnyOfMode ()Lorg/gradle/api/provider/Property;
 	public abstract fun getBasePackage ()Lorg/gradle/api/provider/Property;
 	public abstract fun getBuildScriptTemplate ()Lorg/gradle/api/provider/Property;
 	public abstract fun getCoroutinesVersion ()Lorg/gradle/api/provider/Property;

@@ -16,6 +16,7 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import org.litote.openapi.ktor.client.generator.AnyOfMode
 import org.litote.openapi.ktor.client.generator.ApiGeneratorConfiguration
 import org.litote.openapi.ktor.client.generator.ApiGeneratorModule
 import org.litote.openapi.ktor.client.generator.ApiGeneratorModule.Companion.getModule
@@ -122,6 +123,11 @@ public abstract class GenerateTask : DefaultTask() {
     @get:Optional
     public abstract val engine: Property<String>
 
+    /** The type generated for an `anyOf` with several schemas other than null. */
+    @get:Input
+    @get:Optional
+    public abstract val anyOfMode: Property<AnyOfMode>
+
     init {
         // Without cacheKey, a change of the module cannot be detected.
         outputs.upToDateWhen { (it as GenerateTask).hasCacheKeys() }
@@ -139,6 +145,7 @@ public abstract class GenerateTask : DefaultTask() {
         val allowedPaths = allowedPaths.get()
         val openApiFilePath = openApiFile.get().asFile.absolutePath
         val splitGranularityValue = splitGranularity.get()
+        val anyOfModeValue = anyOfMode.getOrElse(AnyOfMode.JSON)
         val targetSharedGroupValue = targetSharedGroup.orNull?.split(",")?.toSet()
 
         // Resolve modelPackageOverrides from additionalSharedGroupPackages if needed.
@@ -147,7 +154,7 @@ public abstract class GenerateTask : DefaultTask() {
             if (additionalGroups.isEmpty() && targetSharedGroup.orNull == null) {
                 emptyMap()
             } else {
-                val sharedGroups = parseSharedClientGroups(openApiFilePath, splitGranularityValue)
+                val sharedGroups = parseSharedClientGroups(openApiFilePath, splitGranularityValue, anyOfModeValue)
                 buildMap {
                     // Map each other-group's models to its own package.
                     additionalGroups.forEach { [groupKey, groupBasePackage] ->
@@ -185,6 +192,7 @@ public abstract class GenerateTask : DefaultTask() {
                 modelPackageOverrides = modelPackageOverrides,
                 userAgent = userAgent.orNull,
                 engine = engine.getOrElse(ApiGeneratorConfiguration.CIO_ENGINE),
+                anyOfMode = anyOfModeValue,
             )
 
         when (val result = generate(config)) {
