@@ -162,6 +162,9 @@ internal class OperationBuilder(
         if (pathParameters.isNotEmpty()) context.hasPathComponents = true
         if (headerParameters.isNotEmpty()) context.hasHeaders = true
         parameters.forEach { param -> param.serializationHelper()?.let { context.parameterHelpers.add(it) } }
+        requestBody?.formFields?.forEach { field ->
+            field.serializationHelper(requestBody.isMultipartFormData)?.let { context.parameterHelpers.add(it) }
+        }
 
         val trimmedPath = buildPathExpression(operationInfo.path, pathParameters)
         val operationParams =
@@ -715,6 +718,10 @@ internal class OperationBuilder(
                 }
             }
 
+            param.isArray && param.style == ParameterStyleSpec.DEEP_OBJECT -> {
+                CodeBlock.of("parameters.appendAll(%S, %N%L)\n", "$name[]", param.camelCaseName, param.elementMapping())
+            }
+
             param.isArray && param.style == ParameterStyleSpec.FORM && param.explode -> {
                 CodeBlock.of("parameters.appendAll(%S, %N%L)\n", name, param.camelCaseName, param.elementMapping())
             }
@@ -1176,6 +1183,7 @@ internal class OperationBuilder(
         when {
             field.isBinary -> appendFilePart(builder, field, valueReference)
             isPlainString -> appendFormValue(builder, field, valueReference, suffix = "")
+            field.isStructured -> builder.addStatement("$APPEND_JSON(%S, %L)", field.originalName, jsonElementCode(valueReference))
             else -> appendFormField(builder, field, valueReference)
         }
     }
@@ -1211,6 +1219,7 @@ internal class OperationBuilder(
     ) {
         val itemType = field.itemType
         when {
+            field.isStructured -> appendStructuredFormField(builder, field, valueReference)
             itemType != null -> appendArrayFormField(builder, field, itemType, valueReference)
             field.isEnum -> appendFormValue(builder, field, valueReference, ENUM_VALUE_SUFFIX)
             else -> appendFormValue(builder, field, valueReference, field.type.formatSuffix())
@@ -1226,17 +1235,39 @@ internal class OperationBuilder(
         builder.addStatement("append(%S, %L%L)", field.originalName, valueReference, suffix)
     }
 
-    /** The type of the items of an array field, null for another field. */
-    private val FormFieldSpec.itemType: DomainTypeSpec?
-        get() =
-            when (val fieldType = type) {
-                is DomainTypeSpec.ListTypeSpec -> fieldType.element
-                is DomainTypeSpec.SetTypeSpec -> fieldType.element
-                else -> null
+    /** Sends a value holding objects in a URL-encoded form, from its JSON form. */
+    private fun appendStructuredFormField(
+        builder: CodeBlock.Builder,
+        field: FormFieldSpec,
+        valueReference: String,
+    ) {
+        val name = field.originalName
+        val json = jsonElementCode(valueReference)
+        when (field.serializationHelper(isMultipart = false)) {
+            ParameterSerializationHelper.DEEP_OBJECT -> {
+                builder.addStatement("$APPEND_DEEP_OBJECT(%S, %L)", name, json)
             }
 
+            ParameterSerializationHelper.EXPLODED_OBJECT -> {
+                builder.addStatement("$APPEND_EXPLODED_OBJECT(%L.%M)", json, jsonObjectMember)
+            }
+
+            ParameterSerializationHelper.DELIMITED_OBJECT -> {
+                val delimiter = (field.style ?: ParameterStyleSpec.FORM).delimiter()
+                builder.addStatement("append(%S, %L.%M.$TO_DELIMITED_STRING(%S))", name, json, jsonObjectMember, delimiter)
+            }
+
+            else -> {
+                builder.addStatement("appendAll(%S, %L.$TO_PARAMETER_VALUES())", name, json)
+            }
+        }
+    }
+
+    private fun jsonElementCode(valueReference: String): CodeBlock =
+        CodeBlock.of("configuration.json.%M(%L)", encodeToJsonElementMember, valueReference)
+
     /**
-     * Sends one value per item of an array. The value of an enum is the one of the specification, not the name of its
+     * Sends one value per item of an array, unless its style joins them. The value of an enum is the one of the specification, not the name of its
      * constant.
      */
     private fun appendArrayFormField(
@@ -1252,7 +1283,14 @@ internal class OperationBuilder(
                 else -> itemType.formatSuffix()
             }
         val nonNullItems = if (itemType.nullable) ".filterNotNull()" else ""
-        builder.addStatement("%L%L.forEach { item -> append(%S, item%L) }", valueReference, nonNullItems, field.originalName, suffix)
+        val style = field.style
+        if (style == null || style == ParameterStyleSpec.DEEP_OBJECT || field.explode) {
+            val name = if (style == ParameterStyleSpec.DEEP_OBJECT) "${field.originalName}[]" else field.originalName
+            builder.addStatement("%L%L.forEach { item -> append(%S, item%L) }", valueReference, nonNullItems, name, suffix)
+        } else {
+            val text = CodeBlock.of("%L%L.joinToString(%S)", valueReference, nonNullItems, style.delimiter())
+            builder.addStatement("append(%S, %L%L)", field.originalName, text, if (suffix.isEmpty()) "" else " { item -> item$suffix }")
+        }
     }
 
     /** Suffix formatting a non-`String` value of this type, e.g. `.toString()`. */
@@ -1274,6 +1312,30 @@ internal class OperationBuilder(
         return builder.build()
     }
 }
+
+/** The type of the items of an array field, null for another field. */
+private val FormFieldSpec.itemType: DomainTypeSpec?
+    get() =
+        when (val fieldType = type) {
+            is DomainTypeSpec.ListTypeSpec -> fieldType.element
+            is DomainTypeSpec.SetTypeSpec -> fieldType.element
+            else -> null
+        }
+
+/** Whether the value, or the items of the array, can hold objects: it is then sent from its JSON form. */
+private val FormFieldSpec.isStructured: Boolean
+    get() = !isBinary && !isEnum && !(itemType ?: type).isPrimitive
+
+/** The runtime helper needed to serialize this field, if any. */
+private fun FormFieldSpec.serializationHelper(isMultipart: Boolean): ParameterSerializationHelper? =
+    when {
+        !isStructured -> null
+        isMultipart -> ParameterSerializationHelper.MULTIPART_JSON
+        style == ParameterStyleSpec.DEEP_OBJECT -> ParameterSerializationHelper.DEEP_OBJECT
+        !isObject || style == null -> ParameterSerializationHelper.PARAMETER_VALUES
+        style == ParameterStyleSpec.FORM && explode -> ParameterSerializationHelper.EXPLODED_OBJECT
+        else -> ParameterSerializationHelper.DELIMITED_OBJECT
+    }
 
 private val OperationParameterSpec.isArray: Boolean
     get() = type is DomainTypeSpec.ListTypeSpec || type is DomainTypeSpec.SetTypeSpec

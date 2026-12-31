@@ -277,13 +277,14 @@ internal class RequestConformance(
             val mediaType = request.mediaType
             val content = operation.bodies[mediaType] ?: return listOf("Content-Type $mediaType not declared: ${operation.bodies.keys}")
             if (mediaType in formTypes) {
-                val encodings = content["encoding"].asObject()
+                // The style of a field only applies to a URL-encoded form.
+                val encodings = content["encoding"].takeUnless { mediaType == "multipart/form-data" }.asObject()
                 val fields =
                     expected.asObject().flatMap { [name, value] ->
                         val encoding = encodings[name].asObject()
                         val style = encoding.text("style") ?: "form"
                         when {
-                            value is JsonObject && "style" !in encoding -> listOf(name to value.toString())
+                            value is JsonObject && "style" !in encoding && "explode" !in encoding -> listOf(name to value.toString())
                             else -> fields(name, value, style, encoding.flag("explode") ?: (style == "form"))
                         }
                     }
@@ -364,7 +365,7 @@ private fun fields(
 ): List<Pair<String, String>> {
     val delimiter = mapOf("spaceDelimited" to " ", "pipeDelimited" to "|")[style] ?: ","
     return when {
-        value is JsonObject && style == "deepObject" -> value.flatMap { [key, item] -> deepFields("$name[$key]", item) }
+        value !is JsonPrimitive && style == "deepObject" -> deepFields(name, value)
         value is JsonObject && isExploded -> value.flatMap { [key, item] -> fields(key, item, "form", isExploded = true) }
         value is JsonObject -> listOf(name to value.entries.joinToString(delimiter) { [key, item] -> "$key$delimiter${item.asText()}" })
         value is JsonArray && isExploded -> value.map { name to it.asText() }
@@ -373,25 +374,43 @@ private fun fields(
     }
 }
 
-/** OpenAPI does not define the nested values of a `deepObject`: the names repeat the brackets, as most servers expect. */
+/**
+ * OpenAPI does not define the arrays nor the nested values of a `deepObject`: `name[key][key]=value`, `name[]=value` for a
+ * simple item and `name[0][key]=value` for an object, as most servers expect.
+ */
 private fun deepFields(
     name: String,
     value: JsonElement,
 ): List<Pair<String, String>> =
     when (value) {
         is JsonObject -> value.flatMap { [key, item] -> deepFields("$name[$key]", item) }
-        is JsonArray -> value.flatMap { deepFields(name, it) }
+        is JsonArray -> value.flatMapIndexed { index, item -> deepFields(if (item is JsonPrimitive) "$name[]" else "$name[$index]", item) }
         JsonNull -> emptyList()
         else -> listOf(name to value.asText())
     }
 
 private fun compareFields(
     source: String,
-    expected: List<Pair<String, String>>,
-    actual: List<Pair<String, String>>,
-): List<String> =
-    (expected - actual.toSet()).map { "Not in the $source: $it" } + (actual - expected.toSet()).map { "Unexpected in the $source: $it" } +
+    expectedFields: List<Pair<String, String>>,
+    actualFields: List<Pair<String, String>>,
+): List<String> {
+    val expected = expectedFields.map { it.first to it.second.sortedJson() }
+    val actual = actualFields.map { it.first to it.second.sortedJson() }
+    return (expected - actual.toSet()).map { "Not in the $source: $it" } +
+        (actual - expected.toSet()).map { "Unexpected in the $source: $it" } +
         listOfNotNull("${actual.size} fields in the $source instead of ${expected.size}".takeIf { actual.size != expected.size })
+}
+
+/** The order of the properties of a JSON object does not matter. */
+private fun String.sortedJson(): String =
+    if (startsWith("{")) runCatching { Json.parseToJsonElement(this).sorted().toString() }.getOrDefault(this) else this
+
+private fun JsonElement.sorted(): JsonElement =
+    when (this) {
+        is JsonObject -> JsonObject(mapValues { it.value.sorted() }.toSortedMap())
+        is JsonArray -> JsonArray(map { it.sorted() })
+        else -> this
+    }
 
 private fun Any?.toJson(): JsonElement =
     when (this) {

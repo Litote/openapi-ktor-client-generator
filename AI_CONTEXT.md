@@ -833,6 +833,11 @@ Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, 
   (`appendExplodedObject`, `appendDeepObject`, `toDelimitedString`, `toParameterValues`) generated as members of each client
   class that needs them (`ClientGenerationContext.parameterHelpers` → `buildParameterSerializationHelpers`). Members, not
   `ClientConfiguration` functions, so split-by-client subprojects need no shared helper.
+- A `deepObject` array is sent as `name[]`, and its nested objects as `name[0][key]` (`appendDeepObject`): not defined by OpenAPI.
+- **Form fields** use the same helpers: `FormFieldSpec.style` / `explode` come from the `encoding` of a URL-encoded form
+  (`EncodingProperty.formStyle`, null when undeclared; ignored for multipart, as OpenAPI requires). A field that can hold objects
+  (`FormFieldSpec.isStructured`: model, map, `JsonElement`, or a list of them) is always sent from its JSON form
+  (`PARAMETER_VALUES`, or `MULTIPART_JSON` for JSON parts), never with `toString()`.
 - Cookies use Ktor `cookie(name, value)`. Path parameters still use the `simple` style only.
 - Inline parameter models (`OperationParameterSpec.additionalModel`) are kept **only** when they are an `EnumSpec` or a
   `DataClassSpec` (object with properties); the parameter is then typed with the nested `InlineTypeSpec` (e.g. `Filter`).

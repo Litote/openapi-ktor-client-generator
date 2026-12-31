@@ -545,7 +545,7 @@ and header parameters.
 | query | `form`, `explode: true` (default) | `?id=a&id=b` | `?x=1&y=2` |
 | query | `form`, `explode: false` | `?id=a,b` | `?id=x,1,y,2` |
 | query | `spaceDelimited` / `pipeDelimited` | `?id=a%20b` / `?id=a\|b` | `?id=x%201%20y%202` / `?id=x\|1\|y\|2` |
-| query | `deepObject` | — | `?id[x]=1&id[y]=2` |
+| query | `deepObject` | `?id[]=a&id[]=b` | `?id[x]=1&id[y]=2` |
 | header | `simple` | `a,b` | `x,1,y,2` (`x=1,y=2` with `explode: true`) |
 | cookie | `form` | `id=a,b` | `id=x,1,y,2` |
 | path | `simple` | `a,b` | — |
@@ -555,12 +555,25 @@ An inline object parameter is typed with a nested class of the client (e.g. `fil
 
 Objects are flattened at runtime from their JSON form (`ClientConfiguration.json`), so `@SerialName` and enum values
 are respected. `null` properties are skipped, and nested objects in `deepObject` become `id[x][z]=…`.
+OpenAPI does not define the arrays of a `deepObject`. The generated clients use the names that most servers understand:
+`id[x][]=…` for the simple items, and `id[x][0][z]=…` for the objects.
 Only objects with declared `properties` are flattened; a free-form object (`type: object` without properties) is
 sent with `toString()`.
 
 Unsupported combinations (`matrix` and `label` styles, `deepObject` on a scalar, a delimited style outside query, …)
 log a warning at generation time and fall back to the default style of the parameter location. Exploded cookie
 arrays and objects are sent unexploded.
+
+### Form fields
+
+| Value | `multipart/form-data` | `application/x-www-form-urlencoded` |
+|---|---|---|
+| Simple value | text | text |
+| Array | one part per item | one field per item |
+| Object, map | JSON part (`Content-Type: application/json`) | JSON text |
+
+In a URL-encoded form, the `style` and `explode` keywords of the `encoding` of a field replace these defaults, with the same
+results as for a query parameter. For example, `style: deepObject` sends `address[city]=…`.
 
 ## Gradle task configuration properties
 
