@@ -15,11 +15,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ResponseConformanceTest {
     /** The operations with a bug to fix, and its description. */
-    private val knownProblems =
-        mapOf(
-            "shared-one-of-api get /inline-shape" to
-                "An inline oneOf without discriminator is read as the schema with the same variants, which has one",
-        )
+    private val knownProblems = emptyMap<String, String>()
 
     private val conformances = mutableListOf<AutoCloseable>()
 

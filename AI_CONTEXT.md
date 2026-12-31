@@ -896,8 +896,10 @@ See [CONTRIBUTING.md — Response oneOf — Polymorphic Sealed Interfaces](CONTR
 
 `ModelSpec.SealedClassSpec` is rendered as a `sealed interface`, so that a schema can be in several `oneOf`
 (`sealedParentNames` of `DataClassSpec` / `ObjectSpec`, from `ApiModel.sealedSubTypes`).
-`ApiModel.resolveMultiRefUnionType` chooses the type of an inline `oneOf`: a component schema with the same subtypes and a
-discriminator, else the parent generated for the operation.
+`ApiModel.resolveMultiRefUnionType` chooses the type of an inline `oneOf` among the generated parents with the same subtypes: a
+component schema with a discriminator when the `oneOf` also has one, else the parent generated for the operation, else a component
+schema, preferably without discriminator. A component schema that no operation uses is not generated: without other parent, the type
+is `JsonElement`.
 
 `ApiModel.withSubtypeHints` (`SealedModels.kt`) chooses the serializer of each sealed interface:
 - no discriminator (requests, responses and component schemas): `JsonContentPolymorphicSerializer`, which selects the subtype from

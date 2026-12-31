@@ -365,9 +365,13 @@ internal class ApiModel private constructor(
     /** The sealed parents of each subtype, without the ones that no operation uses: they are not generated. */
     val sealedSubTypes: Map<String, List<String>> =
         sealedParents
-            .filterKeys { it in schemas || it in requestBodySealedParents || it in responseSealedParents }
+            .filterKeys { isGeneratedSealedParent(it) }
             .flatMap { [parent, children] -> children.distinct().map { it to parent } }
             .groupBy({ [subtype, _] -> subtype }, { [_, parent] -> parent })
+
+    /** Whether a sealed parent is generated: a component schema that no operation uses is not. */
+    private fun isGeneratedSealedParent(name: String): Boolean =
+        name in schemas || name in requestBodySealedParents || name in responseSealedParents
 
     internal val allOfOnlySchemas: Set<String> =
         run {
@@ -777,24 +781,29 @@ internal class ApiModel private constructor(
         val refs = oneOf.filterIsInstance<Reference>()
         // No Kotlin type accepts both a model and an inline variant.
         if (oneOf.any { it !is Reference && !it.isNullSchema }) return JsonElement::class.asClassName()
-        return resolveMultiRefUnionType(name, refs)
+        return resolveMultiRefUnionType(name, refs, hasDiscriminator = schema.discriminatorPropertyName != null)
     }
 
     /**
-     * The sealed parent of the subtypes [refs]. Several ones can have the same subtypes: a component schema with a discriminator
-     * is preferred, then the parent generated for the operation, which starts the [name] of its inline types.
+     * The sealed parent of the subtypes [refs]. Several ones can have the same subtypes: when the union has a discriminator, a
+     * component schema that also has one is preferred, then the parent generated for the operation, which starts the [name] of its
+     * inline types. Without discriminator, a component schema with one is the last choice: the JSON may not contain it.
      */
     private fun resolveMultiRefUnionType(
         name: String,
         refs: List<Reference>,
+        hasDiscriminator: Boolean,
     ): TypeName {
         val subtypes = refs.map { it.refClassName }.toSet()
-        val candidates = sealedParents.filterValues { it.toSet() == subtypes }.keys
+        val candidates = sealedParents.filter { [parent, children] -> children.toSet() == subtypes && isGeneratedSealedParent(parent) }.keys
+        val withDiscriminator =
+            candidates.filter { (model.componentSchemas?.get(it) as? Schema)?.discriminatorPropertyName != null }.toSet()
         val parentName =
-            candidates.firstOrNull { (model.componentSchemas?.get(it) as? Schema)?.discriminatorPropertyName != null }
+            withDiscriminator.firstOrNull().takeIf { hasDiscriminator }
                 ?: candidates
                     .filter { name.startsWith(it.replace("-", "_").snakeToCamelCase()) }
                     .maxByOrNull { it.length }
+                ?: (candidates - withDiscriminator).firstOrNull()
                 ?: candidates.firstOrNull()
         return if (parentName != null) {
             ClassName(configuration.resolvedModelPackage, parentName)

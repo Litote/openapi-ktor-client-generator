@@ -6077,8 +6077,10 @@ abstract interface api.sharedoneof.client/DmClient { // api.sharedoneof.client/D
 abstract interface api.sharedoneof.client/ShapeClient { // api.sharedoneof.client/ShapeClient|null[0]
     abstract suspend fun getError(): api.sharedoneof.client/ShapeClient.GetErrorResponse // api.sharedoneof.client/ShapeClient.getError|getError(){}[0]
     abstract suspend fun getInlineShape(): api.sharedoneof.client/ShapeClient.GetInlineShapeResponse // api.sharedoneof.client/ShapeClient.getInlineShape|getInlineShape(){}[0]
+    abstract suspend fun getOwner(): api.sharedoneof.client/ShapeClient.GetOwnerResponse // api.sharedoneof.client/ShapeClient.getOwner|getOwner(){}[0]
     abstract suspend fun getRoundShape(): api.sharedoneof.client/ShapeClient.GetRoundShapeResponse // api.sharedoneof.client/ShapeClient.getRoundShape|getRoundShape(){}[0]
     abstract suspend fun getShape(): api.sharedoneof.client/ShapeClient.GetShapeResponse // api.sharedoneof.client/ShapeClient.getShape|getShape(){}[0]
+    abstract suspend fun replaceInlineShape(api.sharedoneof.model/ReplaceInlineShapeRequest): api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponse // api.sharedoneof.client/ShapeClient.replaceInlineShape|replaceInlineShape(api.sharedoneof.model.ReplaceInlineShapeRequest){}[0]
 
     final class GetErrorResponseSuccess : api.sharedoneof.client/OperationResponseSuccess<api.sharedoneof.model/GetErrorResponse>, api.sharedoneof.client/ShapeClient.GetErrorResponse { // api.sharedoneof.client/ShapeClient.GetErrorResponseSuccess|null[0]
         constructor <init>(api.sharedoneof.model/GetErrorResponse, io.ktor.http/Headers = ...) // api.sharedoneof.client/ShapeClient.GetErrorResponseSuccess.<init>|<init>(api.sharedoneof.model.GetErrorResponse;io.ktor.http.Headers){}[0]
@@ -6120,24 +6122,22 @@ abstract interface api.sharedoneof.client/ShapeClient { // api.sharedoneof.clien
         }
     }
 
-    final class GetInlineShapeResponseSuccess : api.sharedoneof.client/OperationResponseSuccess<api.sharedoneof.model/Shape>, api.sharedoneof.client/ShapeClient.GetInlineShapeResponse { // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess|null[0]
-        constructor <init>(api.sharedoneof.model/Shape, io.ktor.http/Headers = ...) // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.<init>|<init>(api.sharedoneof.model.Shape;io.ktor.http.Headers){}[0]
+    final class GetInlineShapeResponseSuccess : api.sharedoneof.client/OperationResponseSuccess<api.sharedoneof.model/GetInlineShapeResponse>, api.sharedoneof.client/ShapeClient.GetInlineShapeResponse { // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess|null[0]
+        constructor <init>(api.sharedoneof.model/GetInlineShapeResponse, io.ktor.http/Headers = ...) // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.<init>|<init>(api.sharedoneof.model.GetInlineShapeResponse;io.ktor.http.Headers){}[0]
 
         final val body // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.body|{}body[0]
-            final fun <get-body>(): api.sharedoneof.model/Shape // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.body.<get-body>|<get-body>(){}[0]
+            final fun <get-body>(): api.sharedoneof.model/GetInlineShapeResponse // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.body.<get-body>|<get-body>(){}[0]
         final val headers // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.headers|{}headers[0]
             final fun <get-headers>(): io.ktor.http/Headers // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.headers.<get-headers>|<get-headers>(){}[0]
 
-        final fun component1(): api.sharedoneof.model/Shape // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.component1|component1(){}[0]
+        final fun component1(): api.sharedoneof.model/GetInlineShapeResponse // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.component1|component1(){}[0]
         final fun component2(): io.ktor.http/Headers // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.component2|component2(){}[0]
-        final fun copy(api.sharedoneof.model/Shape = ..., io.ktor.http/Headers = ...): api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.copy|copy(api.sharedoneof.model.Shape;io.ktor.http.Headers){}[0]
+        final fun copy(api.sharedoneof.model/GetInlineShapeResponse = ..., io.ktor.http/Headers = ...): api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.copy|copy(api.sharedoneof.model.GetInlineShapeResponse;io.ktor.http.Headers){}[0]
         final fun equals(kotlin/Any?): kotlin/Boolean // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.toString|toString(){}[0]
 
         final object Companion { // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.Companion|null[0]
-            final val $childSerializers // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.Companion.$childSerializers|{}$childSerializers[0]
-
             final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess> // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseSuccess.Companion.serializer|serializer(){}[0]
         }
     }
@@ -6159,6 +6159,46 @@ abstract interface api.sharedoneof.client/ShapeClient { // api.sharedoneof.clien
 
         final object Companion { // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseUnknownFailure.Companion|null[0]
             final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.client/ShapeClient.GetInlineShapeResponseUnknownFailure> // api.sharedoneof.client/ShapeClient.GetInlineShapeResponseUnknownFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class GetOwnerResponseSuccess : api.sharedoneof.client/OperationResponseSuccess<api.sharedoneof.model/Owner>, api.sharedoneof.client/ShapeClient.GetOwnerResponse { // api.sharedoneof.client/ShapeClient.GetOwnerResponseSuccess|null[0]
+        constructor <init>(api.sharedoneof.model/Owner, io.ktor.http/Headers = ...) // api.sharedoneof.client/ShapeClient.GetOwnerResponseSuccess.<init>|<init>(api.sharedoneof.model.Owner;io.ktor.http.Headers){}[0]
+
+        final val body // api.sharedoneof.client/ShapeClient.GetOwnerResponseSuccess.body|{}body[0]
+            final fun <get-body>(): api.sharedoneof.model/Owner // api.sharedoneof.client/ShapeClient.GetOwnerResponseSuccess.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.sharedoneof.client/ShapeClient.GetOwnerResponseSuccess.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.sharedoneof.client/ShapeClient.GetOwnerResponseSuccess.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): api.sharedoneof.model/Owner // api.sharedoneof.client/ShapeClient.GetOwnerResponseSuccess.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.sharedoneof.client/ShapeClient.GetOwnerResponseSuccess.component2|component2(){}[0]
+        final fun copy(api.sharedoneof.model/Owner = ..., io.ktor.http/Headers = ...): api.sharedoneof.client/ShapeClient.GetOwnerResponseSuccess // api.sharedoneof.client/ShapeClient.GetOwnerResponseSuccess.copy|copy(api.sharedoneof.model.Owner;io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.sharedoneof.client/ShapeClient.GetOwnerResponseSuccess.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.sharedoneof.client/ShapeClient.GetOwnerResponseSuccess.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.sharedoneof.client/ShapeClient.GetOwnerResponseSuccess.toString|toString(){}[0]
+
+        final object Companion { // api.sharedoneof.client/ShapeClient.GetOwnerResponseSuccess.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.client/ShapeClient.GetOwnerResponseSuccess> // api.sharedoneof.client/ShapeClient.GetOwnerResponseSuccess.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class GetOwnerResponseUnknownFailure : api.sharedoneof.client/OperationResponseUnknownFailure, api.sharedoneof.client/ShapeClient.GetOwnerResponse { // api.sharedoneof.client/ShapeClient.GetOwnerResponseUnknownFailure|null[0]
+        constructor <init>(kotlin/Int, io.ktor.http/Headers = ...) // api.sharedoneof.client/ShapeClient.GetOwnerResponseUnknownFailure.<init>|<init>(kotlin.Int;io.ktor.http.Headers){}[0]
+
+        final val headers // api.sharedoneof.client/ShapeClient.GetOwnerResponseUnknownFailure.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.sharedoneof.client/ShapeClient.GetOwnerResponseUnknownFailure.headers.<get-headers>|<get-headers>(){}[0]
+        final val statusCode // api.sharedoneof.client/ShapeClient.GetOwnerResponseUnknownFailure.statusCode|{}statusCode[0]
+            final fun <get-statusCode>(): kotlin/Int // api.sharedoneof.client/ShapeClient.GetOwnerResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+
+        final fun component1(): kotlin/Int // api.sharedoneof.client/ShapeClient.GetOwnerResponseUnknownFailure.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.sharedoneof.client/ShapeClient.GetOwnerResponseUnknownFailure.component2|component2(){}[0]
+        final fun copy(kotlin/Int = ..., io.ktor.http/Headers = ...): api.sharedoneof.client/ShapeClient.GetOwnerResponseUnknownFailure // api.sharedoneof.client/ShapeClient.GetOwnerResponseUnknownFailure.copy|copy(kotlin.Int;io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.sharedoneof.client/ShapeClient.GetOwnerResponseUnknownFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.sharedoneof.client/ShapeClient.GetOwnerResponseUnknownFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.sharedoneof.client/ShapeClient.GetOwnerResponseUnknownFailure.toString|toString(){}[0]
+
+        final object Companion { // api.sharedoneof.client/ShapeClient.GetOwnerResponseUnknownFailure.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.client/ShapeClient.GetOwnerResponseUnknownFailure> // api.sharedoneof.client/ShapeClient.GetOwnerResponseUnknownFailure.Companion.serializer|serializer(){}[0]
         }
     }
 
@@ -6246,6 +6286,48 @@ abstract interface api.sharedoneof.client/ShapeClient { // api.sharedoneof.clien
         }
     }
 
+    final class ReplaceInlineShapeResponseSuccess : api.sharedoneof.client/OperationResponseSuccess<api.sharedoneof.model/Shape>, api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponse { // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess|null[0]
+        constructor <init>(api.sharedoneof.model/Shape, io.ktor.http/Headers = ...) // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess.<init>|<init>(api.sharedoneof.model.Shape;io.ktor.http.Headers){}[0]
+
+        final val body // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess.body|{}body[0]
+            final fun <get-body>(): api.sharedoneof.model/Shape // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): api.sharedoneof.model/Shape // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess.component2|component2(){}[0]
+        final fun copy(api.sharedoneof.model/Shape = ..., io.ktor.http/Headers = ...): api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess.copy|copy(api.sharedoneof.model.Shape;io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess.toString|toString(){}[0]
+
+        final object Companion { // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess.Companion|null[0]
+            final val $childSerializers // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess> // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseSuccess.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class ReplaceInlineShapeResponseUnknownFailure : api.sharedoneof.client/OperationResponseUnknownFailure, api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponse { // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseUnknownFailure|null[0]
+        constructor <init>(kotlin/Int, io.ktor.http/Headers = ...) // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseUnknownFailure.<init>|<init>(kotlin.Int;io.ktor.http.Headers){}[0]
+
+        final val headers // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseUnknownFailure.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseUnknownFailure.headers.<get-headers>|<get-headers>(){}[0]
+        final val statusCode // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseUnknownFailure.statusCode|{}statusCode[0]
+            final fun <get-statusCode>(): kotlin/Int // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+
+        final fun component1(): kotlin/Int // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseUnknownFailure.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseUnknownFailure.component2|component2(){}[0]
+        final fun copy(kotlin/Int = ..., io.ktor.http/Headers = ...): api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseUnknownFailure // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseUnknownFailure.copy|copy(kotlin.Int;io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseUnknownFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseUnknownFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseUnknownFailure.toString|toString(){}[0]
+
+        final object Companion { // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseUnknownFailure.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseUnknownFailure> // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponseUnknownFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
+
     sealed class GetErrorResponse : api.sharedoneof.client/OperationResponse<api.sharedoneof.model/GetErrorResponse> { // api.sharedoneof.client/ShapeClient.GetErrorResponse|null[0]
         abstract val headers // api.sharedoneof.client/ShapeClient.GetErrorResponse.headers|{}headers[0]
             abstract fun <get-headers>(): io.ktor.http/Headers // api.sharedoneof.client/ShapeClient.GetErrorResponse.headers.<get-headers>|<get-headers>(){}[0]
@@ -6256,13 +6338,23 @@ abstract interface api.sharedoneof.client/ShapeClient { // api.sharedoneof.clien
         }
     }
 
-    sealed class GetInlineShapeResponse : api.sharedoneof.client/OperationResponse<api.sharedoneof.model/Shape> { // api.sharedoneof.client/ShapeClient.GetInlineShapeResponse|null[0]
+    sealed class GetInlineShapeResponse : api.sharedoneof.client/OperationResponse<api.sharedoneof.model/GetInlineShapeResponse> { // api.sharedoneof.client/ShapeClient.GetInlineShapeResponse|null[0]
         abstract val headers // api.sharedoneof.client/ShapeClient.GetInlineShapeResponse.headers|{}headers[0]
             abstract fun <get-headers>(): io.ktor.http/Headers // api.sharedoneof.client/ShapeClient.GetInlineShapeResponse.headers.<get-headers>|<get-headers>(){}[0]
 
         final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.sharedoneof.client/ShapeClient.GetInlineShapeResponse.Companion|null[0]
             final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.client/ShapeClient.GetInlineShapeResponse> // api.sharedoneof.client/ShapeClient.GetInlineShapeResponse.Companion.serializer|serializer(){}[0]
             final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.sharedoneof.client/ShapeClient.GetInlineShapeResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+
+    sealed class GetOwnerResponse : api.sharedoneof.client/OperationResponse<api.sharedoneof.model/Owner> { // api.sharedoneof.client/ShapeClient.GetOwnerResponse|null[0]
+        abstract val headers // api.sharedoneof.client/ShapeClient.GetOwnerResponse.headers|{}headers[0]
+            abstract fun <get-headers>(): io.ktor.http/Headers // api.sharedoneof.client/ShapeClient.GetOwnerResponse.headers.<get-headers>|<get-headers>(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.sharedoneof.client/ShapeClient.GetOwnerResponse.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.client/ShapeClient.GetOwnerResponse> // api.sharedoneof.client/ShapeClient.GetOwnerResponse.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.sharedoneof.client/ShapeClient.GetOwnerResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
         }
     }
 
@@ -6283,6 +6375,16 @@ abstract interface api.sharedoneof.client/ShapeClient { // api.sharedoneof.clien
         final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.sharedoneof.client/ShapeClient.GetShapeResponse.Companion|null[0]
             final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.client/ShapeClient.GetShapeResponse> // api.sharedoneof.client/ShapeClient.GetShapeResponse.Companion.serializer|serializer(){}[0]
             final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.sharedoneof.client/ShapeClient.GetShapeResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+
+    sealed class ReplaceInlineShapeResponse : api.sharedoneof.client/OperationResponse<api.sharedoneof.model/Shape> { // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponse|null[0]
+        abstract val headers // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponse.headers|{}headers[0]
+            abstract fun <get-headers>(): io.ktor.http/Headers // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponse.headers.<get-headers>|<get-headers>(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponse.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponse> // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponse.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
         }
     }
 }
@@ -7510,6 +7612,20 @@ sealed interface api.sharedoneof.model/ReplaceChannelResponse { // api.sharedone
     final object Companion : kotlinx.serialization.internal/SerializerFactory, kotlinx.serialization.json/JsonContentPolymorphicSerializer<api.sharedoneof.model/ReplaceChannelResponse> { // api.sharedoneof.model/ReplaceChannelResponse.Companion|null[0]
         final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.model/ReplaceChannelResponse> // api.sharedoneof.model/ReplaceChannelResponse.Companion.serializer|serializer(){}[0]
         final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.sharedoneof.model/ReplaceChannelResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+sealed interface api.sharedoneof.model/ReplaceInlineShapeRequest { // api.sharedoneof.model/ReplaceInlineShapeRequest|null[0]
+    final object Companion : kotlinx.serialization.internal/SerializerFactory, kotlinx.serialization.json/JsonContentPolymorphicSerializer<api.sharedoneof.model/ReplaceInlineShapeRequest> { // api.sharedoneof.model/ReplaceInlineShapeRequest.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.model/ReplaceInlineShapeRequest> // api.sharedoneof.model/ReplaceInlineShapeRequest.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.sharedoneof.model/ReplaceInlineShapeRequest.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+sealed interface api.sharedoneof.model/ReplaceInlineShapeResponse { // api.sharedoneof.model/ReplaceInlineShapeResponse|null[0]
+    final object Companion : kotlinx.serialization.internal/SerializerFactory, kotlinx.serialization.json/JsonContentPolymorphicSerializer<api.sharedoneof.model/ReplaceInlineShapeResponse> { // api.sharedoneof.model/ReplaceInlineShapeResponse.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.model/ReplaceInlineShapeResponse> // api.sharedoneof.model/ReplaceInlineShapeResponse.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.sharedoneof.model/ReplaceInlineShapeResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
     }
 }
 
@@ -9794,8 +9910,10 @@ final class api.sharedoneof.client/DefaultShapeClient : api.sharedoneof.client/S
 
     final suspend fun getError(): api.sharedoneof.client/ShapeClient.GetErrorResponse // api.sharedoneof.client/DefaultShapeClient.getError|getError(){}[0]
     final suspend fun getInlineShape(): api.sharedoneof.client/ShapeClient.GetInlineShapeResponse // api.sharedoneof.client/DefaultShapeClient.getInlineShape|getInlineShape(){}[0]
+    final suspend fun getOwner(): api.sharedoneof.client/ShapeClient.GetOwnerResponse // api.sharedoneof.client/DefaultShapeClient.getOwner|getOwner(){}[0]
     final suspend fun getRoundShape(): api.sharedoneof.client/ShapeClient.GetRoundShapeResponse // api.sharedoneof.client/DefaultShapeClient.getRoundShape|getRoundShape(){}[0]
     final suspend fun getShape(): api.sharedoneof.client/ShapeClient.GetShapeResponse // api.sharedoneof.client/DefaultShapeClient.getShape|getShape(){}[0]
+    final suspend fun replaceInlineShape(api.sharedoneof.model/ReplaceInlineShapeRequest): api.sharedoneof.client/ShapeClient.ReplaceInlineShapeResponse // api.sharedoneof.client/DefaultShapeClient.replaceInlineShape|replaceInlineShape(api.sharedoneof.model.ReplaceInlineShapeRequest){}[0]
 }
 
 final class api.sharedoneof.model/Ball : api.sharedoneof.model/RoundShape { // api.sharedoneof.model/Ball|null[0]
@@ -9832,7 +9950,24 @@ final class api.sharedoneof.model/BasicError : api.sharedoneof.model/GetErrorRes
     }
 }
 
-final class api.sharedoneof.model/Circle : api.sharedoneof.model/GetInlineShapeResponse, api.sharedoneof.model/RoundShape, api.sharedoneof.model/Shape { // api.sharedoneof.model/Circle|null[0]
+final class api.sharedoneof.model/Cat { // api.sharedoneof.model/Cat|null[0]
+    constructor <init>(kotlin/Long) // api.sharedoneof.model/Cat.<init>|<init>(kotlin.Long){}[0]
+
+    final val lives // api.sharedoneof.model/Cat.lives|{}lives[0]
+        final fun <get-lives>(): kotlin/Long // api.sharedoneof.model/Cat.lives.<get-lives>|<get-lives>(){}[0]
+
+    final fun component1(): kotlin/Long // api.sharedoneof.model/Cat.component1|component1(){}[0]
+    final fun copy(kotlin/Long = ...): api.sharedoneof.model/Cat // api.sharedoneof.model/Cat.copy|copy(kotlin.Long){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // api.sharedoneof.model/Cat.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // api.sharedoneof.model/Cat.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // api.sharedoneof.model/Cat.toString|toString(){}[0]
+
+    final object Companion { // api.sharedoneof.model/Cat.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.model/Cat> // api.sharedoneof.model/Cat.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class api.sharedoneof.model/Circle : api.sharedoneof.model/GetInlineShapeResponse, api.sharedoneof.model/ReplaceInlineShapeRequest, api.sharedoneof.model/ReplaceInlineShapeResponse, api.sharedoneof.model/RoundShape, api.sharedoneof.model/Shape { // api.sharedoneof.model/Circle|null[0]
     constructor <init>(kotlin/Long) // api.sharedoneof.model/Circle.<init>|<init>(kotlin.Long){}[0]
 
     final val radius // api.sharedoneof.model/Circle.radius|{}radius[0]
@@ -9866,6 +10001,23 @@ final class api.sharedoneof.model/DmChannel : api.sharedoneof.model/CreateDmResp
 
     final object Companion { // api.sharedoneof.model/DmChannel.Companion|null[0]
         final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.model/DmChannel> // api.sharedoneof.model/DmChannel.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class api.sharedoneof.model/Dog { // api.sharedoneof.model/Dog|null[0]
+    constructor <init>(kotlin/String) // api.sharedoneof.model/Dog.<init>|<init>(kotlin.String){}[0]
+
+    final val breed // api.sharedoneof.model/Dog.breed|{}breed[0]
+        final fun <get-breed>(): kotlin/String // api.sharedoneof.model/Dog.breed.<get-breed>|<get-breed>(){}[0]
+
+    final fun component1(): kotlin/String // api.sharedoneof.model/Dog.component1|component1(){}[0]
+    final fun copy(kotlin/String = ...): api.sharedoneof.model/Dog // api.sharedoneof.model/Dog.copy|copy(kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // api.sharedoneof.model/Dog.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // api.sharedoneof.model/Dog.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // api.sharedoneof.model/Dog.toString|toString(){}[0]
+
+    final object Companion { // api.sharedoneof.model/Dog.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.model/Dog> // api.sharedoneof.model/Dog.Companion.serializer|serializer(){}[0]
     }
 }
 
@@ -9914,6 +10066,23 @@ final class api.sharedoneof.model/GuildChannel : api.sharedoneof.model/GetChanne
     }
 }
 
+final class api.sharedoneof.model/Owner { // api.sharedoneof.model/Owner|null[0]
+    constructor <init>(kotlinx.serialization.json/JsonElement) // api.sharedoneof.model/Owner.<init>|<init>(kotlinx.serialization.json.JsonElement){}[0]
+
+    final val animal // api.sharedoneof.model/Owner.animal|{}animal[0]
+        final fun <get-animal>(): kotlinx.serialization.json/JsonElement // api.sharedoneof.model/Owner.animal.<get-animal>|<get-animal>(){}[0]
+
+    final fun component1(): kotlinx.serialization.json/JsonElement // api.sharedoneof.model/Owner.component1|component1(){}[0]
+    final fun copy(kotlinx.serialization.json/JsonElement = ...): api.sharedoneof.model/Owner // api.sharedoneof.model/Owner.copy|copy(kotlinx.serialization.json.JsonElement){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // api.sharedoneof.model/Owner.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // api.sharedoneof.model/Owner.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // api.sharedoneof.model/Owner.toString|toString(){}[0]
+
+    final object Companion { // api.sharedoneof.model/Owner.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<api.sharedoneof.model/Owner> // api.sharedoneof.model/Owner.Companion.serializer|serializer(){}[0]
+    }
+}
+
 final class api.sharedoneof.model/RuleError : api.sharedoneof.model/GetErrorResponse { // api.sharedoneof.model/RuleError|null[0]
     constructor <init>(kotlin/String? = ..., kotlin/String? = ...) // api.sharedoneof.model/RuleError.<init>|<init>(kotlin.String?;kotlin.String?){}[0]
 
@@ -9934,7 +10103,7 @@ final class api.sharedoneof.model/RuleError : api.sharedoneof.model/GetErrorResp
     }
 }
 
-final class api.sharedoneof.model/Square : api.sharedoneof.model/GetInlineShapeResponse, api.sharedoneof.model/Shape { // api.sharedoneof.model/Square|null[0]
+final class api.sharedoneof.model/Square : api.sharedoneof.model/GetInlineShapeResponse, api.sharedoneof.model/ReplaceInlineShapeRequest, api.sharedoneof.model/ReplaceInlineShapeResponse, api.sharedoneof.model/Shape { // api.sharedoneof.model/Square|null[0]
     constructor <init>(kotlin/Long) // api.sharedoneof.model/Square.<init>|<init>(kotlin.Long){}[0]
 
     final val side // api.sharedoneof.model/Square.side|{}side[0]

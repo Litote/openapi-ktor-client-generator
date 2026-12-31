@@ -9,4 +9,6 @@ import kotlinx.serialization.Serializable
 public data class Square(
   public val side: Long,
 ) : Shape,
-    GetInlineShapeResponse
+    ReplaceInlineShapeRequest,
+    GetInlineShapeResponse,
+    ReplaceInlineShapeResponse

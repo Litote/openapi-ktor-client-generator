@@ -208,6 +208,55 @@
             }
           }
         }
+      },
+      "put": {
+        "operationId": "replaceInlineShape",
+        "tags": [
+          "Shape"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Circle"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Square"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Circle"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Square"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "kind",
+                    "mapping": {
+                      "circle": "#/components/schemas/Circle",
+                      "square": "#/components/schemas/Square"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/error": {
@@ -230,6 +279,26 @@
                       "$ref": "#/components/schemas/RuleError"
                     }
                   ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/owner": {
+      "get": {
+        "operationId": "getOwner",
+        "tags": [
+          "Shape"
+        ],
+        "responses": {
+          "200": {
+            "description": "The owner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Owner"
                 }
               }
             }
@@ -396,6 +465,56 @@
           },
           "rule": {
             "type": "string"
+          }
+        }
+      },
+      "UnusedAnimal": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Cat"
+          },
+          {
+            "$ref": "#/components/schemas/Dog"
+          }
+        ]
+      },
+      "Cat": {
+        "type": "object",
+        "required": [
+          "lives"
+        ],
+        "properties": {
+          "lives": {
+            "type": "integer"
+          }
+        }
+      },
+      "Dog": {
+        "type": "object",
+        "required": [
+          "breed"
+        ],
+        "properties": {
+          "breed": {
+            "type": "string"
+          }
+        }
+      },
+      "Owner": {
+        "type": "object",
+        "required": [
+          "animal"
+        ],
+        "properties": {
+          "animal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Cat"
+              },
+              {
+                "$ref": "#/components/schemas/Dog"
+              }
+            ]
           }
         }
       }

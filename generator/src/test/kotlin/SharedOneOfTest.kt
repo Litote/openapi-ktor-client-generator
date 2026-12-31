@@ -20,6 +20,7 @@ import shared.one.of.api.model.Shape
 import shared.one.of.api.model.ThreadChannel
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The classes of `shared.one.of.api` are the compiled `shared-one-of-api` snapshot of `shared-one-of.json`. */
 class SharedOneOfTest {
@@ -56,8 +57,21 @@ class SharedOneOfTest {
     }
 
     @Test
-    fun `GIVEN inline oneOf with the subtypes of a schema with discriminator WHEN parsing THEN the type of the schema is used`() {
-        assertEquals(modelType("Shape"), responseType("GetInlineShape"))
+    fun `GIVEN inline oneOf with discriminator WHEN parsing THEN the schema with the same subtypes and a discriminator is used`() {
+        assertEquals(modelType("Shape"), responseType("ReplaceInlineShape"))
+    }
+
+    @Test
+    fun `GIVEN inline oneOf without discriminator WHEN parsing THEN the schema with a discriminator is not used`() {
+        assertEquals(modelType("GetInlineShapeResponse"), responseType("GetInlineShape"))
+    }
+
+    @Test
+    fun `GIVEN inline oneOf with the subtypes of a schema that is not generated WHEN parsing THEN the schema is not used`() {
+        val owner = spec.models.filterIsInstance<ModelSpec.DataClassSpec>().first { it.name == "Owner" }
+
+        assertTrue(spec.models.none { it.name == "UnusedAnimal" })
+        assertEquals(DomainTypeSpec.JsonTypeSpec(), owner.properties.single().type)
     }
 
     @Test

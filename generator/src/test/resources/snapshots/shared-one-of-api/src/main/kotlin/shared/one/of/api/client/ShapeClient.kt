@@ -2,13 +2,20 @@ package shared.one.of.api.client
 
 import io.ktor.client.call.body
 import io.ktor.client.request.`get`
+import io.ktor.client.request.put
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
 import io.ktor.http.Headers
+import io.ktor.http.contentType
 import kotlin.Int
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import shared.one.of.api.client.ClientConfiguration.Companion.defaultClientConfiguration
 import shared.one.of.api.model.GetErrorResponse
+import shared.one.of.api.model.GetInlineShapeResponse
+import shared.one.of.api.model.Owner
+import shared.one.of.api.model.ReplaceInlineShapeRequest
 import shared.one.of.api.model.RoundShape
 import shared.one.of.api.model.Shape
 
@@ -19,7 +26,11 @@ public interface ShapeClient {
 
   public suspend fun getInlineShape(): GetInlineShapeResponse
 
+  public suspend fun replaceInlineShape(request: ReplaceInlineShapeRequest): ReplaceInlineShapeResponse
+
   public suspend fun getError(): GetErrorResponse
+
+  public suspend fun getOwner(): GetOwnerResponse
 
   @Serializable
   public sealed class GetShapeResponse : OperationResponse<Shape> {
@@ -64,17 +75,17 @@ public interface ShapeClient {
       OperationResponseUnknownFailure
 
   @Serializable
-  public sealed class GetInlineShapeResponse : OperationResponse<Shape> {
+  public sealed class GetInlineShapeResponse : OperationResponse<shared.one.of.api.model.GetInlineShapeResponse> {
     abstract override val headers: Headers
   }
 
   @Serializable
   public data class GetInlineShapeResponseSuccess(
-    override val body: Shape,
+    override val body: shared.one.of.api.model.GetInlineShapeResponse,
     @Transient
     override val headers: Headers = Headers.Empty,
   ) : GetInlineShapeResponse(),
-      OperationResponseSuccess<Shape>
+      OperationResponseSuccess<shared.one.of.api.model.GetInlineShapeResponse>
 
   @Serializable
   public data class GetInlineShapeResponseUnknownFailure(
@@ -82,6 +93,27 @@ public interface ShapeClient {
     @Transient
     override val headers: Headers = Headers.Empty,
   ) : GetInlineShapeResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class ReplaceInlineShapeResponse : OperationResponse<Shape> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class ReplaceInlineShapeResponseSuccess(
+    override val body: Shape,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : ReplaceInlineShapeResponse(),
+      OperationResponseSuccess<Shape>
+
+  @Serializable
+  public data class ReplaceInlineShapeResponseUnknownFailure(
+    override val statusCode: Int,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : ReplaceInlineShapeResponse(),
       OperationResponseUnknownFailure
 
   @Serializable
@@ -103,6 +135,27 @@ public interface ShapeClient {
     @Transient
     override val headers: Headers = Headers.Empty,
   ) : GetErrorResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetOwnerResponse : OperationResponse<Owner> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetOwnerResponseSuccess(
+    override val body: Owner,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetOwnerResponse(),
+      OperationResponseSuccess<Owner>
+
+  @Serializable
+  public data class GetOwnerResponseUnknownFailure(
+    override val statusCode: Int,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetOwnerResponse(),
       OperationResponseUnknownFailure
 }
 
@@ -152,7 +205,7 @@ public class DefaultShapeClient(
       val response = configuration.client.`get`("inline-shape") {
       }
       return when (response.status.value) {
-        200 -> ShapeClient.GetInlineShapeResponseSuccess(response.body<Shape>(), response.headers)
+        200 -> ShapeClient.GetInlineShapeResponseSuccess(response.body<GetInlineShapeResponse>(), response.headers)
         else -> ShapeClient.GetInlineShapeResponseUnknownFailure(response.status.value, response.headers)
       }
     }
@@ -162,6 +215,26 @@ public class DefaultShapeClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return ShapeClient.GetInlineShapeResponseUnknownFailure(500)
+    }
+  }
+
+  override suspend fun replaceInlineShape(request: ReplaceInlineShapeRequest): ShapeClient.ReplaceInlineShapeResponse {
+    try {
+      val response = configuration.client.put("inline-shape") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      return when (response.status.value) {
+        200 -> ShapeClient.ReplaceInlineShapeResponseSuccess(response.body<Shape>(), response.headers)
+        else -> ShapeClient.ReplaceInlineShapeResponseUnknownFailure(response.status.value, response.headers)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return ShapeClient.ReplaceInlineShapeResponseUnknownFailure(500)
     }
   }
 
@@ -180,6 +253,24 @@ public class DefaultShapeClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return ShapeClient.GetErrorResponseUnknownFailure(500)
+    }
+  }
+
+  override suspend fun getOwner(): ShapeClient.GetOwnerResponse {
+    try {
+      val response = configuration.client.`get`("owner") {
+      }
+      return when (response.status.value) {
+        200 -> ShapeClient.GetOwnerResponseSuccess(response.body<Owner>(), response.headers)
+        else -> ShapeClient.GetOwnerResponseUnknownFailure(response.status.value, response.headers)
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return ShapeClient.GetOwnerResponseUnknownFailure(500)
     }
   }
 }
