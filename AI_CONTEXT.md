@@ -146,6 +146,7 @@ the artifact was named `kotlin-openapi-bindings` up to 0.3.x).
 - `ApiModel.parseOpenApiFile()` uses `OpenAPIV3(Json { ignoreUnknownKeys = true }).decodeFromString(content)` which dispatches to `OpenAPIV30Model`, `OpenAPIV31Model`, or `OpenAPIV32Model` based on the `openapi` field.
 - `SchemaAdapter.kt` provides version-agnostic extension properties on `Schema`, `Reference`, `OpenAPIV3Model`, etc. to abstract the V30/V31/V32 type differences. All parser code works exclusively through these extensions and the library's common interfaces (`Schema`, `Operation`, `Parameter`, `RequestBody`, `Response`, `Reference`).
 - **Key V3.1/V3.2 semantic difference handled**: nullable fields can be expressed via `type: ["string", "null"]` (as opposed to V3.0's `nullable: true`). The `typeIncludesNull` extension handles both idioms so properties are correctly marked nullable.
+- Several types other than null (`type: ["string", "array"]`) give `JsonElement`: `firstApiType` is null, except for `integer` + `number` (`NUMBER`).
 
 ---
 
