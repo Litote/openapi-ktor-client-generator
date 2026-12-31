@@ -10,4 +10,6 @@ public data class Circle(
   public val radius: Long,
 ) : Shape,
     RoundShape,
-    GetInlineShapeResponse
+    ReplaceInlineShapeRequest,
+    GetInlineShapeResponse,
+    ReplaceInlineShapeResponse

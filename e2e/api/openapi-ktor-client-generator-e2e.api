@@ -8605,8 +8605,10 @@ public final class api/sharedoneof/client/DefaultShapeClient : api/sharedoneof/c
 	public synthetic fun <init> (Lapi/sharedoneof/client/ClientConfiguration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun getError (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun getInlineShape (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getOwner (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun getRoundShape (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun getShape (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun replaceInlineShape (Lapi/sharedoneof/model/ReplaceInlineShapeRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract interface class api/sharedoneof/client/DmClient {
@@ -8687,8 +8689,10 @@ public abstract interface class api/sharedoneof/client/OperationResponseUnknownF
 public abstract interface class api/sharedoneof/client/ShapeClient {
 	public abstract fun getError (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getInlineShape (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getOwner (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getRoundShape (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getShape (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun replaceInlineShape (Lapi/sharedoneof/model/ReplaceInlineShapeRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract class api/sharedoneof/client/ShapeClient$GetErrorResponse : api/sharedoneof/client/OperationResponse {
@@ -8754,14 +8758,14 @@ public final class api/sharedoneof/client/ShapeClient$GetInlineShapeResponse$Com
 
 public final class api/sharedoneof/client/ShapeClient$GetInlineShapeResponseSuccess : api/sharedoneof/client/ShapeClient$GetInlineShapeResponse, api/sharedoneof/client/OperationResponseSuccess {
 	public static final field Companion Lapi/sharedoneof/client/ShapeClient$GetInlineShapeResponseSuccess$Companion;
-	public fun <init> (Lapi/sharedoneof/model/Shape;Lio/ktor/http/Headers;)V
-	public synthetic fun <init> (Lapi/sharedoneof/model/Shape;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Lapi/sharedoneof/model/Shape;
+	public fun <init> (Lapi/sharedoneof/model/GetInlineShapeResponse;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/sharedoneof/model/GetInlineShapeResponse;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/sharedoneof/model/GetInlineShapeResponse;
 	public final fun component2 ()Lio/ktor/http/Headers;
-	public final fun copy (Lapi/sharedoneof/model/Shape;Lio/ktor/http/Headers;)Lapi/sharedoneof/client/ShapeClient$GetInlineShapeResponseSuccess;
-	public static synthetic fun copy$default (Lapi/sharedoneof/client/ShapeClient$GetInlineShapeResponseSuccess;Lapi/sharedoneof/model/Shape;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/sharedoneof/client/ShapeClient$GetInlineShapeResponseSuccess;
+	public final fun copy (Lapi/sharedoneof/model/GetInlineShapeResponse;Lio/ktor/http/Headers;)Lapi/sharedoneof/client/ShapeClient$GetInlineShapeResponseSuccess;
+	public static synthetic fun copy$default (Lapi/sharedoneof/client/ShapeClient$GetInlineShapeResponseSuccess;Lapi/sharedoneof/model/GetInlineShapeResponse;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/sharedoneof/client/ShapeClient$GetInlineShapeResponseSuccess;
 	public fun equals (Ljava/lang/Object;)Z
-	public fun getBody ()Lapi/sharedoneof/model/Shape;
+	public fun getBody ()Lapi/sharedoneof/model/GetInlineShapeResponse;
 	public synthetic fun getBody ()Ljava/lang/Object;
 	public fun getHeaders ()Lio/ktor/http/Headers;
 	public fun hashCode ()I
@@ -8788,6 +8792,56 @@ public final class api/sharedoneof/client/ShapeClient$GetInlineShapeResponseUnkn
 }
 
 public final class api/sharedoneof/client/ShapeClient$GetInlineShapeResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/sharedoneof/client/ShapeClient$GetOwnerResponse : api/sharedoneof/client/OperationResponse {
+	public static final field Companion Lapi/sharedoneof/client/ShapeClient$GetOwnerResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/sharedoneof/client/ShapeClient$GetOwnerResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/sharedoneof/client/ShapeClient$GetOwnerResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/sharedoneof/client/ShapeClient$GetOwnerResponseSuccess : api/sharedoneof/client/ShapeClient$GetOwnerResponse, api/sharedoneof/client/OperationResponseSuccess {
+	public static final field Companion Lapi/sharedoneof/client/ShapeClient$GetOwnerResponseSuccess$Companion;
+	public fun <init> (Lapi/sharedoneof/model/Owner;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/sharedoneof/model/Owner;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/sharedoneof/model/Owner;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/sharedoneof/model/Owner;Lio/ktor/http/Headers;)Lapi/sharedoneof/client/ShapeClient$GetOwnerResponseSuccess;
+	public static synthetic fun copy$default (Lapi/sharedoneof/client/ShapeClient$GetOwnerResponseSuccess;Lapi/sharedoneof/model/Owner;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/sharedoneof/client/ShapeClient$GetOwnerResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/sharedoneof/model/Owner;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/sharedoneof/client/ShapeClient$GetOwnerResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/sharedoneof/client/ShapeClient$GetOwnerResponseUnknownFailure : api/sharedoneof/client/ShapeClient$GetOwnerResponse, api/sharedoneof/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/sharedoneof/client/ShapeClient$GetOwnerResponseUnknownFailure$Companion;
+	public fun <init> (ILio/ktor/http/Headers;)V
+	public synthetic fun <init> (ILio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (ILio/ktor/http/Headers;)Lapi/sharedoneof/client/ShapeClient$GetOwnerResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/sharedoneof/client/ShapeClient$GetOwnerResponseUnknownFailure;ILio/ktor/http/Headers;ILjava/lang/Object;)Lapi/sharedoneof/client/ShapeClient$GetOwnerResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getStatusCode ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/sharedoneof/client/ShapeClient$GetOwnerResponseUnknownFailure$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -8891,6 +8945,56 @@ public final class api/sharedoneof/client/ShapeClient$GetShapeResponseUnknownFai
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public abstract class api/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponse : api/sharedoneof/client/OperationResponse {
+	public static final field Companion Lapi/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponseSuccess : api/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponse, api/sharedoneof/client/OperationResponseSuccess {
+	public static final field Companion Lapi/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponseSuccess$Companion;
+	public fun <init> (Lapi/sharedoneof/model/Shape;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/sharedoneof/model/Shape;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/sharedoneof/model/Shape;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/sharedoneof/model/Shape;Lio/ktor/http/Headers;)Lapi/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponseSuccess;
+	public static synthetic fun copy$default (Lapi/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponseSuccess;Lapi/sharedoneof/model/Shape;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/sharedoneof/model/Shape;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponseUnknownFailure : api/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponse, api/sharedoneof/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponseUnknownFailure$Companion;
+	public fun <init> (ILio/ktor/http/Headers;)V
+	public synthetic fun <init> (ILio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (ILio/ktor/http/Headers;)Lapi/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponseUnknownFailure;ILio/ktor/http/Headers;ILjava/lang/Object;)Lapi/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getStatusCode ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/sharedoneof/client/ShapeClient$ReplaceInlineShapeResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class api/sharedoneof/client/ShapeClientKt {
 	public static final fun ShapeClient (Lapi/sharedoneof/client/ClientConfiguration;)Lapi/sharedoneof/client/ShapeClient;
 	public static synthetic fun ShapeClient$default (Lapi/sharedoneof/client/ClientConfiguration;ILjava/lang/Object;)Lapi/sharedoneof/client/ShapeClient;
@@ -8930,7 +9034,23 @@ public final class api/sharedoneof/model/BasicError$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class api/sharedoneof/model/Circle : api/sharedoneof/model/GetInlineShapeResponse, api/sharedoneof/model/RoundShape, api/sharedoneof/model/Shape {
+public final class api/sharedoneof/model/Cat {
+	public static final field Companion Lapi/sharedoneof/model/Cat$Companion;
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lapi/sharedoneof/model/Cat;
+	public static synthetic fun copy$default (Lapi/sharedoneof/model/Cat;JILjava/lang/Object;)Lapi/sharedoneof/model/Cat;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLives ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/sharedoneof/model/Cat$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/sharedoneof/model/Circle : api/sharedoneof/model/GetInlineShapeResponse, api/sharedoneof/model/ReplaceInlineShapeRequest, api/sharedoneof/model/ReplaceInlineShapeResponse, api/sharedoneof/model/RoundShape, api/sharedoneof/model/Shape {
 	public static final field Companion Lapi/sharedoneof/model/Circle$Companion;
 	public fun <init> (J)V
 	public final fun component1 ()J
@@ -8969,6 +9089,22 @@ public final class api/sharedoneof/model/DmChannel : api/sharedoneof/model/Creat
 }
 
 public final class api/sharedoneof/model/DmChannel$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/sharedoneof/model/Dog {
+	public static final field Companion Lapi/sharedoneof/model/Dog$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lapi/sharedoneof/model/Dog;
+	public static synthetic fun copy$default (Lapi/sharedoneof/model/Dog;Ljava/lang/String;ILjava/lang/Object;)Lapi/sharedoneof/model/Dog;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBreed ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/sharedoneof/model/Dog$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -9035,6 +9171,22 @@ public final class api/sharedoneof/model/GuildChannel$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class api/sharedoneof/model/Owner {
+	public static final field Companion Lapi/sharedoneof/model/Owner$Companion;
+	public fun <init> (Lkotlinx/serialization/json/JsonElement;)V
+	public final fun component1 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun copy (Lkotlinx/serialization/json/JsonElement;)Lapi/sharedoneof/model/Owner;
+	public static synthetic fun copy$default (Lapi/sharedoneof/model/Owner;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Lapi/sharedoneof/model/Owner;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnimal ()Lkotlinx/serialization/json/JsonElement;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/sharedoneof/model/Owner$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public abstract interface class api/sharedoneof/model/ReplaceChannelRequest {
 	public static final field Companion Lapi/sharedoneof/model/ReplaceChannelRequest$Companion;
 }
@@ -9048,6 +9200,22 @@ public abstract interface class api/sharedoneof/model/ReplaceChannelResponse {
 }
 
 public final class api/sharedoneof/model/ReplaceChannelResponse$Companion : kotlinx/serialization/json/JsonContentPolymorphicSerializer {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class api/sharedoneof/model/ReplaceInlineShapeRequest {
+	public static final field Companion Lapi/sharedoneof/model/ReplaceInlineShapeRequest$Companion;
+}
+
+public final class api/sharedoneof/model/ReplaceInlineShapeRequest$Companion : kotlinx/serialization/json/JsonContentPolymorphicSerializer {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class api/sharedoneof/model/ReplaceInlineShapeResponse {
+	public static final field Companion Lapi/sharedoneof/model/ReplaceInlineShapeResponse$Companion;
+}
+
+public final class api/sharedoneof/model/ReplaceInlineShapeResponse$Companion : kotlinx/serialization/json/JsonContentPolymorphicSerializer {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -9087,7 +9255,7 @@ public final class api/sharedoneof/model/Shape$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class api/sharedoneof/model/Square : api/sharedoneof/model/GetInlineShapeResponse, api/sharedoneof/model/Shape {
+public final class api/sharedoneof/model/Square : api/sharedoneof/model/GetInlineShapeResponse, api/sharedoneof/model/ReplaceInlineShapeRequest, api/sharedoneof/model/ReplaceInlineShapeResponse, api/sharedoneof/model/Shape {
 	public static final field Companion Lapi/sharedoneof/model/Square$Companion;
 	public fun <init> (J)V
 	public final fun component1 ()J
