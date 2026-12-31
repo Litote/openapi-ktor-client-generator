@@ -45,6 +45,7 @@ kotlin {
         "src/test/resources/snapshots/model-fidelity-api/src/main/kotlin",
         "src/test/resources/snapshots/parameter-styles-api/src/main/kotlin",
         "src/test/resources/snapshots/form-objects-api/src/main/kotlin",
+        "src/test/resources/snapshots/union-parameters-api/src/main/kotlin",
         "src/test/resources/snapshots/path-parameters-api/src/main/kotlin",
         "src/test/resources/snapshots/request-one-of-api/src/main/kotlin",
         "src/test/resources/snapshots/shared-one-of-api/src/main/kotlin",

@@ -548,7 +548,7 @@ and header parameters.
 | query | `deepObject` | `?id[]=a&id[]=b` | `?id[x]=1&id[y]=2` |
 | header | `simple` | `a,b` | `x,1,y,2` (`x=1,y=2` with `explode: true`) |
 | cookie | `form` | `id=a,b` | `id=x,1,y,2` |
-| path | `simple` | `a,b` | — |
+| path | `simple` | `a,b` | `x,1,y,2` (`x=1,y=2` with `explode: true`) |
 
 Enum values (inline or `$ref`) are sent with their OpenAPI value (`serialName()`), not the Kotlin constant name.
 An inline object parameter is typed with a nested class of the client (e.g. `filter: Filter?`).
@@ -557,8 +557,11 @@ Objects are flattened at runtime from their JSON form (`ClientConfiguration.json
 are respected. `null` properties are skipped, and nested objects in `deepObject` become `id[x][z]=…`.
 OpenAPI does not define the arrays of a `deepObject`. The generated clients use the names that most servers understand:
 `id[x][]=…` for the simple items, and `id[x][0][z]=…` for the objects.
-Only objects with declared `properties` are flattened; a free-form object (`type: object` without properties) is
-sent with `toString()`.
+Only the maps and the objects with declared `properties` are flattened; a free-form object (`type: object` without
+properties) is sent as JSON.
+
+A parameter that accepts several types (`oneOf` / `anyOf`) is a `JsonElement`, sent like a parameter of the type of its value:
+`JsonPrimitive("ci.yml")` gives `ci.yml`, without quotes, and a `JsonArray` follows the rules of the arrays.
 
 Unsupported combinations (`matrix` and `label` styles, `deepObject` on a scalar, a delimited style outside query, …)
 log a warning at generation time and fall back to the default style of the parameter location. Exploded cookie

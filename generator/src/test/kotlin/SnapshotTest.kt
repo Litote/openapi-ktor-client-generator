@@ -168,6 +168,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN parameters with several types WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "union-parameters-api",
+            openApiFile = "src/test/resources/union-parameters.json",
+        )
+    }
+
+    @Test
     fun `GIVEN parameters declared by a path WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "path-parameters-api",

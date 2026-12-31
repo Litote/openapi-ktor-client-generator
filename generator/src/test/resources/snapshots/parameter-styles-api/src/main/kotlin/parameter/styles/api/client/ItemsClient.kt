@@ -137,7 +137,7 @@ public class DefaultItemsClient(
           setHeader("X-Level", xLevel.serialName())
         }
         if (xFreeForm != null) {
-          setHeader("X-Free-Form", xFreeForm)
+          setHeader("X-Free-Form", configuration.json.encodeToJsonElement(xFreeForm).toParameterValues().joinToString(","))
         }
         cookie("session", session)
         if (prefs != null) {

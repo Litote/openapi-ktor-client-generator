@@ -43,6 +43,7 @@ class RequestConformanceTest {
             "simple-api" to "openapi",
             "sse-api" to "sse-events",
             "string-format-api" to "string-formats",
+            "union-parameters-api" to "union-parameters",
             "yaml-api" to "yaml-api",
         )
 

@@ -83,6 +83,7 @@ internal class OperationBuilder(
         private const val KTOR_HTTP = "io.ktor.http"
         private const val KTOR_REQUEST = "io.ktor.client.request"
         private const val KTOR_FORMS = "io.ktor.client.request.forms"
+        private const val APPEND_PARAMETER = "parameters.append(%S, %L)\n"
         private const val IF_NOT_NULL = "if (%N != null)"
 
         val bodyMember = MemberName("io.ktor.client.call", "body")
@@ -713,7 +714,23 @@ internal class OperationBuilder(
                     }
 
                     else -> {
-                        CodeBlock.of("parameters.append(%S, %L)\n", name, param.delimitedObjectCode(param.style.delimiter()))
+                        CodeBlock.of(APPEND_PARAMETER, name, param.delimitedObjectCode(param.style.delimiter()))
+                    }
+                }
+            }
+
+            param.isJsonValue -> {
+                when {
+                    param.style == ParameterStyleSpec.DEEP_OBJECT -> {
+                        CodeBlock.of("parameters.$APPEND_DEEP_OBJECT(%S, %L)\n", name, param.jsonElementCode())
+                    }
+
+                    param.style == ParameterStyleSpec.FORM && param.explode -> {
+                        CodeBlock.of("parameters.appendAll(%S, %L.$TO_PARAMETER_VALUES())\n", name, param.jsonElementCode())
+                    }
+
+                    else -> {
+                        CodeBlock.of(APPEND_PARAMETER, name, param.jsonTextCode(param.style.delimiter()))
                     }
                 }
             }
@@ -727,7 +744,7 @@ internal class OperationBuilder(
             }
 
             param.isArray -> {
-                CodeBlock.of("parameters.append(%S, %L)\n", name, param.joinedArrayCode(param.style.delimiter()))
+                CodeBlock.of(APPEND_PARAMETER, name, param.joinedArrayCode(param.style.delimiter()))
             }
 
             else -> {
@@ -744,6 +761,7 @@ internal class OperationBuilder(
             val value =
                 when {
                     param.isObject -> param.delimitedObjectCode(",")
+                    param.isJsonValue -> param.jsonTextCode(",")
                     param.isArray -> param.joinedArrayCode(",")
                     else -> CodeBlock.of("%N${param.toStringSuffix(stringFormatTypes)}", param.camelCaseName)
                 }
@@ -789,6 +807,10 @@ internal class OperationBuilder(
 
     private fun OperationParameterSpec.jsonElementCode(): CodeBlock =
         CodeBlock.of("configuration.json.%M(%N)", encodeToJsonElementMember, camelCaseName)
+
+    /** The text of any JSON value, without the quotes of a string. The items of an array are joined. */
+    private fun OperationParameterSpec.jsonTextCode(delimiter: String): CodeBlock =
+        CodeBlock.of("%L.$TO_PARAMETER_VALUES().joinToString(%S)", jsonElementCode(), delimiter)
 
     private fun OperationParameterSpec.jsonObjectCode(): CodeBlock = CodeBlock.of("%L.%M", jsonElementCode(), jsonObjectMember)
 
@@ -847,10 +869,21 @@ internal class OperationBuilder(
             val variable = "{${param.originalName}}"
             val prefix = if ("/$variable" in relativePath) "/" else ""
             val suffix = param.toStringSuffix(stringFormatTypes)
-            val value = "\"$prefix\${${param.camelCaseName}$suffix.encodeURLPathPart()}\""
+            val text =
+                when {
+                    param.isObject -> param.delimitedObjectCode(",", if (param.explode) "=" else ",")
+                    param.isJsonValue -> param.jsonTextCode(",")
+                    else -> null
+                }
+            val value =
+                if (text == null) {
+                    CodeBlock.of("%L", "\"$prefix\${${param.camelCaseName}$suffix.encodeURLPathPart()}\"")
+                } else {
+                    CodeBlock.of("%S + %L.encodeURLPathPart()", prefix, text)
+                }
             builder.add(".replace(%S, ", "$prefix$variable")
             if (param.isOptional) {
-                builder.add("%L", "if(${param.camelCaseName} == null) \"\" else $value")
+                builder.add("if(${param.camelCaseName} == null) \"\" else %L", value)
             } else {
                 builder.add("%L", value)
             }
@@ -946,6 +979,8 @@ internal class OperationBuilder(
             val value =
                 when {
                     param.isObject -> param.delimitedObjectCode(",", if (param.explode) "=" else ",")
+
+                    param.isJsonValue -> param.jsonTextCode(",")
 
                     param.isArray -> param.joinedArrayCode(",")
 
@@ -1340,6 +1375,18 @@ private fun FormFieldSpec.serializationHelper(isMultipart: Boolean): ParameterSe
 private val OperationParameterSpec.isArray: Boolean
     get() = type is DomainTypeSpec.ListTypeSpec || type is DomainTypeSpec.SetTypeSpec
 
+/** Whether the value, or the items of the array, can have several types: the text is then the one of its JSON form. */
+private val OperationParameterSpec.isJsonValue: Boolean
+    get() {
+        val valueType =
+            when (val parameterType = type) {
+                is DomainTypeSpec.ListTypeSpec -> parameterType.element
+                is DomainTypeSpec.SetTypeSpec -> parameterType.element
+                else -> parameterType
+            }
+        return !isObject && !isEnum && !isEnumArray && !valueType.isPrimitive
+    }
+
 /** Delimiter of unexploded query arrays and objects for this style. */
 private fun ParameterStyleSpec.delimiter(): String =
     when (this) {
@@ -1351,7 +1398,9 @@ private fun ParameterStyleSpec.delimiter(): String =
 /** The runtime helper needed to serialize this object parameter, if any. */
 private fun OperationParameterSpec.serializationHelper(): ParameterSerializationHelper? =
     when {
-        !isObject || isPath -> null
+        isJsonValue && isQuery && style == ParameterStyleSpec.DEEP_OBJECT -> ParameterSerializationHelper.DEEP_OBJECT
+        isJsonValue -> ParameterSerializationHelper.PARAMETER_VALUES
+        !isObject -> null
         isQuery && style == ParameterStyleSpec.DEEP_OBJECT -> ParameterSerializationHelper.DEEP_OBJECT
         isQuery && style == ParameterStyleSpec.FORM && explode -> ParameterSerializationHelper.EXPLODED_OBJECT
         else -> ParameterSerializationHelper.DELIMITED_OBJECT
