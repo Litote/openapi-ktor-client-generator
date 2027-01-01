@@ -682,6 +682,10 @@ for a parameter that it references (compared by identity): an inline parameter k
 **Forms without field** (`buildBodyWithoutForm`): the other media types of the request are used (e.g. JSON), else the operation
 has no request body, with a warning when the form accepts undeclared fields (`additionalProperties`, `anyOf`, …).
 
+**String enums of a `oneOf`** (`mergeStringEnums`, `StringEnums.kt`): the JSON document is rewritten before `simplifyNullableVariants`, so that
+the inline string enums (or `const`) of a `oneOf` are a single variant. A `oneOf` with only such enums becomes an enum. The referenced
+enums are not merged.
+
 **Nullable unions** (`simplifyNullableVariants`, `NullableVariants.kt`): the JSON document is rewritten before it is decoded (between
 `normalizeSchemaReferences` and `declareInlineVariants`), for each `anyOf` / `oneOf` with a single variant other than null.
 - An inline variant replaces the union (`type: ["string", "null"]`, or `nullable: true` with OpenAPI 3.0).
@@ -983,7 +987,8 @@ The discriminator of an inline response `oneOf` is ignored: the subtype is selec
 
 A referenced variant that is not an object (array, string, enum, number, boolean) cannot implement the interface:
 `SealedClassSpec.valueSubtypes` (`ValueSubtypeSpec`) wraps it in a `value class` nested in the interface, transparent in the JSON
-and selected from the kind of JSON value (`JsonValueKind`), and of the first item for several arrays (`itemKind`). It is ignored when the `oneOf` has a discriminator. Its name does not
+and selected from the kind of JSON value (`JsonValueKind`), of the first item for several arrays (`itemKind`), and from the values of the
+enum for several strings (`values`). It is ignored when the `oneOf` has a discriminator. Its name does not
 repeat the name of the interface (`Choice.Mode` for `ChoiceMode`), see `valueClassName`.
 
 **Inline variants** (`declareInlineVariants`, `InlineVariants.kt`): the JSON document is rewritten before it is decoded (after

@@ -41,6 +41,7 @@ public enum class JsonValueKind {
  * @param kind kind of JSON value that is read as this subtype
  * @param owner name of the sealed interface that contains the class
  * @param itemKind kind of the items when [kind] is an array, null when it is unknown: it tells apart several arrays
+ * @param values values of an enum, empty when any value is accepted: they tell apart several strings
  */
 public data class ValueSubtypeSpec(
     val name: String,
@@ -48,6 +49,7 @@ public data class ValueSubtypeSpec(
     val kind: JsonValueKind,
     val owner: String,
     val itemKind: JsonValueKind? = null,
+    val values: List<String> = emptyList(),
 )
 
 /**
