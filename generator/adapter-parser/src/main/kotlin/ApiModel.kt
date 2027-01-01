@@ -139,7 +139,7 @@ internal class ApiModel private constructor(
             val openApiFile = configuration.openApiFile
             logger.debug { "Parsing $openApiFile" }
             val rawContent = Files.readString(Path.of(openApiFile))
-            val jsonContent =
+            val documentContent =
                 if (openApiFile.endsWith(".yaml", ignoreCase = true) ||
                     openApiFile.endsWith(
                         ".yml",
@@ -150,6 +150,7 @@ internal class ApiModel private constructor(
                 } else {
                     rawContent
                 }
+            val jsonContent = declareAnySchemas(removeUnsupportedSecuritySchemes(documentContent))
 
             val simplifiedContent =
                 liftAdditionalProperties(simplifyNullableVariants(normalizeSchemaReferences(inlinePathParameters(jsonContent))))

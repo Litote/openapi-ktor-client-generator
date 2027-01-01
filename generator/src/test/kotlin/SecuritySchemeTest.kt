@@ -27,6 +27,7 @@ import org.litote.openapi.ktor.client.generator.domain.ResponseEntrySpec
 import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeLocationSpec
 import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeSpec
 import org.litote.openapi.ktor.client.generator.port.ApiConfigurationGeneratorConfig
+import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -282,6 +283,44 @@ class SecuritySchemeTest {
             assertEquals(2, Regex("authenticate\\(this, A_AND_B_SECURITY_2\\)").findAll(content).count(), content)
         } finally {
             outputDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `GIVEN mutualTLS and an unknown scheme type WHEN parsing THEN only the other schemes are kept`() {
+        listOf("3.1.0", "3.2.0").forEach { version ->
+            val file = File.createTempFile("mutual-tls", ".json").apply { deleteOnExit() }
+            file.writeText(
+                """
+                {
+                  "openapi": "$version",
+                  "info": { "title": "mutual TLS", "version": "1" },
+                  "security": [{ "certificate": [] }],
+                  "paths": { "/items": {
+                    "get": { "tags": ["item"], "operationId": "listItems", "responses": { "204": { "description": "OK" } } },
+                    "put": {
+                      "tags": ["item"],
+                      "operationId": "setItems",
+                      "security": [{ "certificate": [], "key": [] }, { "future": [], "key": [] }],
+                      "responses": { "204": { "description": "OK" } }
+                    }
+                  } },
+                  "components": { "securitySchemes": {
+                    "certificate": { "type": "mutualTLS" },
+                    "future": { "type": "future" },
+                    "key": { "type": "apiKey", "in": "header", "name": "X-Key" }
+                  } }
+                }
+                """.trimIndent(),
+            )
+
+            val spec = OpenApiSpecificationParser(ApiGeneratorConfiguration(openApiFile = file.path)).parse { true }
+
+            assertEquals(listOf("key"), spec.clientConfiguration.securitySchemes.map { it.name })
+            val security =
+                spec.clients.flatMap { it.operations }.associate { it.name to it.security?.map { schemes -> schemes.map { it.name } } }
+            // The certificate is sent by the engine: the other schemes of its requirement are still needed.
+            assertEquals(mapOf("ListItems" to listOf(emptyList()), "SetItems" to listOf(listOf("key"))), security)
         }
     }
 }

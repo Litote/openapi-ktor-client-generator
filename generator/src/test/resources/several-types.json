@@ -63,6 +63,65 @@
           }
         }
       }
+    },
+    "/values": {
+      "get": {
+        "tags": [
+          "value"
+        ],
+        "operationId": "getValues",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Values"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "value"
+        ],
+        "operationId": "setValues",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Values"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": true
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -165,6 +224,54 @@
           "string",
           "integer"
         ]
+      },
+      "Values": {
+        "type": "object",
+        "required": [
+          "list"
+        ],
+        "properties": {
+          "list": {
+            "type": "array"
+          },
+          "nullableList": {
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "anyItems": {
+            "type": "array",
+            "items": true
+          },
+          "tuple": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "items": false
+          },
+          "anyValue": true,
+          "default": {
+            "type": "array",
+            "items": {
+              "type": "array"
+            }
+          },
+          "items": true,
+          "reference": {
+            "$ref": "#/components/schemas/AnyValues"
+          }
+        }
+      },
+      "AnyValues": {
+        "type": "array",
+        "items": true
       }
     }
   }
