@@ -34,6 +34,7 @@ internal class InitSubprojectTaskTest {
         multiplatform: Boolean? = null,
         additionalDependencies: List<String> = emptyList(),
         additionalTargets: List<String> = emptyList(),
+        additionalPlugins: List<String> = emptyList(),
     ): InitSubprojectTask {
         val project = ProjectBuilder.builder().withProjectDir(tempDir).build()
         val task =
@@ -57,6 +58,7 @@ internal class InitSubprojectTaskTest {
         multiplatform?.let { task.multiplatform.set(it) }
         if (additionalDependencies.isNotEmpty()) task.additionalDependencies.set(additionalDependencies)
         if (additionalTargets.isNotEmpty()) task.additionalTargets.set(additionalTargets)
+        if (additionalPlugins.isNotEmpty()) task.additionalPlugins.set(additionalPlugins)
         return task
     }
 
@@ -1072,6 +1074,72 @@ internal class InitSubprojectTaskTest {
 
         val content = tempDir.resolve("petstore/build.gradle.kts").readText()
         assertContains(content, "js(IR) { browser() }")
+    }
+
+    /** Checks, in JVM and multiplatform modes, that the `plugins { }` block of each generated build file ends with an additional plugin. */
+    private fun assertAdditionalPlugin(
+        sharedModelGranularity: SharedModelGranularity?,
+        vararg modules: String,
+    ) {
+        val specification = "shared-model-granularity.json"
+        val openApiFile = File(checkNotNull(javaClass.classLoader.getResource(specification)) { "$specification not found" }.toURI())
+        val androidPlugin = """id("com.android.kotlin.multiplatform.library") version "9.5.3""""
+        listOf(false, true).forEach { multiplatform ->
+            val task =
+                buildTask(
+                    openApiFile = openApiFile.absolutePath,
+                    subprojectName = "single",
+                    splitByClient = sharedModelGranularity != null,
+                    sharedModelGranularity = sharedModelGranularity,
+                    multiplatform = multiplatform,
+                    additionalPlugins = listOf(androidPlugin),
+                )
+
+            task.initSubproject()
+
+            val buildFiles = tempDir.walk().filter { it.name == "build.gradle.kts" }.toList()
+            assertEquals(modules.toSet(), buildFiles.map { it.parentFile.name }.toSet())
+            buildFiles.forEach { file ->
+                val plugins =
+                    file
+                        .readText()
+                        .substringAfter("plugins {")
+                        .substringBefore("}")
+                        .trim()
+                        .lines()
+                assertEquals(4, plugins.size, "Unexpected plugins in $file: $plugins")
+                assertEquals(androidPlugin, plugins.last().trim(), "Unexpected plugins in $file")
+            }
+        }
+    }
+
+    @Test
+    fun `GIVEN additionalPlugins WHEN initSubproject THEN the plugins block contains them`() {
+        assertAdditionalPlugin(sharedModelGranularity = null, "single")
+    }
+
+    @Test
+    fun `GIVEN additionalPlugins WHEN splitByClient THEN the plugins block of every module contains them`() {
+        assertAdditionalPlugin(
+            SharedModelGranularity.SHARED_ALL,
+            "shared",
+            "order-client",
+            "product-client",
+            "user-client",
+        )
+    }
+
+    @Test
+    fun `GIVEN additionalPlugins WHEN SHARED_PER_GROUP THEN the plugins block of every module contains them`() {
+        assertAdditionalPlugin(
+            SharedModelGranularity.SHARED_PER_GROUP,
+            "shared",
+            "shared-order-product",
+            "shared-order-user",
+            "order-client",
+            "product-client",
+            "user-client",
+        )
     }
 }
 

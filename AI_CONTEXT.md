@@ -47,7 +47,8 @@ split-by-client mode with `SHARED_PER_GROUP` granularity.
   and `alias(e2e.plugins.kotlin.multiplatform) apply false` to register Kotlin plugin versions
   for subprojects (avoids classpath conflict in multi-project builds). Versions come from the
   version catalog defined in `settings.gradle.kts`. It also forces `ws` through a Yarn resolution
-  (JS and Wasm), because `ktor-client-core` pins a vulnerable version.
+  (JS and Wasm), because `ktor-client-core` pins a vulnerable version. Its Android target needs an Android SDK (`ANDROID_HOME`, or
+  `sdk.dir` in the untracked `local.properties`) and the `google()` repository.
 - `kotlin-js-store/yarn.lock` and `kotlin-js-store/wasm/yarn.lock` — `kotlinUpgradeYarnLock` restores the stored
   lock first and keeps its resolved versions, so delete both files before running it to pick up transitive
   fixes (the `dependabot-yarn-lock.yml` workflow does this).
@@ -257,7 +258,7 @@ Map of model name → package to use when generating type references. Applied in
 | `GenerateTask.kt` | `@CacheableTask` — calls `generate(ApiGeneratorConfiguration)`. `customModules` is `@Internal`: its inputs are `customModuleTypes` (an input of type `Class` makes Gradle hash the code of its class loader) and `customModuleKeys` (`ApiGeneratorModule.cacheKey`, the options); without `cacheKey`, the task is never up to date nor cached |
 | `GeneratedFilesManifest.kt` | Deletes the files that are no longer generated: compares `GenerationResult.Success.generatedFiles` (from `KotlinPoetFileWriter.writtenFiles`) with `.generated-files-<task>.txt` in `outputDirectory`. Never deletes a file that is not listed, listed by another task, or outside `src/main/kotlin` |
 | `InitSubprojectTask.kt` | Generates a new Gradle subproject from an OpenAPI spec |
-| `InitSubprojectExtension.kt` | DSL for `initSubproject { }`: version overrides (`kotlinVersion`, `ktorVersion`, …), `buildScriptTemplate`, `generatorConfigExtra`, `multiplatform` (KMP mode), `subprojectRootDirectory` |
+| `InitSubprojectExtension.kt` | DSL for `initSubproject { }`: version overrides (`kotlinVersion`, `ktorVersion`, …), `buildScriptTemplate`, `generatorConfigExtra`, `multiplatform` (KMP mode), `subprojectRootDirectory`, `additionalDependencies`, `additionalTargets`, `additionalPlugins` |
 
 `splitGranularity`, `sharedModelGranularity` and `anyOfMode` are enum properties (`SplitGranularity`, `SharedModelGranularity`, `AnyOfMode`) in the DSL and
 the tasks. `GeneratorPlugin.findEnumProperty` parses the `-P` values, and `initApiClientSubproject` writes the qualified
@@ -267,6 +268,11 @@ since their values are open.
 The plugin must not depend on the Kotlin Gradle plugin (`testImplementation` only): Gradle would replace the version of Kotlin
 chosen by the user. `GeneratorPlugin.addKotlinSources` calls it by reflection, since its classes are not visible when it is
 declared only in a subproject and the generator in the root project. `KotlinPluginTest` checks both.
+
+The source directory is mapped from the `GenerateTask`, so every task that reads the sources depends on it, whatever its name
+(`compileAndroidMain`). The tasks that do not read the source set itself need an explicit dependency, such as
+`prepareAndroidMainArtProfile`. Only the KMP plugin of Android is supported (`com.android.kotlin.multiplatform.library`): the sources
+are not added to a module that only has `com.android.library`.
 
 ### Plugin flow
 
@@ -995,13 +1001,15 @@ Constants generated:
 - `DEFAULT_SERIALIZATION_VERSION`
 - `PLUGIN_VERSION`
 
-### Extra dependencies and KMP targets in generated build scripts
+### Extra dependencies, KMP targets and plugins in generated build scripts
 
-`InitSubprojectExtension` (and `InitSubprojectTask`) expose two generic list properties:
+`InitSubprojectExtension` (and `InitSubprojectTask`) expose three generic list properties:
 - `additionalDependencies: ListProperty<String>` — each entry is a `group:artifact:version` coordinate
   added as an `implementation(...)` entry in all generated `build.gradle.kts` files.
 - `additionalTargets: ListProperty<String>` — each entry is a raw Kotlin DSL expression (e.g.
   `"js(IR) { browser() }"`) added inside the `kotlin { }` block when `multiplatform = true`.
+- `additionalPlugins: ListProperty<String>` — each entry is a raw Kotlin DSL expression added inside the `plugins { }` block
+  (e.g. the Android plugin, which the `android { }` target needs).
 
 Example — adding `kotlin-logging` for use with `LoggingKotlinModule`:
 ```kotlin
