@@ -24,6 +24,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import nested.all.of.api.client.ClientConfiguration.Companion.defaultClientConfiguration
 import nested.all.of.api.model.Child
+import nested.all.of.api.model.Group
 import nested.all.of.api.model.NarrowChild
 import nested.all.of.api.model.Pair
 import nested.all.of.api.model.Shared
@@ -54,6 +55,10 @@ public interface ItemClient {
   public suspend fun getPair(): GetPairResponse
 
   public suspend fun setPair(request: Pair): SetPairResponse
+
+  public suspend fun getGroup(): GetGroupResponse
+
+  public suspend fun setGroup(request: Group): SetGroupResponse
 
   @Serializable
   public sealed class GetChildResponse : OperationResponse<Child> {
@@ -353,6 +358,56 @@ public interface ItemClient {
     @Transient
     override val cause: Throwable? = null,
   ) : SetPairResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetGroupResponse : OperationResponse<Group> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetGroupResponseSuccess(
+    override val body: Group,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetGroupResponse(),
+      OperationResponseSuccess<Group>
+
+  @Serializable
+  public data class GetGroupResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetGroupResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SetGroupResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SetGroupResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SetGroupResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SetGroupResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : SetGroupResponse(),
       OperationResponseUnknownFailure
 }
 
@@ -665,6 +720,58 @@ public class DefaultItemClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return ItemClient.SetPairResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun getGroup(): ItemClient.GetGroupResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("group") {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> ItemClient.GetGroupResponseSuccess(response.body<Group>(), response.headers)
+        else -> ItemClient.GetGroupResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return ItemClient.GetGroupResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun setGroup(request: Group): ItemClient.SetGroupResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.put("group") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204 -> ItemClient.SetGroupResponseSuccess(response.headers)
+        else -> ItemClient.SetGroupResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return ItemClient.SetGroupResponseUnknownFailure(
         statusCode = receivedResponse?.status?.value,
         headers = receivedResponse?.headers ?: Headers.Empty,
         rawBody = receivedResponse?.let { rawBodyText(it) },

@@ -250,6 +250,47 @@
           }
         }
       }
+    },
+    "/group": {
+      "get": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "getGroup",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Group"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "setGroup",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Group"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -421,6 +462,174 @@
           },
           {
             "$ref": "#/components/schemas/Strict"
+          }
+        ]
+      },
+      "Address": {
+        "type": "object",
+        "properties": {
+          "street": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "street"
+        ]
+      },
+      "Label": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "Contact": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "Tag": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "MainAddress": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Address"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "floor": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "floor"
+            ]
+          }
+        ]
+      },
+      "MainLabel": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Label"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "color": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "color"
+            ]
+          }
+        ]
+      },
+      "MainContact": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Contact"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "phone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "phone"
+            ]
+          }
+        ]
+      },
+      "MainTag": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Tag"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "rank": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "rank"
+            ]
+          }
+        ]
+      },
+      "Group": {
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Tag"
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "addresses": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Address"
+                }
+              },
+              "labels": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/Label"
+                }
+              },
+              "owner": {
+                "type": "object",
+                "properties": {
+                  "contact": {
+                    "$ref": "#/components/schemas/Contact"
+                  }
+                }
+              },
+              "mainAddress": {
+                "$ref": "#/components/schemas/MainAddress"
+              },
+              "mainLabel": {
+                "$ref": "#/components/schemas/MainLabel"
+              },
+              "mainContact": {
+                "$ref": "#/components/schemas/MainContact"
+              },
+              "mainTag": {
+                "$ref": "#/components/schemas/MainTag"
+              }
+            }
           }
         ]
       }

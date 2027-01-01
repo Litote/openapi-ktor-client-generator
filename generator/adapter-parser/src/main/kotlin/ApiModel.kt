@@ -402,57 +402,35 @@ internal class ApiModel private constructor(
     private fun isGeneratedSealedParent(name: String): Boolean =
         name in schemas || name in requestBodySealedParents || name in responseSealedParents
 
+    /**
+     * The component schemas only used in the `allOf` of other ones, generated as interfaces. A schema also used as a type, at any
+     * depth (property, items of an array, values of a map…), is not: an interface cannot be deserialized.
+     */
     internal val allOfOnlySchemas: Set<String> =
         run {
-            val allOfRefs = mutableSetOf<String>()
-            val directRefs = mutableSetOf<String>()
-
-            model.componentSchemas?.values?.forEach { schemaOrRef ->
-                val schema = schemaOrRef as? Schema ?: return@forEach
-                schema.allOf?.forEach { part ->
-                    when (part) {
-                        is Reference -> {
-                            allOfRefs.add(part.refClassName)
-                        }
-
-                        is Schema -> {
-                            part.properties
-                                ?.values
-                                ?.filterIsInstance<Reference>()
-                                ?.forEach { directRefs.add(it.refClassName) }
-                            (part.items as? Reference)?.let { directRefs.add(it.refClassName) }
-                        }
-                    }
+            val componentSchemas =
+                model.componentSchemas
+                    .orEmpty()
+                    .values
+                    .filterIsInstance<Schema>()
+            val operations =
+                model.paths.orEmpty().values.flatMap { pathItem ->
+                    listOfNotNull(
+                        pathItem.get,
+                        pathItem.post,
+                        pathItem.put,
+                        pathItem.delete,
+                        pathItem.patch,
+                        pathItem.options,
+                        pathItem.head,
+                        pathItem.trace,
+                    )
                 }
-                schema.oneOfSchemas
-                    ?.filterIsInstance<Reference>()
-                    ?.forEach { directRefs.add(it.refClassName) }
-                schema.anyOfSchemas
-                    ?.filterIsInstance<Reference>()
-                    ?.forEach { directRefs.add(it.refClassName) }
-                schema.properties
-                    ?.values
-                    ?.mapNotNull { it as? Reference ?: (it as? Schema)?.singleReference }
-                    ?.forEach { directRefs.add(it.refClassName) }
-                (schema.items as? Reference)?.let { directRefs.add(it.refClassName) }
-                (schema.notSchema as? Reference)?.let { directRefs.add(it.refClassName) }
-                (schema.additionalProperties as? Reference)?.let { directRefs.add(it.refClassName) }
-            }
+            val allOfRefs = componentSchemas.flatMap { it.allOf.orEmpty() }.filterIsInstance<Reference>()
+            val typeRefs =
+                componentSchemas.flatMap { it.schemaAllReferences(includesAllOf = false) } + operations.flatMap { it.allReferences() }
 
-            model.paths.orEmpty().values.forEach { pathItem ->
-                listOfNotNull(
-                    pathItem.get,
-                    pathItem.post,
-                    pathItem.put,
-                    pathItem.delete,
-                    pathItem.patch,
-                    pathItem.options,
-                    pathItem.head,
-                    pathItem.trace,
-                ).forEach { op -> op.allReferences().forEach { directRefs.add(it.refClassName) } }
-            }
-
-            allOfRefs - directRefs
+            allOfRefs.mapTo(mutableSetOf()) { it.refClassName } - typeRefs.mapTo(mutableSetOf()) { it.refClassName }
         }
 
     /** The parameters of the components, without the optional `deprecated` ones and the ones that are only a reference. */
@@ -588,32 +566,24 @@ internal class ApiModel private constructor(
     /** The references of the `schema` and of the `itemSchema` of this media type. */
     private fun MediaTypeObject.allReferences(): Set<Reference> = schema.allReferences() + itemSchema.allReferences()
 
-    private fun SchemaOrReference?.allReferences(): Set<Reference> =
+    private fun SchemaOrReference?.allReferences(includesAllOf: Boolean = true): Set<Reference> =
         when (this) {
-            is Schema -> schemaAllReferences()
+            is Schema -> schemaAllReferences(includesAllOf)
             is Reference -> setOf(this)
             null -> emptySet()
         }
 
-    private fun Schema.schemaAllReferences(): Set<Reference> =
-        setOfNotNull(
-            notSchema as? Reference,
-            items as? Reference,
-            additionalProperties as? Reference,
-        ) +
-            ((additionalProperties as? Schema)?.schemaAllReferences() ?: emptyList()) +
-            (oneOfSchemas?.filterIsInstance<Reference>() ?: emptyList()) +
-            (anyOfSchemas?.filterIsInstance<Reference>() ?: emptyList()) +
-            (allOf?.filterIsInstance<Reference>() ?: emptyList()) +
-            (properties?.values?.filterIsInstance<Reference>() ?: emptyList()) +
-            (
-                properties?.values?.flatMap { (it as? Schema)?.schemaAllReferences() ?: emptyList() }
-                    ?: emptyList()
-            ) +
-            ((items as? Schema)?.schemaAllReferences() ?: emptyList()) +
-            encodedContentSchema.allReferences() +
-            // Inline variants: the kinds of server-sent events are inline `oneOf` schemas whose properties hold references.
-            listOfNotNull(oneOfSchemas, anyOfSchemas, allOf).flatten().flatMap { (it as? Schema)?.schemaAllReferences() ?: emptyList() }
+    /** The references of this schema, at any depth, with the ones that are directly in an `allOf` when [includesAllOf] is true. */
+    private fun Schema.schemaAllReferences(includesAllOf: Boolean = true): Set<Reference> {
+        val schemas =
+            listOfNotNull(notSchema, items, additionalProperties as? SchemaOrReference, encodedContentSchema) +
+                properties?.values.orEmpty() +
+                // Inline variants: the kinds of server-sent events are inline `oneOf` schemas whose properties hold references.
+                oneOfSchemas.orEmpty() +
+                anyOfSchemas.orEmpty() +
+                allOf.orEmpty().filter { includesAllOf || it is Schema }
+        return schemas.flatMapTo(mutableSetOf()) { it.allReferences(includesAllOf) }
+    }
 
     private fun resolveParameter(parameterOrReference: ParameterOrReference): Parameter? =
         when (parameterOrReference) {
