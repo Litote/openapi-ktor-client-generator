@@ -281,6 +281,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN references to the id and the anchor of schemas WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "schema-identifiers-api",
+            openApiFile = "src/test/resources/schema-identifiers.json",
+        )
+    }
+
+    @Test
     fun `GIVEN nullable variants spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "nullable-variants-api",

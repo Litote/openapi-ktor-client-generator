@@ -646,6 +646,8 @@ type (string on a number, a boolean, a list or a model, unknown enum value, `nul
 **Schema references** (`normalizeSchemaReferences`, `SchemaReferences.kt`): the JSON document is rewritten before it is decoded.
 - The references to a component schema that is only a `$ref` (`"PetAlias": { "$ref": ".../Pet" }`) lead to its final target. No
   model is generated for the alias.
+- The references to the `$id` or the `$anchor` of a schema (`resolveSchemaIdentifiers`, `SchemaIdentifiers.kt`) lead to the component. A
+  referenced schema that is nested in a component is copied to a new one, named after its anchor (`pet_details_id` → `PetDetailsId`).
 - A schema whose name is not a valid class name is renamed: `billing.alert` → `BillingAlert` (`_2` suffix on a clash).
 
 **Names** (`String.toKotlinName`): only the characters refused between backticks (`.`, `/`, `:`, …) are removed, so the names that

@@ -17,6 +17,7 @@ internal const val SCHEMAS_REF_PREFIX = "#/components/schemas/"
 
 /**
  * Normalizes the references to the component schemas of an OpenAPI document, so that no other code has to do it:
+ * - a reference to the `$id` or the `$anchor` of a schema is replaced, see [resolveSchemaIdentifiers];
  * - a reference to a schema that is itself only a reference (`"PetAlias": { "$ref": "#/components/schemas/Pet" }`) is
  *   replaced by a reference to its target;
  * - a schema whose name is not a valid class name is renamed (`billing.alert` -> `BillingAlert`).
@@ -24,7 +25,7 @@ internal const val SCHEMAS_REF_PREFIX = "#/components/schemas/"
  * The references of the discriminator mappings are replaced too.
  */
 internal fun normalizeSchemaReferences(jsonContent: String): String {
-    val document = Json.parseToJsonElement(jsonContent) as? JsonObject ?: return jsonContent
+    val document = (Json.parseToJsonElement(jsonContent) as? JsonObject)?.resolveSchemaIdentifiers() ?: return jsonContent
     val components = document[COMPONENTS_KEY] as? JsonObject ?: return jsonContent
     val schemas = components[SCHEMAS_KEY] as? JsonObject ?: return jsonContent
     val references =
@@ -39,7 +40,7 @@ internal fun normalizeSchemaReferences(jsonContent: String): String {
             .mapNotNull { alias -> finalTarget(alias, references)?.let { alias to (renamedReferences[it] ?: it) } }
             .toMap()
     val targets = renamedReferences + aliasTargets
-    if (targets.isEmpty()) return jsonContent
+    if (targets.isEmpty()) return document.toString()
 
     val renamedSchemas = JsonObject(schemas.mapKeys { [name, _] -> classNames[name] ?: name })
     val renamedDocument = JsonObject(document + (COMPONENTS_KEY to JsonObject(components + (SCHEMAS_KEY to renamedSchemas))))
