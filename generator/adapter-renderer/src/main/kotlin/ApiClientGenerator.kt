@@ -125,7 +125,7 @@ public class ApiClientGenerator public constructor(
         }
         seenBaseNames.values
             .flatten()
-            .mapNotNull { [_, model] -> modelGenerator.buildModel(model) }
+            .mapNotNull { [_, model] -> modelGenerator.buildModel(model, interfaceClassName) }
             .forEach { interfaceBuilder.addType(it) }
 
         // Then build all operations

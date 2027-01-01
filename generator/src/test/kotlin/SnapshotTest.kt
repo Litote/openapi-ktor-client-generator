@@ -265,6 +265,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN objects with properties and additionalProperties WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "additional-properties-api",
+            openApiFile = "src/test/resources/additional-properties.json",
+        )
+    }
+
+    @Test
     fun `GIVEN parameters declared by a path WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "path-parameters-api",

@@ -153,9 +153,11 @@ internal class OperationBuilder(
             }
         }
 
+        val interfaceClass = ClassName(clientPackage, clientName)
+
         // Inline models (e.g. inline request body objects)
         operationInfo.inlineModels.forEach { modelSpec ->
-            modelGenerator.buildModel(modelSpec)?.let { interfaceBuilder.addType(it) }
+            modelGenerator.buildModel(modelSpec, interfaceClass)?.let { interfaceBuilder.addType(it) }
         }
 
         val parameters = operationInfo.parameters
@@ -183,7 +185,6 @@ internal class OperationBuilder(
                 authentication = authenticateStatement(operationInfo.security, context.securityRequirementConstants),
             )
 
-        val interfaceClass = ClassName(clientPackage, clientName)
         val requestBodyCtx = requestBodyContext(requestBody, interfaceClass, operationInfo)
         requestBodyCtx.contentTypeEnum?.let { enumClass ->
             requestBody?.let { interfaceBuilder.addType(buildRequestContentTypeEnum(enumClass, it)) }

@@ -132,7 +132,7 @@ See [CONTRIBUTING.md — Gradle Dependency Graph](CONTRIBUTING.md#gradle-depende
 
 | Sub-module | Root package | Key classes |
 |---|---|---|
-| `generator:domain` | `*.domain` | `GenerationSpec`, `ClientSpec`, `OperationSpec`, `ModelSpec` (sealed), `SubtypeHint`, `DomainTypeSpec` (sealed), `ModelPropertySpec`, `OperationParameterSpec`, `RequestBodySpec`, `RequestBodyRepresentationSpec`, `SseEventSpec` (+ `sseEventClassName`), `ResponseEntrySpec`, `ResponseHeaderSpec`, `FormFieldSpec`, `ClientConfigurationSpec`, `SecuritySchemeSpec` (sealed), `SecuritySchemeLocationSpec` (HEADER, QUERY, COOKIE), `ComponentParameterSpec`, `DefaultValueSpec`, `OperationMetaSpec`, `ParameterLocationSpec` (HEADER, PATH, QUERY, COOKIE), `ParameterStyleSpec`, `ModelUsageAnalyzer` (top-level fns), `PartitionedGenerationSpec`, `PerClientGenerationSpec`, `SharedGroupSpec`, `GeneratedFileSpec` |
+| `generator:domain` | `*.domain` | `GenerationSpec`, `ClientSpec`, `OperationSpec`, `ModelSpec` (sealed), `SubtypeHint`, `AdditionalPropertiesSpec`, `DomainTypeSpec` (sealed), `ModelPropertySpec`, `OperationParameterSpec`, `RequestBodySpec`, `RequestBodyRepresentationSpec`, `SseEventSpec` (+ `sseEventClassName`), `ResponseEntrySpec`, `ResponseHeaderSpec`, `FormFieldSpec`, `ClientConfigurationSpec`, `SecuritySchemeSpec` (sealed), `SecuritySchemeLocationSpec` (HEADER, QUERY, COOKIE), `ComponentParameterSpec`, `DefaultValueSpec`, `OperationMetaSpec`, `ParameterLocationSpec` (HEADER, PATH, QUERY, COOKIE), `ParameterStyleSpec`, `ModelUsageAnalyzer` (top-level fns), `PartitionedGenerationSpec`, `PerClientGenerationSpec`, `SharedGroupSpec`, `GeneratedFileSpec` |
 | `generator:port` | `*.port` | `ApiSpecificationParser` (parse takes only `operationFilter`), `ApiTypeMappingConfig`, `StringFormatType`, `ApiConfigurationRenderer`, `ApiClientRenderer`, `ApiModelRenderer`, `ApiFileSystemWriter`, `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConfig`, `ApiModelGeneratorConfig` |
 | `generator:config` | `*.generator` | `ApiGeneratorConfiguration`, `ApiGeneratorModule`, `GenerationResult`, `SplitGranularity`, `SharedModelGranularity`, `AnyOfMode` |
 | `generator:application` | `*.application` | `GenerateCodeService`, `GenerationSpecPartitioner` |
@@ -469,9 +469,9 @@ requests to `http://localhost`. With server variables, `ApiClientConfigurationGe
 and adds `SERVER_URL_TEMPLATE`, `DEFAULT_SERVER_VARIABLES` and `serverUrl(...)` (which rejects unknown names) to the companion.
 Without variables, the generated code is unchanged.
 
-Elements ignored with a warning (`OpenApiSpecificationParser.warnAboutIgnoredElements`): the `servers` of the paths and operations
-that are not the one of the document (`ApiModel.ignoredServers`), and the `additionalProperties` of the classes that also have
-`properties` (`ApiModel.modelsWithIgnoredProperties`).
+Elements ignored with a warning: the `servers` of the paths and operations that are not the one of the document
+(`OpenApiSpecificationParser.warnAboutIgnoredElements`, `ApiModel.ignoredServers`), and the `additionalProperties` of the forms
+that have fields (`warnAboutIgnoredFields`).
 
 Ktor has no `trace` function: `OperationBuilder` calls `request` / `prepareRequest` and sets the method for a `TRACE` operation.
 
@@ -686,6 +686,13 @@ of a response that references a nullable component schema is not nullable.
 
 **Boolean `additionalProperties`** (`ApiModel.resolveObjectType`): `true` gives `Map<String, JsonElement>`, like an empty
 schema; `false` is ignored.
+
+**`properties` with `additionalProperties`** (`buildAdditionalProperties`): `DataClassSpec.additionalProperties` holds a map property,
+rendered as the last one of the class, and `knownNames`, the JSON names that are never in the map (declared, `deprecated` or
+discriminator of a sealed parent). It is not in `DataClassSpec.properties`. The class has `@KeepGeneratedSerializer` and a nested
+`AdditionalPropertiesSerializer`, a `JsonTransformingSerializer` that moves the undeclared properties to the map and back. A
+component schema without `properties` that cannot be inlined as a map (subtype of a `oneOf`, …) only has the map; an inline one is
+always a `Map`. Only an explicit `additionalProperties` (`true` or a schema) counts, including in the parts of an `allOf`.
 
 **Map component schemas** (`ApiModel.isMapSchema`: an object with `additionalProperties` and no properties nor composition)
 are inlined like the non-object schemas: a `$ref` becomes `Map<String, T>`. An inline enum of the values is generated as a
@@ -911,7 +918,7 @@ Always read the merged properties of a schema through `ApiModel.allOfParts`, whi
 > - `sealedParentNames` — the sealed interfaces this data class implements (one per `oneOf`)
 > - `interfaceParentNames` — the interfaces this data class implements (via `allOf $ref`); `InterfaceSpec` has the same field
 >   for the interfaces that it extends
-> - property types (via `collectModelRefs(DomainTypeSpec)`)
+> - property types (via `collectModelRefs(DomainTypeSpec)`), including the one of `additionalProperties`
 > - nested model types inside properties
 >
 > `collectDirectRefs(ClientSpec)` also collects the refs of inline parameter models (`OperationParameterSpec.additionalModel`)

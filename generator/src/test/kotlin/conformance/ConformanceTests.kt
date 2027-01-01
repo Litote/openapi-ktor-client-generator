@@ -45,6 +45,7 @@ private val specifications =
         "any-of-api" to "any-of",
         "nested-one-of-api" to "nested-one-of",
         "nested-all-of-api" to "nested-all-of",
+        "additional-properties-api" to "additional-properties",
         "yaml-api" to "yaml-api",
     )
 
