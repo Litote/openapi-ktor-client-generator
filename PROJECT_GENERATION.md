@@ -269,6 +269,7 @@ apiClientGenerator {
 | `multiplatform`           | When `true`, generated `build.gradle.kts` files use `kotlin("multiplatform")` with a `commonMain.dependencies {}` block.                 | `false`                   | `Boolean`                    |
 | `additionalDependencies`  | Extra `implementation(...)` entries added to every generated `build.gradle.kts`. Each entry is a `group:artifact:version` coordinate.    | `[]` (empty)              | `List<String>`               |
 | `additionalTargets`       | Extra KMP target declarations added inside the `kotlin { }` block of every generated `build.gradle.kts` when `multiplatform` is `true`. Each entry is a raw Kotlin DSL expression. | `[]` (empty) | `List<String>` |
+| `additionalPlugins`       | Extra declarations added inside the `plugins { }` block of every generated `build.gradle.kts`, e.g. the Android plugin. Each entry is a raw Kotlin DSL expression. Ignored with `buildScriptTemplate`. | `[]` (empty) | `List<String>` |
 
 ### Overriding dependency versions
 
@@ -376,6 +377,37 @@ apiClientGenerator {
     }
 }
 ```
+
+### Adding an Android target
+
+An Android target needs the [Android plugin for KMP libraries](https://developer.android.com/kotlin/multiplatform/plugin), which
+`additionalPlugins` adds to the `plugins { }` block of every generated `build.gradle.kts`:
+
+```kotlin
+apiClientGenerator {
+    initSubproject {
+        multiplatform.set(true)
+        additionalPlugins.add("""id("com.android.kotlin.multiplatform.library") version "<android plugin version>"""")
+        additionalTargets.add("""
+            android {
+                namespace = "com.example.api" + project.path.replace(":", ".").replace("-", "_")
+                compileSdk = 37
+                minSdk = 24
+            }
+        """.trimIndent())
+    }
+}
+```
+
+- The `namespace` must be different in each module: here, it is derived from the path of the module.
+- Add `google()` to the repositories of `pluginManagement` and `dependencyResolutionManagement` in `settings.gradle.kts`, and
+  declare the plugin with `apply false` in the root `build.gradle.kts`, next to the Kotlin plugin.
+- OkHttp, the engine that `ktor-client-engine-defaults` selects on Android, can require a recent `compileSdk`.
+
+A full working example is available in [e2e-split/build.gradle.kts](e2e-split/build.gradle.kts).
+
+The plugin supports Android through Kotlin Multiplatform only. In a module that only has the `com.android.library` or
+`com.android.application` plugin, the generated code is not added to the sources.
 
 ## Kotlin Multiplatform (KMP) support
 

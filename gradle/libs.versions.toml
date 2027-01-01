@@ -1,4 +1,5 @@
 [versions]
+android = "9.5.3"
 coroutines = "1.11.0"
 gradle-publish = "2.2.1"
 kotlin = "2.5.0"
@@ -18,6 +19,7 @@ sonarqube = "7.6.0.18749"
 version-catalog-update = "1.1.2"
 
 [plugins]
+android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "android" }
 gradle-publish = { id = "com.gradle.plugin-publish", version.ref = "gradle-publish" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

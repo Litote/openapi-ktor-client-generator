@@ -4,6 +4,7 @@
 
 - JDK 17+
 - Gradle 9+
+- For `e2e-split` only: an Android SDK, given by `ANDROID_HOME` or by `sdk.dir` in `e2e-split/local.properties`
 
 ## Quick Reference
 

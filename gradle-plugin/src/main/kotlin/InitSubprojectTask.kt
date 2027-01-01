@@ -38,6 +38,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
         val multiplatform: Boolean = false,
         val additionalDependencies: List<String> = emptyList(),
         val additionalTargets: List<String> = emptyList(),
+        val additionalPlugins: List<String> = emptyList(),
         val anyOfMode: AnyOfMode = AnyOfMode.JSON,
     )
 
@@ -194,6 +195,14 @@ public abstract class InitSubprojectTask : DefaultTask() {
     @get:Optional
     public abstract val additionalTargets: ListProperty<String>
 
+    /**
+     * Extra plugin declarations added inside the `plugins { }` block of generated `build.gradle.kts` files.
+     * See [InitSubprojectExtension.additionalPlugins].
+     */
+    @get:Input
+    @get:Optional
+    public abstract val additionalPlugins: ListProperty<String>
+
     @TaskAction
     public fun initSubproject() {
         val openApiFilePathValue =
@@ -260,6 +269,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                         multiplatform = multiplatform.getOrElse(false),
                         additionalDependencies = additionalDependencies.getOrElse(emptyList()),
                         additionalTargets = additionalTargets.getOrElse(emptyList()),
+                        additionalPlugins = additionalPlugins.getOrElse(emptyList()),
                         anyOfMode = anyOfMode.getOrElse(AnyOfMode.JSON),
                     ),
             ),
@@ -309,6 +319,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                     multiplatform = multiplatform.getOrElse(false),
                     additionalDependencies = additionalDependencies.getOrElse(emptyList()),
                     additionalTargets = additionalTargets.getOrElse(emptyList()),
+                    additionalPlugins = additionalPlugins.getOrElse(emptyList()),
                     anyOfMode = anyOfMode.getOrElse(AnyOfMode.JSON),
                 ),
             subprojectRootDirectory = subprojectRootDirectoryValue,
@@ -512,7 +523,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
         ): String {
             val header =
                 options.buildScriptTemplate?.trimEnd()
-                    ?: defaultHeader(versions, options.multiplatform, options.additionalDependencies, options.additionalTargets)
+                    ?: defaultHeader(versions, options)
             val generatorBlock =
                 buildGeneratorContent(
                     generatorName = generatorName,
@@ -532,7 +543,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
         ): String {
             val header =
                 options.buildScriptTemplate?.trimEnd()
-                    ?: defaultHeader(versions, options.multiplatform, options.additionalDependencies, options.additionalTargets)
+                    ?: defaultHeader(versions, options)
             val properties =
                 buildList {
                     add("""openApiFile = file("${spec.relativePath}")""")
@@ -579,9 +590,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                         groupConfig.directGroupDeps,
                         sharedProjectRef,
                         groupProjectRef,
-                        options.multiplatform,
-                        options.additionalDependencies,
-                        options.additionalTargets,
+                        options,
                     )
                 }
             val properties =
@@ -627,13 +636,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                     val depsBlock = buildProjectDepsBlock(listOf("""    api(project("$sharedProjectRef"))"""), options.multiplatform)
                     "${options.buildScriptTemplate.trimEnd()}\n\n$depsBlock"
                 } else {
-                    defaultClientHeader(
-                        versions,
-                        sharedProjectRef,
-                        options.multiplatform,
-                        options.additionalDependencies,
-                        options.additionalTargets,
-                    )
+                    defaultClientHeader(versions, sharedProjectRef, options)
                 }
             val properties =
                 buildList {
@@ -697,9 +700,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                                     ?.toSharedGroupDirName()
                                     ?.let { groupProjectRef(it) } ?: groupKey
                             },
-                        multiplatform = options.multiplatform,
-                        additionalDependencies = options.additionalDependencies,
-                        additionalTargets = options.additionalTargets,
+                        options = options,
                     )
                 }
             val additionalGroupPackages =
@@ -736,20 +737,19 @@ public abstract class InitSubprojectTask : DefaultTask() {
 
         private fun defaultHeader(
             versions: DependencyVersions,
-            multiplatform: Boolean = false,
-            additionalDependencies: List<String> = emptyList(),
-            additionalTargets: List<String> = emptyList(),
+            options: GeneratorOptions,
         ): String {
             val (kotlinVersion, ktorVersion, coroutinesVersion, serializationVersion) = versions
-            val extraDepsMp = extraDepsForMp(additionalDependencies)
-            val extraDepsJvm = extraDepsForJvm(additionalDependencies)
-            val extraTargets = extraTargetsBlock(additionalTargets)
-            return if (multiplatform) {
+            val extraDepsMp = extraDepsForMp(options.additionalDependencies)
+            val extraDepsJvm = extraDepsForJvm(options.additionalDependencies)
+            val extraTargets = extraTargetsBlock(options.additionalTargets)
+            val extraPlugins = extraPluginsBlock(options.additionalPlugins)
+            return if (options.multiplatform) {
                 """
                 plugins {
                     kotlin("multiplatform") version "$kotlinVersion"
                     kotlin("plugin.serialization") version "$kotlinVersion"
-                    id("$PLUGIN_ID") version "$PLUGIN_VERSION"
+                    id("$PLUGIN_ID") version "$PLUGIN_VERSION"$extraPlugins
                 }
 
                 kotlin {
@@ -773,7 +773,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                 plugins {
                     kotlin("jvm") version "$kotlinVersion"
                     kotlin("plugin.serialization") version "$kotlinVersion"
-                    id("$PLUGIN_ID") version "$PLUGIN_VERSION"
+                    id("$PLUGIN_ID") version "$PLUGIN_VERSION"$extraPlugins
                 }
 
                 dependencies {
@@ -794,9 +794,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
             directGroupDeps: List<String> = emptyList(),
             sharedProjectRef: String = SHARED_PROJECT_REF,
             groupProjectRef: (String) -> String = { ":$it" },
-            multiplatform: Boolean = false,
-            additionalDependencies: List<String> = emptyList(),
-            additionalTargets: List<String> = emptyList(),
+            options: GeneratorOptions,
         ): String {
             val (kotlinVersion, ktorVersion, coroutinesVersion, serializationVersion) = versions
             val groupDeps = directGroupDeps.joinToString("\n") { ref -> """    api(project("${groupProjectRef(ref)}"))""" }
@@ -806,16 +804,17 @@ public abstract class InitSubprojectTask : DefaultTask() {
                 } else {
                     """    api(project("$sharedProjectRef"))""" + "\n$groupDeps"
                 }
-            val extraDepsMp = extraDepsForMp(additionalDependencies)
-            val extraDepsJvm = extraDepsForJvm(additionalDependencies)
-            val extraTargets = extraTargetsBlock(additionalTargets)
-            return if (multiplatform) {
+            val extraDepsMp = extraDepsForMp(options.additionalDependencies)
+            val extraDepsJvm = extraDepsForJvm(options.additionalDependencies)
+            val extraTargets = extraTargetsBlock(options.additionalTargets)
+            val extraPlugins = extraPluginsBlock(options.additionalPlugins)
+            return if (options.multiplatform) {
                 val indentedDeps = allDeps.lines().joinToString("\n") { "        $it" }
                 """
                 plugins {
                     kotlin("multiplatform") version "$kotlinVersion"
                     kotlin("plugin.serialization") version "$kotlinVersion"
-                    id("$PLUGIN_ID") version "$PLUGIN_VERSION"
+                    id("$PLUGIN_ID") version "$PLUGIN_VERSION"$extraPlugins
                 }
 
                 kotlin {
@@ -840,7 +839,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                 plugins {
                     kotlin("jvm") version "$kotlinVersion"
                     kotlin("plugin.serialization") version "$kotlinVersion"
-                    id("$PLUGIN_ID") version "$PLUGIN_VERSION"
+                    id("$PLUGIN_ID") version "$PLUGIN_VERSION"$extraPlugins
                 }
 
                 dependencies {
@@ -860,20 +859,19 @@ public abstract class InitSubprojectTask : DefaultTask() {
         private fun defaultClientHeader(
             versions: DependencyVersions,
             sharedProjectRef: String = SHARED_PROJECT_REF,
-            multiplatform: Boolean = false,
-            additionalDependencies: List<String> = emptyList(),
-            additionalTargets: List<String> = emptyList(),
+            options: GeneratorOptions,
         ): String {
             val (kotlinVersion, ktorVersion, coroutinesVersion, serializationVersion) = versions
-            val extraDepsMp = extraDepsForMp(additionalDependencies)
-            val extraDepsJvm = extraDepsForJvm(additionalDependencies)
-            val extraTargets = extraTargetsBlock(additionalTargets)
-            return if (multiplatform) {
+            val extraDepsMp = extraDepsForMp(options.additionalDependencies)
+            val extraDepsJvm = extraDepsForJvm(options.additionalDependencies)
+            val extraTargets = extraTargetsBlock(options.additionalTargets)
+            val extraPlugins = extraPluginsBlock(options.additionalPlugins)
+            return if (options.multiplatform) {
                 """
                 plugins {
                     kotlin("multiplatform") version "$kotlinVersion"
                     kotlin("plugin.serialization") version "$kotlinVersion"
-                    id("$PLUGIN_ID") version "$PLUGIN_VERSION"
+                    id("$PLUGIN_ID") version "$PLUGIN_VERSION"$extraPlugins
                 }
 
                 kotlin {
@@ -898,7 +896,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                 plugins {
                     kotlin("jvm") version "$kotlinVersion"
                     kotlin("plugin.serialization") version "$kotlinVersion"
-                    id("$PLUGIN_ID") version "$PLUGIN_VERSION"
+                    id("$PLUGIN_ID") version "$PLUGIN_VERSION"$extraPlugins
                 }
 
                 dependencies {
@@ -919,25 +917,24 @@ public abstract class InitSubprojectTask : DefaultTask() {
             versions: DependencyVersions,
             sharedProjectRef: String = SHARED_PROJECT_REF,
             groupProjectRefs: List<String>,
-            multiplatform: Boolean = false,
-            additionalDependencies: List<String> = emptyList(),
-            additionalTargets: List<String> = emptyList(),
+            options: GeneratorOptions,
         ): String {
             val (kotlinVersion, ktorVersion, coroutinesVersion, serializationVersion) = versions
             val groupDeps =
                 groupProjectRefs.joinToString("\n") { ref ->
                     """    api(project("$ref"))"""
                 }
-            val extraDepsMp = extraDepsForMp(additionalDependencies)
-            val extraDepsJvm = extraDepsForJvm(additionalDependencies)
-            val extraTargets = extraTargetsBlock(additionalTargets)
-            return if (multiplatform) {
+            val extraDepsMp = extraDepsForMp(options.additionalDependencies)
+            val extraDepsJvm = extraDepsForJvm(options.additionalDependencies)
+            val extraTargets = extraTargetsBlock(options.additionalTargets)
+            val extraPlugins = extraPluginsBlock(options.additionalPlugins)
+            return if (options.multiplatform) {
                 val indentedGroupDeps = groupDeps.lines().joinToString("\n") { "        $it" }
                 """
                 plugins {
                     kotlin("multiplatform") version "$kotlinVersion"
                     kotlin("plugin.serialization") version "$kotlinVersion"
-                    id("$PLUGIN_ID") version "$PLUGIN_VERSION"
+                    id("$PLUGIN_ID") version "$PLUGIN_VERSION"$extraPlugins
                 }
 
                 kotlin {
@@ -963,7 +960,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
                 plugins {
                     kotlin("jvm") version "$kotlinVersion"
                     kotlin("plugin.serialization") version "$kotlinVersion"
-                    id("$PLUGIN_ID") version "$PLUGIN_VERSION"
+                    id("$PLUGIN_ID") version "$PLUGIN_VERSION"$extraPlugins
                 }
 
                 dependencies {
@@ -1013,6 +1010,13 @@ public abstract class InitSubprojectTask : DefaultTask() {
             } else {
                 targets.joinToString("") { target -> "\n                    $target" }
             }
+
+        /**
+         * Returns a newline-prefixed block of extra plugin declarations for the `plugins { }` block.
+         * Each entry is a raw DSL expression, e.g. `"id(\"com.android.kotlin.multiplatform.library\") version \"9.5.3\""`.
+         */
+        private fun extraPluginsBlock(plugins: List<String>): String =
+            plugins.joinToString("") { plugin -> "\n                    $plugin" }
 
         /**
          * Builds a `dependencies {}` or `sourceSets { commonMain.dependencies {} }` block

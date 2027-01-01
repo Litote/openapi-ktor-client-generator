@@ -94,4 +94,13 @@ public abstract class InitSubprojectExtension
         @get:Input
         @get:Optional
         public val additionalTargets: ListProperty<String> = objects.listProperty(String::class.java)
+
+        /**
+         * Extra plugin declarations added inside the `plugins { }` block of generated `build.gradle.kts` files, e.g. the
+         * Android plugin that an Android target of [additionalTargets] needs.
+         * Each entry is a raw Kotlin DSL expression, e.g. `"id(\"com.android.kotlin.multiplatform.library\") version \"9.5.3\""`.
+         */
+        @get:Input
+        @get:Optional
+        public val additionalPlugins: ListProperty<String> = objects.listProperty(String::class.java)
     }

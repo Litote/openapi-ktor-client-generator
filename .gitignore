@@ -16,6 +16,9 @@ out/
 # Kotlin
 .kotlin
 
+# Android SDK path
+local.properties
+
 #ai
 
 PLAN.md

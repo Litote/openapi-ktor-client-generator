@@ -57,6 +57,7 @@ public class GeneratorPlugin : Plugin<Project> {
                 )
                 task.additionalDependencies.set(extension.initSubproject.additionalDependencies)
                 task.additionalTargets.set(extension.initSubproject.additionalTargets)
+                task.additionalPlugins.set(extension.initSubproject.additionalPlugins)
             }
         }
 
@@ -95,7 +96,8 @@ public class GeneratorPlugin : Plugin<Project> {
                         }
                     }
 
-                val generatedSources = generatorExtension.outputDirectory.dir("src/main/kotlin")
+                // Mapped from the task, so that every task reading the sources depends on the generation, whatever its name.
+                val generatedSources = task.flatMap { it.outputDirectory.dir("src/main/kotlin") }
                 project.pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
                     project.afterEvaluate { project.addKotlinSources("commonMain", generatedSources) }
                 }
@@ -110,6 +112,11 @@ public class GeneratorPlugin : Plugin<Project> {
                 project.tasks
                     .named { it.startsWith("compile") && it.contains("Kotlin") }
                     .configureEach { it.dependsOn(task.get()) }
+                // The Android plugin looks for baseline profiles next to the source directories, so in the output of the generation,
+                // without the dependency that the source directories carry.
+                project.tasks
+                    .named { it.startsWith("prepare") && it.endsWith("ArtProfile") }
+                    .configureEach { it.dependsOn(task) }
                 project.tasks.withType(Jar::class.java).configureEach {
                     it.dependsOn(task.get())
                 }

@@ -61,6 +61,7 @@ public final class org/litote/openapi/ktor/client/generator/plugin/GeneratorPlug
 public abstract class org/litote/openapi/ktor/client/generator/plugin/InitSubprojectExtension {
 	public fun <init> (Lorg/gradle/api/model/ObjectFactory;)V
 	public final fun getAdditionalDependencies ()Lorg/gradle/api/provider/ListProperty;
+	public final fun getAdditionalPlugins ()Lorg/gradle/api/provider/ListProperty;
 	public final fun getAdditionalTargets ()Lorg/gradle/api/provider/ListProperty;
 	public final fun getBuildScriptTemplate ()Lorg/gradle/api/provider/Property;
 	public final fun getCoroutinesVersion ()Lorg/gradle/api/provider/Property;
@@ -75,6 +76,7 @@ public abstract class org/litote/openapi/ktor/client/generator/plugin/InitSubpro
 public abstract class org/litote/openapi/ktor/client/generator/plugin/InitSubprojectTask : org/gradle/api/DefaultTask {
 	public fun <init> ()V
 	public abstract fun getAdditionalDependencies ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getAdditionalPlugins ()Lorg/gradle/api/provider/ListProperty;
 	public abstract fun getAdditionalTargets ()Lorg/gradle/api/provider/ListProperty;
 	public abstract fun getAnyOfMode ()Lorg/gradle/api/provider/Property;
 	public abstract fun getBasePackage ()Lorg/gradle/api/provider/Property;

@@ -35,6 +35,15 @@ internal class KotlinPluginTest {
         return project
     }
 
+    /** The tasks that any task reading the sources of [sourceSet] depends on, whatever its name. */
+    private fun KotlinProjectExtension.sourceDependencies(sourceSet: String): Set<String> =
+        sourceSets
+            .getByName(sourceSet)
+            .kotlin.buildDependencies
+            .getDependencies(null)
+            .map { it.name }
+            .toSet()
+
     private fun KotlinProjectExtension.sourceDirectories(sourceSet: String): Set<File> = sourceSets.getByName(sourceSet).kotlin.srcDirs
 
     @Test
@@ -54,6 +63,7 @@ internal class KotlinPluginTest {
 
         val kotlin = project.extensions.getByType(KotlinJvmProjectExtension::class.java)
         assertContains(kotlin.sourceDirectories("main"), generatedSources)
+        assertContains(kotlin.sourceDependencies("main"), "generateTest")
     }
 
     @Test
@@ -65,5 +75,15 @@ internal class KotlinPluginTest {
 
         val kotlin = project.extensions.getByType(KotlinMultiplatformExtension::class.java)
         assertContains(kotlin.sourceDirectories("commonMain"), generatedSources)
+        assertContains(kotlin.sourceDependencies("commonMain"), "generateTest")
+    }
+
+    @Test
+    fun `GIVEN an Android target WHEN evaluated THEN the preparation of its ART profile depends on the generation`() {
+        val artProfileTask = "prepareAndroidMainArtProfile"
+        val project = evaluateProject("org.jetbrains.kotlin.multiplatform") { it.tasks.register(artProfileTask) }
+
+        val task = project.tasks.getByName(artProfileTask)
+        assertContains(task.taskDependencies.getDependencies(task).map { it.name }, "generateTest")
     }
 }

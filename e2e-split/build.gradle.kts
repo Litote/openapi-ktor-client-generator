@@ -8,6 +8,7 @@ plugins {
     // These versions must match DEFAULT_KOTLIN_VERSION baked into the generator plugin.
     alias(e2e.plugins.kotlin.jvm) apply false
     alias(e2e.plugins.kotlin.multiplatform) apply false
+    alias(e2e.plugins.android.kotlin.multiplatform.library) apply false
     id("org.litote.openapi.ktor.client.generator.gradle") version "main-SNAPSHOT"
 }
 
@@ -15,7 +16,16 @@ apiClientGenerator {
     initSubproject {
         multiplatform.set(true)
         generatorConfigExtra.set("""modulesIds = setOf("LoggingKotlinModule")""")
+        additionalPlugins.add(
+            """id("com.android.kotlin.multiplatform.library") version "${e2e.versions.android.get()}"""",
+        )
         additionalTargets = listOf(
+            // The namespace must be unique: it is derived from the path of the module.
+            """android {
+                        namespace = "org.litote.sample" + project.path.replace(":", ".").replace("-", "_")
+                        compileSdk = 37
+                        minSdk = 24
+                    }""",
             "iosArm64()",
             "iosX64()",
             "iosSimulatorArm64()",
