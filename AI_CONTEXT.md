@@ -49,6 +49,8 @@ split-by-client mode with `SHARED_PER_GROUP` granularity.
   version catalog defined in `settings.gradle.kts`. It also forces `ws` through a Yarn resolution
   (JS and Wasm), because `ktor-client-core` pins a vulnerable version. Its Android target needs an Android SDK (`ANDROID_HOME`, or
   `sdk.dir` in the untracked `local.properties`) and the `google()` repository.
+- `android-library/` — committed module with the `com.android.library` plugin and without KMP. Its source file uses the generated
+  client, so its compilation fails when the generated code is missing.
 - `kotlin-js-store/yarn.lock` and `kotlin-js-store/wasm/yarn.lock` — `kotlinUpgradeYarnLock` restores the stored
   lock first and keeps its resolved versions, so delete both files before running it to pick up transitive
   fixes (the `dependabot-yarn-lock.yml` workflow does this).
@@ -271,8 +273,14 @@ declared only in a subproject and the generator in the root project. `KotlinPlug
 
 The source directory is mapped from the `GenerateTask`, so every task that reads the sources depends on it, whatever its name
 (`compileAndroidMain`). The tasks that do not read the source set itself need an explicit dependency, such as
-`prepareAndroidMainArtProfile`. Only the KMP plugin of Android is supported (`com.android.kotlin.multiplatform.library`): the sources
-are not added to a module that only has `com.android.library`.
+`prepareAndroidMainArtProfile`.
+
+An Android module without KMP (`com.android.library`, `com.android.application`) gets the sources from the variant API
+(`GeneratorPlugin.addAndroidSources`, `addGeneratedSourceDirectory`), also called by reflection: the Android plugin rejects the other ways.
+Its variants can be created before the `afterEvaluate` of the generator, so the `GenerateTask`s are registered by the first of both
+that needs them (`generateTasks`). With `org.jetbrains.kotlin.android` (Android plugin 8, or 9 without its built-in Kotlin), the
+directories go to the `java` sources, since this plugin can ignore the `kotlin` ones. `AndroidPluginTest` uses fake Android plugins
+(`FakeAndroidPlugins.kt`), and `e2e-split/android-library` the real one.
 
 ### Plugin flow
 
@@ -283,7 +291,7 @@ flowchart TD
     C["register initApiClientSubproject task"]
     D["afterEvaluate: for each generator"]
     E["register GenerateTask"]
-    F["wire outputDirectory as Kotlin source set\n(jvm or commonMain)"]
+    F["wire outputDirectory as Kotlin source set\n(jvm, commonMain or Android variants)"]
     G["make compile / lint tasks depend on GenerateTask"]
     H["GenerateTask.execute()"]
     I["ApiGenerator.generate(configuration)"]

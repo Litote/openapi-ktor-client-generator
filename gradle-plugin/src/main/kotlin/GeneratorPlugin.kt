@@ -1,13 +1,16 @@
 package org.litote.openapi.ktor.client.generator.plugin
 
+import org.gradle.api.Action
 import org.gradle.api.GradleException
 import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.Task
 import org.gradle.api.file.Directory
+import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.SourceDirectorySet
 import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.TaskProvider
 import org.gradle.jvm.tasks.Jar
 import org.litote.openapi.ktor.client.generator.AnyOfMode
 import org.litote.openapi.ktor.client.generator.SharedModelGranularity
@@ -61,43 +64,17 @@ public class GeneratorPlugin : Plugin<Project> {
             }
         }
 
-        project.afterEvaluate {
-            val skip = extension.skip.getOrNull()
-            extension.generators.names.forEach { generatorName ->
-                val generatorExtension = extension.generators.getByName(generatorName)
-                generatorExtension.initConventions(project)
-                val task =
-                    project.tasks.register(
-                        "generate${generatorExtension.name.capitalize()}",
-                        GenerateTask::class.java,
-                    ) { task ->
-                        task.group = "api client generation"
-                        task.openApiFile.set(generatorExtension.openApiFile)
-                        task.outputDirectory.set(generatorExtension.outputDirectory)
-                        task.basePackage.set(generatorExtension.basePackage)
-                        task.allowedPaths.set(generatorExtension.allowedPaths)
-                        task.modulesIds.set(generatorExtension.modulesIds)
-                        task.customModules.addAll(generatorExtension.customModules)
-                        task.splitByClient.set(generatorExtension.splitByClient)
-                        task.targetClientName.set(generatorExtension.targetClientName)
-                        task.sharedBasePackage.set(generatorExtension.sharedBasePackage)
-                        task.splitGranularity.set(generatorExtension.splitGranularity)
-                        task.sharedModelGranularity.set(generatorExtension.sharedModelGranularity)
-                        task.targetSharedGroup.set(generatorExtension.targetSharedGroup)
-                        task.additionalSharedGroupPackages.set(generatorExtension.additionalSharedGroupPackages)
-                        task.userAgent.set(generatorExtension.userAgent)
-                        task.engine.set(generatorExtension.engine)
-                        task.anyOfMode.set(generatorExtension.anyOfMode)
-                        val generatorSkip: Boolean? = generatorExtension.skip.getOrNull()
-                        if (skip == true && generatorSkip != false) {
-                            task.skip.set(true)
-                        } else {
-                            task.skip.set(generatorSkip == true)
-                        }
-                    }
+        // Registered once the build script is evaluated: by the block below, or before it by the Android plugin.
+        val generateTasks by lazy { extension.generators.names.map { project.registerGenerateTask(extension, it) } }
 
+        ANDROID_PLUGINS.forEach { androidPlugin ->
+            project.pluginManager.withPlugin(androidPlugin) { project.addAndroidSources { generateTasks } }
+        }
+
+        project.afterEvaluate {
+            generateTasks.forEach { task ->
                 // Mapped from the task, so that every task reading the sources depends on the generation, whatever its name.
-                val generatedSources = task.flatMap { it.outputDirectory.dir("src/main/kotlin") }
+                val generatedSources = task.flatMap { it.outputDirectory.dir(GENERATED_SOURCES) }
                 project.pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
                     project.afterEvaluate { project.addKotlinSources("commonMain", generatedSources) }
                 }
@@ -130,6 +107,66 @@ public class GeneratorPlugin : Plugin<Project> {
         }
     }
 
+    private fun Project.registerGenerateTask(
+        extension: ApiClientGeneratorsExtension,
+        generatorName: String,
+    ): TaskProvider<GenerateTask> {
+        val skip = extension.skip.getOrNull()
+        val generatorExtension = extension.generators.getByName(generatorName)
+        generatorExtension.initConventions(this)
+        return tasks.register("generate${generatorExtension.name.capitalize()}", GenerateTask::class.java) { task ->
+            task.group = "api client generation"
+            task.openApiFile.set(generatorExtension.openApiFile)
+            task.outputDirectory.set(generatorExtension.outputDirectory)
+            task.basePackage.set(generatorExtension.basePackage)
+            task.allowedPaths.set(generatorExtension.allowedPaths)
+            task.modulesIds.set(generatorExtension.modulesIds)
+            task.customModules.addAll(generatorExtension.customModules)
+            task.splitByClient.set(generatorExtension.splitByClient)
+            task.targetClientName.set(generatorExtension.targetClientName)
+            task.sharedBasePackage.set(generatorExtension.sharedBasePackage)
+            task.splitGranularity.set(generatorExtension.splitGranularity)
+            task.sharedModelGranularity.set(generatorExtension.sharedModelGranularity)
+            task.targetSharedGroup.set(generatorExtension.targetSharedGroup)
+            task.additionalSharedGroupPackages.set(generatorExtension.additionalSharedGroupPackages)
+            task.userAgent.set(generatorExtension.userAgent)
+            task.engine.set(generatorExtension.engine)
+            task.anyOfMode.set(generatorExtension.anyOfMode)
+            val generatorSkip: Boolean? = generatorExtension.skip.getOrNull()
+            if (skip == true && generatorSkip != false) {
+                task.skip.set(true)
+            } else {
+                task.skip.set(generatorSkip == true)
+            }
+        }
+    }
+
+    /**
+     * Adds the code generated by [generateTasks] to the sources of every variant of an Android module without Kotlin Multiplatform.
+     *
+     * The Android plugin rejects the other ways to add Kotlin sources, and creates its variants before the `afterEvaluate` of a plugin
+     * applied after it. It is called by reflection for the same reasons as the Kotlin plugin (see [addKotlinSources]).
+     */
+    private fun Project.addAndroidSources(generateTasks: () -> List<TaskProvider<GenerateTask>>) {
+        val objects = objects
+        val generatedSources: (GenerateTask) -> DirectoryProperty = { task ->
+            objects.directoryProperty().value(task.outputDirectory.dir(GENERATED_SOURCES))
+        }
+        val addSources =
+            Action<Any> { variant ->
+                // Without the built-in Kotlin of the Android plugin 9, Kotlin comes from this plugin, which compiles the Java sources of
+                // the variants but can ignore their Kotlin sources.
+                val language = if (pluginManager.hasPlugin("org.jetbrains.kotlin.android")) "getJava" else "getKotlin"
+                val sources = checkNotNull(variant.callGetter("getSources")?.callGetter(language))
+                val addDirectory = sources.javaClass.methods.first { it.name == "addGeneratedSourceDirectory" && it.parameterCount == 2 }
+                generateTasks().forEach { addDirectory.invoke(sources, it, generatedSources) }
+            }
+        val androidComponents = extensions.getByName("androidComponents")
+        androidComponents.javaClass.methods
+            .first { it.name == "onVariants" && it.parameterTypes.last() == Action::class.java }
+            .invoke(androidComponents, androidComponents.callGetter("selector")?.callGetter("all"), addSources)
+    }
+
     /**
      * Adds [directory] to the Kotlin source set [sourceSetName].
      *
@@ -155,4 +192,9 @@ public class GeneratorPlugin : Plugin<Project> {
                     "Invalid value '$value' for -P$name, expected one of: ${enumEntries<T>().joinToString()}",
                 )
         }
+
+    private companion object {
+        private const val GENERATED_SOURCES = "src/main/kotlin"
+        private val ANDROID_PLUGINS = listOf("com.android.library", "com.android.application")
+    }
 }

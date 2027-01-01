@@ -9,6 +9,7 @@ plugins {
     alias(e2e.plugins.kotlin.jvm) apply false
     alias(e2e.plugins.kotlin.multiplatform) apply false
     alias(e2e.plugins.android.kotlin.multiplatform.library) apply false
+    alias(e2e.plugins.android.library) apply false
     id("org.litote.openapi.ktor.client.generator.gradle") version "main-SNAPSHOT"
 }
 

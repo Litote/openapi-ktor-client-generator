@@ -23,6 +23,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "e2e-split"
 
+include("android-library")
 
 // <openapi-ktor-generated-includes>
 // </openapi-ktor-generated-includes>

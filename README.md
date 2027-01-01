@@ -34,13 +34,16 @@ Add the plugin to your `build.gradle.kts`:
 
 ```kotlin
 plugins {
-    kotlin("jvm") version "<kotlin version>" // or kotlin("multiplatform")
+    kotlin("jvm") version "<kotlin version>" // or kotlin("multiplatform"), or an Android plugin
     kotlin("plugin.serialization") version "<kotlin version>"
     id("org.litote.openapi.ktor.client.generator.gradle") version "<last version>"
 }
 ```
 
 The plugin does not bring the Kotlin Gradle plugin: declare it with the version of your choice.
+
+The generated code is added to the sources of the `kotlin("jvm")`, `kotlin("multiplatform")` (`commonMain`), `com.android.library` and
+`com.android.application` modules.
 
 Replace `<last version>` with the latest release: ![Plugin Version](https://img.shields.io/gradle-plugin-portal/v/org.litote.openapi.ktor.client.generator.gradle)
 
