@@ -586,6 +586,17 @@ client.addLabels(AddLabelsRequestLabels(labels = listOf("bug")))
 client.addLabels(AddLabelsRequest.ArrayValue(listOf("bug")))
 ```
 
+When an object declares `properties` next to a `oneOf` or an `anyOf`, or contains it in its `allOf`, a class with the properties of all the
+variants is generated. They are nullable, unless all the variants require them. A property that the variants declare with different
+types is a `JsonElement`:
+
+```kotlin
+// "SearchResult": { "allOf": [{ "oneOf": [{ "properties": { "page": … } }, { "properties": { "limit": … } }] }, { "properties": { "query": … } }] }
+SearchResult(query = "ktor", page = 1)
+```
+
+A `oneOf` of several `$ref` next to `properties` stays a sealed interface, without these properties.
+
 A `oneOf` or an `anyOf` with a single schema and `null` is a nullable type: `anyOf: [{ type: string }, { type: "null" }]` gives
 `String?`.
 

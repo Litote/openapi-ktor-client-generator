@@ -675,6 +675,10 @@ has no request body, with a warning when the form accepts undeclared fields (`ad
   follows it, so a parameter or a form field is serialized like the referenced schema.
 - An `anyOf` with several variants other than null is `JsonElement`, unless `anyOfMode` is `SEALED`.
 
+**Unions in an object** (`liftUnionProperties`, `UnionProperties.kt`): the JSON document is rewritten after `simplifyNullableVariants`. The
+properties of the variants of a `oneOf` / `anyOf` next to `properties`, or in the `allOf` of a component schema, are declared in the schema,
+since its class has no subtypes. A `oneOf` of several references is not changed: it is a sealed interface.
+
 **Sealed unions** (`declareSealedUnions`, `SealedUnions.kt`): the JSON document is rewritten between `simplifyNullableVariants` and
 `declareInlineVariants`, so that the code of the component `oneOf` is reused. The `oneOf` of a property, of items or of map values
 becomes a reference to a component schema: the one with the same references (`declaredUnion`), else a new one (`<Owner><Property>`,

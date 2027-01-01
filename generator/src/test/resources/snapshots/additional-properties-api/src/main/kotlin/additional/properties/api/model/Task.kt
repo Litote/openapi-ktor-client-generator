@@ -1,5 +1,6 @@
 package additional.properties.api.model
 
+import kotlin.Long
 import kotlin.OptIn
 import kotlin.String
 import kotlin.collections.Map
@@ -17,10 +18,11 @@ import kotlinx.serialization.json.jsonObject
 @OptIn(ExperimentalSerializationApi::class)
 public data class Task(
   public val name: String,
+  public val size: Long? = null,
   public val additionalProperties: Map<String, JsonElement> = emptyMap(),
 ) {
   public object AdditionalPropertiesSerializer : JsonTransformingSerializer<Task>(Task.generatedSerializer()) {
-    private val knownNames: Set<String> = setOf("name")
+    private val knownNames: Set<String> = setOf("name", "size")
 
     override fun transformDeserialize(element: JsonElement): JsonElement {
       if (element !is JsonObject) return element

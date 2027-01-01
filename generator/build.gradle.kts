@@ -57,6 +57,7 @@ kotlin {
         "src/test/resources/snapshots/nested-one-of-api/src/main/kotlin",
         "src/test/resources/snapshots/nested-all-of-api/src/main/kotlin",
         "src/test/resources/snapshots/additional-properties-api/src/main/kotlin",
+        "src/test/resources/snapshots/union-properties-api/src/main/kotlin",
         "src/test/resources/snapshots/path-parameters-api/src/main/kotlin",
         "src/test/resources/snapshots/schema-identifiers-api/src/main/kotlin",
         "src/test/resources/snapshots/ignored-elements-api/src/main/kotlin",
