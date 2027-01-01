@@ -1426,9 +1426,9 @@ internal class OperationBuilder(
         }
     }
 
-    /** Suffix formatting a non-`String` value of this type, e.g. `.toString()`. */
+    /** Suffix formatting a value of this type, e.g. `.toString()`, or empty for a `String`. */
     private fun DomainTypeSpec.formatSuffix(): String =
-        stringFormatType(stringFormatTypes)?.formatSuffix ?: StringFormatType.DEFAULT_FORMAT_SUFFIX
+        stringFormatType(stringFormatTypes)?.formatSuffix ?: if (isString) "" else StringFormatType.DEFAULT_FORMAT_SUFFIX
 
     private fun buildUrlEncodedFormData(requestBody: RequestBodySpec): CodeBlock {
         val builder = CodeBlock.builder()
