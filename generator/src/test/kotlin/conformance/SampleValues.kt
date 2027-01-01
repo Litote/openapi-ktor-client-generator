@@ -258,7 +258,11 @@ internal class SampleValues(
     ): JsonArray {
         val minimum = (schema["minItems"] as? JsonPrimitive)?.intOrNull ?: if (onlyRequired) 1 else 2
         val maximum = (schema["maxItems"] as? JsonPrimitive)?.intOrNull ?: Int.MAX_VALUE
-        val items = List(minOf(minimum, maximum)) { create(schema["items"], context.visiting(context.references, context.depth + 1)) }
+        val firstItems = schema["prefixItems"].asList()
+        val items =
+            List(minOf(minimum, maximum)) {
+                create(firstItems.getOrNull(it) ?: schema["items"], context.visiting(context.references, context.depth + 1))
+            }
         val values = items.filterNotNull().withNull(schema["items"])
         return JsonArray(if (schema.flag("uniqueItems") == true) values.distinct() else values)
     }

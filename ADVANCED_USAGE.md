@@ -65,7 +65,8 @@ the generated code (`url`, `level`, …) gets a `Credential` suffix (`clientCred
 | `type: http`, `scheme: bearer` | `<scheme>` | `Authorization: Bearer <token>` |
 | `type: oauth2`, `type: openIdConnect` | `<scheme>` (the access token, obtained by your own code) | `Authorization: Bearer <token>` |
 
-Other `http` schemes (`digest`, …) are ignored with a warning.
+Other `http` schemes (`digest`, …) are ignored with a warning. So are the `mutualTLS` ones: set the client certificate in the HTTP
+engine (`httpClientConfig` or `client`). The other schemes of their requirements are still used.
 
 ```kotlin
 val client = PetClient(ClientConfiguration(bearer = token))

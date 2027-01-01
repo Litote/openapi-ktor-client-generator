@@ -441,7 +441,9 @@ Hooks are declared on `ApiConfigurationGeneratorConfig`, `ApiClientGeneratorConf
   parameters or its `paramName` (which gives the enum constant) clashes, case-insensitively, with a name of
   `RESERVED_CONFIGURATION_PARAMETERS` (the `ClientConfiguration` parameters, the parameters of `authenticate` /
   `hasCredentials` / `addCredentials`, and the names called in the generated bodies and default values: `url`, `level`,
-  `setHeader`, …) or a name of a previous scheme. An unknown scheme type is ignored with a warning. Modules are ignored there, so that the enum constants are the
+  `setHeader`, …) or a name of a previous scheme. An unknown scheme type is removed with a warning
+  before the document is decoded (`removeUnsupportedSecuritySchemes`), since the library would fail; `mutualTLS` is also removed from the
+  requirements, whose other schemes are still sent. Modules are ignored there, so that the enum constants are the
   same in every split-by-client subproject: the renderer (`credentialPropertyNames`) adds a `Credential` suffix to the
   property only when it clashes with a module's `additionalStringParameters`. `ApiModel.securityRequirements(operation)` uses `operation.security ?: model.security`
   and drops (warning) every requirement naming an unknown or unsupported scheme. Scopes are ignored.
@@ -642,6 +644,9 @@ type (`default: 25` on a `number` → `25.0`, on a `float` → `25.0F`), like `p
 A default of an enum becomes the name of its constant (`enumFieldNames`). A default of an untyped property (`JsonElement`,
 e.g. `anyOf` or no `type`) is kept as JSON text and rendered as `JsonPrimitive("auto")`. A default that is not a value of the
 type (string on a number, a boolean, a list or a model, unknown enum value, `null` on a non-nullable type) is ignored.
+
+**Schemas that accept any value** (`declareAnySchemas`, `AnySchemas.kt`): the JSON document is rewritten first. An array without `items`
+gets an empty item schema, and a boolean schema (`items: true`, OpenAPI 3.1) becomes an empty schema, so both give `JsonElement`.
 
 **Schema references** (`normalizeSchemaReferences`, `SchemaReferences.kt`): the JSON document is rewritten before it is decoded.
 - The references to a component schema that is only a `$ref` (`"PetAlias": { "$ref": ".../Pet" }`) lead to its final target. No
