@@ -164,6 +164,8 @@ final enum class org.example.model/TestStatusEnum : kotlin/Enum<org.example.mode
 }
 
 abstract interface api.additionalproperties.client/ItemClient { // api.additionalproperties.client/ItemClient|null[0]
+    abstract suspend fun findItems(api.additionalproperties.client/ItemClient.Filter? = ..., api.additionalproperties.client/ItemClient.Exploded? = ..., api.additionalproperties.client/ItemClient.Flat? = ..., kotlin.collections/List<api.additionalproperties.client/ItemClient.Filters>? = ...): api.additionalproperties.client/ItemClient.FindItemsResponse // api.additionalproperties.client/ItemClient.findItems|findItems(api.additionalproperties.client.ItemClient.Filter?;api.additionalproperties.client.ItemClient.Exploded?;api.additionalproperties.client.ItemClient.Flat?;kotlin.collections.List<api.additionalproperties.client.ItemClient.Filters>?){}[0]
+    abstract suspend fun saveFilter(api.additionalproperties.client/ItemClient.SaveFilterForm): api.additionalproperties.client/ItemClient.SaveFilterResponse // api.additionalproperties.client/ItemClient.saveFilter|saveFilter(api.additionalproperties.client.ItemClient.SaveFilterForm){}[0]
     abstract suspend fun setChild(api.additionalproperties.model/Child): api.additionalproperties.client/ItemClient.SetChildResponse // api.additionalproperties.client/ItemClient.setChild|setChild(api.additionalproperties.model.Child){}[0]
     abstract suspend fun setClashing(api.additionalproperties.model/Clashing): api.additionalproperties.client/ItemClient.SetClashingResponse // api.additionalproperties.client/ItemClient.setClashing|setClashing(api.additionalproperties.model.Clashing){}[0]
     abstract suspend fun setCredential(api.additionalproperties.model/Credential): api.additionalproperties.client/ItemClient.SetCredentialResponse // api.additionalproperties.client/ItemClient.setCredential|setCredential(api.additionalproperties.model.Credential){}[0]
@@ -172,13 +174,215 @@ abstract interface api.additionalproperties.client/ItemClient { // api.additiona
     abstract suspend fun setInline(api.additionalproperties.client/ItemClient.SetInlineRequest): api.additionalproperties.client/ItemClient.SetInlineResponse // api.additionalproperties.client/ItemClient.setInline|setInline(api.additionalproperties.client.ItemClient.SetInlineRequest){}[0]
     abstract suspend fun setInlineNested(api.additionalproperties.client/ItemClient.SetInlineNestedRequest): api.additionalproperties.client/ItemClient.SetInlineNestedResponse // api.additionalproperties.client/ItemClient.setInlineNested|setInlineNested(api.additionalproperties.client.ItemClient.SetInlineNestedRequest){}[0]
     abstract suspend fun setIntegration(api.additionalproperties.model/Integration): api.additionalproperties.client/ItemClient.SetIntegrationResponse // api.additionalproperties.client/ItemClient.setIntegration|setIntegration(api.additionalproperties.model.Integration){}[0]
+    abstract suspend fun setJob(api.additionalproperties.model/Job): api.additionalproperties.client/ItemClient.SetJobResponse // api.additionalproperties.client/ItemClient.setJob|setJob(api.additionalproperties.model.Job){}[0]
     abstract suspend fun setMixed(api.additionalproperties.model/Mixed): api.additionalproperties.client/ItemClient.SetMixedResponse // api.additionalproperties.client/ItemClient.setMixed|setMixed(api.additionalproperties.model.Mixed){}[0]
     abstract suspend fun setOtherChild(api.additionalproperties.model/OtherChild): api.additionalproperties.client/ItemClient.SetOtherChildResponse // api.additionalproperties.client/ItemClient.setOtherChild|setOtherChild(api.additionalproperties.model.OtherChild){}[0]
     abstract suspend fun setQuotas(api.additionalproperties.model/Quotas): api.additionalproperties.client/ItemClient.SetQuotasResponse // api.additionalproperties.client/ItemClient.setQuotas|setQuotas(api.additionalproperties.model.Quotas){}[0]
     abstract suspend fun setReport(api.additionalproperties.model/Report): api.additionalproperties.client/ItemClient.SetReportResponse // api.additionalproperties.client/ItemClient.setReport|setReport(api.additionalproperties.model.Report){}[0]
+    abstract suspend fun setRun(api.additionalproperties.model/Run): api.additionalproperties.client/ItemClient.SetRunResponse // api.additionalproperties.client/ItemClient.setRun|setRun(api.additionalproperties.model.Run){}[0]
     abstract suspend fun setSettings(api.additionalproperties.model/Settings): api.additionalproperties.client/ItemClient.SetSettingsResponse // api.additionalproperties.client/ItemClient.setSettings|setSettings(api.additionalproperties.model.Settings){}[0]
     abstract suspend fun setShape(api.additionalproperties.model/Shape): api.additionalproperties.client/ItemClient.SetShapeResponse // api.additionalproperties.client/ItemClient.setShape|setShape(api.additionalproperties.model.Shape){}[0]
+    abstract suspend fun setTask(api.additionalproperties.model/Task): api.additionalproperties.client/ItemClient.SetTaskResponse // api.additionalproperties.client/ItemClient.setTask|setTask(api.additionalproperties.model.Task){}[0]
     abstract suspend fun setTree(api.additionalproperties.model/Tree): api.additionalproperties.client/ItemClient.SetTreeResponse // api.additionalproperties.client/ItemClient.setTree|setTree(api.additionalproperties.model.Tree){}[0]
+
+    final class Exploded { // api.additionalproperties.client/ItemClient.Exploded|null[0]
+        constructor <init>(kotlin/Long? = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ...) // api.additionalproperties.client/ItemClient.Exploded.<init>|<init>(kotlin.Long?;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+
+        final val additionalProperties // api.additionalproperties.client/ItemClient.Exploded.additionalProperties|{}additionalProperties[0]
+            final fun <get-additionalProperties>(): kotlin.collections/Map<kotlin/String, kotlin/String> // api.additionalproperties.client/ItemClient.Exploded.additionalProperties.<get-additionalProperties>|<get-additionalProperties>(){}[0]
+        final val size // api.additionalproperties.client/ItemClient.Exploded.size|{}size[0]
+            final fun <get-size>(): kotlin/Long? // api.additionalproperties.client/ItemClient.Exploded.size.<get-size>|<get-size>(){}[0]
+
+        final fun component1(): kotlin/Long? // api.additionalproperties.client/ItemClient.Exploded.component1|component1(){}[0]
+        final fun component2(): kotlin.collections/Map<kotlin/String, kotlin/String> // api.additionalproperties.client/ItemClient.Exploded.component2|component2(){}[0]
+        final fun copy(kotlin/Long? = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ...): api.additionalproperties.client/ItemClient.Exploded // api.additionalproperties.client/ItemClient.Exploded.copy|copy(kotlin.Long?;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.client/ItemClient.Exploded.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.additionalproperties.client/ItemClient.Exploded.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.additionalproperties.client/ItemClient.Exploded.toString|toString(){}[0]
+
+        final object AdditionalPropertiesSerializer : kotlinx.serialization.json/JsonTransformingSerializer<api.additionalproperties.client/ItemClient.Exploded> // api.additionalproperties.client/ItemClient.Exploded.AdditionalPropertiesSerializer|null[0]
+
+        final object Companion { // api.additionalproperties.client/ItemClient.Exploded.Companion|null[0]
+            final val $childSerializers // api.additionalproperties.client/ItemClient.Exploded.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.Exploded> // api.additionalproperties.client/ItemClient.Exploded.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Filter { // api.additionalproperties.client/ItemClient.Filter|null[0]
+        constructor <init>(kotlin/Long? = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ...) // api.additionalproperties.client/ItemClient.Filter.<init>|<init>(kotlin.Long?;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+
+        final val additionalProperties // api.additionalproperties.client/ItemClient.Filter.additionalProperties|{}additionalProperties[0]
+            final fun <get-additionalProperties>(): kotlin.collections/Map<kotlin/String, kotlin/String> // api.additionalproperties.client/ItemClient.Filter.additionalProperties.<get-additionalProperties>|<get-additionalProperties>(){}[0]
+        final val size // api.additionalproperties.client/ItemClient.Filter.size|{}size[0]
+            final fun <get-size>(): kotlin/Long? // api.additionalproperties.client/ItemClient.Filter.size.<get-size>|<get-size>(){}[0]
+
+        final fun component1(): kotlin/Long? // api.additionalproperties.client/ItemClient.Filter.component1|component1(){}[0]
+        final fun component2(): kotlin.collections/Map<kotlin/String, kotlin/String> // api.additionalproperties.client/ItemClient.Filter.component2|component2(){}[0]
+        final fun copy(kotlin/Long? = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ...): api.additionalproperties.client/ItemClient.Filter // api.additionalproperties.client/ItemClient.Filter.copy|copy(kotlin.Long?;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.client/ItemClient.Filter.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.additionalproperties.client/ItemClient.Filter.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.additionalproperties.client/ItemClient.Filter.toString|toString(){}[0]
+
+        final object AdditionalPropertiesSerializer : kotlinx.serialization.json/JsonTransformingSerializer<api.additionalproperties.client/ItemClient.Filter> // api.additionalproperties.client/ItemClient.Filter.AdditionalPropertiesSerializer|null[0]
+
+        final object Companion { // api.additionalproperties.client/ItemClient.Filter.Companion|null[0]
+            final val $childSerializers // api.additionalproperties.client/ItemClient.Filter.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.Filter> // api.additionalproperties.client/ItemClient.Filter.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Filters { // api.additionalproperties.client/ItemClient.Filters|null[0]
+        constructor <init>(kotlin/Long? = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ...) // api.additionalproperties.client/ItemClient.Filters.<init>|<init>(kotlin.Long?;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+
+        final val additionalProperties // api.additionalproperties.client/ItemClient.Filters.additionalProperties|{}additionalProperties[0]
+            final fun <get-additionalProperties>(): kotlin.collections/Map<kotlin/String, kotlin/String> // api.additionalproperties.client/ItemClient.Filters.additionalProperties.<get-additionalProperties>|<get-additionalProperties>(){}[0]
+        final val size // api.additionalproperties.client/ItemClient.Filters.size|{}size[0]
+            final fun <get-size>(): kotlin/Long? // api.additionalproperties.client/ItemClient.Filters.size.<get-size>|<get-size>(){}[0]
+
+        final fun component1(): kotlin/Long? // api.additionalproperties.client/ItemClient.Filters.component1|component1(){}[0]
+        final fun component2(): kotlin.collections/Map<kotlin/String, kotlin/String> // api.additionalproperties.client/ItemClient.Filters.component2|component2(){}[0]
+        final fun copy(kotlin/Long? = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ...): api.additionalproperties.client/ItemClient.Filters // api.additionalproperties.client/ItemClient.Filters.copy|copy(kotlin.Long?;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.client/ItemClient.Filters.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.additionalproperties.client/ItemClient.Filters.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.additionalproperties.client/ItemClient.Filters.toString|toString(){}[0]
+
+        final object AdditionalPropertiesSerializer : kotlinx.serialization.json/JsonTransformingSerializer<api.additionalproperties.client/ItemClient.Filters> // api.additionalproperties.client/ItemClient.Filters.AdditionalPropertiesSerializer|null[0]
+
+        final object Companion { // api.additionalproperties.client/ItemClient.Filters.Companion|null[0]
+            final val $childSerializers // api.additionalproperties.client/ItemClient.Filters.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.Filters> // api.additionalproperties.client/ItemClient.Filters.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class FindItemsResponseSuccess : api.additionalproperties.client/ItemClient.FindItemsResponse, api.additionalproperties.client/OperationResponseSuccess<kotlin/Unit> { // api.additionalproperties.client/ItemClient.FindItemsResponseSuccess|null[0]
+        constructor <init>(io.ktor.http/Headers = ...) // api.additionalproperties.client/ItemClient.FindItemsResponseSuccess.<init>|<init>(io.ktor.http.Headers){}[0]
+
+        final val body // api.additionalproperties.client/ItemClient.FindItemsResponseSuccess.body|{}body[0]
+            final fun <get-body>() // api.additionalproperties.client/ItemClient.FindItemsResponseSuccess.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.additionalproperties.client/ItemClient.FindItemsResponseSuccess.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.FindItemsResponseSuccess.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.FindItemsResponseSuccess.component1|component1(){}[0]
+        final fun copy(io.ktor.http/Headers = ...): api.additionalproperties.client/ItemClient.FindItemsResponseSuccess // api.additionalproperties.client/ItemClient.FindItemsResponseSuccess.copy|copy(io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.client/ItemClient.FindItemsResponseSuccess.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.additionalproperties.client/ItemClient.FindItemsResponseSuccess.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.additionalproperties.client/ItemClient.FindItemsResponseSuccess.toString|toString(){}[0]
+
+        final object Companion { // api.additionalproperties.client/ItemClient.FindItemsResponseSuccess.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.FindItemsResponseSuccess> // api.additionalproperties.client/ItemClient.FindItemsResponseSuccess.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class FindItemsResponseUnknownFailure : api.additionalproperties.client/ItemClient.FindItemsResponse, api.additionalproperties.client/OperationResponseUnknownFailure { // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure|null[0]
+        constructor <init>(kotlin/Int?, io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...) // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.<init>|<init>(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+
+        final val cause // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.cause.<get-cause>|<get-cause>(){}[0]
+        final val headers // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.headers.<get-headers>|<get-headers>(){}[0]
+        final val rawBody // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.rawBody|{}rawBody[0]
+            final fun <get-rawBody>(): kotlin/String? // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.rawBody.<get-rawBody>|<get-rawBody>(){}[0]
+        final val statusCode // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.statusCode|{}statusCode[0]
+            final fun <get-statusCode>(): kotlin/Int? // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+
+        final fun component1(): kotlin/Int? // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.component3|component3(){}[0]
+        final fun component4(): kotlin/Throwable? // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.component4|component4(){}[0]
+        final fun copy(kotlin/Int? = ..., io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...): api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.copy|copy(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.toString|toString(){}[0]
+
+        final object Companion { // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure> // api.additionalproperties.client/ItemClient.FindItemsResponseUnknownFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Flat { // api.additionalproperties.client/ItemClient.Flat|null[0]
+        constructor <init>(kotlin/Long? = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ...) // api.additionalproperties.client/ItemClient.Flat.<init>|<init>(kotlin.Long?;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+
+        final val additionalProperties // api.additionalproperties.client/ItemClient.Flat.additionalProperties|{}additionalProperties[0]
+            final fun <get-additionalProperties>(): kotlin.collections/Map<kotlin/String, kotlin/String> // api.additionalproperties.client/ItemClient.Flat.additionalProperties.<get-additionalProperties>|<get-additionalProperties>(){}[0]
+        final val size // api.additionalproperties.client/ItemClient.Flat.size|{}size[0]
+            final fun <get-size>(): kotlin/Long? // api.additionalproperties.client/ItemClient.Flat.size.<get-size>|<get-size>(){}[0]
+
+        final fun component1(): kotlin/Long? // api.additionalproperties.client/ItemClient.Flat.component1|component1(){}[0]
+        final fun component2(): kotlin.collections/Map<kotlin/String, kotlin/String> // api.additionalproperties.client/ItemClient.Flat.component2|component2(){}[0]
+        final fun copy(kotlin/Long? = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ...): api.additionalproperties.client/ItemClient.Flat // api.additionalproperties.client/ItemClient.Flat.copy|copy(kotlin.Long?;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.client/ItemClient.Flat.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.additionalproperties.client/ItemClient.Flat.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.additionalproperties.client/ItemClient.Flat.toString|toString(){}[0]
+
+        final object AdditionalPropertiesSerializer : kotlinx.serialization.json/JsonTransformingSerializer<api.additionalproperties.client/ItemClient.Flat> // api.additionalproperties.client/ItemClient.Flat.AdditionalPropertiesSerializer|null[0]
+
+        final object Companion { // api.additionalproperties.client/ItemClient.Flat.Companion|null[0]
+            final val $childSerializers // api.additionalproperties.client/ItemClient.Flat.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.Flat> // api.additionalproperties.client/ItemClient.Flat.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class SaveFilterForm { // api.additionalproperties.client/ItemClient.SaveFilterForm|null[0]
+        constructor <init>(kotlinx.serialization.json/JsonElement? = ...) // api.additionalproperties.client/ItemClient.SaveFilterForm.<init>|<init>(kotlinx.serialization.json.JsonElement?){}[0]
+
+        final val filter // api.additionalproperties.client/ItemClient.SaveFilterForm.filter|{}filter[0]
+            final fun <get-filter>(): kotlinx.serialization.json/JsonElement? // api.additionalproperties.client/ItemClient.SaveFilterForm.filter.<get-filter>|<get-filter>(){}[0]
+
+        final fun component1(): kotlinx.serialization.json/JsonElement? // api.additionalproperties.client/ItemClient.SaveFilterForm.component1|component1(){}[0]
+        final fun copy(kotlinx.serialization.json/JsonElement? = ...): api.additionalproperties.client/ItemClient.SaveFilterForm // api.additionalproperties.client/ItemClient.SaveFilterForm.copy|copy(kotlinx.serialization.json.JsonElement?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.client/ItemClient.SaveFilterForm.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.additionalproperties.client/ItemClient.SaveFilterForm.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.additionalproperties.client/ItemClient.SaveFilterForm.toString|toString(){}[0]
+    }
+
+    final class SaveFilterResponseSuccess : api.additionalproperties.client/ItemClient.SaveFilterResponse, api.additionalproperties.client/OperationResponseSuccess<kotlin/Unit> { // api.additionalproperties.client/ItemClient.SaveFilterResponseSuccess|null[0]
+        constructor <init>(io.ktor.http/Headers = ...) // api.additionalproperties.client/ItemClient.SaveFilterResponseSuccess.<init>|<init>(io.ktor.http.Headers){}[0]
+
+        final val body // api.additionalproperties.client/ItemClient.SaveFilterResponseSuccess.body|{}body[0]
+            final fun <get-body>() // api.additionalproperties.client/ItemClient.SaveFilterResponseSuccess.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.additionalproperties.client/ItemClient.SaveFilterResponseSuccess.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SaveFilterResponseSuccess.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SaveFilterResponseSuccess.component1|component1(){}[0]
+        final fun copy(io.ktor.http/Headers = ...): api.additionalproperties.client/ItemClient.SaveFilterResponseSuccess // api.additionalproperties.client/ItemClient.SaveFilterResponseSuccess.copy|copy(io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.client/ItemClient.SaveFilterResponseSuccess.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.additionalproperties.client/ItemClient.SaveFilterResponseSuccess.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.additionalproperties.client/ItemClient.SaveFilterResponseSuccess.toString|toString(){}[0]
+
+        final object Companion { // api.additionalproperties.client/ItemClient.SaveFilterResponseSuccess.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.SaveFilterResponseSuccess> // api.additionalproperties.client/ItemClient.SaveFilterResponseSuccess.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class SaveFilterResponseUnknownFailure : api.additionalproperties.client/ItemClient.SaveFilterResponse, api.additionalproperties.client/OperationResponseUnknownFailure { // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure|null[0]
+        constructor <init>(kotlin/Int?, io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...) // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.<init>|<init>(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+
+        final val cause // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.cause.<get-cause>|<get-cause>(){}[0]
+        final val headers // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.headers.<get-headers>|<get-headers>(){}[0]
+        final val rawBody // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.rawBody|{}rawBody[0]
+            final fun <get-rawBody>(): kotlin/String? // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.rawBody.<get-rawBody>|<get-rawBody>(){}[0]
+        final val statusCode // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.statusCode|{}statusCode[0]
+            final fun <get-statusCode>(): kotlin/Int? // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+
+        final fun component1(): kotlin/Int? // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.component3|component3(){}[0]
+        final fun component4(): kotlin/Throwable? // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.component4|component4(){}[0]
+        final fun copy(kotlin/Int? = ..., io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...): api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.copy|copy(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.toString|toString(){}[0]
+
+        final object Companion { // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure> // api.additionalproperties.client/ItemClient.SaveFilterResponseUnknownFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
 
     final class SetChildResponseSuccess : api.additionalproperties.client/ItemClient.SetChildResponse, api.additionalproperties.client/OperationResponseSuccess<api.additionalproperties.model/Child> { // api.additionalproperties.client/ItemClient.SetChildResponseSuccess|null[0]
         constructor <init>(api.additionalproperties.model/Child, io.ktor.http/Headers = ...) // api.additionalproperties.client/ItemClient.SetChildResponseSuccess.<init>|<init>(api.additionalproperties.model.Child;io.ktor.http.Headers){}[0]
@@ -672,6 +876,52 @@ abstract interface api.additionalproperties.client/ItemClient { // api.additiona
         }
     }
 
+    final class SetJobResponseSuccess : api.additionalproperties.client/ItemClient.SetJobResponse, api.additionalproperties.client/OperationResponseSuccess<api.additionalproperties.model/Job> { // api.additionalproperties.client/ItemClient.SetJobResponseSuccess|null[0]
+        constructor <init>(api.additionalproperties.model/Job, io.ktor.http/Headers = ...) // api.additionalproperties.client/ItemClient.SetJobResponseSuccess.<init>|<init>(api.additionalproperties.model.Job;io.ktor.http.Headers){}[0]
+
+        final val body // api.additionalproperties.client/ItemClient.SetJobResponseSuccess.body|{}body[0]
+            final fun <get-body>(): api.additionalproperties.model/Job // api.additionalproperties.client/ItemClient.SetJobResponseSuccess.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.additionalproperties.client/ItemClient.SetJobResponseSuccess.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetJobResponseSuccess.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): api.additionalproperties.model/Job // api.additionalproperties.client/ItemClient.SetJobResponseSuccess.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetJobResponseSuccess.component2|component2(){}[0]
+        final fun copy(api.additionalproperties.model/Job = ..., io.ktor.http/Headers = ...): api.additionalproperties.client/ItemClient.SetJobResponseSuccess // api.additionalproperties.client/ItemClient.SetJobResponseSuccess.copy|copy(api.additionalproperties.model.Job;io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.client/ItemClient.SetJobResponseSuccess.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.additionalproperties.client/ItemClient.SetJobResponseSuccess.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.additionalproperties.client/ItemClient.SetJobResponseSuccess.toString|toString(){}[0]
+
+        final object Companion { // api.additionalproperties.client/ItemClient.SetJobResponseSuccess.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.SetJobResponseSuccess> // api.additionalproperties.client/ItemClient.SetJobResponseSuccess.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class SetJobResponseUnknownFailure : api.additionalproperties.client/ItemClient.SetJobResponse, api.additionalproperties.client/OperationResponseUnknownFailure { // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure|null[0]
+        constructor <init>(kotlin/Int?, io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...) // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.<init>|<init>(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+
+        final val cause // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.cause.<get-cause>|<get-cause>(){}[0]
+        final val headers // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.headers.<get-headers>|<get-headers>(){}[0]
+        final val rawBody // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.rawBody|{}rawBody[0]
+            final fun <get-rawBody>(): kotlin/String? // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.rawBody.<get-rawBody>|<get-rawBody>(){}[0]
+        final val statusCode // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.statusCode|{}statusCode[0]
+            final fun <get-statusCode>(): kotlin/Int? // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+
+        final fun component1(): kotlin/Int? // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.component3|component3(){}[0]
+        final fun component4(): kotlin/Throwable? // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.component4|component4(){}[0]
+        final fun copy(kotlin/Int? = ..., io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...): api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.copy|copy(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.toString|toString(){}[0]
+
+        final object Companion { // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure> // api.additionalproperties.client/ItemClient.SetJobResponseUnknownFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
+
     final class SetMixedResponseSuccess : api.additionalproperties.client/ItemClient.SetMixedResponse, api.additionalproperties.client/OperationResponseSuccess<api.additionalproperties.model/Mixed> { // api.additionalproperties.client/ItemClient.SetMixedResponseSuccess|null[0]
         constructor <init>(api.additionalproperties.model/Mixed, io.ktor.http/Headers = ...) // api.additionalproperties.client/ItemClient.SetMixedResponseSuccess.<init>|<init>(api.additionalproperties.model.Mixed;io.ktor.http.Headers){}[0]
 
@@ -856,6 +1106,52 @@ abstract interface api.additionalproperties.client/ItemClient { // api.additiona
         }
     }
 
+    final class SetRunResponseSuccess : api.additionalproperties.client/ItemClient.SetRunResponse, api.additionalproperties.client/OperationResponseSuccess<api.additionalproperties.model/Run> { // api.additionalproperties.client/ItemClient.SetRunResponseSuccess|null[0]
+        constructor <init>(api.additionalproperties.model/Run, io.ktor.http/Headers = ...) // api.additionalproperties.client/ItemClient.SetRunResponseSuccess.<init>|<init>(api.additionalproperties.model.Run;io.ktor.http.Headers){}[0]
+
+        final val body // api.additionalproperties.client/ItemClient.SetRunResponseSuccess.body|{}body[0]
+            final fun <get-body>(): api.additionalproperties.model/Run // api.additionalproperties.client/ItemClient.SetRunResponseSuccess.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.additionalproperties.client/ItemClient.SetRunResponseSuccess.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetRunResponseSuccess.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): api.additionalproperties.model/Run // api.additionalproperties.client/ItemClient.SetRunResponseSuccess.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetRunResponseSuccess.component2|component2(){}[0]
+        final fun copy(api.additionalproperties.model/Run = ..., io.ktor.http/Headers = ...): api.additionalproperties.client/ItemClient.SetRunResponseSuccess // api.additionalproperties.client/ItemClient.SetRunResponseSuccess.copy|copy(api.additionalproperties.model.Run;io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.client/ItemClient.SetRunResponseSuccess.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.additionalproperties.client/ItemClient.SetRunResponseSuccess.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.additionalproperties.client/ItemClient.SetRunResponseSuccess.toString|toString(){}[0]
+
+        final object Companion { // api.additionalproperties.client/ItemClient.SetRunResponseSuccess.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.SetRunResponseSuccess> // api.additionalproperties.client/ItemClient.SetRunResponseSuccess.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class SetRunResponseUnknownFailure : api.additionalproperties.client/ItemClient.SetRunResponse, api.additionalproperties.client/OperationResponseUnknownFailure { // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure|null[0]
+        constructor <init>(kotlin/Int?, io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...) // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.<init>|<init>(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+
+        final val cause // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.cause.<get-cause>|<get-cause>(){}[0]
+        final val headers // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.headers.<get-headers>|<get-headers>(){}[0]
+        final val rawBody // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.rawBody|{}rawBody[0]
+            final fun <get-rawBody>(): kotlin/String? // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.rawBody.<get-rawBody>|<get-rawBody>(){}[0]
+        final val statusCode // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.statusCode|{}statusCode[0]
+            final fun <get-statusCode>(): kotlin/Int? // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+
+        final fun component1(): kotlin/Int? // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.component3|component3(){}[0]
+        final fun component4(): kotlin/Throwable? // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.component4|component4(){}[0]
+        final fun copy(kotlin/Int? = ..., io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...): api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.copy|copy(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.toString|toString(){}[0]
+
+        final object Companion { // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure> // api.additionalproperties.client/ItemClient.SetRunResponseUnknownFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
+
     final class SetSettingsResponseSuccess : api.additionalproperties.client/ItemClient.SetSettingsResponse, api.additionalproperties.client/OperationResponseSuccess<api.additionalproperties.model/Settings> { // api.additionalproperties.client/ItemClient.SetSettingsResponseSuccess|null[0]
         constructor <init>(api.additionalproperties.model/Settings, io.ktor.http/Headers = ...) // api.additionalproperties.client/ItemClient.SetSettingsResponseSuccess.<init>|<init>(api.additionalproperties.model.Settings;io.ktor.http.Headers){}[0]
 
@@ -948,6 +1244,52 @@ abstract interface api.additionalproperties.client/ItemClient { // api.additiona
         }
     }
 
+    final class SetTaskResponseSuccess : api.additionalproperties.client/ItemClient.SetTaskResponse, api.additionalproperties.client/OperationResponseSuccess<api.additionalproperties.model/Task> { // api.additionalproperties.client/ItemClient.SetTaskResponseSuccess|null[0]
+        constructor <init>(api.additionalproperties.model/Task, io.ktor.http/Headers = ...) // api.additionalproperties.client/ItemClient.SetTaskResponseSuccess.<init>|<init>(api.additionalproperties.model.Task;io.ktor.http.Headers){}[0]
+
+        final val body // api.additionalproperties.client/ItemClient.SetTaskResponseSuccess.body|{}body[0]
+            final fun <get-body>(): api.additionalproperties.model/Task // api.additionalproperties.client/ItemClient.SetTaskResponseSuccess.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.additionalproperties.client/ItemClient.SetTaskResponseSuccess.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetTaskResponseSuccess.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): api.additionalproperties.model/Task // api.additionalproperties.client/ItemClient.SetTaskResponseSuccess.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetTaskResponseSuccess.component2|component2(){}[0]
+        final fun copy(api.additionalproperties.model/Task = ..., io.ktor.http/Headers = ...): api.additionalproperties.client/ItemClient.SetTaskResponseSuccess // api.additionalproperties.client/ItemClient.SetTaskResponseSuccess.copy|copy(api.additionalproperties.model.Task;io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.client/ItemClient.SetTaskResponseSuccess.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.additionalproperties.client/ItemClient.SetTaskResponseSuccess.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.additionalproperties.client/ItemClient.SetTaskResponseSuccess.toString|toString(){}[0]
+
+        final object Companion { // api.additionalproperties.client/ItemClient.SetTaskResponseSuccess.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.SetTaskResponseSuccess> // api.additionalproperties.client/ItemClient.SetTaskResponseSuccess.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class SetTaskResponseUnknownFailure : api.additionalproperties.client/ItemClient.SetTaskResponse, api.additionalproperties.client/OperationResponseUnknownFailure { // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure|null[0]
+        constructor <init>(kotlin/Int?, io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...) // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.<init>|<init>(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+
+        final val cause // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.cause.<get-cause>|<get-cause>(){}[0]
+        final val headers // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.headers.<get-headers>|<get-headers>(){}[0]
+        final val rawBody // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.rawBody|{}rawBody[0]
+            final fun <get-rawBody>(): kotlin/String? // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.rawBody.<get-rawBody>|<get-rawBody>(){}[0]
+        final val statusCode // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.statusCode|{}statusCode[0]
+            final fun <get-statusCode>(): kotlin/Int? // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+
+        final fun component1(): kotlin/Int? // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.component3|component3(){}[0]
+        final fun component4(): kotlin/Throwable? // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.component4|component4(){}[0]
+        final fun copy(kotlin/Int? = ..., io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...): api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.copy|copy(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.toString|toString(){}[0]
+
+        final object Companion { // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure> // api.additionalproperties.client/ItemClient.SetTaskResponseUnknownFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
+
     final class SetTreeResponseSuccess : api.additionalproperties.client/ItemClient.SetTreeResponse, api.additionalproperties.client/OperationResponseSuccess<api.additionalproperties.model/Tree> { // api.additionalproperties.client/ItemClient.SetTreeResponseSuccess|null[0]
         constructor <init>(api.additionalproperties.model/Tree, io.ktor.http/Headers = ...) // api.additionalproperties.client/ItemClient.SetTreeResponseSuccess.<init>|<init>(api.additionalproperties.model.Tree;io.ktor.http.Headers){}[0]
 
@@ -991,6 +1333,26 @@ abstract interface api.additionalproperties.client/ItemClient { // api.additiona
 
         final object Companion { // api.additionalproperties.client/ItemClient.SetTreeResponseUnknownFailure.Companion|null[0]
             final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.SetTreeResponseUnknownFailure> // api.additionalproperties.client/ItemClient.SetTreeResponseUnknownFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    sealed class FindItemsResponse : api.additionalproperties.client/OperationResponse<kotlin/Unit> { // api.additionalproperties.client/ItemClient.FindItemsResponse|null[0]
+        abstract val headers // api.additionalproperties.client/ItemClient.FindItemsResponse.headers|{}headers[0]
+            abstract fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.FindItemsResponse.headers.<get-headers>|<get-headers>(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.additionalproperties.client/ItemClient.FindItemsResponse.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.FindItemsResponse> // api.additionalproperties.client/ItemClient.FindItemsResponse.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.additionalproperties.client/ItemClient.FindItemsResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+
+    sealed class SaveFilterResponse : api.additionalproperties.client/OperationResponse<kotlin/Unit> { // api.additionalproperties.client/ItemClient.SaveFilterResponse|null[0]
+        abstract val headers // api.additionalproperties.client/ItemClient.SaveFilterResponse.headers|{}headers[0]
+            abstract fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SaveFilterResponse.headers.<get-headers>|<get-headers>(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.additionalproperties.client/ItemClient.SaveFilterResponse.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.SaveFilterResponse> // api.additionalproperties.client/ItemClient.SaveFilterResponse.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.additionalproperties.client/ItemClient.SaveFilterResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
         }
     }
 
@@ -1074,6 +1436,16 @@ abstract interface api.additionalproperties.client/ItemClient { // api.additiona
         }
     }
 
+    sealed class SetJobResponse : api.additionalproperties.client/OperationResponse<api.additionalproperties.model/Job> { // api.additionalproperties.client/ItemClient.SetJobResponse|null[0]
+        abstract val headers // api.additionalproperties.client/ItemClient.SetJobResponse.headers|{}headers[0]
+            abstract fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetJobResponse.headers.<get-headers>|<get-headers>(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.additionalproperties.client/ItemClient.SetJobResponse.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.SetJobResponse> // api.additionalproperties.client/ItemClient.SetJobResponse.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.additionalproperties.client/ItemClient.SetJobResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+
     sealed class SetMixedResponse : api.additionalproperties.client/OperationResponse<api.additionalproperties.model/Mixed> { // api.additionalproperties.client/ItemClient.SetMixedResponse|null[0]
         abstract val headers // api.additionalproperties.client/ItemClient.SetMixedResponse.headers|{}headers[0]
             abstract fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetMixedResponse.headers.<get-headers>|<get-headers>(){}[0]
@@ -1114,6 +1486,16 @@ abstract interface api.additionalproperties.client/ItemClient { // api.additiona
         }
     }
 
+    sealed class SetRunResponse : api.additionalproperties.client/OperationResponse<api.additionalproperties.model/Run> { // api.additionalproperties.client/ItemClient.SetRunResponse|null[0]
+        abstract val headers // api.additionalproperties.client/ItemClient.SetRunResponse.headers|{}headers[0]
+            abstract fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetRunResponse.headers.<get-headers>|<get-headers>(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.additionalproperties.client/ItemClient.SetRunResponse.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.SetRunResponse> // api.additionalproperties.client/ItemClient.SetRunResponse.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.additionalproperties.client/ItemClient.SetRunResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+
     sealed class SetSettingsResponse : api.additionalproperties.client/OperationResponse<api.additionalproperties.model/Settings> { // api.additionalproperties.client/ItemClient.SetSettingsResponse|null[0]
         abstract val headers // api.additionalproperties.client/ItemClient.SetSettingsResponse.headers|{}headers[0]
             abstract fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetSettingsResponse.headers.<get-headers>|<get-headers>(){}[0]
@@ -1131,6 +1513,16 @@ abstract interface api.additionalproperties.client/ItemClient { // api.additiona
         final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.additionalproperties.client/ItemClient.SetShapeResponse.Companion|null[0]
             final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.SetShapeResponse> // api.additionalproperties.client/ItemClient.SetShapeResponse.Companion.serializer|serializer(){}[0]
             final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.additionalproperties.client/ItemClient.SetShapeResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+
+    sealed class SetTaskResponse : api.additionalproperties.client/OperationResponse<api.additionalproperties.model/Task> { // api.additionalproperties.client/ItemClient.SetTaskResponse|null[0]
+        abstract val headers // api.additionalproperties.client/ItemClient.SetTaskResponse.headers|{}headers[0]
+            abstract fun <get-headers>(): io.ktor.http/Headers // api.additionalproperties.client/ItemClient.SetTaskResponse.headers.<get-headers>|<get-headers>(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.additionalproperties.client/ItemClient.SetTaskResponse.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.client/ItemClient.SetTaskResponse> // api.additionalproperties.client/ItemClient.SetTaskResponse.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.additionalproperties.client/ItemClient.SetTaskResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
         }
     }
 
@@ -9470,6 +9862,8 @@ final class api.additionalproperties.client/ClientConfiguration { // api.additio
 final class api.additionalproperties.client/DefaultItemClient : api.additionalproperties.client/ItemClient { // api.additionalproperties.client/DefaultItemClient|null[0]
     constructor <init>(api.additionalproperties.client/ClientConfiguration = ...) // api.additionalproperties.client/DefaultItemClient.<init>|<init>(api.additionalproperties.client.ClientConfiguration){}[0]
 
+    final suspend fun findItems(api.additionalproperties.client/ItemClient.Filter?, api.additionalproperties.client/ItemClient.Exploded?, api.additionalproperties.client/ItemClient.Flat?, kotlin.collections/List<api.additionalproperties.client/ItemClient.Filters>?): api.additionalproperties.client/ItemClient.FindItemsResponse // api.additionalproperties.client/DefaultItemClient.findItems|findItems(api.additionalproperties.client.ItemClient.Filter?;api.additionalproperties.client.ItemClient.Exploded?;api.additionalproperties.client.ItemClient.Flat?;kotlin.collections.List<api.additionalproperties.client.ItemClient.Filters>?){}[0]
+    final suspend fun saveFilter(api.additionalproperties.client/ItemClient.SaveFilterForm): api.additionalproperties.client/ItemClient.SaveFilterResponse // api.additionalproperties.client/DefaultItemClient.saveFilter|saveFilter(api.additionalproperties.client.ItemClient.SaveFilterForm){}[0]
     final suspend fun setChild(api.additionalproperties.model/Child): api.additionalproperties.client/ItemClient.SetChildResponse // api.additionalproperties.client/DefaultItemClient.setChild|setChild(api.additionalproperties.model.Child){}[0]
     final suspend fun setClashing(api.additionalproperties.model/Clashing): api.additionalproperties.client/ItemClient.SetClashingResponse // api.additionalproperties.client/DefaultItemClient.setClashing|setClashing(api.additionalproperties.model.Clashing){}[0]
     final suspend fun setCredential(api.additionalproperties.model/Credential): api.additionalproperties.client/ItemClient.SetCredentialResponse // api.additionalproperties.client/DefaultItemClient.setCredential|setCredential(api.additionalproperties.model.Credential){}[0]
@@ -9478,12 +9872,15 @@ final class api.additionalproperties.client/DefaultItemClient : api.additionalpr
     final suspend fun setInline(api.additionalproperties.client/ItemClient.SetInlineRequest): api.additionalproperties.client/ItemClient.SetInlineResponse // api.additionalproperties.client/DefaultItemClient.setInline|setInline(api.additionalproperties.client.ItemClient.SetInlineRequest){}[0]
     final suspend fun setInlineNested(api.additionalproperties.client/ItemClient.SetInlineNestedRequest): api.additionalproperties.client/ItemClient.SetInlineNestedResponse // api.additionalproperties.client/DefaultItemClient.setInlineNested|setInlineNested(api.additionalproperties.client.ItemClient.SetInlineNestedRequest){}[0]
     final suspend fun setIntegration(api.additionalproperties.model/Integration): api.additionalproperties.client/ItemClient.SetIntegrationResponse // api.additionalproperties.client/DefaultItemClient.setIntegration|setIntegration(api.additionalproperties.model.Integration){}[0]
+    final suspend fun setJob(api.additionalproperties.model/Job): api.additionalproperties.client/ItemClient.SetJobResponse // api.additionalproperties.client/DefaultItemClient.setJob|setJob(api.additionalproperties.model.Job){}[0]
     final suspend fun setMixed(api.additionalproperties.model/Mixed): api.additionalproperties.client/ItemClient.SetMixedResponse // api.additionalproperties.client/DefaultItemClient.setMixed|setMixed(api.additionalproperties.model.Mixed){}[0]
     final suspend fun setOtherChild(api.additionalproperties.model/OtherChild): api.additionalproperties.client/ItemClient.SetOtherChildResponse // api.additionalproperties.client/DefaultItemClient.setOtherChild|setOtherChild(api.additionalproperties.model.OtherChild){}[0]
     final suspend fun setQuotas(api.additionalproperties.model/Quotas): api.additionalproperties.client/ItemClient.SetQuotasResponse // api.additionalproperties.client/DefaultItemClient.setQuotas|setQuotas(api.additionalproperties.model.Quotas){}[0]
     final suspend fun setReport(api.additionalproperties.model/Report): api.additionalproperties.client/ItemClient.SetReportResponse // api.additionalproperties.client/DefaultItemClient.setReport|setReport(api.additionalproperties.model.Report){}[0]
+    final suspend fun setRun(api.additionalproperties.model/Run): api.additionalproperties.client/ItemClient.SetRunResponse // api.additionalproperties.client/DefaultItemClient.setRun|setRun(api.additionalproperties.model.Run){}[0]
     final suspend fun setSettings(api.additionalproperties.model/Settings): api.additionalproperties.client/ItemClient.SetSettingsResponse // api.additionalproperties.client/DefaultItemClient.setSettings|setSettings(api.additionalproperties.model.Settings){}[0]
     final suspend fun setShape(api.additionalproperties.model/Shape): api.additionalproperties.client/ItemClient.SetShapeResponse // api.additionalproperties.client/DefaultItemClient.setShape|setShape(api.additionalproperties.model.Shape){}[0]
+    final suspend fun setTask(api.additionalproperties.model/Task): api.additionalproperties.client/ItemClient.SetTaskResponse // api.additionalproperties.client/DefaultItemClient.setTask|setTask(api.additionalproperties.model.Task){}[0]
     final suspend fun setTree(api.additionalproperties.model/Tree): api.additionalproperties.client/ItemClient.SetTreeResponse // api.additionalproperties.client/DefaultItemClient.setTree|setTree(api.additionalproperties.model.Tree){}[0]
 }
 
@@ -9766,6 +10163,33 @@ final class api.additionalproperties.model/Integration { // api.additionalproper
     }
 }
 
+final class api.additionalproperties.model/Job { // api.additionalproperties.model/Job|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ...) // api.additionalproperties.model/Job.<init>|<init>(kotlin.String?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+
+    final val additionalProperties // api.additionalproperties.model/Job.additionalProperties|{}additionalProperties[0]
+        final fun <get-additionalProperties>(): kotlin.collections/Map<kotlin/String, kotlin/String> // api.additionalproperties.model/Job.additionalProperties.<get-additionalProperties>|<get-additionalProperties>(){}[0]
+    final val name // api.additionalproperties.model/Job.name|{}name[0]
+        final fun <get-name>(): kotlin/String? // api.additionalproperties.model/Job.name.<get-name>|<get-name>(){}[0]
+    final val status // api.additionalproperties.model/Job.status|{}status[0]
+        final fun <get-status>(): kotlin/String? // api.additionalproperties.model/Job.status.<get-status>|<get-status>(){}[0]
+
+    final fun component1(): kotlin/String? // api.additionalproperties.model/Job.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // api.additionalproperties.model/Job.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/Map<kotlin/String, kotlin/String> // api.additionalproperties.model/Job.component3|component3(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ...): api.additionalproperties.model/Job // api.additionalproperties.model/Job.copy|copy(kotlin.String?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.model/Job.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // api.additionalproperties.model/Job.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // api.additionalproperties.model/Job.toString|toString(){}[0]
+
+    final object AdditionalPropertiesSerializer : kotlinx.serialization.json/JsonTransformingSerializer<api.additionalproperties.model/Job> // api.additionalproperties.model/Job.AdditionalPropertiesSerializer|null[0]
+
+    final object Companion { // api.additionalproperties.model/Job.Companion|null[0]
+        final val $childSerializers // api.additionalproperties.model/Job.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.model/Job> // api.additionalproperties.model/Job.Companion.serializer|serializer(){}[0]
+    }
+}
+
 final class api.additionalproperties.model/Mixed : api.additionalproperties.model/Base { // api.additionalproperties.model/Mixed|null[0]
     constructor <init>(kotlin/String? = ..., kotlin/String, kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> = ...) // api.additionalproperties.model/Mixed.<init>|<init>(kotlin.String?;kotlin.String;kotlin.collections.Map<kotlin.String,kotlinx.serialization.json.JsonElement>){}[0]
 
@@ -9909,6 +10333,33 @@ final class api.additionalproperties.model/Report { // api.additionalproperties.
     }
 }
 
+final class api.additionalproperties.model/Run { // api.additionalproperties.model/Run|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> = ...) // api.additionalproperties.model/Run.<init>|<init>(kotlin.String?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlinx.serialization.json.JsonElement>){}[0]
+
+    final val additionalProperties // api.additionalproperties.model/Run.additionalProperties|{}additionalProperties[0]
+        final fun <get-additionalProperties>(): kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> // api.additionalproperties.model/Run.additionalProperties.<get-additionalProperties>|<get-additionalProperties>(){}[0]
+    final val name // api.additionalproperties.model/Run.name|{}name[0]
+        final fun <get-name>(): kotlin/String? // api.additionalproperties.model/Run.name.<get-name>|<get-name>(){}[0]
+    final val status // api.additionalproperties.model/Run.status|{}status[0]
+        final fun <get-status>(): kotlin/String? // api.additionalproperties.model/Run.status.<get-status>|<get-status>(){}[0]
+
+    final fun component1(): kotlin/String? // api.additionalproperties.model/Run.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // api.additionalproperties.model/Run.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> // api.additionalproperties.model/Run.component3|component3(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> = ...): api.additionalproperties.model/Run // api.additionalproperties.model/Run.copy|copy(kotlin.String?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlinx.serialization.json.JsonElement>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.model/Run.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // api.additionalproperties.model/Run.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // api.additionalproperties.model/Run.toString|toString(){}[0]
+
+    final object AdditionalPropertiesSerializer : kotlinx.serialization.json/JsonTransformingSerializer<api.additionalproperties.model/Run> // api.additionalproperties.model/Run.AdditionalPropertiesSerializer|null[0]
+
+    final object Companion { // api.additionalproperties.model/Run.Companion|null[0]
+        final val $childSerializers // api.additionalproperties.model/Run.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.model/Run> // api.additionalproperties.model/Run.Companion.serializer|serializer(){}[0]
+    }
+}
+
 final class api.additionalproperties.model/Settings { // api.additionalproperties.model/Settings|null[0]
     constructor <init>(kotlin/String, kotlin/Int? = ..., kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> = ...) // api.additionalproperties.model/Settings.<init>|<init>(kotlin.String;kotlin.Int?;kotlin.collections.Map<kotlin.String,kotlinx.serialization.json.JsonElement>){}[0]
 
@@ -9950,6 +10401,30 @@ final class api.additionalproperties.model/Square : api.additionalproperties.mod
 
     final object Companion { // api.additionalproperties.model/Square.Companion|null[0]
         final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.model/Square> // api.additionalproperties.model/Square.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class api.additionalproperties.model/Task { // api.additionalproperties.model/Task|null[0]
+    constructor <init>(kotlin/String, kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> = ...) // api.additionalproperties.model/Task.<init>|<init>(kotlin.String;kotlin.collections.Map<kotlin.String,kotlinx.serialization.json.JsonElement>){}[0]
+
+    final val additionalProperties // api.additionalproperties.model/Task.additionalProperties|{}additionalProperties[0]
+        final fun <get-additionalProperties>(): kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> // api.additionalproperties.model/Task.additionalProperties.<get-additionalProperties>|<get-additionalProperties>(){}[0]
+    final val name // api.additionalproperties.model/Task.name|{}name[0]
+        final fun <get-name>(): kotlin/String // api.additionalproperties.model/Task.name.<get-name>|<get-name>(){}[0]
+
+    final fun component1(): kotlin/String // api.additionalproperties.model/Task.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> // api.additionalproperties.model/Task.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> = ...): api.additionalproperties.model/Task // api.additionalproperties.model/Task.copy|copy(kotlin.String;kotlin.collections.Map<kotlin.String,kotlinx.serialization.json.JsonElement>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.model/Task.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // api.additionalproperties.model/Task.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // api.additionalproperties.model/Task.toString|toString(){}[0]
+
+    final object AdditionalPropertiesSerializer : kotlinx.serialization.json/JsonTransformingSerializer<api.additionalproperties.model/Task> // api.additionalproperties.model/Task.AdditionalPropertiesSerializer|null[0]
+
+    final object Companion { // api.additionalproperties.model/Task.Companion|null[0]
+        final val $childSerializers // api.additionalproperties.model/Task.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<api.additionalproperties.model/Task> // api.additionalproperties.model/Task.Companion.serializer|serializer(){}[0]
     }
 }
 

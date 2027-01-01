@@ -692,7 +692,9 @@ rendered as the last one of the class, and `knownNames`, the JSON names that are
 discriminator of a sealed parent). It is not in `DataClassSpec.properties`. The class has `@KeepGeneratedSerializer` and a nested
 `AdditionalPropertiesSerializer`, a `JsonTransformingSerializer` that moves the undeclared properties to the map and back. A
 component schema without `properties` that cannot be inlined as a map (subtype of a `oneOf`, …) only has the map; an inline one is
-always a `Map`. Only an explicit `additionalProperties` (`true` or a schema) counts, including in the parts of an `allOf`.
+always a `Map`. `discriminatorNames` are removed from the JSON, since kotlinx.serialization < 1.12 rejects them with a strict `Json`.
+`liftAdditionalProperties` (`OpenVariants.kt`) rewrites the JSON document first: the `additionalProperties` of the inline variants of a
+`oneOf` / `anyOf` next to `properties` are copied to the schema. Only an explicit `additionalProperties` (`true` or a schema) counts, including in the parts of an `allOf`.
 
 **Map component schemas** (`ApiModel.isMapSchema`: an object with `additionalProperties` and no properties nor composition)
 are inlined like the non-object schemas: a `$ref` becomes `Map<String, T>`. An inline enum of the values is generated as a

@@ -151,7 +151,8 @@ internal class ApiModel private constructor(
                     rawContent
                 }
 
-            val simplifiedContent = simplifyNullableVariants(normalizeSchemaReferences(inlinePathParameters(jsonContent)))
+            val simplifiedContent =
+                liftAdditionalProperties(simplifyNullableVariants(normalizeSchemaReferences(inlinePathParameters(jsonContent))))
             val unionContent = declareSealedUnions(simplifiedContent, includesAnyOf = configuration.anyOfMode == AnyOfMode.SEALED)
             val normalizedContent = declareInlineVariants(unionContent)
             return ApiModel(openApiParser.decodeFromString(normalizedContent), configuration)
@@ -790,7 +791,8 @@ internal class ApiModel private constructor(
         name: String,
         schema: Schema,
     ): TypeName =
-        schema.additionalProperties?.let { additionalProp ->
+        // A map would lose the type of the declared properties. The callers that generate a class for them do not use this type.
+        schema.additionalProperties?.takeIf { schema.properties.isNullOrEmpty() }?.let { additionalProp ->
             when (additionalProp) {
                 // `true` allows any value, like an empty schema; `false` only forbids undeclared properties.
                 is BooleanValue -> {

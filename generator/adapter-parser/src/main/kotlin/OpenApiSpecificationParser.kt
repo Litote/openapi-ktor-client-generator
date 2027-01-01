@@ -1383,6 +1383,7 @@ public class OpenApiSpecificationParser(
         return AdditionalPropertiesSpec(
             property = buildModelProperty(property, apiModel, configuration).copy(isEnum = false, schemaDefaultValue = EMPTY_MAP),
             knownNames = declaredNames + discriminators,
+            discriminatorNames = discriminators.toSet() - declaredNames,
         )
     }
 
