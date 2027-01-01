@@ -175,6 +175,47 @@
           }
         }
       }
+    },
+    "/tool": {
+      "get": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "getTool",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tool"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "setTool",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Tool"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -296,6 +337,61 @@
           "type": "array",
           "items": {
             "type": "string"
+          }
+        }
+      },
+      "SearchTool": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "search"
+            ],
+            "default": "search"
+          },
+          "query": {
+            "type": "string"
+          }
+        }
+      },
+      "CodeTool": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "code"
+            ],
+            "default": "code"
+          },
+          "stream": {
+            "type": "boolean",
+            "enum": [
+              false
+            ],
+            "default": false
+          },
+          "language": {
+            "type": "string",
+            "default": "kotlin"
+          }
+        }
+      },
+      "Tool": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SearchTool"
+          },
+          {
+            "$ref": "#/components/schemas/CodeTool"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "search": "#/components/schemas/SearchTool",
+            "code": "#/components/schemas/CodeTool"
           }
         }
       }

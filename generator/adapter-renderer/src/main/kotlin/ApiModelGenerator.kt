@@ -575,7 +575,8 @@ public class ApiModelGenerator public constructor(
      * True when the default value of this property must be sent. The one of an unknown enum ([defaultEnumValue]) is not a value
      * of the specification.
      */
-    private fun ModelPropertySpec.isDefaultEncoded(): Boolean = isRequired && (schemaDefaultValue != null || type.nullable)
+    private fun ModelPropertySpec.isDefaultEncoded(): Boolean =
+        (schemaDefaultValue != null && (isRequired || isDefaultSent)) || (isRequired && type.nullable)
 
     private fun ModelPropertySpec.serializableTypeName(): TypeName =
         type.toTypeName(fallbackModelPackage, modelPackageOverrides, stringFormatTypes, formatSerializerPackage = clientPackage)

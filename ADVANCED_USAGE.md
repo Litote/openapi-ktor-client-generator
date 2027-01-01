@@ -648,7 +648,9 @@ body stays a mandatory parameter.
 ### Required properties with a default value
 
 A `required` property that is nullable, or that declares a `default`, has a default value in the constructor. It is always sent,
-even with this value: `{ "owner": null }`. The other properties are not sent when they have their default value.
+even with this value: `{ "owner": null }`. The other properties are not sent when they have their default value, except the ones that
+identify their class: a constant (`const`, or an `enum` with one value) and the `discriminator` of a `oneOf`. `WebSearchTool()` is sent as
+`{ "type": "web_search" }`.
 
 ### `readOnly` and `writeOnly` properties
 

@@ -232,8 +232,9 @@ internal class SampleValues(
 
                     else -> {
                         val value = create(property, nested) ?: if (isRequired) return null else return@mapNotNull null
-                        // An optional property with its default value is not sent in a request.
-                        (name to value).takeIf { isRequired || isResponse || value != resolved["default"] }
+                        // An optional property with its default value is not sent in a request, unless it is a constant.
+                        val isConstant = "const" in resolved || resolved["enum"].asList().size == 1
+                        (name to value).takeIf { isRequired || isResponse || isConstant || value != resolved["default"] }
                     }
                 }
             }

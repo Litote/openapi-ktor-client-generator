@@ -187,6 +187,10 @@ internal val Schema.constValue: JsonElement?
             else -> null
         }
 
+/** Whether the default value of this schema is the only one that it accepts. */
+internal val Schema.isConstantWithDefault: Boolean
+    get() = default != null && default == (constValue ?: enum?.singleOrNull())
+
 /** The `contentMediaType` of a string schema (OpenAPI 3.1 and later): the media type of the encoded content. */
 internal val Schema.encodedContentMediaType: String?
     get() =

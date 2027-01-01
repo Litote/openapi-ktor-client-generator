@@ -30,4 +30,9 @@ public data class ModelPropertySpec(
      * `readOnly` nor `writeOnly`.
      */
     val isRequired: Boolean = false,
+    /**
+     * True when the default value of the schema is sent even though the property is not `required`: the property identifies the class.
+     * It is a constant, or the discriminator of a sealed parent.
+     */
+    val isDefaultSent: Boolean = false,
 )
