@@ -778,6 +778,9 @@ Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, 
 A JSON (or YAML) string body is encoded and decoded by the generated code, for the same reason (`JsonStringHelpers.kt`): `json.encodeToString(request)`,
 and the private helper `decodeJsonString`, which returns a text without quotes as is (servers often send it with `application/json`).
 
+**Responses without body** (`removeContentOfEmptyResponses`, `EmptyResponses.kt`): the JSON document is rewritten before it is decoded, so
+that the `204`, `205` and `304` responses of the operations have no `content`, even when they reference a component response.
+
 ### Streaming variant of binary operations (`OperationBuilder.buildStreamingOperation`)
 
 - Renderer only: every non-SSE operation with a success entry whose `bodyType` is `BinaryTypeSpec` also gets

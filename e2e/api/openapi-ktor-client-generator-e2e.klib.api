@@ -5977,11 +5977,117 @@ abstract interface api.parameterstyles.client/ItemsClient { // api.parameterstyl
 }
 
 abstract interface api.rangeresponses.client/PetClient { // api.rangeresponses.client/PetClient|null[0]
+    abstract suspend fun archivePet(kotlin/String): api.rangeresponses.client/PetClient.ArchivePetResponse // api.rangeresponses.client/PetClient.archivePet|archivePet(kotlin.String){}[0]
     abstract suspend fun deletePet(kotlin/String): api.rangeresponses.client/PetClient.DeletePetResponse // api.rangeresponses.client/PetClient.deletePet|deletePet(kotlin.String){}[0]
+    abstract suspend fun deletePhoto(kotlin/String): api.rangeresponses.client/PetClient.DeletePhotoResponse // api.rangeresponses.client/PetClient.deletePhoto|deletePhoto(kotlin.String){}[0]
     abstract suspend fun getPet(kotlin/String): api.rangeresponses.client/PetClient.GetPetResponse // api.rangeresponses.client/PetClient.getPet|getPet(kotlin.String){}[0]
     abstract suspend fun getPetStatus(kotlin/String): api.rangeresponses.client/PetClient.GetPetStatusResponse // api.rangeresponses.client/PetClient.getPetStatus|getPetStatus(kotlin.String){}[0]
     abstract suspend fun listPets(): api.rangeresponses.client/PetClient.ListPetsResponse // api.rangeresponses.client/PetClient.listPets|listPets(){}[0]
     abstract suspend fun updatePet(kotlin/String): api.rangeresponses.client/PetClient.UpdatePetResponse // api.rangeresponses.client/PetClient.updatePet|updatePet(kotlin.String){}[0]
+
+    final class ArchivePetResponseFailure : api.rangeresponses.client/OperationResponseFailure<api.rangeresponses.model/NotFound>, api.rangeresponses.client/PetClient.ArchivePetResponse { // api.rangeresponses.client/PetClient.ArchivePetResponseFailure|null[0]
+        constructor <init>(api.rangeresponses.model/NotFound, io.ktor.http/Headers = ...) // api.rangeresponses.client/PetClient.ArchivePetResponseFailure.<init>|<init>(api.rangeresponses.model.NotFound;io.ktor.http.Headers){}[0]
+
+        final val body // api.rangeresponses.client/PetClient.ArchivePetResponseFailure.body|{}body[0]
+            final fun <get-body>(): api.rangeresponses.model/NotFound // api.rangeresponses.client/PetClient.ArchivePetResponseFailure.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.rangeresponses.client/PetClient.ArchivePetResponseFailure.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.ArchivePetResponseFailure.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): api.rangeresponses.model/NotFound // api.rangeresponses.client/PetClient.ArchivePetResponseFailure.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.ArchivePetResponseFailure.component2|component2(){}[0]
+        final fun copy(api.rangeresponses.model/NotFound = ..., io.ktor.http/Headers = ...): api.rangeresponses.client/PetClient.ArchivePetResponseFailure // api.rangeresponses.client/PetClient.ArchivePetResponseFailure.copy|copy(api.rangeresponses.model.NotFound;io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.rangeresponses.client/PetClient.ArchivePetResponseFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.rangeresponses.client/PetClient.ArchivePetResponseFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.rangeresponses.client/PetClient.ArchivePetResponseFailure.toString|toString(){}[0]
+
+        final object Companion { // api.rangeresponses.client/PetClient.ArchivePetResponseFailure.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.rangeresponses.client/PetClient.ArchivePetResponseFailure> // api.rangeresponses.client/PetClient.ArchivePetResponseFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class ArchivePetResponseFailure304 : api.rangeresponses.client/OperationResponseFailure<kotlin/Unit>, api.rangeresponses.client/PetClient.ArchivePetResponse { // api.rangeresponses.client/PetClient.ArchivePetResponseFailure304|null[0]
+        constructor <init>(io.ktor.http/Headers = ...) // api.rangeresponses.client/PetClient.ArchivePetResponseFailure304.<init>|<init>(io.ktor.http.Headers){}[0]
+
+        final val body // api.rangeresponses.client/PetClient.ArchivePetResponseFailure304.body|{}body[0]
+            final fun <get-body>() // api.rangeresponses.client/PetClient.ArchivePetResponseFailure304.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.rangeresponses.client/PetClient.ArchivePetResponseFailure304.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.ArchivePetResponseFailure304.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.ArchivePetResponseFailure304.component1|component1(){}[0]
+        final fun copy(io.ktor.http/Headers = ...): api.rangeresponses.client/PetClient.ArchivePetResponseFailure304 // api.rangeresponses.client/PetClient.ArchivePetResponseFailure304.copy|copy(io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.rangeresponses.client/PetClient.ArchivePetResponseFailure304.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.rangeresponses.client/PetClient.ArchivePetResponseFailure304.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.rangeresponses.client/PetClient.ArchivePetResponseFailure304.toString|toString(){}[0]
+
+        final object Companion { // api.rangeresponses.client/PetClient.ArchivePetResponseFailure304.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.rangeresponses.client/PetClient.ArchivePetResponseFailure304> // api.rangeresponses.client/PetClient.ArchivePetResponseFailure304.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class ArchivePetResponseSuccess : api.rangeresponses.client/OperationResponseSuccess<kotlin/Any?>, api.rangeresponses.client/PetClient.ArchivePetResponse { // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess|null[0]
+        constructor <init>(io.ktor.http/Headers = ...) // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess.<init>|<init>(io.ktor.http.Headers){}[0]
+
+        final val body // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess.body|{}body[0]
+            final fun <get-body>() // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess.component1|component1(){}[0]
+        final fun copy(io.ktor.http/Headers = ...): api.rangeresponses.client/PetClient.ArchivePetResponseSuccess // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess.copy|copy(io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess.toString|toString(){}[0]
+
+        final object Companion { // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.rangeresponses.client/PetClient.ArchivePetResponseSuccess> // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class ArchivePetResponseSuccess200 : api.rangeresponses.client/OperationResponseSuccess<kotlin/Any?>, api.rangeresponses.client/PetClient.ArchivePetResponse { // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess200|null[0]
+        constructor <init>(api.rangeresponses.model/Pet, io.ktor.http/Headers = ...) // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess200.<init>|<init>(api.rangeresponses.model.Pet;io.ktor.http.Headers){}[0]
+
+        final val body // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess200.body|{}body[0]
+            final fun <get-body>(): api.rangeresponses.model/Pet // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess200.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess200.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess200.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): api.rangeresponses.model/Pet // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess200.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess200.component2|component2(){}[0]
+        final fun copy(api.rangeresponses.model/Pet = ..., io.ktor.http/Headers = ...): api.rangeresponses.client/PetClient.ArchivePetResponseSuccess200 // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess200.copy|copy(api.rangeresponses.model.Pet;io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess200.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess200.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess200.toString|toString(){}[0]
+
+        final object Companion { // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess200.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.rangeresponses.client/PetClient.ArchivePetResponseSuccess200> // api.rangeresponses.client/PetClient.ArchivePetResponseSuccess200.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class ArchivePetResponseUnknownFailure : api.rangeresponses.client/OperationResponseUnknownFailure, api.rangeresponses.client/PetClient.ArchivePetResponse { // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure|null[0]
+        constructor <init>(kotlin/Int?, io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...) // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.<init>|<init>(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+
+        final val cause // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.cause.<get-cause>|<get-cause>(){}[0]
+        final val headers // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.headers.<get-headers>|<get-headers>(){}[0]
+        final val rawBody // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.rawBody|{}rawBody[0]
+            final fun <get-rawBody>(): kotlin/String? // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.rawBody.<get-rawBody>|<get-rawBody>(){}[0]
+        final val statusCode // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.statusCode|{}statusCode[0]
+            final fun <get-statusCode>(): kotlin/Int? // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+
+        final fun component1(): kotlin/Int? // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.component3|component3(){}[0]
+        final fun component4(): kotlin/Throwable? // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.component4|component4(){}[0]
+        final fun copy(kotlin/Int? = ..., io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...): api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.copy|copy(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.toString|toString(){}[0]
+
+        final object Companion { // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure> // api.rangeresponses.client/PetClient.ArchivePetResponseUnknownFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
 
     final class DeletePetResponseFailure : api.rangeresponses.client/OperationResponseFailure<api.rangeresponses.model/Error>, api.rangeresponses.client/PetClient.DeletePetResponse { // api.rangeresponses.client/PetClient.DeletePetResponseFailure|null[0]
         constructor <init>(api.rangeresponses.model/Error, io.ktor.http/Headers = ...) // api.rangeresponses.client/PetClient.DeletePetResponseFailure.<init>|<init>(api.rangeresponses.model.Error;io.ktor.http.Headers){}[0]
@@ -6045,6 +6151,53 @@ abstract interface api.rangeresponses.client/PetClient { // api.rangeresponses.c
 
         final object Companion { // api.rangeresponses.client/PetClient.DeletePetResponseUnknownFailure.Companion|null[0]
             final fun serializer(): kotlinx.serialization/KSerializer<api.rangeresponses.client/PetClient.DeletePetResponseUnknownFailure> // api.rangeresponses.client/PetClient.DeletePetResponseUnknownFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class DeletePhotoResponseSuccess : api.rangeresponses.client/OperationResponseSuccess<kotlin/Unit>, api.rangeresponses.client/PetClient.DeletePhotoResponse { // api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess|null[0]
+        constructor <init>(io.ktor.http/Headers = ...) // api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess.<init>|<init>(io.ktor.http.Headers){}[0]
+
+        final val body // api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess.body|{}body[0]
+            final fun <get-body>() // api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess.headers.<get-headers>|<get-headers>(){}[0]
+        final val xTrace // api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess.xTrace|{}xTrace[0]
+            final fun <get-xTrace>(): kotlin/String? // api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess.xTrace.<get-xTrace>|<get-xTrace>(){}[0]
+
+        final fun component1(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess.component1|component1(){}[0]
+        final fun copy(io.ktor.http/Headers = ...): api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess // api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess.copy|copy(io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess.toString|toString(){}[0]
+
+        final object Companion { // api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess> // api.rangeresponses.client/PetClient.DeletePhotoResponseSuccess.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class DeletePhotoResponseUnknownFailure : api.rangeresponses.client/OperationResponseUnknownFailure, api.rangeresponses.client/PetClient.DeletePhotoResponse { // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure|null[0]
+        constructor <init>(kotlin/Int?, io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...) // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.<init>|<init>(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+
+        final val cause // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.cause.<get-cause>|<get-cause>(){}[0]
+        final val headers // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.headers.<get-headers>|<get-headers>(){}[0]
+        final val rawBody // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.rawBody|{}rawBody[0]
+            final fun <get-rawBody>(): kotlin/String? // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.rawBody.<get-rawBody>|<get-rawBody>(){}[0]
+        final val statusCode // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.statusCode|{}statusCode[0]
+            final fun <get-statusCode>(): kotlin/Int? // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+
+        final fun component1(): kotlin/Int? // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.component3|component3(){}[0]
+        final fun component4(): kotlin/Throwable? // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.component4|component4(){}[0]
+        final fun copy(kotlin/Int? = ..., io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...): api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.copy|copy(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.toString|toString(){}[0]
+
+        final object Companion { // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure> // api.rangeresponses.client/PetClient.DeletePhotoResponseUnknownFailure.Companion.serializer|serializer(){}[0]
         }
     }
 
@@ -6409,6 +6562,16 @@ abstract interface api.rangeresponses.client/PetClient { // api.rangeresponses.c
         }
     }
 
+    sealed class ArchivePetResponse : api.rangeresponses.client/OperationResponse<kotlin/Any?> { // api.rangeresponses.client/PetClient.ArchivePetResponse|null[0]
+        abstract val headers // api.rangeresponses.client/PetClient.ArchivePetResponse.headers|{}headers[0]
+            abstract fun <get-headers>(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.ArchivePetResponse.headers.<get-headers>|<get-headers>(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.rangeresponses.client/PetClient.ArchivePetResponse.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.rangeresponses.client/PetClient.ArchivePetResponse> // api.rangeresponses.client/PetClient.ArchivePetResponse.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.rangeresponses.client/PetClient.ArchivePetResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+
     sealed class DeletePetResponse : api.rangeresponses.client/OperationResponse<kotlin/Unit> { // api.rangeresponses.client/PetClient.DeletePetResponse|null[0]
         abstract val headers // api.rangeresponses.client/PetClient.DeletePetResponse.headers|{}headers[0]
             abstract fun <get-headers>(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.DeletePetResponse.headers.<get-headers>|<get-headers>(){}[0]
@@ -6416,6 +6579,16 @@ abstract interface api.rangeresponses.client/PetClient { // api.rangeresponses.c
         final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.rangeresponses.client/PetClient.DeletePetResponse.Companion|null[0]
             final fun serializer(): kotlinx.serialization/KSerializer<api.rangeresponses.client/PetClient.DeletePetResponse> // api.rangeresponses.client/PetClient.DeletePetResponse.Companion.serializer|serializer(){}[0]
             final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.rangeresponses.client/PetClient.DeletePetResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+
+    sealed class DeletePhotoResponse : api.rangeresponses.client/OperationResponse<kotlin/Unit> { // api.rangeresponses.client/PetClient.DeletePhotoResponse|null[0]
+        abstract val headers // api.rangeresponses.client/PetClient.DeletePhotoResponse.headers|{}headers[0]
+            abstract fun <get-headers>(): io.ktor.http/Headers // api.rangeresponses.client/PetClient.DeletePhotoResponse.headers.<get-headers>|<get-headers>(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.rangeresponses.client/PetClient.DeletePhotoResponse.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.rangeresponses.client/PetClient.DeletePhotoResponse> // api.rangeresponses.client/PetClient.DeletePhotoResponse.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.rangeresponses.client/PetClient.DeletePhotoResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
         }
     }
 
@@ -11953,7 +12126,9 @@ final class api.rangeresponses.client/ClientConfiguration { // api.rangeresponse
 final class api.rangeresponses.client/DefaultPetClient : api.rangeresponses.client/PetClient { // api.rangeresponses.client/DefaultPetClient|null[0]
     constructor <init>(api.rangeresponses.client/ClientConfiguration = ...) // api.rangeresponses.client/DefaultPetClient.<init>|<init>(api.rangeresponses.client.ClientConfiguration){}[0]
 
+    final suspend fun archivePet(kotlin/String): api.rangeresponses.client/PetClient.ArchivePetResponse // api.rangeresponses.client/DefaultPetClient.archivePet|archivePet(kotlin.String){}[0]
     final suspend fun deletePet(kotlin/String): api.rangeresponses.client/PetClient.DeletePetResponse // api.rangeresponses.client/DefaultPetClient.deletePet|deletePet(kotlin.String){}[0]
+    final suspend fun deletePhoto(kotlin/String): api.rangeresponses.client/PetClient.DeletePhotoResponse // api.rangeresponses.client/DefaultPetClient.deletePhoto|deletePhoto(kotlin.String){}[0]
     final suspend fun getPet(kotlin/String): api.rangeresponses.client/PetClient.GetPetResponse // api.rangeresponses.client/DefaultPetClient.getPet|getPet(kotlin.String){}[0]
     final suspend fun getPetStatus(kotlin/String): api.rangeresponses.client/PetClient.GetPetStatusResponse // api.rangeresponses.client/DefaultPetClient.getPetStatus|getPetStatus(kotlin.String){}[0]
     final suspend fun listPets(): api.rangeresponses.client/PetClient.ListPetsResponse // api.rangeresponses.client/DefaultPetClient.listPets|listPets(){}[0]

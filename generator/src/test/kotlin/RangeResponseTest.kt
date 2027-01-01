@@ -164,4 +164,29 @@ class RangeResponseTest {
 
         assertEquals(listOf(200, 404), responses.flatMap { it.statusCodes })
     }
+
+    @Test
+    fun `GIVEN statuses without body that declare a content WHEN generating THEN no body is read`() {
+        assertEquals(
+            listOf(
+                "200 -> PetClient.ArchivePetResponseSuccess200(response.body<Pet>(), response.headers)",
+                "204 -> PetClient.ArchivePetResponseSuccess(response.headers)",
+                "304 -> PetClient.ArchivePetResponseFailure304(response.headers)",
+                "404 -> PetClient.ArchivePetResponseFailure(response.body<NotFound>(), response.headers)",
+                "else -> PetClient.ArchivePetResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))",
+            ),
+            whenBranches("archivePet"),
+        )
+    }
+
+    @Test
+    fun `GIVEN a reference to a 204 response that declares a content WHEN parsing THEN it has headers and no body`() {
+        val operation = operation("DeletePhoto")
+
+        (val statusCodes, val bodyType, val headers) = operation.responses.single()
+        assertEquals(listOf(204, 205), statusCodes)
+        assertEquals(null, bodyType)
+        assertEquals(listOf("X-Trace"), headers.map { it.originalName })
+        assertEquals(emptyList(), operation.inlineModels)
+    }
 }

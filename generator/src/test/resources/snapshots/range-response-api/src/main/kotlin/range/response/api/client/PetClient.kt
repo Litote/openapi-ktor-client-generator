@@ -3,6 +3,7 @@ package range.response.api.client
 import io.ktor.client.call.body
 import io.ktor.client.request.`get`
 import io.ktor.client.request.delete
+import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
@@ -30,6 +31,10 @@ import range.response.api.model.Pet
 import range.response.api.model.ServerError
 
 public interface PetClient {
+  public suspend fun archivePet(id: String): ArchivePetResponse
+
+  public suspend fun deletePhoto(id: String): DeletePhotoResponse
+
   public suspend fun listPets(): ListPetsResponse
 
   public suspend fun getPet(id: String): GetPetResponse
@@ -39,6 +44,87 @@ public interface PetClient {
   public suspend fun deletePet(id: String): DeletePetResponse
 
   public suspend fun getPetStatus(id: String): GetPetStatusResponse
+
+  @Serializable
+  public sealed class ArchivePetResponse : OperationResponse<Any?> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class ArchivePetResponseSuccess200(
+    override val body: Pet,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : ArchivePetResponse(),
+      OperationResponseSuccess<Any?>
+
+  @Serializable
+  public data class ArchivePetResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : ArchivePetResponse(),
+      OperationResponseSuccess<Any?> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class ArchivePetResponseFailure304(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : ArchivePetResponse(),
+      OperationResponseFailure<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class ArchivePetResponseFailure(
+    override val body: NotFound,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : ArchivePetResponse(),
+      OperationResponseFailure<NotFound>
+
+  @Serializable
+  public data class ArchivePetResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : ArchivePetResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class DeletePhotoResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class DeletePhotoResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : DeletePhotoResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+
+    public val xTrace: String?
+      get() = headers["X-Trace"]
+  }
+
+  @Serializable
+  public data class DeletePhotoResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : DeletePhotoResponse(),
+      OperationResponseUnknownFailure
 
   @Serializable
   public sealed class ListPetsResponse : OperationResponse<List<Pet>> {
@@ -247,6 +333,59 @@ public fun PetClient(configuration: ClientConfiguration = defaultClientConfigura
 public class DefaultPetClient(
   private val configuration: ClientConfiguration = defaultClientConfiguration,
 ) : PetClient {
+  override suspend fun archivePet(id: String): PetClient.ArchivePetResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.post("pets/{id}/archive".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> PetClient.ArchivePetResponseSuccess200(response.body<Pet>(), response.headers)
+        204 -> PetClient.ArchivePetResponseSuccess(response.headers)
+        304 -> PetClient.ArchivePetResponseFailure304(response.headers)
+        404 -> PetClient.ArchivePetResponseFailure(response.body<NotFound>(), response.headers)
+        else -> PetClient.ArchivePetResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return PetClient.ArchivePetResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun deletePhoto(id: String): PetClient.DeletePhotoResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.delete("pets/{id}/photo".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204, 205 -> PetClient.DeletePhotoResponseSuccess(response.headers)
+        else -> PetClient.DeletePhotoResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return PetClient.DeletePhotoResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
   override suspend fun listPets(): PetClient.ListPetsResponse {
     var receivedResponse: HttpResponse? = null
     try {
