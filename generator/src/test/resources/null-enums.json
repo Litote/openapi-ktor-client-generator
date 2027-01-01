@@ -1,0 +1,220 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Null declared with an enum",
+    "version": "1"
+  },
+  "paths": {
+    "/player": {
+      "get": {
+        "tags": [
+          "player"
+        ],
+        "operationId": "getPlayer",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Player"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "player"
+        ],
+        "operationId": "setPlayer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Player"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/tracks": {
+      "get": {
+        "tags": [
+          "player"
+        ],
+        "operationId": "getTracks",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tracks"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "player"
+        ],
+        "operationId": "setTracks",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Tracks"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Unavailable": {
+        "title": "null",
+        "type": "object",
+        "nullable": true,
+        "enum": [
+          null
+        ]
+      },
+      "Track": {
+        "type": "object",
+        "properties": {
+          "album": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "track"
+            ]
+          }
+        }
+      },
+      "Episode": {
+        "type": "object",
+        "required": [
+          "type",
+          "show",
+          "preview"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "episode"
+            ]
+          },
+          "show": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "string",
+            "deprecated": true
+          }
+        }
+      },
+      "Player": {
+        "type": "object",
+        "properties": {
+          "context": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Track"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "item": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Track"
+              },
+              {
+                "$ref": "#/components/schemas/Episode"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "volume": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "$ref": "#/components/schemas/Unavailable"
+              }
+            ]
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              }
+            ]
+          }
+        }
+      },
+      "Tracks": {
+        "type": "object",
+        "required": [
+          "tracks"
+        ],
+        "properties": {
+          "tracks": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Track"
+                },
+                {
+                  "$ref": "#/components/schemas/Unavailable"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -73,7 +73,7 @@ private fun ApiModel.withDistinctiveKinds(hints: List<SubtypeHint>): List<Subtyp
     return hints.map { hint ->
         val others = hints.filter { it != hint }.map { it.subtypeName }
         hint.copy(
-            requiredSerialNames = hint.selectingProperties(hints),
+            requiredSerialNames = selectingProperties(hint, hints),
             propertyKinds = propertyKinds.distinctive(hint.subtypeName, others),
             itemKinds = itemKinds.distinctive(hint.subtypeName, others),
         )
@@ -81,15 +81,25 @@ private fun ApiModel.withDistinctiveKinds(hints: List<SubtypeHint>): List<Subtyp
 }
 
 /**
- * The required properties that select this subtype among [hints]. The ones that its schema does not declare, often by mistake, are
- * ignored when a constant is enough to select it: a server that does not send them would have its responses rejected.
+ * The required properties that select the subtype [hint] among [hints]. The deprecated ones, and the ones that its schema does not
+ * declare, often by mistake, are ignored when a constant that the other subtypes do not accept is enough to select it: a server that
+ * does not send them would have its responses rejected.
  */
-private fun SubtypeHint.selectingProperties(hints: List<SubtypeHint>): List<String> {
+private fun ApiModel.selectingProperties(
+    hint: SubtypeHint,
+    hints: List<SubtypeHint>,
+): List<String> {
     val isIdentified =
-        hints.filter { it != this }.all { other ->
-            constantValues.any { [name, value] -> other.constantValues.getOrDefault(name, value) != value }
+        hints.filter { it != hint }.all { other ->
+            val otherProperties = mergedProperties(other.subtypeName)
+            hint.constantValues.any { [name, value] ->
+                val allowedValues = (otherProperties[name] as? Schema)?.allowedValues().orEmpty()
+                allowedValues.isNotEmpty() && value !in allowedValues
+            }
         }
-    return if (isIdentified) requiredSerialNames.filter { it in serialNames } else requiredSerialNames
+    if (!isIdentified) return hint.requiredSerialNames
+    val properties = mergedProperties(hint.subtypeName)
+    return hint.requiredSerialNames.filter { it in properties && (properties[it] as? Schema)?.isDeprecated != true }
 }
 
 private fun Map<String, Map<String, JsonValueKind?>>.distinctive(

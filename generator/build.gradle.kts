@@ -41,6 +41,7 @@ kotlin {
         "src/test/resources/snapshots/component-parameter-names-api/src/main/kotlin",
         "src/test/resources/snapshots/one-of-values-api/src/main/kotlin",
         "src/test/resources/snapshots/inline-variants-api/src/main/kotlin",
+        "src/test/resources/snapshots/null-enums-api/src/main/kotlin",
         "src/test/resources/snapshots/nullable-variants-api/src/main/kotlin",
         "src/test/resources/snapshots/model-fidelity-api/src/main/kotlin",
         "src/test/resources/snapshots/parameter-styles-api/src/main/kotlin",
