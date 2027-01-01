@@ -3,6 +3,7 @@ package invalid.names.api.client
 import invalid.names.api.client.ClientConfiguration.Companion.defaultClientConfiguration
 import invalid.names.api.model.AlertsAnyResponse
 import invalid.names.api.model.BillingAlert_2
+import invalid.names.api.model.SharedAlert
 import io.ktor.client.call.body
 import io.ktor.client.request.`get`
 import io.ktor.client.request.post
@@ -14,9 +15,11 @@ import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.charset
 import io.ktor.http.contentType
+import io.ktor.http.encodeURLPathPart
 import io.ktor.utils.io.charsets.Charsets
 import io.ktor.utils.io.core.readText
 import io.ktor.utils.io.readAvailable
+import kotlin.Boolean
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
@@ -41,6 +44,8 @@ public interface AlertClient {
   public suspend fun getA(): GetAResponse
 
   public suspend fun getB(): GetBResponse
+
+  public suspend fun getAlertShareV2(id: String, onlyNew: Boolean? = null): GetAlertShareV2Response
 
   @Serializable
   public sealed class AlertsListAllResponse : OperationResponse<List<BillingAlert_2>> {
@@ -190,6 +195,30 @@ public interface AlertClient {
     @Transient
     override val cause: Throwable? = null,
   ) : GetBResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetAlertShareV2Response : OperationResponse<SharedAlert> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetAlertShareV2ResponseSuccess(
+    override val body: SharedAlert,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetAlertShareV2Response(),
+      OperationResponseSuccess<SharedAlert>
+
+  @Serializable
+  public data class GetAlertShareV2ResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetAlertShareV2Response(),
       OperationResponseUnknownFailure
 }
 
@@ -347,6 +376,36 @@ public class DefaultAlertClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return AlertClient.GetBResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun getAlertShareV2(id: String, onlyNew: Boolean?): AlertClient.GetAlertShareV2Response {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("alerts/{id}#share".replace("/{id}", "/${id.encodeURLPathPart()}")) {
+        url {
+          if (onlyNew != null) {
+            parameters.append("only?new", onlyNew.toString())
+          }
+        }
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> AlertClient.GetAlertShareV2ResponseSuccess(response.body<SharedAlert>(), response.headers)
+        else -> AlertClient.GetAlertShareV2ResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return AlertClient.GetAlertShareV2ResponseUnknownFailure(
         statusCode = receivedResponse?.status?.value,
         headers = receivedResponse?.headers ?: Headers.Empty,
         rawBody = receivedResponse?.let { rawBodyText(it) },

@@ -669,8 +669,8 @@ gets an empty item schema, and a boolean schema (`items: true`, OpenAPI 3.1) bec
   referenced schema that is nested in a component is copied to a new one, named after its anchor (`pet_details_id` → `PetDetailsId`).
 - A schema whose name is not a valid class name is renamed: `billing.alert` → `BillingAlert` (`_2` suffix on a clash).
 
-**Names** (`String.toKotlinName`): only the characters refused between backticks (`.`, `/`, `:`, …) are removed, so the names that
-already compile do not change (`simple-user` keeps its backticks: render the names with `%N`). It applies to the schemas and to
+**Names** (`String.toKotlinName`): the ASCII characters refused between backticks by the JVM (`.`, `/`, `:`, …) or by Android (`#`, `(`,
+space, …) are removed. The other ones are kept (`simple-user` keeps its backticks: render the names with `%N`). It applies to the schemas and to
 the `operationId`s (`orgs/update` → `orgsUpdate`). `propertyFieldNames` tells apart the properties of a model with the same
 name or JVM getter (`+1` / `-1` → `plus1` / `minus1`). A parameter named `configuration` becomes `configurationParameter`.
 

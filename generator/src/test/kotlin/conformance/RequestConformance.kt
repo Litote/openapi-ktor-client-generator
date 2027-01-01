@@ -104,7 +104,8 @@ internal class RequestConformance(
             val actual = request.rawPath.split('/').joinToString("/") { ReceivedRequest.decodeUrl(it.replace("+", "%2B")) }
             val segmentCount = operation.path.count { it == '/' }
             return listOfNotNull(
-                "Path $actual instead of $expected".takeIf { actual != expected },
+                // A fragment, which tells apart two operations with the same path, is never sent.
+                "Path $actual instead of $expected".takeIf { actual != expected.substringBefore('#') },
                 "Slash not encoded in the path ${request.rawPath}".takeIf { request.rawPath.count { it == '/' } != segmentCount },
             )
         }

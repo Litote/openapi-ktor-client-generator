@@ -188,6 +188,43 @@
           }
         }
       }
+    },
+    "/alerts/{id}#share": {
+      "get": {
+        "operationId": "get_alert#share (v2)",
+        "tags": [
+          "Alert"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "only?new",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedAlert"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -289,6 +326,24 @@
           "low",
           "high"
         ]
+      },
+      "SharedAlert": {
+        "type": "object",
+        "required": [
+          "link#url"
+        ],
+        "properties": {
+          "link#url": {
+            "type": "string"
+          },
+          "state (old)": {
+            "type": "string",
+            "enum": [
+              "on#1",
+              "off 2"
+            ]
+          }
+        }
       }
     }
   }
