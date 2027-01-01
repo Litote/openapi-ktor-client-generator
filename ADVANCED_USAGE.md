@@ -728,6 +728,9 @@ properties) is sent as JSON.
 A parameter that accepts several types (`oneOf` / `anyOf`) is a `JsonElement`, sent like a parameter of the type of its value:
 `JsonPrimitive("ci.yml")` gives `ci.yml`, without quotes, and a `JsonArray` follows the rules of the arrays.
 
+A parameter declared with a JSON `content` instead of a `schema` has the type of the schema of this content, and is sent as JSON text,
+whatever its type and its location: `?filter={"name":"a"}`, `?names=["a","b"]`. A parameter with another media type is a `String`.
+
 When several parameters of an operation have the same Kotlin name (`id` in the path and in the query, or `user_id` and `userId`),
 the first one keeps it and the location is added to the name of the next ones: `id`, `idQuery`.
 

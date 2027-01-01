@@ -32,6 +32,8 @@ public data class OperationParameterSpec(
     val isObject: Boolean = false,
     /** Whether the value (or the array element) is a `$ref` to a named enum model, serialized with `serialName()`. */
     val isEnumReference: Boolean = false,
+    /** Whether the value is sent as JSON text (parameter declared with a JSON `content`): [style] and [explode] are then ignored. */
+    val isJson: Boolean = false,
 ) {
     public val isOptional: Boolean get() = !required
     public val isHeader: Boolean get() = location == ParameterLocationSpec.HEADER

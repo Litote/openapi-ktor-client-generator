@@ -924,6 +924,8 @@ that the `204`, `205` and `304` responses of the operations have no `content`, e
   outside query or on a scalar. Cookie arrays/objects are always `explode=false`.
 - `isObject` is true only for a map or a resolved schema with declared `properties` (inline or `$ref`), never for free-form
   objects, whose Kotlin type is `JsonElement` and whose value can be any JSON.
+- Read the schema of a parameter with `ApiModel.parameterSchema`: it can be in its JSON `content`. The parameter is then sent with
+  `json.encodeToString` (`OperationParameterSpec.isJson`, tested before the other kinds), and `style` / `explode` are ignored.
 - A parameter (or the items of an array) that is neither an object, an enum nor a primitive (`OperationParameterSpec.isJsonValue`:
   `JsonElement`, sealed interface, list of models) is sent from its JSON form with `toParameterValues`, never with `toString()`,
   which would quote the strings.
