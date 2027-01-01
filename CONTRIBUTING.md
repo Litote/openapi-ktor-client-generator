@@ -257,10 +257,10 @@ interface of this `oneOf` too.
 ### allOf-only schemas → Kotlin `interface`
 
 A schema referenced **exclusively via `allOf`** in other schemas (never as a standalone type, property, `oneOf` member,
-or request/response body) is generated as a Kotlin `interface` instead of a `data class`.
+items of an array, values of a map, or request/response body, at any depth) is generated as a Kotlin `interface` instead of a `data class`.
 This preserves the composition relationship. The implementing classes can also implement the sealed interfaces of `oneOf`.
 
-- Detection: `ApiModel.allOfOnlySchemas` (set difference of allOf refs minus direct refs)
+- Detection: `ApiModel.allOfOnlySchemas` (set difference of the `allOf` refs minus the refs used as a type, collected recursively by `schemaAllReferences`)
 - Domain: `ModelSpec.InterfaceSpec`
 - Renderer: `ApiModelGenerator.buildInterfaceClass`
 - Implementing classes gain `interfaceParentNames`, and inherited properties get `isOverride = true`
