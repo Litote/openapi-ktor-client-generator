@@ -974,7 +974,8 @@ is `JsonElement`.
 
 `ApiModel.withSubtypeHints` (`SealedModels.kt`) chooses the serializer of each sealed interface:
 - no discriminator (requests, responses and component schemas): `JsonContentPolymorphicSerializer`, which selects the subtype from
-  its required properties, and from their value when only one is allowed (`SubtypeHint.constantValues`). When several
+  its required properties, and from their value when only one is allowed (`SubtypeHint.constantValues`). A `required` name that is not
+  declared in `properties` is ignored when such a constant is enough to select the subtype. When several
   subtypes can match (`ApiModelGenerator.hasAmbiguousSubtypes`), the one that declares the most properties of the JSON is selected
   (`SubtypeHint.serialNames`). The kind of the properties, or of the items of the arrays, that several subtypes declare with different
   kinds is also checked (`SubtypeHint.propertyKinds` / `itemKinds`, from `withDistinctiveKinds`; rendered with the private `hasKind` /
