@@ -406,8 +406,9 @@ apiClientGenerator {
 
 A full working example is available in [e2e-split/build.gradle.kts](e2e-split/build.gradle.kts).
 
-The plugin supports Android through Kotlin Multiplatform only. In a module that only has the `com.android.library` or
-`com.android.application` plugin, the generated code is not added to the sources.
+`initApiClientSubproject` only generates Android modules with Kotlin Multiplatform. In an existing module with the
+`com.android.library` or `com.android.application` plugin, declare the generator as in a JVM module (see
+[e2e-split/android-library](e2e-split/android-library/build.gradle.kts)).
 
 ## Kotlin Multiplatform (KMP) support
 
