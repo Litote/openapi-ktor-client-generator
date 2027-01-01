@@ -100,7 +100,7 @@ internal class RequestConformance(
             val expected =
                 values.entries
                     .filter { it.key.location == "path" }
-                    .fold(operation.path) { path, [parameter, value] -> path.replace("{${parameter.name}}", parameter.delimited(value)) }
+                    .fold(operation.path) { path, [parameter, value] -> path.replace("{${parameter.name}}", parameter.text(value)) }
             val actual = request.rawPath.split('/').joinToString("/") { ReceivedRequest.decodeUrl(it.replace("+", "%2B")) }
             val segmentCount = operation.path.count { it == '/' }
             return listOfNotNull(
@@ -120,6 +120,8 @@ internal class RequestConformance(
         /** An object without declared properties can be any JSON value: the generator does not apply the `style`. */
         private fun SpecParameter.isSentAsJson(value: JsonElement): Boolean =
             isJson || (value is JsonObject && !samples.hasProperties(schema))
+
+        private fun SpecParameter.text(value: JsonElement): String = if (isJson) value.toString() else delimited(value)
 
         private fun checkQuery(request: ReceivedRequest): List<String> {
             val credentials = request.query.filter { it.second.startsWith(CREDENTIAL_PREFIX) }
@@ -150,7 +152,7 @@ internal class RequestConformance(
                 .filter { it.key.location == "cookie" }
                 .mapNotNull { [parameter, value] ->
                     val actual = request.cookies[parameter.name]
-                    val expected = parameter.delimited(value)
+                    val expected = parameter.text(value)
                     "Cookie ${parameter.name}: $actual instead of $expected".takeIf { actual != expected }
                 }
 

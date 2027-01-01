@@ -134,6 +134,7 @@ class StringFormatTypesTest {
         val client = generateFiles(listOf(truncatingModule)).getValue("EventClient.kt")
 
         assertTrue(client.contains("parameters.append(\"since\", since.truncated())"), client)
+        assertTrue(client.contains("parameters.append(\"period\", configuration.json.encodeToString(period.truncated()))"), client)
         assertTrue(client.contains("parameters.appendAll(\"slots\", slots.map { value -> value.truncated() })"), client)
         assertTrue(client.contains("append(\"at\", form.at.truncated())"), client)
         assertTrue(client.contains("append(\"until\", value.truncated())"), client)

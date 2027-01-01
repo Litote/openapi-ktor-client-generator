@@ -126,6 +126,23 @@ final enum class api.oneofvalues.model/ChoiceMode : kotlin/Enum<api.oneofvalues.
     }
 }
 
+final enum class api.parameterstyles.model/JsonOrder : kotlin/Enum<api.parameterstyles.model/JsonOrder> { // api.parameterstyles.model/JsonOrder|null[0]
+    enum entry ASC // api.parameterstyles.model/JsonOrder.ASC|null[0]
+    enum entry DESC // api.parameterstyles.model/JsonOrder.DESC|null[0]
+
+    final val entries // api.parameterstyles.model/JsonOrder.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<api.parameterstyles.model/JsonOrder> // api.parameterstyles.model/JsonOrder.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun serialName(): kotlin/String // api.parameterstyles.model/JsonOrder.serialName|serialName(){}[0]
+    final fun valueOf(kotlin/String): api.parameterstyles.model/JsonOrder // api.parameterstyles.model/JsonOrder.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<api.parameterstyles.model/JsonOrder> // api.parameterstyles.model/JsonOrder.values|values#static(){}[0]
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.parameterstyles.model/JsonOrder.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<api.parameterstyles.model/JsonOrder> // api.parameterstyles.model/JsonOrder.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.parameterstyles.model/JsonOrder.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
 final enum class api.parameterstyles.model/Level : kotlin/Enum<api.parameterstyles.model/Level> { // api.parameterstyles.model/Level|null[0]
     enum entry HIGH_LEVEL // api.parameterstyles.model/Level.HIGH_LEVEL|null[0]
     enum entry LOW_LEVEL // api.parameterstyles.model/Level.LOW_LEVEL|null[0]
@@ -5976,6 +5993,99 @@ abstract interface api.parameterstyles.client/ItemsClient { // api.parameterstyl
     }
 }
 
+abstract interface api.parameterstyles.client/JsonClient { // api.parameterstyles.client/JsonClient|null[0]
+    abstract suspend fun findJson(api.parameterstyles.model/JsonFilter, api.parameterstyles.model/JsonFilter, kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement>? = ..., api.parameterstyles.client/JsonClient.InlineFilter? = ..., kotlin.collections/List<kotlin/String>? = ..., api.parameterstyles.model/JsonOrder? = ..., api.parameterstyles.client/JsonClient.State? = ..., kotlin/String? = ..., kotlin/Long? = ..., kotlin/Long? = ..., kotlin.collections/List<kotlin/Long>? = ..., kotlin.collections/Map<kotlin/String, kotlin/Long>? = ...): api.parameterstyles.client/JsonClient.FindJsonResponse // api.parameterstyles.client/JsonClient.findJson|findJson(api.parameterstyles.model.JsonFilter;api.parameterstyles.model.JsonFilter;kotlin.collections.Map<kotlin.String,kotlinx.serialization.json.JsonElement>?;api.parameterstyles.client.JsonClient.InlineFilter?;kotlin.collections.List<kotlin.String>?;api.parameterstyles.model.JsonOrder?;api.parameterstyles.client.JsonClient.State?;kotlin.String?;kotlin.Long?;kotlin.Long?;kotlin.collections.List<kotlin.Long>?;kotlin.collections.Map<kotlin.String,kotlin.Long>?){}[0]
+
+    final enum class State : kotlin/Enum<api.parameterstyles.client/JsonClient.State> { // api.parameterstyles.client/JsonClient.State|null[0]
+        enum entry OFF // api.parameterstyles.client/JsonClient.State.OFF|null[0]
+        enum entry ON // api.parameterstyles.client/JsonClient.State.ON|null[0]
+
+        final val entries // api.parameterstyles.client/JsonClient.State.entries|#static{}entries[0]
+            final fun <get-entries>(): kotlin.enums/EnumEntries<api.parameterstyles.client/JsonClient.State> // api.parameterstyles.client/JsonClient.State.entries.<get-entries>|<get-entries>#static(){}[0]
+
+        final fun serialName(): kotlin/String // api.parameterstyles.client/JsonClient.State.serialName|serialName(){}[0]
+        final fun valueOf(kotlin/String): api.parameterstyles.client/JsonClient.State // api.parameterstyles.client/JsonClient.State.valueOf|valueOf#static(kotlin.String){}[0]
+        final fun values(): kotlin/Array<api.parameterstyles.client/JsonClient.State> // api.parameterstyles.client/JsonClient.State.values|values#static(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.parameterstyles.client/JsonClient.State.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.parameterstyles.client/JsonClient.State> // api.parameterstyles.client/JsonClient.State.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.parameterstyles.client/JsonClient.State.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+
+    final class FindJsonResponseSuccess : api.parameterstyles.client/JsonClient.FindJsonResponse, api.parameterstyles.client/OperationResponseSuccess<kotlin/Unit> { // api.parameterstyles.client/JsonClient.FindJsonResponseSuccess|null[0]
+        constructor <init>(io.ktor.http/Headers = ...) // api.parameterstyles.client/JsonClient.FindJsonResponseSuccess.<init>|<init>(io.ktor.http.Headers){}[0]
+
+        final val body // api.parameterstyles.client/JsonClient.FindJsonResponseSuccess.body|{}body[0]
+            final fun <get-body>() // api.parameterstyles.client/JsonClient.FindJsonResponseSuccess.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.parameterstyles.client/JsonClient.FindJsonResponseSuccess.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.parameterstyles.client/JsonClient.FindJsonResponseSuccess.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): io.ktor.http/Headers // api.parameterstyles.client/JsonClient.FindJsonResponseSuccess.component1|component1(){}[0]
+        final fun copy(io.ktor.http/Headers = ...): api.parameterstyles.client/JsonClient.FindJsonResponseSuccess // api.parameterstyles.client/JsonClient.FindJsonResponseSuccess.copy|copy(io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.parameterstyles.client/JsonClient.FindJsonResponseSuccess.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.parameterstyles.client/JsonClient.FindJsonResponseSuccess.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.parameterstyles.client/JsonClient.FindJsonResponseSuccess.toString|toString(){}[0]
+
+        final object Companion { // api.parameterstyles.client/JsonClient.FindJsonResponseSuccess.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.parameterstyles.client/JsonClient.FindJsonResponseSuccess> // api.parameterstyles.client/JsonClient.FindJsonResponseSuccess.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class FindJsonResponseUnknownFailure : api.parameterstyles.client/JsonClient.FindJsonResponse, api.parameterstyles.client/OperationResponseUnknownFailure { // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure|null[0]
+        constructor <init>(kotlin/Int?, io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...) // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.<init>|<init>(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+
+        final val cause // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.cause.<get-cause>|<get-cause>(){}[0]
+        final val headers // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.headers.<get-headers>|<get-headers>(){}[0]
+        final val rawBody // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.rawBody|{}rawBody[0]
+            final fun <get-rawBody>(): kotlin/String? // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.rawBody.<get-rawBody>|<get-rawBody>(){}[0]
+        final val statusCode // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.statusCode|{}statusCode[0]
+            final fun <get-statusCode>(): kotlin/Int? // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+
+        final fun component1(): kotlin/Int? // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.component3|component3(){}[0]
+        final fun component4(): kotlin/Throwable? // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.component4|component4(){}[0]
+        final fun copy(kotlin/Int? = ..., io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...): api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.copy|copy(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.toString|toString(){}[0]
+
+        final object Companion { // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure> // api.parameterstyles.client/JsonClient.FindJsonResponseUnknownFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class InlineFilter { // api.parameterstyles.client/JsonClient.InlineFilter|null[0]
+        constructor <init>(kotlin/Boolean? = ...) // api.parameterstyles.client/JsonClient.InlineFilter.<init>|<init>(kotlin.Boolean?){}[0]
+
+        final val active // api.parameterstyles.client/JsonClient.InlineFilter.active|{}active[0]
+            final fun <get-active>(): kotlin/Boolean? // api.parameterstyles.client/JsonClient.InlineFilter.active.<get-active>|<get-active>(){}[0]
+
+        final fun component1(): kotlin/Boolean? // api.parameterstyles.client/JsonClient.InlineFilter.component1|component1(){}[0]
+        final fun copy(kotlin/Boolean? = ...): api.parameterstyles.client/JsonClient.InlineFilter // api.parameterstyles.client/JsonClient.InlineFilter.copy|copy(kotlin.Boolean?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.parameterstyles.client/JsonClient.InlineFilter.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.parameterstyles.client/JsonClient.InlineFilter.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.parameterstyles.client/JsonClient.InlineFilter.toString|toString(){}[0]
+
+        final object Companion { // api.parameterstyles.client/JsonClient.InlineFilter.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.parameterstyles.client/JsonClient.InlineFilter> // api.parameterstyles.client/JsonClient.InlineFilter.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    sealed class FindJsonResponse : api.parameterstyles.client/OperationResponse<kotlin/Unit> { // api.parameterstyles.client/JsonClient.FindJsonResponse|null[0]
+        abstract val headers // api.parameterstyles.client/JsonClient.FindJsonResponse.headers|{}headers[0]
+            abstract fun <get-headers>(): io.ktor.http/Headers // api.parameterstyles.client/JsonClient.FindJsonResponse.headers.<get-headers>|<get-headers>(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.parameterstyles.client/JsonClient.FindJsonResponse.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.parameterstyles.client/JsonClient.FindJsonResponse> // api.parameterstyles.client/JsonClient.FindJsonResponse.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.parameterstyles.client/JsonClient.FindJsonResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+}
+
 abstract interface api.rangeresponses.client/PetClient { // api.rangeresponses.client/PetClient|null[0]
     abstract suspend fun archivePet(kotlin/String): api.rangeresponses.client/PetClient.ArchivePetResponse // api.rangeresponses.client/PetClient.archivePet|archivePet(kotlin.String){}[0]
     abstract suspend fun deletePet(kotlin/String): api.rangeresponses.client/PetClient.DeletePetResponse // api.rangeresponses.client/PetClient.deletePet|deletePet(kotlin.String){}[0]
@@ -8790,7 +8900,7 @@ abstract interface api.sseevents.client/TicksClient { // api.sseevents.client/Ti
 
 abstract interface api.stringformats.client/EventClient { // api.stringformats.client/EventClient|null[0]
     abstract suspend fun createEvent(api.stringformats.client/EventClient.CreateEventForm): api.stringformats.client/EventClient.CreateEventResponse // api.stringformats.client/EventClient.createEvent|createEvent(api.stringformats.client.EventClient.CreateEventForm){}[0]
-    abstract suspend fun getEvent(kotlin/String, kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin/String? = ...): api.stringformats.client/EventClient.GetEventResponse // api.stringformats.client/EventClient.getEvent|getEvent(kotlin.String;kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?){}[0]
+    abstract suspend fun getEvent(kotlin/String, kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ...): api.stringformats.client/EventClient.GetEventResponse // api.stringformats.client/EventClient.getEvent|getEvent(kotlin.String;kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
 
     final class CreateEventForm { // api.stringformats.client/EventClient.CreateEventForm|null[0]
         constructor <init>(kotlin/String, kotlin/String? = ...) // api.stringformats.client/EventClient.CreateEventForm.<init>|<init>(kotlin.String;kotlin.String?){}[0]
@@ -12043,6 +12153,9 @@ final class api.parameterstyles.client/ClientConfiguration { // api.parametersty
         final fun <get-userAgent>(): kotlin/String? // api.parameterstyles.client/ClientConfiguration.userAgent.<get-userAgent>|<get-userAgent>(){}[0]
 
     final object Companion { // api.parameterstyles.client/ClientConfiguration.Companion|null[0]
+        final const val PARAMETER_JSONPAGE_DEFAULT_VALUE // api.parameterstyles.client/ClientConfiguration.Companion.PARAMETER_JSONPAGE_DEFAULT_VALUE|{}PARAMETER_JSONPAGE_DEFAULT_VALUE[0]
+            final fun <get-PARAMETER_JSONPAGE_DEFAULT_VALUE>(): kotlin/Long // api.parameterstyles.client/ClientConfiguration.Companion.PARAMETER_JSONPAGE_DEFAULT_VALUE.<get-PARAMETER_JSONPAGE_DEFAULT_VALUE>|<get-PARAMETER_JSONPAGE_DEFAULT_VALUE>(){}[0]
+
         final val defaultClientConfiguration // api.parameterstyles.client/ClientConfiguration.Companion.defaultClientConfiguration|{}defaultClientConfiguration[0]
             final fun <get-defaultClientConfiguration>(): api.parameterstyles.client/ClientConfiguration // api.parameterstyles.client/ClientConfiguration.Companion.defaultClientConfiguration.<get-defaultClientConfiguration>|<get-defaultClientConfiguration>(){}[0]
 
@@ -12054,6 +12167,32 @@ final class api.parameterstyles.client/DefaultItemsClient : api.parameterstyles.
     constructor <init>(api.parameterstyles.client/ClientConfiguration = ...) // api.parameterstyles.client/DefaultItemsClient.<init>|<init>(api.parameterstyles.client.ClientConfiguration){}[0]
 
     final suspend fun listItems(kotlin.collections/List<kotlin/String>?, kotlin.collections/List<kotlin/String>?, kotlin.collections/List<kotlin/Long>?, kotlin.collections/List<kotlin/String>?, kotlin.collections/List<api.parameterstyles.client/ItemsClient.Statuses>?, api.parameterstyles.client/ItemsClient.Filter?, api.parameterstyles.model/Range?, api.parameterstyles.model/Pagination?, api.parameterstyles.model/Level?, kotlin.collections/List<api.parameterstyles.model/Level>?, kotlin/String?, kotlin/Long?, kotlin.collections/List<kotlin/String>?, api.parameterstyles.client/ItemsClient.XMode?, api.parameterstyles.model/Level?, kotlinx.serialization.json/JsonElement?, kotlin/String, kotlin.collections/List<kotlin/String>?): api.parameterstyles.client/ItemsClient.ListItemsResponse // api.parameterstyles.client/DefaultItemsClient.listItems|listItems(kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.Long>?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<api.parameterstyles.client.ItemsClient.Statuses>?;api.parameterstyles.client.ItemsClient.Filter?;api.parameterstyles.model.Range?;api.parameterstyles.model.Pagination?;api.parameterstyles.model.Level?;kotlin.collections.List<api.parameterstyles.model.Level>?;kotlin.String?;kotlin.Long?;kotlin.collections.List<kotlin.String>?;api.parameterstyles.client.ItemsClient.XMode?;api.parameterstyles.model.Level?;kotlinx.serialization.json.JsonElement?;kotlin.String;kotlin.collections.List<kotlin.String>?){}[0]
+}
+
+final class api.parameterstyles.client/DefaultJsonClient : api.parameterstyles.client/JsonClient { // api.parameterstyles.client/DefaultJsonClient|null[0]
+    constructor <init>(api.parameterstyles.client/ClientConfiguration = ...) // api.parameterstyles.client/DefaultJsonClient.<init>|<init>(api.parameterstyles.client.ClientConfiguration){}[0]
+
+    final suspend fun findJson(api.parameterstyles.model/JsonFilter, api.parameterstyles.model/JsonFilter, kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement>?, api.parameterstyles.client/JsonClient.InlineFilter?, kotlin.collections/List<kotlin/String>?, api.parameterstyles.model/JsonOrder?, api.parameterstyles.client/JsonClient.State?, kotlin/String?, kotlin/Long?, kotlin/Long?, kotlin.collections/List<kotlin/Long>?, kotlin.collections/Map<kotlin/String, kotlin/Long>?): api.parameterstyles.client/JsonClient.FindJsonResponse // api.parameterstyles.client/DefaultJsonClient.findJson|findJson(api.parameterstyles.model.JsonFilter;api.parameterstyles.model.JsonFilter;kotlin.collections.Map<kotlin.String,kotlinx.serialization.json.JsonElement>?;api.parameterstyles.client.JsonClient.InlineFilter?;kotlin.collections.List<kotlin.String>?;api.parameterstyles.model.JsonOrder?;api.parameterstyles.client.JsonClient.State?;kotlin.String?;kotlin.Long?;kotlin.Long?;kotlin.collections.List<kotlin.Long>?;kotlin.collections.Map<kotlin.String,kotlin.Long>?){}[0]
+}
+
+final class api.parameterstyles.model/JsonFilter { // api.parameterstyles.model/JsonFilter|null[0]
+    constructor <init>(kotlin/Long? = ..., kotlin/String) // api.parameterstyles.model/JsonFilter.<init>|<init>(kotlin.Long?;kotlin.String){}[0]
+
+    final val limit // api.parameterstyles.model/JsonFilter.limit|{}limit[0]
+        final fun <get-limit>(): kotlin/Long? // api.parameterstyles.model/JsonFilter.limit.<get-limit>|<get-limit>(){}[0]
+    final val name // api.parameterstyles.model/JsonFilter.name|{}name[0]
+        final fun <get-name>(): kotlin/String // api.parameterstyles.model/JsonFilter.name.<get-name>|<get-name>(){}[0]
+
+    final fun component1(): kotlin/Long? // api.parameterstyles.model/JsonFilter.component1|component1(){}[0]
+    final fun component2(): kotlin/String // api.parameterstyles.model/JsonFilter.component2|component2(){}[0]
+    final fun copy(kotlin/Long? = ..., kotlin/String = ...): api.parameterstyles.model/JsonFilter // api.parameterstyles.model/JsonFilter.copy|copy(kotlin.Long?;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // api.parameterstyles.model/JsonFilter.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // api.parameterstyles.model/JsonFilter.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // api.parameterstyles.model/JsonFilter.toString|toString(){}[0]
+
+    final object Companion { // api.parameterstyles.model/JsonFilter.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<api.parameterstyles.model/JsonFilter> // api.parameterstyles.model/JsonFilter.Companion.serializer|serializer(){}[0]
+    }
 }
 
 final class api.parameterstyles.model/Pagination { // api.parameterstyles.model/Pagination|null[0]
@@ -13291,7 +13430,7 @@ final class api.stringformats.client/DefaultEventClient : api.stringformats.clie
     constructor <init>(api.stringformats.client/ClientConfiguration = ...) // api.stringformats.client/DefaultEventClient.<init>|<init>(api.stringformats.client.ClientConfiguration){}[0]
 
     final suspend fun createEvent(api.stringformats.client/EventClient.CreateEventForm): api.stringformats.client/EventClient.CreateEventResponse // api.stringformats.client/DefaultEventClient.createEvent|createEvent(api.stringformats.client.EventClient.CreateEventForm){}[0]
-    final suspend fun getEvent(kotlin/String, kotlin/String?, kotlin.collections/List<kotlin/String>?, kotlin/String?, kotlin/String?): api.stringformats.client/EventClient.GetEventResponse // api.stringformats.client/DefaultEventClient.getEvent|getEvent(kotlin.String;kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?){}[0]
+    final suspend fun getEvent(kotlin/String, kotlin/String?, kotlin.collections/List<kotlin/String>?, kotlin/String?, kotlin/String?, kotlin/String?): api.stringformats.client/EventClient.GetEventResponse // api.stringformats.client/DefaultEventClient.getEvent|getEvent(kotlin.String;kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
 }
 
 final class api.stringformats.model/Event { // api.stringformats.model/Event|null[0]
@@ -13453,6 +13592,7 @@ final fun api.jsonsequences.client/MetricsClient(api.jsonsequences.client/Client
 final fun api.modelfidelity.client/AccountClient(api.modelfidelity.client/ClientConfiguration = ...): api.modelfidelity.client/AccountClient // api.modelfidelity.client/AccountClient|AccountClient(api.modelfidelity.client.ClientConfiguration){}[0]
 final fun api.oneofvalues.client/ContentClient(api.oneofvalues.client/ClientConfiguration = ...): api.oneofvalues.client/ContentClient // api.oneofvalues.client/ContentClient|ContentClient(api.oneofvalues.client.ClientConfiguration){}[0]
 final fun api.parameterstyles.client/ItemsClient(api.parameterstyles.client/ClientConfiguration = ...): api.parameterstyles.client/ItemsClient // api.parameterstyles.client/ItemsClient|ItemsClient(api.parameterstyles.client.ClientConfiguration){}[0]
+final fun api.parameterstyles.client/JsonClient(api.parameterstyles.client/ClientConfiguration = ...): api.parameterstyles.client/JsonClient // api.parameterstyles.client/JsonClient|JsonClient(api.parameterstyles.client.ClientConfiguration){}[0]
 final fun api.rangeresponses.client/PetClient(api.rangeresponses.client/ClientConfiguration = ...): api.rangeresponses.client/PetClient // api.rangeresponses.client/PetClient|PetClient(api.rangeresponses.client.ClientConfiguration){}[0]
 final fun api.requestoneof.client/RuleClient(api.requestoneof.client/ClientConfiguration = ...): api.requestoneof.client/RuleClient // api.requestoneof.client/RuleClient|RuleClient(api.requestoneof.client.ClientConfiguration){}[0]
 final fun api.responseheaders.client/ItemsClient(api.responseheaders.client/ClientConfiguration = ...): api.responseheaders.client/ItemsClient // api.responseheaders.client/ItemsClient|ItemsClient(api.responseheaders.client.ClientConfiguration){}[0]

@@ -10,6 +10,7 @@ import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.serialization.kotlinx.json.json
+import kotlin.Long
 import kotlin.String
 import kotlin.Throwable
 import kotlin.Unit
@@ -31,6 +32,8 @@ public class ClientConfiguration(
 ) {
   public companion object {
     public val defaultClientConfiguration: ClientConfiguration by lazy { ClientConfiguration() }
+
+    public const val PARAMETER_JSONPAGE_DEFAULT_VALUE: Long = 3
 
     public fun defaultHttpClientConfig(
       baseUrl: String,

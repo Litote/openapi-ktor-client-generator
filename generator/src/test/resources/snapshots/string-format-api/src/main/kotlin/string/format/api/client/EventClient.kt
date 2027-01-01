@@ -36,6 +36,7 @@ public interface EventClient {
     slots: List<Instant>? = null,
     day: String? = "2024-01-31",
     tenantId: Uuid? = ClientConfiguration.PARAMETER_TENANTID_DEFAULT_VALUE,
+    period: Instant? = null,
   ): GetEventResponse
 
   public suspend fun createEvent(form: CreateEventForm): CreateEventResponse
@@ -107,6 +108,7 @@ public class DefaultEventClient(
     slots: List<Instant>?,
     day: String?,
     tenantId: Uuid?,
+    period: Instant?,
   ): EventClient.GetEventResponse {
     var receivedResponse: HttpResponse? = null
     try {
@@ -123,6 +125,9 @@ public class DefaultEventClient(
           }
           if (tenantId != null) {
             parameters.append("tenantId", tenantId.toString())
+          }
+          if (period != null) {
+            parameters.append("period", configuration.json.encodeToString(period.let { kotlin.time.Instant.fromEpochSeconds(it.epochSeconds, it.nanosecondsOfSecond / 1_000_000 * 1_000_000) }.toString()))
           }
         }
       }

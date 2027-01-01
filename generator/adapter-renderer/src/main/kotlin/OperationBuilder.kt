@@ -715,6 +715,10 @@ internal class OperationBuilder(
     private fun queryStatement(param: OperationParameterSpec): CodeBlock {
         val name = param.originalName
         return when {
+            param.isJson -> {
+                CodeBlock.of(APPEND_PARAMETER, name, param.jsonCode())
+            }
+
             param.isObject -> {
                 when {
                     param.style == ParameterStyleSpec.DEEP_OBJECT -> {
@@ -772,6 +776,7 @@ internal class OperationBuilder(
         cookieParameters.forEach { param ->
             val value =
                 when {
+                    param.isJson -> param.jsonCode()
                     param.isObject -> param.delimitedObjectCode(",")
                     param.isJsonValue -> param.jsonTextCode(",")
                     param.isArray -> param.joinedArrayCode(",")
@@ -819,6 +824,12 @@ internal class OperationBuilder(
 
     private fun OperationParameterSpec.jsonElementCode(): CodeBlock =
         CodeBlock.of("configuration.json.%M(%N)", encodeToJsonElementMember, camelCaseName)
+
+    /** The JSON text of the value. A string format is first converted to the string sent by its module. */
+    private fun OperationParameterSpec.jsonCode(): CodeBlock {
+        val suffix = if (type.stringFormatType(stringFormatTypes) == null) "" else toStringSuffix(stringFormatTypes)
+        return CodeBlock.of("configuration.json.encodeToString(%N$suffix)", camelCaseName)
+    }
 
     /** The text of any JSON value, without the quotes of a string. The items of an array are joined. */
     private fun OperationParameterSpec.jsonTextCode(delimiter: String): CodeBlock =
@@ -883,6 +894,7 @@ internal class OperationBuilder(
             val suffix = param.toStringSuffix(stringFormatTypes)
             val text =
                 when {
+                    param.isJson -> param.jsonCode()
                     param.isObject -> param.delimitedObjectCode(",", if (param.explode) "=" else ",")
                     param.isJsonValue -> param.jsonTextCode(",")
                     else -> null
@@ -1015,6 +1027,8 @@ internal class OperationBuilder(
         headerParameters.forEach { param ->
             val value =
                 when {
+                    param.isJson -> param.jsonCode()
+
                     param.isObject -> param.delimitedObjectCode(",", if (param.explode) "=" else ",")
 
                     param.isJsonValue -> param.jsonTextCode(",")
@@ -1497,6 +1511,7 @@ private fun ParameterStyleSpec.delimiter(): String =
 /** The runtime helper needed to serialize this object parameter, if any. */
 private fun OperationParameterSpec.serializationHelper(): ParameterSerializationHelper? =
     when {
+        isJson -> null
         isJsonValue && isQuery && style == ParameterStyleSpec.DEEP_OBJECT -> ParameterSerializationHelper.DEEP_OBJECT
         isJsonValue -> ParameterSerializationHelper.PARAMETER_VALUES
         !isObject -> null

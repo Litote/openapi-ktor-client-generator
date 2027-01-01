@@ -7,41 +7,75 @@
   "paths": {
     "/events/{eventId}": {
       "get": {
-        "tags": ["event"],
+        "tags": [
+          "event"
+        ],
         "operationId": "getEvent",
         "parameters": [
           {
             "name": "eventId",
             "in": "path",
             "required": true,
-            "schema": { "type": "string", "format": "uuid" }
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           },
           {
             "name": "since",
             "in": "query",
             "required": false,
-            "schema": { "type": "string", "format": "date-time" }
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
           },
           {
             "name": "slots",
             "in": "query",
             "required": false,
-            "schema": { "type": "array", "items": { "type": "string", "format": "date-time" } }
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
           },
           {
             "name": "day",
             "in": "query",
             "required": false,
-            "schema": { "type": "string", "format": "date", "default": "2024-01-31" }
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "default": "2024-01-31"
+            }
           },
-          { "$ref": "#/components/parameters/TenantId" }
+          {
+            "$ref": "#/components/parameters/TenantId"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "The event",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Event" }
+                "schema": {
+                  "$ref": "#/components/schemas/Event"
+                }
               }
             }
           }
@@ -50,24 +84,36 @@
     },
     "/events": {
       "post": {
-        "tags": ["event"],
+        "tags": [
+          "event"
+        ],
         "operationId": "createEvent",
         "requestBody": {
           "content": {
             "application/x-www-form-urlencoded": {
               "schema": {
                 "type": "object",
-                "required": ["at"],
+                "required": [
+                  "at"
+                ],
                 "properties": {
-                  "at": { "type": "string", "format": "date-time" },
-                  "until": { "type": "string", "format": "date-time" }
+                  "at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "until": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "204": { "description": "Created" }
+          "204": {
+            "description": "Created"
+          }
         }
       }
     }
@@ -78,29 +124,66 @@
         "name": "tenantId",
         "in": "query",
         "required": false,
-        "schema": { "type": "string", "format": "uuid", "default": "123e4567-e89b-12d3-a456-426614174000" }
+        "schema": {
+          "type": "string",
+          "format": "uuid",
+          "default": "123e4567-e89b-12d3-a456-426614174000"
+        }
       }
     },
     "schemas": {
       "Event": {
         "type": "object",
-        "required": ["id", "createdAt", "day"],
+        "required": [
+          "id",
+          "createdAt",
+          "day"
+        ],
         "properties": {
-          "id": { "type": "string", "format": "uuid" },
-          "createdAt": { "type": "string", "format": "date-time" },
-          "updatedAt": { "type": "string", "format": "date-time", "nullable": true },
-          "day": { "type": "string", "format": "date" },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
           "relatedIds": {
             "type": "array",
-            "items": { "type": "string", "format": "uuid" }
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           },
           "history": {
             "type": "array",
-            "items": { "type": "string", "format": "date-time" }
+            "items": {
+              "type": "string",
+              "format": "date-time"
+            }
           },
-          "startDay": { "type": "string", "format": "date", "default": "2024-01-01" },
-          "contact": { "type": "string", "format": "email" },
-          "attachment": { "type": "string", "format": "binary" }
+          "startDay": {
+            "type": "string",
+            "format": "date",
+            "default": "2024-01-01"
+          },
+          "contact": {
+            "type": "string",
+            "format": "email"
+          },
+          "attachment": {
+            "type": "string",
+            "format": "binary"
+          }
         }
       }
     }

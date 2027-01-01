@@ -463,8 +463,9 @@ internal class ApiModel private constructor(
 
     /** Whether the default value of this component parameter is a constant of the generated `ClientConfiguration`. */
     private fun Parameter.hasDefaultConstant(): Boolean {
-        val typeName = schema?.let { getClassName(constName(name), it) } ?: return false
-        return typeName.isPrimitive() && parameterDefaultLiteral(schema, typeName) != null
+        val parameterSchema = parameterSchema(this)
+        val typeName = parameterSchema?.let { getClassName(constName(name), it) } ?: return false
+        return typeName.isPrimitive() && parameterDefaultLiteral(parameterSchema, typeName) != null
     }
 
     /** The supported security schemes of the spec; the other ones are ignored with a warning. */
@@ -645,6 +646,22 @@ internal class ApiModel private constructor(
         content
             ?.mapNotNull { [mediaType, mediaTypeOrReference] -> resolveMediaType(mediaTypeOrReference)?.let { mediaType to it } }
             ?.toMap()
+
+    /** The schema of a parameter, or the one of its JSON `content`. Null when its type is unknown: another media type is sent as text. */
+    internal fun parameterSchema(parameter: Parameter): SchemaOrReference? =
+        parameter.schema
+            ?: resolveContent(parameter.parameterContent)
+                ?.entries
+                ?.firstOrNull { it.key.isJson() }
+                ?.value
+                ?.schema
+
+    private fun MediaType.isJson(): Boolean =
+        value
+            .substringBefore(';')
+            .trim()
+            .lowercase()
+            .let { it == "application/json" || it.endsWith("+json") }
 
     /** Resolves a response, following `#/components/responses/...` references. */
     internal fun resolveResponse(responseOrReference: ResponseOrReference): Response? =

@@ -126,11 +126,12 @@ public class OpenApiSpecificationParser(
         val componentParams =
             apiModel.componentParameters.map { component ->
                 val param = component.parameter
+                val parameterSchema = apiModel.parameterSchema(param)
                 val typeName =
-                    param.schema?.let { schema ->
+                    parameterSchema?.let { schema ->
                         apiModel.getClassName(constName(param.name), schema)
                     } ?: STRING
-                val defaultLiteral = parameterDefaultLiteral(param.schema, typeName)
+                val defaultLiteral = parameterDefaultLiteral(parameterSchema, typeName)
                 val defaultValue =
                     if (defaultLiteral != null) buildDefaultValueFromCodeBlock(defaultLiteral, typeName) else null
 
@@ -404,12 +405,15 @@ public class OpenApiSpecificationParser(
     ): OperationParameterSpec {
         // The inline type of a renamed parameter is named after it, like its additional model.
         val paramBaseName = if (paramName == parameterVariableName(parameter.name)) parameterTypeBaseName(parameter.name) else paramName
+        val parameterSchema = apiModel.parameterSchema(parameter)
+        val isJson = parameter.schema == null && parameterSchema != null
         val parameterTypeName =
-            parameter.schema?.let { schema ->
-                val type = apiModel.getClassName(paramBaseName, schema).withoutNullItems()
+            parameterSchema?.let { schema ->
+                // Null has no representation in the items, except in a JSON text.
+                val type = apiModel.getClassName(paramBaseName, schema).let { if (isJson) it else it.withoutNullItems() }
                 if (schema.inlineItemObject() == null) type else type.withoutInlineItems()
             } ?: STRING
-        val defaultLiteral = parameterDefaultLiteral(parameter.schema, parameterTypeName)
+        val defaultLiteral = parameterDefaultLiteral(parameterSchema, parameterTypeName)
         val isOptional = !parameter.isRequired // extension on Parameter in SchemaAdapter
         // By identity: an inline parameter can be equal to a component one, or have the same name with another default value.
         val constName = apiModel.componentParameters.firstOrNull { it.parameter === parameter }?.constName
@@ -418,10 +422,10 @@ public class OpenApiSpecificationParser(
                 ?.takeIf { defaultLiteral != null && parameterTypeName.isPrimitive() }
                 ?.let { "${it}_DEFAULT_VALUE" }
         val rawDomainType = parameterTypeName.toDomainType(modelPackage)
-        val additionalTypeName = computeAdditionalTypeName(parameter, parameterTypeName, paramName)
+        val additionalTypeName = computeAdditionalTypeName(parameterSchema, parameterTypeName, paramName)
         val additionalModel =
             if (additionalTypeName != null) {
-                buildAdditionalModel(additionalTypeName, parameter, apiModel, configuration)
+                buildAdditionalModel(additionalTypeName, parameterSchema, apiModel, configuration)
             } else {
                 null
             }
@@ -435,7 +439,7 @@ public class OpenApiSpecificationParser(
         val domainTypeWithNullability = if (isOptional) domainType.asNullable() else domainType
         val defaultValue = defaultLiteral?.let { buildDefaultValueFromCodeBlock(it, parameterTypeName) }
         val location = parameter.parameterLocation ?: ParameterLocationSpec.QUERY // extension on Parameter in SchemaAdapter
-        val resolvedSchema = apiModel.resolveSchema(parameter.schema)
+        val resolvedSchema = apiModel.resolveSchema(parameterSchema)
         val isObject = resolvedSchema?.isObjectSchema() == true || domainType is DomainTypeSpec.MapTypeSpec
         // A `JsonElement` can hold an object or an array.
         val isStructured =
@@ -456,8 +460,9 @@ public class OpenApiSpecificationParser(
             additionalModelBaseName = additionalTypeName.takeIf { additionalModel != null },
             style = style,
             explode = explode,
-            isObject = isObject,
-            isEnumReference = isEnumReference(parameter.schema, apiModel),
+            isObject = isObject && !isJson,
+            isEnumReference = isEnumReference(parameterSchema, apiModel),
+            isJson = isJson,
         )
     }
 
@@ -525,11 +530,11 @@ public class OpenApiSpecificationParser(
     }
 
     private fun computeAdditionalTypeName(
-        parameter: community.flock.kotlinx.openapi.bindings.Parameter,
+        parameterSchema: SchemaOrReference?,
         parameterTypeName: com.squareup.kotlinpoet.TypeName,
         paramName: String,
     ): String? {
-        val schema = parameter.schema as? Schema ?: return null
+        val schema = parameterSchema as? Schema ?: return null
         val items = schema.items as? Schema
         return when {
             schema.firstApiType == ApiSchemaType.ARRAY && items == null -> null
@@ -540,11 +545,11 @@ public class OpenApiSpecificationParser(
 
     private fun buildAdditionalModel(
         typeName: String,
-        parameter: community.flock.kotlinx.openapi.bindings.Parameter,
+        parameterSchema: SchemaOrReference?,
         apiModel: ApiModel,
         configuration: ApiGeneratorConfiguration,
     ): ModelSpec? {
-        val schema = parameter.schema as? Schema ?: return null
+        val schema = parameterSchema as? Schema ?: return null
         val targetSchema =
             if (schema.firstApiType == ApiSchemaType.ARRAY) schema.items as? Schema ?: return null else schema
         // Only enums and objects with properties need a class: primitives, references and free-form

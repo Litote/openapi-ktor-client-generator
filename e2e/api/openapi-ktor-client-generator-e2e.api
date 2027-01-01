@@ -8011,6 +8011,7 @@ public final class api/oneofvalues/model/content-link$Companion {
 
 public final class api/parameterstyles/client/ClientConfiguration {
 	public static final field Companion Lapi/parameterstyles/client/ClientConfiguration$Companion;
+	public static final field PARAMETER_JSONPAGE_DEFAULT_VALUE J
 	public fun <init> ()V
 	public fun <init> (Ljava/lang/String;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lio/ktor/client/engine/HttpClientEngineFactory;Lkotlinx/serialization/json/Json;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/ktor/client/HttpClient;Lkotlin/jvm/functions/Function1;)V
 	public synthetic fun <init> (Ljava/lang/String;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lio/ktor/client/engine/HttpClientEngineFactory;Lkotlinx/serialization/json/Json;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/ktor/client/HttpClient;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -8036,6 +8037,13 @@ public final class api/parameterstyles/client/DefaultItemsClient : api/parameter
 	public fun <init> (Lapi/parameterstyles/client/ClientConfiguration;)V
 	public synthetic fun <init> (Lapi/parameterstyles/client/ClientConfiguration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun listItems (Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lapi/parameterstyles/client/ItemsClient$Filter;Lapi/parameterstyles/model/Range;Lapi/parameterstyles/model/Pagination;Lapi/parameterstyles/model/Level;Ljava/util/List;Ljava/lang/String;Ljava/lang/Long;Ljava/util/List;Lapi/parameterstyles/client/ItemsClient$XMode;Lapi/parameterstyles/model/Level;Lkotlinx/serialization/json/JsonElement;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class api/parameterstyles/client/DefaultJsonClient : api/parameterstyles/client/JsonClient {
+	public fun <init> ()V
+	public fun <init> (Lapi/parameterstyles/client/ClientConfiguration;)V
+	public synthetic fun <init> (Lapi/parameterstyles/client/ClientConfiguration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun findJson (Lapi/parameterstyles/model/JsonFilter;Lapi/parameterstyles/model/JsonFilter;Ljava/util/Map;Lapi/parameterstyles/client/JsonClient$InlineFilter;Ljava/util/List;Lapi/parameterstyles/model/JsonOrder;Lapi/parameterstyles/client/JsonClient$State;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/util/List;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract interface class api/parameterstyles/client/ItemsClient {
@@ -8154,6 +8162,106 @@ public final class api/parameterstyles/client/ItemsClientKt {
 	public static synthetic fun ItemsClient$default (Lapi/parameterstyles/client/ClientConfiguration;ILjava/lang/Object;)Lapi/parameterstyles/client/ItemsClient;
 }
 
+public abstract interface class api/parameterstyles/client/JsonClient {
+	public abstract fun findJson (Lapi/parameterstyles/model/JsonFilter;Lapi/parameterstyles/model/JsonFilter;Ljava/util/Map;Lapi/parameterstyles/client/JsonClient$InlineFilter;Ljava/util/List;Lapi/parameterstyles/model/JsonOrder;Lapi/parameterstyles/client/JsonClient$State;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/util/List;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun findJson$default (Lapi/parameterstyles/client/JsonClient;Lapi/parameterstyles/model/JsonFilter;Lapi/parameterstyles/model/JsonFilter;Ljava/util/Map;Lapi/parameterstyles/client/JsonClient$InlineFilter;Ljava/util/List;Lapi/parameterstyles/model/JsonOrder;Lapi/parameterstyles/client/JsonClient$State;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/util/List;Ljava/util/Map;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class api/parameterstyles/client/JsonClient$DefaultImpls {
+	public static synthetic fun findJson$default (Lapi/parameterstyles/client/JsonClient;Lapi/parameterstyles/model/JsonFilter;Lapi/parameterstyles/model/JsonFilter;Ljava/util/Map;Lapi/parameterstyles/client/JsonClient$InlineFilter;Ljava/util/List;Lapi/parameterstyles/model/JsonOrder;Lapi/parameterstyles/client/JsonClient$State;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/util/List;Ljava/util/Map;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract class api/parameterstyles/client/JsonClient$FindJsonResponse : api/parameterstyles/client/OperationResponse {
+	public static final field Companion Lapi/parameterstyles/client/JsonClient$FindJsonResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/parameterstyles/client/JsonClient$FindJsonResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/parameterstyles/client/JsonClient$FindJsonResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/parameterstyles/client/JsonClient$FindJsonResponseSuccess : api/parameterstyles/client/JsonClient$FindJsonResponse, api/parameterstyles/client/OperationResponseSuccess {
+	public static final field Companion Lapi/parameterstyles/client/JsonClient$FindJsonResponseSuccess$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/ktor/http/Headers;
+	public final fun copy (Lio/ktor/http/Headers;)Lapi/parameterstyles/client/JsonClient$FindJsonResponseSuccess;
+	public static synthetic fun copy$default (Lapi/parameterstyles/client/JsonClient$FindJsonResponseSuccess;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/parameterstyles/client/JsonClient$FindJsonResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getBody ()Lkotlin/Unit;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/parameterstyles/client/JsonClient$FindJsonResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/parameterstyles/client/JsonClient$FindJsonResponseUnknownFailure : api/parameterstyles/client/JsonClient$FindJsonResponse, api/parameterstyles/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/parameterstyles/client/JsonClient$FindJsonResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/parameterstyles/client/JsonClient$FindJsonResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/parameterstyles/client/JsonClient$FindJsonResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/parameterstyles/client/JsonClient$FindJsonResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/parameterstyles/client/JsonClient$FindJsonResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/parameterstyles/client/JsonClient$InlineFilter {
+	public static final field Companion Lapi/parameterstyles/client/JsonClient$InlineFilter$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Boolean;)V
+	public synthetic fun <init> (Ljava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Boolean;
+	public final fun copy (Ljava/lang/Boolean;)Lapi/parameterstyles/client/JsonClient$InlineFilter;
+	public static synthetic fun copy$default (Lapi/parameterstyles/client/JsonClient$InlineFilter;Ljava/lang/Boolean;ILjava/lang/Object;)Lapi/parameterstyles/client/JsonClient$InlineFilter;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActive ()Ljava/lang/Boolean;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/parameterstyles/client/JsonClient$InlineFilter$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/parameterstyles/client/JsonClient$State : java/lang/Enum {
+	public static final field Companion Lapi/parameterstyles/client/JsonClient$State$Companion;
+	public static final field OFF Lapi/parameterstyles/client/JsonClient$State;
+	public static final field ON Lapi/parameterstyles/client/JsonClient$State;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun serialName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lapi/parameterstyles/client/JsonClient$State;
+	public static fun values ()[Lapi/parameterstyles/client/JsonClient$State;
+}
+
+public final class api/parameterstyles/client/JsonClient$State$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/parameterstyles/client/JsonClientKt {
+	public static final fun JsonClient (Lapi/parameterstyles/client/ClientConfiguration;)Lapi/parameterstyles/client/JsonClient;
+	public static synthetic fun JsonClient$default (Lapi/parameterstyles/client/ClientConfiguration;ILjava/lang/Object;)Lapi/parameterstyles/client/JsonClient;
+}
+
 public abstract interface class api/parameterstyles/client/OperationResponse {
 	public abstract fun getHeaders ()Lio/ktor/http/Headers;
 }
@@ -8170,6 +8278,39 @@ public abstract interface class api/parameterstyles/client/OperationResponseUnkn
 	public abstract fun getCause ()Ljava/lang/Throwable;
 	public abstract fun getRawBody ()Ljava/lang/String;
 	public abstract fun getStatusCode ()Ljava/lang/Integer;
+}
+
+public final class api/parameterstyles/model/JsonFilter {
+	public static final field Companion Lapi/parameterstyles/model/JsonFilter$Companion;
+	public fun <init> (Ljava/lang/Long;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/Long;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Long;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/Long;Ljava/lang/String;)Lapi/parameterstyles/model/JsonFilter;
+	public static synthetic fun copy$default (Lapi/parameterstyles/model/JsonFilter;Ljava/lang/Long;Ljava/lang/String;ILjava/lang/Object;)Lapi/parameterstyles/model/JsonFilter;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLimit ()Ljava/lang/Long;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/parameterstyles/model/JsonFilter$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/parameterstyles/model/JsonOrder : java/lang/Enum {
+	public static final field ASC Lapi/parameterstyles/model/JsonOrder;
+	public static final field Companion Lapi/parameterstyles/model/JsonOrder$Companion;
+	public static final field DESC Lapi/parameterstyles/model/JsonOrder;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun serialName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lapi/parameterstyles/model/JsonOrder;
+	public static fun values ()[Lapi/parameterstyles/model/JsonOrder;
+}
+
+public final class api/parameterstyles/model/JsonOrder$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
 public final class api/parameterstyles/model/Level : java/lang/Enum {
@@ -12329,13 +12470,13 @@ public final class api/stringformats/client/DefaultEventClient : api/stringforma
 	public fun <init> (Lapi/stringformats/client/ClientConfiguration;)V
 	public synthetic fun <init> (Lapi/stringformats/client/ClientConfiguration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun createEvent (Lapi/stringformats/client/EventClient$CreateEventForm;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun getEvent (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getEvent (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract interface class api/stringformats/client/EventClient {
 	public abstract fun createEvent (Lapi/stringformats/client/EventClient$CreateEventForm;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun getEvent (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun getEvent$default (Lapi/stringformats/client/EventClient;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun getEvent (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun getEvent$default (Lapi/stringformats/client/EventClient;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class api/stringformats/client/EventClient$CreateEventForm {
@@ -12407,7 +12548,7 @@ public final class api/stringformats/client/EventClient$CreateEventResponseUnkno
 }
 
 public final class api/stringformats/client/EventClient$DefaultImpls {
-	public static synthetic fun getEvent$default (Lapi/stringformats/client/EventClient;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun getEvent$default (Lapi/stringformats/client/EventClient;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public abstract class api/stringformats/client/EventClient$GetEventResponse : api/stringformats/client/OperationResponse {

@@ -518,14 +518,15 @@ public final class org/litote/openapi/ktor/client/generator/domain/OperationMeta
 }
 
 public final class org/litote/openapi/ktor/client/generator/domain/OperationParameterSpec {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;Lorg/litote/openapi/ktor/client/generator/domain/ParameterLocationSpec;ZLjava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DefaultValueSpec;Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/ParameterStyleSpec;ZZZ)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;Lorg/litote/openapi/ktor/client/generator/domain/ParameterLocationSpec;ZLjava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DefaultValueSpec;Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/ParameterStyleSpec;ZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;Lorg/litote/openapi/ktor/client/generator/domain/ParameterLocationSpec;ZLjava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DefaultValueSpec;Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/ParameterStyleSpec;ZZZZ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;Lorg/litote/openapi/ktor/client/generator/domain/ParameterLocationSpec;ZLjava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DefaultValueSpec;Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/ParameterStyleSpec;ZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component10 ()Ljava/lang/String;
 	public final fun component11 ()Lorg/litote/openapi/ktor/client/generator/domain/ParameterStyleSpec;
 	public final fun component12 ()Z
 	public final fun component13 ()Z
 	public final fun component14 ()Z
+	public final fun component15 ()Z
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;
 	public final fun component4 ()Lorg/litote/openapi/ktor/client/generator/domain/ParameterLocationSpec;
@@ -534,8 +535,8 @@ public final class org/litote/openapi/ktor/client/generator/domain/OperationPara
 	public final fun component7 ()Ljava/lang/String;
 	public final fun component8 ()Lorg/litote/openapi/ktor/client/generator/domain/DefaultValueSpec;
 	public final fun component9 ()Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;Lorg/litote/openapi/ktor/client/generator/domain/ParameterLocationSpec;ZLjava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DefaultValueSpec;Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/ParameterStyleSpec;ZZZ)Lorg/litote/openapi/ktor/client/generator/domain/OperationParameterSpec;
-	public static synthetic fun copy$default (Lorg/litote/openapi/ktor/client/generator/domain/OperationParameterSpec;Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;Lorg/litote/openapi/ktor/client/generator/domain/ParameterLocationSpec;ZLjava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DefaultValueSpec;Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/ParameterStyleSpec;ZZZILjava/lang/Object;)Lorg/litote/openapi/ktor/client/generator/domain/OperationParameterSpec;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;Lorg/litote/openapi/ktor/client/generator/domain/ParameterLocationSpec;ZLjava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DefaultValueSpec;Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/ParameterStyleSpec;ZZZZ)Lorg/litote/openapi/ktor/client/generator/domain/OperationParameterSpec;
+	public static synthetic fun copy$default (Lorg/litote/openapi/ktor/client/generator/domain/OperationParameterSpec;Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DomainTypeSpec;Lorg/litote/openapi/ktor/client/generator/domain/ParameterLocationSpec;ZLjava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/DefaultValueSpec;Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/domain/ParameterStyleSpec;ZZZZILjava/lang/Object;)Lorg/litote/openapi/ktor/client/generator/domain/OperationParameterSpec;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAdditionalModel ()Lorg/litote/openapi/ktor/client/generator/domain/ModelSpec;
 	public final fun getAdditionalModelBaseName ()Ljava/lang/String;
@@ -555,6 +556,7 @@ public final class org/litote/openapi/ktor/client/generator/domain/OperationPara
 	public final fun isEnumArray ()Z
 	public final fun isEnumReference ()Z
 	public final fun isHeader ()Z
+	public final fun isJson ()Z
 	public final fun isObject ()Z
 	public final fun isOptional ()Z
 	public final fun isPath ()Z

@@ -7,39 +7,70 @@
   "paths": {
     "/items": {
       "get": {
-        "tags": ["items"],
+        "tags": [
+          "items"
+        ],
         "operationId": "listItems",
         "parameters": [
           {
             "name": "ids",
             "in": "query",
-            "schema": { "type": "array", "items": { "type": "string" } }
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           },
           {
             "name": "tagsCsv",
             "in": "query",
             "style": "form",
             "explode": false,
-            "schema": { "type": "array", "items": { "type": "string" } }
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           },
           {
             "name": "tagsSpace",
             "in": "query",
             "style": "spaceDelimited",
             "explode": false,
-            "schema": { "type": "array", "items": { "type": "integer" } }
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
           },
           {
             "name": "tagsPipe",
             "in": "query",
             "style": "pipeDelimited",
             "explode": false,
-            "schema": { "type": "array", "items": { "type": "string" } }
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           },
           {
             "name": "statuses",
             "in": "query",
-            "schema": { "type": "array", "items": { "type": "string", "enum": ["open", "closed"] } }
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "closed"
+                ]
+              }
+            }
           },
           {
             "name": "filter",
@@ -49,8 +80,12 @@
             "schema": {
               "type": "object",
               "properties": {
-                "name": { "type": "string" },
-                "minPrice": { "type": "number" }
+                "name": {
+                  "type": "string"
+                },
+                "minPrice": {
+                  "type": "number"
+                }
               }
             }
           },
@@ -58,65 +93,102 @@
             "name": "range",
             "in": "query",
             "explode": false,
-            "schema": { "$ref": "#/components/schemas/Range" }
+            "schema": {
+              "$ref": "#/components/schemas/Range"
+            }
           },
           {
             "name": "page",
             "in": "query",
-            "schema": { "$ref": "#/components/schemas/Pagination" }
+            "schema": {
+              "$ref": "#/components/schemas/Pagination"
+            }
           },
           {
             "name": "session",
             "in": "cookie",
             "required": true,
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "name": "prefs",
             "in": "cookie",
-            "schema": { "type": "array", "items": { "type": "string" } }
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           },
           {
             "name": "X-Request-Ids",
             "in": "header",
-            "schema": { "type": "array", "items": { "type": "string" } }
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           },
           {
             "name": "X-Mode",
             "in": "header",
-            "schema": { "type": "string", "enum": ["fast", "slow"] }
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fast",
+                "slow"
+              ]
+            }
           },
           {
             "name": "level",
             "in": "query",
-            "schema": { "$ref": "#/components/schemas/Level" }
+            "schema": {
+              "$ref": "#/components/schemas/Level"
+            }
           },
           {
             "name": "levels",
             "in": "query",
-            "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Level" } }
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Level"
+              }
+            }
           },
           {
             "name": "X-Level",
             "in": "header",
-            "schema": { "$ref": "#/components/schemas/Level" }
+            "schema": {
+              "$ref": "#/components/schemas/Level"
+            }
           },
           {
             "name": "X-Free-Form",
             "in": "header",
-            "schema": { "type": "object" }
+            "schema": {
+              "type": "object"
+            }
           },
           {
             "name": "invalidMatrix",
             "in": "query",
             "style": "matrix",
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "name": "invalidDeep",
             "in": "query",
             "style": "deepObject",
-            "schema": { "type": "integer" }
+            "schema": {
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -124,9 +196,174 @@
             "description": "Items",
             "content": {
               "application/json": {
-                "schema": { "type": "array", "items": { "type": "string" } }
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
               }
             }
+          }
+        }
+      }
+    },
+    "/json/{key}": {
+      "get": {
+        "tags": [
+          "json"
+        ],
+        "operationId": "findJson",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonFilter"
+                }
+              }
+            },
+            "required": true
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonFilter"
+                }
+              }
+            },
+            "required": true
+          },
+          {
+            "name": "metadata",
+            "in": "query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          {
+            "name": "inlineFilter",
+            "in": "query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "active": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "names",
+            "in": "query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonOrder"
+                }
+              }
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "on",
+                    "off"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "name": "text",
+            "in": "query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          {
+            "name": "X-Filter",
+            "in": "header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "$ref": "#/components/parameters/JsonPage"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
           }
         }
       }
@@ -137,19 +374,65 @@
       "Range": {
         "type": "object",
         "properties": {
-          "from": { "type": "integer" },
-          "to": { "type": "integer" }
+          "from": {
+            "type": "integer"
+          },
+          "to": {
+            "type": "integer"
+          }
         }
       },
       "Level": {
         "type": "string",
-        "enum": ["low-level", "high-level"]
+        "enum": [
+          "low-level",
+          "high-level"
+        ]
       },
       "Pagination": {
         "type": "object",
         "properties": {
-          "offset": { "type": "integer" },
-          "limit": { "type": "integer" }
+          "offset": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      },
+      "JsonFilter": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "limit": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "JsonOrder": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ]
+      }
+    },
+    "parameters": {
+      "JsonPage": {
+        "name": "jsonPage",
+        "in": "query",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "integer",
+              "default": 3
+            }
+          }
         }
       }
     }
