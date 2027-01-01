@@ -1,5 +1,7 @@
 package subtype.selection.api.client
 
+import io.ktor.client.call.body
+import io.ktor.client.request.`get`
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
@@ -27,6 +29,7 @@ import subtype.selection.api.model.CreateStatusRequest
 import subtype.selection.api.model.SetAttachmentsRequest
 import subtype.selection.api.model.SetCellsRequest
 import subtype.selection.api.model.SetLabelsRequest
+import subtype.selection.api.model.Tool
 
 public interface ShapeClient {
   public suspend fun createStatus(request: CreateStatusRequest): CreateStatusResponse
@@ -38,6 +41,10 @@ public interface ShapeClient {
   public suspend fun setAttachments(request: SetAttachmentsRequest): SetAttachmentsResponse
 
   public suspend fun setCells(request: SetCellsRequest): SetCellsResponse
+
+  public suspend fun getTool(): GetToolResponse
+
+  public suspend fun setTool(request: Tool): SetToolResponse
 
   @Serializable
   public sealed class CreateStatusResponse : OperationResponse<Unit> {
@@ -167,6 +174,56 @@ public interface ShapeClient {
     @Transient
     override val cause: Throwable? = null,
   ) : SetCellsResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetToolResponse : OperationResponse<Tool> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetToolResponseSuccess(
+    override val body: Tool,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetToolResponse(),
+      OperationResponseSuccess<Tool>
+
+  @Serializable
+  public data class GetToolResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetToolResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SetToolResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SetToolResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SetToolResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SetToolResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : SetToolResponse(),
       OperationResponseUnknownFailure
 }
 
@@ -302,6 +359,58 @@ public class DefaultShapeClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return ShapeClient.SetCellsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun getTool(): ShapeClient.GetToolResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("tool") {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> ShapeClient.GetToolResponseSuccess(response.body<Tool>(), response.headers)
+        else -> ShapeClient.GetToolResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return ShapeClient.GetToolResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun setTool(request: Tool): ShapeClient.SetToolResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.put("tool") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204 -> ShapeClient.SetToolResponseSuccess(response.headers)
+        else -> ShapeClient.SetToolResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return ShapeClient.SetToolResponseUnknownFailure(
         statusCode = receivedResponse?.status?.value,
         headers = receivedResponse?.headers ?: Headers.Empty,
         rawBody = receivedResponse?.let { rawBodyText(it) },

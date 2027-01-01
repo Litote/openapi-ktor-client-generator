@@ -750,7 +750,8 @@ Always render them with `%N` (`1d` → `` `1D` ``).
 
 **Required properties with a default value**: `ModelPropertySpec.isRequired` (`required`, neither `readOnly` nor `writeOnly`) makes
 `ApiModelGenerator` add `@EncodeDefault` to the properties that are nullable or have a `default`, since `encodeDefaults = false`
-would omit them. The class has an `@OptIn`: the annotation is experimental in kotlinx.serialization 1.9. The default value set by
+would omit them. So does `ModelPropertySpec.isDefaultSent`, for the optional properties with a `default` that identify their class: a constant,
+or the discriminator of a sealed parent. The class has an `@OptIn`: the annotation is experimental in kotlinx.serialization 1.9. The default value set by
 `defaultEnumValue` (`UnknownEnumValueModule`) is not a value of the spec, so it is never sent.
 
 **Inline objects in arrays and maps** (`InlineItems.kt`): `ApiModel.getItemClassName` gives `ClassName("", inlineTypeName(name))`

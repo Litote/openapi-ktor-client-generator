@@ -1307,10 +1307,12 @@ public class OpenApiSpecificationParser(
         val interfaceProperties = interfaceProperties(interfaceParentNames, apiModel, configuration)
         val allOfParts = apiModel.allOfParts(schema)
         val effectiveSchema = mergeParts(schema, allOfParts)
+        val discriminators = apiModel.parentDiscriminators(componentName)
 
         val properties =
             buildModelProperties(effectiveSchema, apiModel, configuration)
                 .map { prop -> interfaceProperties[prop.originalName]?.let { prop.overriding(it) } ?: prop }
+                .map { prop -> if (prop.originalName in discriminators) prop.copy(isDefaultSent = true) else prop }
 
         val additionalProperties =
             buildAdditionalProperties(allOfParts + schema, effectiveSchema, properties, componentName, apiModel, configuration)
@@ -1378,14 +1380,17 @@ public class OpenApiSpecificationParser(
         val names = sequenceOf(ADDITIONAL_PROPERTIES_NAME) + generateSequence(2) { it + 1 }.map { ADDITIONAL_PROPERTIES_NAME + it }
         val name = names.first { it !in usedNames }
         val property = ApiClassProperty(initialName = name, type = apiModel.getClassName(name, mapSchema), apiModel = mapSchema)
-        val discriminators =
-            apiModel.sealedSubTypes[componentName].orEmpty().mapNotNull { apiModel.sealedSchema(it)?.discriminatorPropertyName }
+        val discriminators = apiModel.parentDiscriminators(componentName)
         return AdditionalPropertiesSpec(
             property = buildModelProperty(property, apiModel, configuration).copy(isEnum = false, schemaDefaultValue = EMPTY_MAP),
             knownNames = declaredNames + discriminators,
             discriminatorNames = discriminators.toSet() - declaredNames,
         )
     }
+
+    /** The names of the discriminators of the sealed parents of the component schema [componentName]. */
+    private fun ApiModel.parentDiscriminators(componentName: String?): List<String> =
+        sealedSubTypes[componentName].orEmpty().mapNotNull { sealedSchema(it)?.discriminatorPropertyName }
 
     /** The schemas of the `allOf` of [schema] that are generated as interfaces. */
     private fun ApiModel.interfaceParentNames(schema: Schema): List<String> =
@@ -1558,6 +1563,7 @@ public class OpenApiSpecificationParser(
             schemaDefaultValue = defaultValue?.let { propertyDefaultLiteral(it, property.type, schema.enumValues) },
             nestedModels = listOfNotNull(nestedModel),
             isRequired = property.isRequired,
+            isDefaultSent = schema?.isConstantWithDefault == true && !schema.isReadOnlyOrWriteOnly,
         )
     }
 
