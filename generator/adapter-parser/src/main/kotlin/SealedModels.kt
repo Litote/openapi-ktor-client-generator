@@ -20,7 +20,8 @@ private val kotlinTypeNames = setOf("String", "Int", "Long", "Float", "Double", 
  * - without discriminator, the subtype is selected from its required properties;
  * - with a discriminator that the subtypes declare as a property, the subtype is selected from the value of this property. The
  *   polymorphic serializer of kotlinx.serialization cannot be used: it adds the discriminator itself and fails when a
- *   property has the same name. The subtypes with the same value are told apart as without discriminator;
+ *   property has the same name. The subtypes with the same value are told apart as without discriminator, like the ones that
+ *   do not require the property when it is absent;
  * - else the discriminator is added by kotlinx.serialization (no [ModelSpec.SealedClassSpec.subtypeHints]).
  */
 internal fun ApiModel.withSubtypeHints(
@@ -158,8 +159,13 @@ private fun ApiModel.discriminatorHints(
             )
         }
     return hints.map { hint ->
-        val sameValue = hints.filter { other -> other.discriminatorValues.any { it in hint.discriminatorValues } }
-        if (sameValue.size == 1) hint else withDistinctiveKinds(sameValue).first { it.subtypeName == hint.subtypeName }
+        val isOptional = discriminator !in hint.requiredSerialNames
+        val similarHints =
+            hints.filter { other ->
+                other.discriminatorValues.any { it in hint.discriminatorValues } ||
+                    (isOptional && discriminator !in other.requiredSerialNames)
+            }
+        if (similarHints.size == 1) hint else withDistinctiveKinds(similarHints).first { it.subtypeName == hint.subtypeName }
     }
 }
 

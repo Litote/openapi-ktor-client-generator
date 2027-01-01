@@ -339,6 +339,88 @@
           }
         }
       }
+    },
+    "/playable": {
+      "get": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "getPlayable",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Playable"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "setPlayable",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Playable"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/notes": {
+      "get": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "getNote",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "setNote",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Note"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -757,6 +839,128 @@
           "mapping": {
             "dog": "#/components/schemas/Dog"
           }
+        }
+      },
+      "Track": {
+        "type": "object",
+        "required": [
+          "album"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "track"
+            ]
+          },
+          "album": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "Episode": {
+        "type": "object",
+        "required": [
+          "show"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "episode"
+            ]
+          },
+          "show": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "Advert": {
+        "type": "object",
+        "required": [
+          "type",
+          "brand"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "advert"
+            ]
+          },
+          "brand": {
+            "type": "string"
+          }
+        }
+      },
+      "Playable": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Track"
+          },
+          {
+            "$ref": "#/components/schemas/Episode"
+          },
+          {
+            "$ref": "#/components/schemas/Advert"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        }
+      },
+      "PlainNote": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "note"
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "AlertNote": {
+        "type": "object",
+        "required": [
+          "kind",
+          "level"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "alert"
+            ]
+          },
+          "level": {
+            "type": "string"
+          }
+        }
+      },
+      "Note": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PlainNote"
+          },
+          {
+            "$ref": "#/components/schemas/AlertNote"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind"
         }
       }
     }

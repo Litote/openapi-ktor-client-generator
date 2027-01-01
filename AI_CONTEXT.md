@@ -983,7 +983,8 @@ is `JsonElement`.
 - discriminator declared as a property by all the subtypes: same serializer, which reads the value of the property
   (`SubtypeHint.discriminatorValues`). The polymorphic serializer of kotlinx.serialization would fail when encoding, because
   of the property with the name of the discriminator. A `oneOf` in the `oneOf` is also replaced by its subtypes
-  (`leafDiscriminatorValues`), and the subtypes with the same value are told apart as without discriminator;
+  (`leafDiscriminatorValues`), and the subtypes with the same value are told apart as without discriminator.
+  So are the subtypes that do not require the discriminator, when it is absent or null;
 - else `subtypeHints` is null: `@JsonClassDiscriminator`, with the name of the schema when the mapping does not give the value.
 
 The discriminator of an inline response `oneOf` is ignored: the subtype is selected from its required properties.
