@@ -20,7 +20,7 @@ private val kotlinTypeNames = setOf("String", "Int", "Long", "Float", "Double", 
  * - without discriminator, the subtype is selected from its required properties;
  * - with a discriminator that the subtypes declare as a property, the subtype is selected from the value of this property. The
  *   polymorphic serializer of kotlinx.serialization cannot be used: it adds the discriminator itself and fails when a
- *   property has the same name;
+ *   property has the same name. The subtypes with the same value are told apart as without discriminator;
  * - else the discriminator is added by kotlinx.serialization (no [ModelSpec.SealedClassSpec.subtypeHints]).
  */
 internal fun ApiModel.withSubtypeHints(
@@ -43,23 +43,11 @@ private fun ApiModel.withSubtypeHints(
     val hints =
         when {
             discriminator == null -> {
-                leaves
-                    .map {
-                        SubtypeHint(
-                            subtypeName = it,
-                            requiredSerialNames = requiredProperties(it),
-                            constantValues = constantValues(it),
-                            serialNames = mergedProperties(it).keys,
-                        )
-                    }.let { hints -> withDistinctiveKinds(hints) }
+                withDistinctiveKinds(leaves.map { subtypeHint(it) })
             }
 
             leaves.all { discriminator in mergedProperties(it) } -> {
-                sealedParents[model.name]
-                    .orEmpty()
-                    .distinct()
-                    .filter { models[it].isClass() }
-                    .map { SubtypeHint(it, requiredProperties(it), discriminatorValues = discriminatorValues(it, model.name)) }
+                discriminatorHints(model.name, discriminator, leaves, models)
             }
 
             else -> {
@@ -127,6 +115,56 @@ private fun ApiModel.leafSubtypes(
     sealedParents[parentName].orEmpty().filter { models[it].isClass() && visited.add(it) }.flatMap { name ->
         if (models[name] is ModelSpec.SealedClassSpec) leafSubtypes(name, models, visited) else listOf(name)
     }
+
+private fun ApiModel.subtypeHint(name: String): SubtypeHint =
+    SubtypeHint(
+        subtypeName = name,
+        requiredSerialNames = requiredProperties(name),
+        constantValues = constantValues(name),
+        serialNames = mergedProperties(name).keys,
+    )
+
+/** The hints of the [leaves] of [parentName], with the values of its [discriminator]. */
+private fun ApiModel.discriminatorHints(
+    parentName: String,
+    discriminator: String,
+    leaves: List<String>,
+    models: Map<String, ModelSpec>,
+): List<SubtypeHint> {
+    val parents = sealedTree(parentName, models).filter { sealedSchema(it)?.discriminatorPropertyName == discriminator }
+    val hints =
+        leaves.map { name ->
+            val hint = subtypeHint(name)
+            hint.copy(
+                discriminatorValues = leafDiscriminatorValues(name, discriminator, parents, models),
+                // The value of the discriminator is already checked.
+                constantValues = hint.constantValues - discriminator,
+            )
+        }
+    return hints.map { hint ->
+        val sameValue = hints.filter { other -> other.discriminatorValues.any { it in hint.discriminatorValues } }
+        if (sameValue.size == 1) hint else withDistinctiveKinds(sameValue).first { it.subtypeName == hint.subtypeName }
+    }
+}
+
+/**
+ * The values of the [discriminator] for the class [name], which can be in a `oneOf` of the `oneOf`: the ones of the mapping of
+ * one of the [parents], else the ones of the enum of its property, else the ones of the `oneOf` that contains it, else its name.
+ */
+private fun ApiModel.leafDiscriminatorValues(
+    name: String,
+    discriminator: String,
+    parents: List<String>,
+    models: Map<String, ModelSpec>,
+): List<String> =
+    parents
+        .firstNotNullOfOrNull { parent -> mappedDiscriminatorValues(name, parent).ifEmpty { null } }
+        ?: (mergedProperties(name)[discriminator] as? Schema)?.allowedValues()?.ifEmpty { null }
+        ?: parents
+            .filter { it != parents.first() && name in leafSubtypes(it, models) }
+            .flatMap { union -> parents.flatMap { mappedDiscriminatorValues(union, it) } }
+            .distinct()
+            .ifEmpty { listOf(name) }
 
 /** The variants of the sealed interface [parentName] that are not objects. */
 private fun ApiModel.valueSubtypes(
@@ -210,18 +248,23 @@ private fun ApiModel.discriminatorValues(
     name: String,
     parentName: String,
 ): List<String> {
-    val parent = sealedSchema(parentName) ?: return emptyList()
-    val discriminator = parent.discriminatorPropertyName ?: return emptyList()
-    val mappedValues =
-        parent.discriminatorMapping
-            .orEmpty()
-            .filterValues { it.substringAfterLast("/") == name }
-            .keys
-            .toList()
-    return mappedValues
+    val discriminator = sealedSchema(parentName)?.discriminatorPropertyName ?: return emptyList()
+    return mappedDiscriminatorValues(name, parentName)
         .ifEmpty { (mergedProperties(name)[discriminator] as? Schema)?.allowedValues().orEmpty() }
         .ifEmpty { listOf(name) }
 }
+
+/** The values of the discriminator that the mapping of [parentName] gives to [name]. */
+private fun ApiModel.mappedDiscriminatorValues(
+    name: String,
+    parentName: String,
+): List<String> =
+    sealedSchema(parentName)
+        ?.discriminatorMapping
+        .orEmpty()
+        .filterValues { it.substringAfterLast("/") == name }
+        .keys
+        .toList()
 
 private fun ApiModel.schemaParts(name: String): List<Schema> {
     val schema = schemas[name] ?: return emptyList()

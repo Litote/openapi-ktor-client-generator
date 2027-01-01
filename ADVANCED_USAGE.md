@@ -563,7 +563,8 @@ when (val content = response.body) {
 }
 ```
 
-The class is selected from the `discriminator` when there is one, else from the required properties. When several schemas declare
+The class is selected from the `discriminator` when there is one, else (or when several classes have the same value) from the required
+properties. When several schemas declare
 the same property with different types, the type of its value (or of its first item, for an array) is also used.
 
 The inline string enums of a `oneOf` are merged in a single enum, often described value by value:

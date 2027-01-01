@@ -192,8 +192,9 @@ internal class SampleValues(
                 val value = (target as JsonPrimitive).content
                 value == reference || "#/components/schemas/$value" == reference
             }
-        val declared = document.resolve(this["properties"].asObject()[property])
-        if (mapped == null && ("const" in declared || "enum" in declared)) return this
+        // The value can come from the mapping of a union that is in this one.
+        val declared = flatten(this["properties"].asObject()[property], emptySet())?.content ?: EMPTY_OBJECT
+        if (mapped == null && declared.allowedValues().isNotEmpty()) return this
         val value = JsonPrimitive(mapped?.key ?: reference?.substringAfterLast('/') ?: return this)
         return merge(
             buildJsonObject {

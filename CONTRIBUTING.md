@@ -329,7 +329,8 @@ return candidates.maxByOrNull { candidate -> candidate.second.count { it in keys
 ```
 
 The same serializer is used for the `oneOf` of request bodies and component schemas. When all the subtypes declare the
-discriminator as a property, its value selects the subtype.
+discriminator as a property, its value selects the subtype. A `oneOf` in this `oneOf` is replaced by its own subtypes, and the subtypes with
+the same value are told apart from their properties.
 
 A referenced variant that is not an object, such as an array, is wrapped in a `value class` nested in the sealed interface:
 

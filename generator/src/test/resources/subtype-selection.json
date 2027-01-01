@@ -216,6 +216,129 @@
           }
         }
       }
+    },
+    "/conversation-items": {
+      "get": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "getConversationItem",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "setConversationItem",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationItem"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/conversation-entries": {
+      "get": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "getConversationEntry",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationEntry"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "setConversationEntry",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationEntry"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/animals": {
+      "get": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "getAnimal",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "shape"
+        ],
+        "operationId": "setAnimal",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Animal"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -392,6 +515,247 @@
           "mapping": {
             "search": "#/components/schemas/SearchTool",
             "code": "#/components/schemas/CodeTool"
+          }
+        }
+      },
+      "ShortMessage": {
+        "type": "object",
+        "required": [
+          "type",
+          "role",
+          "content"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "message"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ]
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      },
+      "UserMessage": {
+        "type": "object",
+        "required": [
+          "type",
+          "role",
+          "parts"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "message"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user"
+            ]
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "AssistantMessage": {
+        "type": "object",
+        "required": [
+          "type",
+          "role",
+          "parts",
+          "id"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "message"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "assistant"
+            ]
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "FunctionCall": {
+        "type": "object",
+        "required": [
+          "type",
+          "name"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "function_call"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "ItemReference": {
+        "type": "object",
+        "required": [
+          "type",
+          "id"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "item_reference"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "ConversationItem": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/UserMessage"
+          },
+          {
+            "$ref": "#/components/schemas/AssistantMessage"
+          },
+          {
+            "$ref": "#/components/schemas/FunctionCall"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        }
+      },
+      "ConversationEntry": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ShortMessage"
+          },
+          {
+            "$ref": "#/components/schemas/ConversationItem"
+          },
+          {
+            "$ref": "#/components/schemas/ItemReference"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        }
+      },
+      "Cat": {
+        "type": "object",
+        "required": [
+          "species",
+          "lives"
+        ],
+        "properties": {
+          "species": {
+            "type": "string",
+            "enum": [
+              "cat"
+            ]
+          },
+          "lives": {
+            "type": "integer"
+          }
+        }
+      },
+      "Lion": {
+        "type": "object",
+        "required": [
+          "species",
+          "mane"
+        ],
+        "properties": {
+          "species": {
+            "type": "string",
+            "enum": [
+              "lion"
+            ]
+          },
+          "mane": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Dog": {
+        "type": "object",
+        "required": [
+          "species",
+          "breed"
+        ],
+        "properties": {
+          "species": {
+            "type": "string",
+            "enum": [
+              "dog"
+            ]
+          },
+          "breed": {
+            "type": "string"
+          }
+        }
+      },
+      "Feline": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Cat"
+          },
+          {
+            "$ref": "#/components/schemas/Lion"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "species",
+          "mapping": {
+            "cat": "#/components/schemas/Cat",
+            "lion": "#/components/schemas/Lion"
+          }
+        }
+      },
+      "Animal": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Feline"
+          },
+          {
+            "$ref": "#/components/schemas/Dog"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "species",
+          "mapping": {
+            "dog": "#/components/schemas/Dog"
           }
         }
       }
