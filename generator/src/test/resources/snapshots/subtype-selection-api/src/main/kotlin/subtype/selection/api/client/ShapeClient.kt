@@ -29,6 +29,8 @@ import subtype.selection.api.model.ConversationEntry
 import subtype.selection.api.model.ConversationItem
 import subtype.selection.api.model.CreateFilterRequest
 import subtype.selection.api.model.CreateStatusRequest
+import subtype.selection.api.model.Note
+import subtype.selection.api.model.Playable
 import subtype.selection.api.model.SetAttachmentsRequest
 import subtype.selection.api.model.SetCellsRequest
 import subtype.selection.api.model.SetLabelsRequest
@@ -60,6 +62,14 @@ public interface ShapeClient {
   public suspend fun getAnimal(): GetAnimalResponse
 
   public suspend fun setAnimal(request: Animal): SetAnimalResponse
+
+  public suspend fun getPlayable(): GetPlayableResponse
+
+  public suspend fun setPlayable(request: Playable): SetPlayableResponse
+
+  public suspend fun getNote(): GetNoteResponse
+
+  public suspend fun setNote(request: Note): SetNoteResponse
 
   @Serializable
   public sealed class CreateStatusResponse : OperationResponse<Unit> {
@@ -389,6 +399,106 @@ public interface ShapeClient {
     @Transient
     override val cause: Throwable? = null,
   ) : SetAnimalResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetPlayableResponse : OperationResponse<Playable> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetPlayableResponseSuccess(
+    override val body: Playable,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetPlayableResponse(),
+      OperationResponseSuccess<Playable>
+
+  @Serializable
+  public data class GetPlayableResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetPlayableResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SetPlayableResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SetPlayableResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SetPlayableResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SetPlayableResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : SetPlayableResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetNoteResponse : OperationResponse<Note> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetNoteResponseSuccess(
+    override val body: Note,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetNoteResponse(),
+      OperationResponseSuccess<Note>
+
+  @Serializable
+  public data class GetNoteResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetNoteResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SetNoteResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SetNoteResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SetNoteResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SetNoteResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : SetNoteResponse(),
       OperationResponseUnknownFailure
 }
 
@@ -732,6 +842,110 @@ public class DefaultShapeClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return ShapeClient.SetAnimalResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun getPlayable(): ShapeClient.GetPlayableResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("playable") {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> ShapeClient.GetPlayableResponseSuccess(response.body<Playable>(), response.headers)
+        else -> ShapeClient.GetPlayableResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return ShapeClient.GetPlayableResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun setPlayable(request: Playable): ShapeClient.SetPlayableResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.put("playable") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204 -> ShapeClient.SetPlayableResponseSuccess(response.headers)
+        else -> ShapeClient.SetPlayableResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return ShapeClient.SetPlayableResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun getNote(): ShapeClient.GetNoteResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("notes") {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> ShapeClient.GetNoteResponseSuccess(response.body<Note>(), response.headers)
+        else -> ShapeClient.GetNoteResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return ShapeClient.GetNoteResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun setNote(request: Note): ShapeClient.SetNoteResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.put("notes") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204 -> ShapeClient.SetNoteResponseSuccess(response.headers)
+        else -> ShapeClient.SetNoteResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return ShapeClient.SetNoteResponseUnknownFailure(
         statusCode = receivedResponse?.status?.value,
         headers = receivedResponse?.headers ?: Headers.Empty,
         rawBody = receivedResponse?.let { rawBodyText(it) },

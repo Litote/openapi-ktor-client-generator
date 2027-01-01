@@ -84,6 +84,7 @@ public class ApiModelGenerator public constructor(
         val jsonArray: ClassName = ClassName(KSJ_PACKAGE, "JsonArray")
         val doubleOrNull: MemberName = MemberName(KSJ_PACKAGE, "doubleOrNull", isExtension = true)
         val booleanOrNull: MemberName = MemberName(KSJ_PACKAGE, "booleanOrNull", isExtension = true)
+        val contentOrNull: MemberName = MemberName(KSJ_PACKAGE, "contentOrNull", isExtension = true)
         val jsonPrimitive: ClassName = ClassName(KSJ_PACKAGE, "JsonPrimitive")
         val jsonNull: ClassName = ClassName(KSJ_PACKAGE, "JsonNull")
         val kindPredicate: LambdaTypeName =
@@ -272,7 +273,10 @@ public class ApiModelGenerator public constructor(
             .addStatement("return item == null || isExpected(item)")
             .build()
 
-    /** Selects the subtype from the value of the [discriminator] property, then from its properties when several ones have this value. */
+    /**
+     * Selects the subtype from the value of the [discriminator] property, then from its properties when several ones have this value.
+     * When the discriminator is absent, the subtype is one of those that do not require it.
+     */
     private fun buildDiscriminatorSelection(
         subtypeHints: List<SubtypeHint>,
         discriminator: String,
@@ -285,12 +289,26 @@ public class ApiModelGenerator public constructor(
                 .associateWith { value -> subtypeHints.filter { value in it.discriminatorValues } }
         val sharedValues = hintsByValue.filterValues { it.size > 1 }
         val code = CodeBlock.builder()
-        code.addStatement(
-            "val discriminator = ((element as? %T)?.get(%S) as? %T)?.content",
-            jsonObject,
-            discriminator,
-            jsonPrimitive,
-        )
+        val optionalHints = subtypeHints.filter { discriminator !in it.requiredSerialNames }
+        if (optionalHints.isEmpty()) {
+            code.addStatement("val discriminator = ((element as? %T)?.get(%S) as? %T)?.content", jsonObject, discriminator, jsonPrimitive)
+        } else {
+            code.addStatement(
+                "val discriminator = ((element as? %T)?.get(%S) as? %T)?.%M",
+                jsonObject,
+                discriminator,
+                jsonPrimitive,
+                contentOrNull,
+            )
+            val singleHint = optionalHints.singleOrNull()
+            if (singleHint != null) {
+                code.addStatement("if (discriminator == null) return %T.serializer()", subtypeClassName(singleHint.subtypeName))
+            } else {
+                code.beginControlFlow("if (discriminator == null)")
+                code.add(buildSelectDeserializerBody(optionalHints, emptyList(), sealedInterface))
+                code.endControlFlow()
+            }
+        }
         sharedValues.entries.groupBy({ it.value }, { it.key }).forEach { [hints, values] ->
             val condition = values.joinToString(" || ") { "discriminator == %S" }
             code.beginControlFlow("if ($condition)", *values.toTypedArray())
