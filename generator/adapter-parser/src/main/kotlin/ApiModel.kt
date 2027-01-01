@@ -154,7 +154,8 @@ internal class ApiModel private constructor(
 
             val operationsContent = removeContentOfEmptyResponses(inlinePathParameters(jsonContent))
             val mergedContent = mergeStringEnums(normalizeSchemaReferences(operationsContent))
-            val simplifiedContent = liftAdditionalProperties(liftUnionProperties(simplifyNullableVariants(mergedContent)))
+            val sharedContent = declareSharedProperties(simplifyNullableVariants(mergedContent))
+            val simplifiedContent = liftAdditionalProperties(liftUnionProperties(sharedContent))
             val unionContent = declareSealedUnions(simplifiedContent, includesAnyOf = configuration.anyOfMode == AnyOfMode.SEALED)
             val normalizedContent = declareInlineVariants(unionContent)
             return ApiModel(openApiParser.decodeFromString(normalizedContent), configuration)

@@ -297,6 +297,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN properties next to a union of references WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "shared-properties-api",
+            openApiFile = "src/test/resources/shared-properties.json",
+        )
+    }
+
+    @Test
     fun `GIVEN nullable variants spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "nullable-variants-api",

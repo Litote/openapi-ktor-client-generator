@@ -36,6 +36,7 @@ private val specifications =
         "string-format-api" to "string-formats",
         "union-parameters-api" to "union-parameters",
         "union-properties-api" to "union-properties",
+        "shared-properties-api" to "shared-properties",
         "raw-bodies-api" to "raw-bodies",
         "subtype-selection-api" to "subtype-selection",
         "several-types-api" to "several-types",

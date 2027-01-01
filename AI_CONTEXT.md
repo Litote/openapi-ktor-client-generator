@@ -695,7 +695,14 @@ enums are not merged.
 
 **Unions in an object** (`liftUnionProperties`, `UnionProperties.kt`): the JSON document is rewritten after `simplifyNullableVariants`. The
 properties of the variants of a `oneOf` / `anyOf` next to `properties`, or in the `allOf` of a component schema, are declared in the schema,
-since its class has no subtypes. A `oneOf` of several references is not changed: it is a sealed interface.
+since its class has no subtypes. A `oneOf` of several references is not changed: it is a sealed interface. A variant that inherits
+from the union (`allOf`) does not get the properties of the other variants.
+
+**Properties next to a `oneOf` of several references** (`declareSharedProperties`, `UnionSharedProperties.kt`): the JSON document is
+rewritten before `liftUnionProperties`. These properties, and the ones of the `allOf`, are added to the variants that do not declare
+them, except the discriminator. A variant only referenced by the union is changed in place, else a new schema `<Owner><Variant>` is
+declared, and the mapping of the discriminator leads to it. A union in a property or in items loses its `properties`, so that
+`declareSealedUnions` applies.
 
 **Sealed unions** (`declareSealedUnions`, `SealedUnions.kt`): the JSON document is rewritten between `simplifyNullableVariants` and
 `declareInlineVariants`, so that the code of the component `oneOf` is reused. The `oneOf` of a property, of items or of map values
