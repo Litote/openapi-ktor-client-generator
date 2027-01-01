@@ -60,7 +60,10 @@ private fun ApiModel.withSubtypeHints(
     )
 }
 
-/** Adds the kinds of the properties that tell the subtypes apart: the ones that several subtypes declare with different kinds. */
+/**
+ * Adds the kinds of the properties that tell the subtypes apart: the ones that several subtypes declare with different kinds.
+ * The required properties that are not needed to select a subtype are removed, see [selectingProperties].
+ */
 private fun ApiModel.withDistinctiveKinds(hints: List<SubtypeHint>): List<SubtypeHint> {
     val properties =
         hints.associate { hint -> hint.subtypeName to mergedProperties(hint.subtypeName).mapValues { resolveSchema(it.value) } }
@@ -69,10 +72,23 @@ private fun ApiModel.withDistinctiveKinds(hints: List<SubtypeHint>): List<Subtyp
     return hints.map { hint ->
         val others = hints.filter { it != hint }.map { it.subtypeName }
         hint.copy(
+            requiredSerialNames = hint.selectingProperties(hints),
             propertyKinds = propertyKinds.distinctive(hint.subtypeName, others),
             itemKinds = itemKinds.distinctive(hint.subtypeName, others),
         )
     }
+}
+
+/**
+ * The required properties that select this subtype among [hints]. The ones that its schema does not declare, often by mistake, are
+ * ignored when a constant is enough to select it: a server that does not send them would have its responses rejected.
+ */
+private fun SubtypeHint.selectingProperties(hints: List<SubtypeHint>): List<String> {
+    val isIdentified =
+        hints.filter { it != this }.all { other ->
+            constantValues.any { [name, value] -> other.constantValues.getOrDefault(name, value) != value }
+        }
+    return if (isIdentified) requiredSerialNames.filter { it in serialNames } else requiredSerialNames
 }
 
 private fun Map<String, Map<String, JsonValueKind?>>.distinctive(
