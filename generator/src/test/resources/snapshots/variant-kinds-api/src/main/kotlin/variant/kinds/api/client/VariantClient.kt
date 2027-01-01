@@ -27,9 +27,11 @@ import variant.kinds.api.model.Error
 import variant.kinds.api.model.Extension
 import variant.kinds.api.model.Labels
 import variant.kinds.api.model.Levels
+import variant.kinds.api.model.Measure
 import variant.kinds.api.model.OptionalMessage
 import variant.kinds.api.model.Page
 import variant.kinds.api.model.RankingRule
+import variant.kinds.api.model.Ratio
 import variant.kinds.api.model.Setting
 
 public interface VariantClient {
@@ -64,6 +66,14 @@ public interface VariantClient {
   public suspend fun getLevels(): GetLevelsResponse
 
   public suspend fun setLevels(request: Levels): SetLevelsResponse
+
+  public suspend fun getMeasure(): GetMeasureResponse
+
+  public suspend fun setMeasure(request: Measure): SetMeasureResponse
+
+  public suspend fun getRatio(): GetRatioResponse
+
+  public suspend fun setRatio(request: Ratio): SetRatioResponse
 
   @Serializable
   public sealed class GetErrorResponse : OperationResponse<Error> {
@@ -463,6 +473,106 @@ public interface VariantClient {
     @Transient
     override val cause: Throwable? = null,
   ) : SetLevelsResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetMeasureResponse : OperationResponse<Measure> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetMeasureResponseSuccess(
+    override val body: Measure,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetMeasureResponse(),
+      OperationResponseSuccess<Measure>
+
+  @Serializable
+  public data class GetMeasureResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetMeasureResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SetMeasureResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SetMeasureResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SetMeasureResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SetMeasureResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : SetMeasureResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetRatioResponse : OperationResponse<Ratio> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetRatioResponseSuccess(
+    override val body: Ratio,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetRatioResponse(),
+      OperationResponseSuccess<Ratio>
+
+  @Serializable
+  public data class GetRatioResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetRatioResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SetRatioResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SetRatioResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SetRatioResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SetRatioResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : SetRatioResponse(),
       OperationResponseUnknownFailure
 }
 
@@ -879,6 +989,110 @@ public class DefaultVariantClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return VariantClient.SetLevelsResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun getMeasure(): VariantClient.GetMeasureResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("measure") {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> VariantClient.GetMeasureResponseSuccess(response.body<Measure>(), response.headers)
+        else -> VariantClient.GetMeasureResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.GetMeasureResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun setMeasure(request: Measure): VariantClient.SetMeasureResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.put("measure") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204 -> VariantClient.SetMeasureResponseSuccess(response.headers)
+        else -> VariantClient.SetMeasureResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.SetMeasureResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun getRatio(): VariantClient.GetRatioResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("ratio") {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> VariantClient.GetRatioResponseSuccess(response.body<Ratio>(), response.headers)
+        else -> VariantClient.GetRatioResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.GetRatioResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun setRatio(request: Ratio): VariantClient.SetRatioResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.put("ratio") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204 -> VariantClient.SetRatioResponseSuccess(response.headers)
+        else -> VariantClient.SetRatioResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.SetRatioResponseUnknownFailure(
         statusCode = receivedResponse?.status?.value,
         headers = receivedResponse?.headers ?: Headers.Empty,
         rawBody = receivedResponse?.let { rawBodyText(it) },

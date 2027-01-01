@@ -83,6 +83,8 @@ public class ApiModelGenerator public constructor(
         val jvmInline: ClassName = ClassName("kotlin.jvm", "JvmInline")
         val jsonArray: ClassName = ClassName(KSJ_PACKAGE, "JsonArray")
         val doubleOrNull: MemberName = MemberName(KSJ_PACKAGE, "doubleOrNull", isExtension = true)
+        val intOrNull: MemberName = MemberName(KSJ_PACKAGE, "intOrNull", isExtension = true)
+        val longOrNull: MemberName = MemberName(KSJ_PACKAGE, "longOrNull", isExtension = true)
         val booleanOrNull: MemberName = MemberName(KSJ_PACKAGE, "booleanOrNull", isExtension = true)
         val contentOrNull: MemberName = MemberName(KSJ_PACKAGE, "contentOrNull", isExtension = true)
         val jsonPrimitive: ClassName = ClassName(KSJ_PACKAGE, "JsonPrimitive")
@@ -446,7 +448,8 @@ public class ApiModelGenerator public constructor(
 
     /**
      * The conditions that select the subtypes that are not objects. Several arrays are told apart by their first item, and several
-     * strings by the values of their enum: the other strings are read as the one without enum, else as the first one.
+     * strings by the values of their enum: the other strings are read as the one without enum, else as the first one. An integer and
+     * a number are told apart by the value: `1` and `1.5`.
      */
     private fun valueSelections(valueSubtypes: List<ValueSubtypeSpec>): List<Pair<CodeBlock, ClassName>> =
         valueSubtypes.groupBy { it.kind }.flatMap { [kind, sameKind] ->
@@ -457,13 +460,28 @@ public class ApiModelGenerator public constructor(
                 } else {
                     emptyList()
                 }
-            val fallback = byItem.firstOrNull() ?: sameKind.firstOrNull { it.values.isEmpty() } ?: sameKind.first()
+            val integer = sameKind.firstOrNull { it.type.isInteger }.takeIf { kind == JsonValueKind.NUMBER }
+            val decimal = sameKind.firstOrNull { !it.type.isInteger }.takeIf { integer != null }
+            val fallback = byItem.firstOrNull() ?: decimal ?: sameKind.firstOrNull { it.values.isEmpty() } ?: sameKind.first()
+            val integerSelection =
+                integer
+                    ?.takeIf { decimal != null }
+                    ?.let {
+                        val parse = if (it.type.isInt) intOrNull else longOrNull
+                        CodeBlock.of("element·is·%T·&&·!element.isString·&&·element.%M·!=·null", jsonPrimitive, parse) to it.className()
+                    }
             val valueSelections =
                 sameKind
                     .filter { it != fallback && it.values.isNotEmpty() }
                     .map { CodeBlock.of("%L·&&·%L", valueCondition(kind), allowedValuesCondition(it.values)) to it.className() }
-            itemSelections + valueSelections + (valueCondition(kind) to fallback.className())
+            itemSelections + valueSelections + listOfNotNull(integerSelection) + (valueCondition(kind) to fallback.className())
         }
+
+    private val DomainTypeSpec.isInt: Boolean
+        get() = this is DomainTypeSpec.PrimitiveSpec && kind == DomainTypeSpec.PrimitiveSpec.KindSpec.INT
+
+    private val DomainTypeSpec.isInteger: Boolean
+        get() = isInt || (this is DomainTypeSpec.PrimitiveSpec && kind == DomainTypeSpec.PrimitiveSpec.KindSpec.LONG)
 
     private fun allowedValuesCondition(values: List<String>): CodeBlock =
         CodeBlock.of("element.content·in·setOf(${values.joinToString { "%S" }})", *values.toTypedArray())
