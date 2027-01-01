@@ -9,6 +9,10 @@ import kotlinx.serialization.builtins.serializer
 public enum class RankingRuleStringValue {
   @SerialName("words")
   WORDS,
+  @SerialName("typo")
+  TYPO,
+  @SerialName("sort")
+  SORT,
   ;
 
   public fun serialName(): String = RankingRuleStringValue.serializer().descriptor.getElementName(this.ordinal)

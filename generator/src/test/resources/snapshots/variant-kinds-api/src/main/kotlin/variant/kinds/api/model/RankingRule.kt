@@ -21,19 +21,12 @@ public sealed interface RankingRule {
 
   @Serializable
   @JvmInline
-  public value class StringValue2(
-    public val `value`: RankingRuleStringValue_2,
-  ) : RankingRule
-
-  @Serializable
-  @JvmInline
   public value class Order(
     public val `value`: variant.kinds.api.model.Order,
   ) : RankingRule
 
   public companion object : JsonContentPolymorphicSerializer<RankingRule>(RankingRule::class) {
     override fun selectDeserializer(element: JsonElement): DeserializationStrategy<RankingRule> = when {
-      element is JsonPrimitive && element.isString && element.content in setOf("typo", "sort") -> StringValue2.serializer()
       element is JsonPrimitive && element.isString && element.content in setOf("first", "last") -> Order.serializer()
       element is JsonPrimitive && element.isString -> StringValue.serializer()
       else -> RankingRuleAsc.serializer()

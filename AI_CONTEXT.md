@@ -682,6 +682,10 @@ for a parameter that it references (compared by identity): an inline parameter k
 **Forms without field** (`buildBodyWithoutForm`): the other media types of the request are used (e.g. JSON), else the operation
 has no request body, with a warning when the form accepts undeclared fields (`additionalProperties`, `anyOf`, …).
 
+**String enums of a `oneOf`** (`mergeStringEnums`, `StringEnums.kt`): the JSON document is rewritten before `simplifyNullableVariants`, so that
+the inline string enums (or `const`) of a `oneOf` are a single variant. A `oneOf` with only such enums becomes an enum. The referenced
+enums are not merged.
+
 **Nullable unions** (`simplifyNullableVariants`, `NullableVariants.kt`): the JSON document is rewritten before it is decoded (between
 `normalizeSchemaReferences` and `declareInlineVariants`), for each `anyOf` / `oneOf` with a single variant other than null.
 - An inline variant replaces the union (`type: ["string", "null"]`, or `nullable: true` with OpenAPI 3.0).

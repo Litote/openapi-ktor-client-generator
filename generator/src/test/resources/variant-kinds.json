@@ -291,6 +291,47 @@
           }
         }
       }
+    },
+    "/levels": {
+      "get": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "getLevels",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Levels"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "setLevels",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Levels"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -594,6 +635,51 @@
             "type": "integer"
           }
         ]
+      },
+      "Level": {
+        "oneOf": [
+          {
+            "type": "string",
+            "enum": [
+              "low"
+            ],
+            "description": "The lowest level"
+          },
+          {
+            "const": "high",
+            "title": "High"
+          }
+        ]
+      },
+      "Levels": {
+        "type": "object",
+        "required": [
+          "level"
+        ],
+        "properties": {
+          "level": {
+            "$ref": "#/components/schemas/Level"
+          },
+          "mode": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "auto"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "manual"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
       }
     }
   }
