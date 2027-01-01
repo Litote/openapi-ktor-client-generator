@@ -23,12 +23,15 @@ import org.litote.openapi.ktor.client.generator.shared.snakeToCamelCase
 private const val NULL_LITERAL = "null"
 private val nameRegex = "[^A-Za-z0-9]+".toRegex()
 
-/** The characters that a Kotlin/JVM name or a file name cannot contain, even between backticks. */
-private val illegalKotlinNameChars = """[.;:/\\\[\]<>`\r\n]+""".toRegex()
+/**
+ * The characters that a name cannot contain on all the platforms, even between backticks: the JVM refuses a few ones (`.`, `/`…), and
+ * Android all the ASCII ones that are not letters, digits, `_`, `$` or `-` (a space is only accepted since Android 11).
+ */
+private val illegalKotlinNameChars = """[\x00-\x7F&&[^A-Za-z0-9_$\-]]+""".toRegex()
 
 /**
- * This name without the characters that Kotlin does not accept, in camel case: `orgs/update` -> `orgsUpdate`. The other
- * characters are kept (`simple-user`), so that valid names do not change.
+ * This name without the characters that are not accepted on all the platforms, in camel case: `orgs/update` -> `orgsUpdate`. The
+ * other characters are kept (`simple-user`).
  */
 internal fun String.toKotlinName(): String {
     val parts = split(illegalKotlinNameChars).filter { it.isNotEmpty() }

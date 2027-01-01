@@ -3927,6 +3927,7 @@ abstract interface api.invalidnames.client/AlertClient { // api.invalidnames.cli
     abstract suspend fun alertsListAll(): api.invalidnames.client/AlertClient.AlertsListAllResponse // api.invalidnames.client/AlertClient.alertsListAll|alertsListAll(){}[0]
     abstract suspend fun alertsMetadata(): api.invalidnames.client/AlertClient.AlertsMetadataResponse // api.invalidnames.client/AlertClient.alertsMetadata|alertsMetadata(){}[0]
     abstract suspend fun getA(): api.invalidnames.client/AlertClient.GetAResponse // api.invalidnames.client/AlertClient.getA|getA(){}[0]
+    abstract suspend fun getAlertShareV2(kotlin/String, kotlin/Boolean? = ...): api.invalidnames.client/AlertClient.GetAlertShareV2Response // api.invalidnames.client/AlertClient.getAlertShareV2|getAlertShareV2(kotlin.String;kotlin.Boolean?){}[0]
     abstract suspend fun getB(): api.invalidnames.client/AlertClient.GetBResponse // api.invalidnames.client/AlertClient.getB|getB(){}[0]
 
     final class AlertsAnyResponseSuccess : api.invalidnames.client/AlertClient.AlertsAnyResponse, api.invalidnames.client/OperationResponseSuccess<api.invalidnames.model/AlertsAnyResponse> { // api.invalidnames.client/AlertClient.AlertsAnyResponseSuccess|null[0]
@@ -4159,6 +4160,52 @@ abstract interface api.invalidnames.client/AlertClient { // api.invalidnames.cli
         }
     }
 
+    final class GetAlertShareV2ResponseSuccess : api.invalidnames.client/AlertClient.GetAlertShareV2Response, api.invalidnames.client/OperationResponseSuccess<api.invalidnames.model/SharedAlert> { // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseSuccess|null[0]
+        constructor <init>(api.invalidnames.model/SharedAlert, io.ktor.http/Headers = ...) // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseSuccess.<init>|<init>(api.invalidnames.model.SharedAlert;io.ktor.http.Headers){}[0]
+
+        final val body // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseSuccess.body|{}body[0]
+            final fun <get-body>(): api.invalidnames.model/SharedAlert // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseSuccess.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseSuccess.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseSuccess.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): api.invalidnames.model/SharedAlert // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseSuccess.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseSuccess.component2|component2(){}[0]
+        final fun copy(api.invalidnames.model/SharedAlert = ..., io.ktor.http/Headers = ...): api.invalidnames.client/AlertClient.GetAlertShareV2ResponseSuccess // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseSuccess.copy|copy(api.invalidnames.model.SharedAlert;io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseSuccess.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseSuccess.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseSuccess.toString|toString(){}[0]
+
+        final object Companion { // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseSuccess.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.invalidnames.client/AlertClient.GetAlertShareV2ResponseSuccess> // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseSuccess.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class GetAlertShareV2ResponseUnknownFailure : api.invalidnames.client/AlertClient.GetAlertShareV2Response, api.invalidnames.client/OperationResponseUnknownFailure { // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure|null[0]
+        constructor <init>(kotlin/Int?, io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...) // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.<init>|<init>(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+
+        final val cause // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.cause.<get-cause>|<get-cause>(){}[0]
+        final val headers // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.headers.<get-headers>|<get-headers>(){}[0]
+        final val rawBody // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.rawBody|{}rawBody[0]
+            final fun <get-rawBody>(): kotlin/String? // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.rawBody.<get-rawBody>|<get-rawBody>(){}[0]
+        final val statusCode // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.statusCode|{}statusCode[0]
+            final fun <get-statusCode>(): kotlin/Int? // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+
+        final fun component1(): kotlin/Int? // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.component3|component3(){}[0]
+        final fun component4(): kotlin/Throwable? // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.component4|component4(){}[0]
+        final fun copy(kotlin/Int? = ..., io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...): api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.copy|copy(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.toString|toString(){}[0]
+
+        final object Companion { // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure> // api.invalidnames.client/AlertClient.GetAlertShareV2ResponseUnknownFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
+
     final class GetBResponseSuccess : api.invalidnames.client/AlertClient.GetBResponse, api.invalidnames.client/OperationResponseSuccess<kotlin/Unit> { // api.invalidnames.client/AlertClient.GetBResponseSuccess|null[0]
         constructor <init>(io.ktor.http/Headers = ...) // api.invalidnames.client/AlertClient.GetBResponseSuccess.<init>|<init>(io.ktor.http.Headers){}[0]
 
@@ -4251,6 +4298,16 @@ abstract interface api.invalidnames.client/AlertClient { // api.invalidnames.cli
         final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.invalidnames.client/AlertClient.GetAResponse.Companion|null[0]
             final fun serializer(): kotlinx.serialization/KSerializer<api.invalidnames.client/AlertClient.GetAResponse> // api.invalidnames.client/AlertClient.GetAResponse.Companion.serializer|serializer(){}[0]
             final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.invalidnames.client/AlertClient.GetAResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+
+    sealed class GetAlertShareV2Response : api.invalidnames.client/OperationResponse<api.invalidnames.model/SharedAlert> { // api.invalidnames.client/AlertClient.GetAlertShareV2Response|null[0]
+        abstract val headers // api.invalidnames.client/AlertClient.GetAlertShareV2Response.headers|{}headers[0]
+            abstract fun <get-headers>(): io.ktor.http/Headers // api.invalidnames.client/AlertClient.GetAlertShareV2Response.headers.<get-headers>|<get-headers>(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.invalidnames.client/AlertClient.GetAlertShareV2Response.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.invalidnames.client/AlertClient.GetAlertShareV2Response> // api.invalidnames.client/AlertClient.GetAlertShareV2Response.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.invalidnames.client/AlertClient.GetAlertShareV2Response.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
         }
     }
 
@@ -11575,6 +11632,7 @@ final class api.invalidnames.client/DefaultAlertClient : api.invalidnames.client
     final suspend fun alertsListAll(): api.invalidnames.client/AlertClient.AlertsListAllResponse // api.invalidnames.client/DefaultAlertClient.alertsListAll|alertsListAll(){}[0]
     final suspend fun alertsMetadata(): api.invalidnames.client/AlertClient.AlertsMetadataResponse // api.invalidnames.client/DefaultAlertClient.alertsMetadata|alertsMetadata(){}[0]
     final suspend fun getA(): api.invalidnames.client/AlertClient.GetAResponse // api.invalidnames.client/DefaultAlertClient.getA|getA(){}[0]
+    final suspend fun getAlertShareV2(kotlin/String, kotlin/Boolean?): api.invalidnames.client/AlertClient.GetAlertShareV2Response // api.invalidnames.client/DefaultAlertClient.getAlertShareV2|getAlertShareV2(kotlin.String;kotlin.Boolean?){}[0]
     final suspend fun getB(): api.invalidnames.client/AlertClient.GetBResponse // api.invalidnames.client/DefaultAlertClient.getB|getB(){}[0]
 }
 
@@ -11695,6 +11753,45 @@ final class api.invalidnames.model/Reactions { // api.invalidnames.model/Reactio
 
     final object Companion { // api.invalidnames.model/Reactions.Companion|null[0]
         final fun serializer(): kotlinx.serialization/KSerializer<api.invalidnames.model/Reactions> // api.invalidnames.model/Reactions.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class api.invalidnames.model/SharedAlert { // api.invalidnames.model/SharedAlert|null[0]
+    constructor <init>(kotlin/String, api.invalidnames.model/SharedAlert.StateOld? = ...) // api.invalidnames.model/SharedAlert.<init>|<init>(kotlin.String;api.invalidnames.model.SharedAlert.StateOld?){}[0]
+
+    final val linkUrl // api.invalidnames.model/SharedAlert.linkUrl|{}linkUrl[0]
+        final fun <get-linkUrl>(): kotlin/String // api.invalidnames.model/SharedAlert.linkUrl.<get-linkUrl>|<get-linkUrl>(){}[0]
+    final val stateOld // api.invalidnames.model/SharedAlert.stateOld|{}stateOld[0]
+        final fun <get-stateOld>(): api.invalidnames.model/SharedAlert.StateOld? // api.invalidnames.model/SharedAlert.stateOld.<get-stateOld>|<get-stateOld>(){}[0]
+
+    final fun component1(): kotlin/String // api.invalidnames.model/SharedAlert.component1|component1(){}[0]
+    final fun component2(): api.invalidnames.model/SharedAlert.StateOld? // api.invalidnames.model/SharedAlert.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., api.invalidnames.model/SharedAlert.StateOld? = ...): api.invalidnames.model/SharedAlert // api.invalidnames.model/SharedAlert.copy|copy(kotlin.String;api.invalidnames.model.SharedAlert.StateOld?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // api.invalidnames.model/SharedAlert.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // api.invalidnames.model/SharedAlert.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // api.invalidnames.model/SharedAlert.toString|toString(){}[0]
+
+    final enum class StateOld : kotlin/Enum<api.invalidnames.model/SharedAlert.StateOld> { // api.invalidnames.model/SharedAlert.StateOld|null[0]
+        enum entry OFF2 // api.invalidnames.model/SharedAlert.StateOld.OFF2|null[0]
+        enum entry ON1 // api.invalidnames.model/SharedAlert.StateOld.ON1|null[0]
+
+        final val entries // api.invalidnames.model/SharedAlert.StateOld.entries|#static{}entries[0]
+            final fun <get-entries>(): kotlin.enums/EnumEntries<api.invalidnames.model/SharedAlert.StateOld> // api.invalidnames.model/SharedAlert.StateOld.entries.<get-entries>|<get-entries>#static(){}[0]
+
+        final fun serialName(): kotlin/String // api.invalidnames.model/SharedAlert.StateOld.serialName|serialName(){}[0]
+        final fun valueOf(kotlin/String): api.invalidnames.model/SharedAlert.StateOld // api.invalidnames.model/SharedAlert.StateOld.valueOf|valueOf#static(kotlin.String){}[0]
+        final fun values(): kotlin/Array<api.invalidnames.model/SharedAlert.StateOld> // api.invalidnames.model/SharedAlert.StateOld.values|values#static(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.invalidnames.model/SharedAlert.StateOld.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.invalidnames.model/SharedAlert.StateOld> // api.invalidnames.model/SharedAlert.StateOld.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.invalidnames.model/SharedAlert.StateOld.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+
+    final object Companion { // api.invalidnames.model/SharedAlert.Companion|null[0]
+        final val $childSerializers // api.invalidnames.model/SharedAlert.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<api.invalidnames.model/SharedAlert> // api.invalidnames.model/SharedAlert.Companion.serializer|serializer(){}[0]
     }
 }
 

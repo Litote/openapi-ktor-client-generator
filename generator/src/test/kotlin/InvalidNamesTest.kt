@@ -32,10 +32,10 @@ class InvalidNamesTest {
     }
 
     @Test
-    fun `GIVEN operation ids with a slash or a dot WHEN parsing THEN operations have valid names`() {
+    fun `GIVEN operation ids with a slash, a dot or a hash WHEN parsing THEN operations have valid names`() {
         val names = spec.clients.flatMap { it.operations }.map { it.name }
 
-        assertEquals(listOf("AlertsListAll", "AlertsCreate", "AlertsMetadata", "AlertsAny", "GetA", "GetB"), names)
+        assertEquals(listOf("AlertsListAll", "AlertsCreate", "AlertsMetadata", "AlertsAny", "GetA", "GetB", "GetAlertShareV2"), names)
     }
 
     @Test
