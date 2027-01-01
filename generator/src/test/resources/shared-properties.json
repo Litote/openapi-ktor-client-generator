@@ -1,0 +1,716 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Properties shared by the variants of a union",
+    "version": "1"
+  },
+  "paths": {
+    "/event": {
+      "get": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "getEvent",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Event"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "setEvent",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/payment": {
+      "get": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "getPayment",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "setPayment",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Payment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/wallet": {
+      "get": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "getWallet",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Wallet"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "setWallet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Wallet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/shape": {
+      "get": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "getShape",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shape"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "setShape",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Shape"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/shapebox": {
+      "get": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "getShapeBox",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShapeBox"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "setShapeBox",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShapeBox"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/animal": {
+      "get": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "getAnimal",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "setAnimal",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Animal"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/holder": {
+      "get": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "getHolder",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Holder"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "setHolder",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Holder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/transfer": {
+      "get": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "getTransfer",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reason"
+                  ],
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Card"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Iban"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "item"
+        ],
+        "operationId": "setTransfer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Card"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Iban"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Created": {
+        "type": "object",
+        "properties": {
+          "createdBy": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "createdBy"
+        ]
+      },
+      "Deleted": {
+        "type": "object",
+        "properties": {
+          "deletedBy": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deletedBy"
+        ]
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Created"
+          },
+          {
+            "$ref": "#/components/schemas/Deleted"
+          }
+        ]
+      },
+      "Card": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "number"
+        ]
+      },
+      "Iban": {
+        "type": "object",
+        "properties": {
+          "iban": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "iban"
+        ]
+      },
+      "Payment": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount"
+        ],
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Card"
+          },
+          {
+            "$ref": "#/components/schemas/Iban"
+          }
+        ]
+      },
+      "Wallet": {
+        "type": "object",
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/Card"
+          },
+          "iban": {
+            "$ref": "#/components/schemas/Iban"
+          }
+        },
+        "required": [
+          "card"
+        ]
+      },
+      "Circle": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "circle"
+            ]
+          },
+          "radius": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "kind",
+          "radius"
+        ]
+      },
+      "Square": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "square"
+            ]
+          },
+          "side": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "kind",
+          "side"
+        ]
+      },
+      "Shape": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "color"
+        ],
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Circle"
+          },
+          {
+            "$ref": "#/components/schemas/Square"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "circle": "#/components/schemas/Circle",
+            "square": "#/components/schemas/Square"
+          }
+        }
+      },
+      "ShapeBox": {
+        "type": "object",
+        "properties": {
+          "circle": {
+            "$ref": "#/components/schemas/Circle"
+          },
+          "square": {
+            "$ref": "#/components/schemas/Square"
+          }
+        }
+      },
+      "Cat": {
+        "type": "object",
+        "properties": {
+          "lives": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "lives"
+        ]
+      },
+      "Lion": {
+        "type": "object",
+        "properties": {
+          "mane": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mane"
+        ]
+      },
+      "Dog": {
+        "type": "object",
+        "properties": {
+          "breed": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "breed"
+        ]
+      },
+      "Feline": {
+        "type": "object",
+        "properties": {
+          "claws": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "claws"
+        ],
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Cat"
+          },
+          {
+            "$ref": "#/components/schemas/Lion"
+          }
+        ]
+      },
+      "Named": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "Animal": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Named"
+          }
+        ],
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Feline"
+          },
+          {
+            "$ref": "#/components/schemas/Dog"
+          }
+        ]
+      },
+      "Holder": {
+        "type": "object",
+        "properties": {
+          "payment": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "format": "int32"
+              }
+            },
+            "required": [
+              "amount"
+            ],
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Card"
+              },
+              {
+                "$ref": "#/components/schemas/Iban"
+              }
+            ]
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "at"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Cat"
+                },
+                {
+                  "$ref": "#/components/schemas/Dog"
+                }
+              ]
+            }
+          },
+          "complete": {
+            "type": "object",
+            "properties": {
+              "number": {
+                "type": "string"
+              }
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Card"
+              },
+              {
+                "$ref": "#/components/schemas/Numbered"
+              }
+            ]
+          }
+        }
+      },
+      "Numbered": {
+        "type": "object",
+        "required": [
+          "number",
+          "country"
+        ],
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

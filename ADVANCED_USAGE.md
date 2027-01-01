@@ -606,7 +606,15 @@ types is a `JsonElement`:
 SearchResult(query = "ktor", page = 1)
 ```
 
-A `oneOf` of several `$ref` next to `properties` stays a sealed interface, without these properties.
+A `oneOf` of several `$ref` next to `properties` is a sealed interface, whose classes all have these properties. When a schema is also
+used outside of this `oneOf`, where it does not have them, the `oneOf` has its own class:
+
+```kotlin
+// "Payment": { "properties": { "amount": … }, "oneOf": [{ "$ref": "#/components/schemas/Card" }, { "$ref": "#/components/schemas/Iban" }] }
+// "Wallet": { "properties": { "card": { "$ref": "#/components/schemas/Card" } } }
+val payment: Payment = PaymentCard(number = "1234", amount = 10)
+val wallet = Wallet(card = Card(number = "1234"))
+```
 
 A `oneOf` or an `anyOf` with a single schema and `null` is a nullable type: `anyOf: [{ type: string }, { type: "null" }]` gives
 `String?`.

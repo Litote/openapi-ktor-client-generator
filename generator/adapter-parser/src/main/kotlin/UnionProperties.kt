@@ -13,6 +13,7 @@ private const val PROPERTIES_KEY = "properties"
 private const val REQUIRED_KEY = "required"
 private const val ALL_OF_KEY = "allOf"
 private const val ONE_OF_KEY = "oneOf"
+private const val ANY_OF_KEY = "anyOf"
 private const val TYPE_KEY = "type"
 private const val STRING_TYPE = "string"
 private const val OBJECT_TYPE = "object"
@@ -43,12 +44,12 @@ internal fun liftUnionProperties(jsonContent: String): String {
 private class UnionPropertiesLifting(
     private val schemas: JsonObject,
 ) {
-    fun componentSchemas(): JsonObject = JsonObject(schemas.mapValues { [_, schema] -> lift(schema, isComponent = true) })
+    fun componentSchemas(): JsonObject = JsonObject(schemas.mapValues { [name, schema] -> lift(schema, name) })
 
     /** [element] and the schemas that it contains, with the properties of their unions. */
     fun lift(
         element: JsonElement,
-        isComponent: Boolean = false,
+        componentName: String? = null,
     ): JsonElement =
         when (element) {
             is JsonArray -> {
@@ -56,7 +57,7 @@ private class UnionPropertiesLifting(
             }
 
             is JsonObject -> {
-                val properties = liftedProperties(element, isComponent)
+                val properties = liftedProperties(element, componentName)
                 val schema = JsonObject(element.mapValues { [_, value] -> lift(value) })
                 if (properties.isEmpty()) schema else schema.withProperties(properties)
             }
@@ -69,21 +70,36 @@ private class UnionPropertiesLifting(
     /** An inline `allOf` without `properties` is not generated as a class, unlike the one of a component. */
     private fun liftedProperties(
         schema: JsonObject,
-        isComponent: Boolean,
+        componentName: String?,
     ): Map<String, UnionProperty> {
         val hasProperties = schema.objectAt(PROPERTIES_KEY).isNotEmpty()
-        if (schema.isSealedInterface() || (!hasProperties && !(isComponent && ALL_OF_KEY in schema))) return emptyMap()
-        return allOfUnionProperties(schema, emptySet()) + (if (hasProperties) unionProperties(schema, emptySet()) else emptyMap())
+        if (schema.isUnionOfReferences() || (!hasProperties && !(componentName != null && ALL_OF_KEY in schema))) return emptyMap()
+        return allOfUnionProperties(schema, setOfNotNull(componentName)) +
+            (if (hasProperties) unionProperties(schema, emptySet()) else emptyMap())
     }
 
-    /** The properties of the unions that are in the `allOf` of [schema]. */
+    /**
+     * The properties of the unions that are in the `allOf` of [schema], except the ones that have it as a variant: it inherits from them,
+     * and it is not one of their other variants.
+     */
     private fun allOfUnionProperties(
         schema: JsonObject,
         visited: Set<String>,
     ): Map<String, UnionProperty> =
         schema.arrayAt(ALL_OF_KEY).fold(emptyMap()) { properties, part ->
             val [target, names] = resolve(part, visited) ?: return@fold properties
-            properties + allOfUnionProperties(target, names) + unionProperties(target, names)
+            val inherited = properties + allOfUnionProperties(target, names)
+            if (target.hasVariant(visited)) inherited else inherited + unionProperties(target, names)
+        }
+
+    /** Whether one of the [names] is a variant of this union, directly or in another union. */
+    private fun JsonObject.hasVariant(
+        names: Set<String>,
+        visited: Set<String> = emptySet(),
+    ): Boolean =
+        (arrayAt(ONE_OF_KEY) + arrayAt(ANY_OF_KEY)).any { variant ->
+            val name = variant.referencedName()
+            name != null && name !in visited && (name in names || (schemas[name] as? JsonObject)?.hasVariant(names, visited + name) == true)
         }
 
     /** The properties of the variants of the unions of [schema]. */
@@ -91,7 +107,7 @@ private class UnionPropertiesLifting(
         schema: JsonObject,
         visited: Set<String>,
     ): Map<String, UnionProperty> =
-        listOf(ONE_OF_KEY, "anyOf").fold(emptyMap()) { properties, key ->
+        listOf(ONE_OF_KEY, ANY_OF_KEY).fold(emptyMap()) { properties, key ->
             val variants =
                 schema.arrayAt(key).mapNotNull { element ->
                     val variant = resolve(element, visited)
@@ -150,20 +166,19 @@ private class UnionPropertiesLifting(
         visited: Set<String>,
     ): Pair<JsonObject, Set<String>>? {
         val schema = element as? JsonObject ?: return null
-        val reference = (schema[REF_KEY] as? JsonPrimitive)?.contentOrNull ?: return schema to visited
-        val name = reference.removePrefix(SCHEMAS_REF_PREFIX)
+        val name = schema.referencedName() ?: return schema to visited
         val target = schemas[name] as? JsonObject
         return if (target == null || name in visited) null else target to visited + name
     }
 }
 
+private fun JsonElement.referencedName(): String? =
+    ((this as? JsonObject)?.get(REF_KEY) as? JsonPrimitive)?.contentOrNull?.removePrefix(SCHEMAS_REF_PREFIX)
+
 private data class UnionProperty(
     val schema: JsonElement,
     val isRequired: Boolean,
 )
-
-/** Whether a sealed interface is generated for this schema, see [ApiModel.sealedParents]. */
-private fun JsonObject.isSealedInterface(): Boolean = arrayAt(ONE_OF_KEY).count { it is JsonObject && REF_KEY in it } > 1
 
 /** This schema with [properties], except the ones that it already declares. */
 private fun JsonObject.withProperties(properties: Map<String, UnionProperty>): JsonObject {
@@ -180,5 +195,3 @@ private fun JsonObject.canBeObject(): Boolean {
     val type = this[TYPE_KEY]
     return type == null || type == JsonPrimitive(OBJECT_TYPE) || (type is JsonArray && JsonPrimitive(OBJECT_TYPE) in type)
 }
-
-private fun JsonObject.arrayAt(key: String): List<JsonElement> = (this[key] as? JsonArray).orEmpty()
