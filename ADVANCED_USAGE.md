@@ -412,7 +412,9 @@ public data class Permissions(
   properties are not in the map either.
 - The map is named `additionalProperties2` when the schema declares a property named `additionalProperties`.
 - The interface generated for a schema only used in `allOf` does not have the map: only its classes do.
-- An `additionalProperties` that is only in the variants of a `oneOf` or `anyOf` declared next to `properties` is ignored.
+- When only the variants of a `oneOf` or `anyOf` next to `properties` declare `additionalProperties`, the class has the map too. Its
+  values are `JsonElement`, unless all the variants declare the same type and no other property.
+- A parameter with such a schema has a class too. In a form field, this object is a `JsonElement`, like the other inline objects.
 - The undeclared fields of a form cannot be sent: the generator logs a warning.
 
 ### Status code ranges and `default` responses

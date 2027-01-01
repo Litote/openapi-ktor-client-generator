@@ -27,7 +27,7 @@ public data class Closed(
     override fun transformDeserialize(element: JsonElement): JsonElement {
       if (element !is JsonObject) return element
       val additional = element.filterKeys { it !in knownNames }
-      return JsonObject(element - additional.keys + ("additionalProperties" to JsonObject(additional)))
+      return JsonObject(element - additional.keys - "kind" + ("additionalProperties" to JsonObject(additional)))
     }
 
     override fun transformSerialize(element: JsonElement): JsonElement {

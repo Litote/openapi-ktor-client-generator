@@ -55,11 +55,13 @@ public data class ValueSubtypeSpec(
  *
  * @param property the property, whose type is a map
  * @param knownNames the names of the JSON properties that are not in the map: the declared ones, including the ones that are not
- *   generated, and the discriminators of the sealed parents
+ *   generated, and [discriminatorNames]
+ * @param discriminatorNames the names of the discriminators of the sealed parents that the class does not declare
  */
 public data class AdditionalPropertiesSpec(
     val property: ModelPropertySpec,
     val knownNames: Set<String>,
+    val discriminatorNames: Set<String> = emptySet(),
 )
 
 /**

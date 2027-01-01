@@ -532,6 +532,8 @@ public class ApiModelGenerator public constructor(
     ): TypeSpec {
         val name = spec.property.originalName
         val knownNames = spec.knownNames.toTypedArray()
+        // The older versions of kotlinx.serialization reject the discriminator as an unknown key when the `Json` is strict.
+        val discriminators = spec.discriminatorNames.joinToString("") { " - %S" }
         return TypeSpec
             .objectBuilder(ADDITIONAL_PROPERTIES_SERIALIZER)
             .superclass(jsonTransformingSerializer.parameterizedBy(className))
@@ -545,8 +547,13 @@ public class ApiModelGenerator public constructor(
                 transformFun("transformDeserialize")
                     .addStatement("if (element !is %T) return element", jsonObject)
                     .addStatement("val additional = element.filterKeys { it !in knownNames }")
-                    .addStatement("return %T(element - additional.keys + (%S to %T(additional)))", jsonObject, name, jsonObject)
-                    .build(),
+                    .addStatement(
+                        "return %T(element - additional.keys$discriminators + (%S to %T(additional)))",
+                        jsonObject,
+                        *spec.discriminatorNames.toTypedArray(),
+                        name,
+                        jsonObject,
+                    ).build(),
             ).addFunction(
                 transformFun("transformSerialize")
                     .addStatement("val content = element.%M", jsonObjectExtension)
