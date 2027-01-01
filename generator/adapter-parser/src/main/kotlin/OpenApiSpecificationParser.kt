@@ -407,12 +407,7 @@ public class OpenApiSpecificationParser(
         val paramBaseName = if (paramName == parameterVariableName(parameter.name)) parameterTypeBaseName(parameter.name) else paramName
         val parameterSchema = apiModel.parameterSchema(parameter)
         val isJson = parameter.schema == null && parameterSchema != null
-        val parameterTypeName =
-            parameterSchema?.let { schema ->
-                // Null has no representation in the items, except in a JSON text.
-                val type = apiModel.getClassName(paramBaseName, schema).let { if (isJson) it else it.withoutNullItems() }
-                if (schema.inlineItemObject() == null) type else type.withoutInlineItems()
-            } ?: STRING
+        val parameterTypeName = parameterSchema?.let { parameterTypeName(paramBaseName, it, isJson, apiModel) } ?: STRING
         val defaultLiteral = parameterDefaultLiteral(parameterSchema, parameterTypeName)
         val isOptional = !parameter.isRequired // extension on Parameter in SchemaAdapter
         // By identity: an inline parameter can be equal to a component one, or have the same name with another default value.
@@ -464,6 +459,17 @@ public class OpenApiSpecificationParser(
             isEnumReference = isEnumReference(parameterSchema, apiModel),
             isJson = isJson,
         )
+    }
+
+    private fun parameterTypeName(
+        name: String,
+        schema: SchemaOrReference,
+        isJson: Boolean,
+        apiModel: ApiModel,
+    ): com.squareup.kotlinpoet.TypeName {
+        // Null has no representation in the items, except in a JSON text.
+        val type = apiModel.getClassName(name, schema).let { if (isJson) it else it.withoutNullItems() }
+        return if (schema.inlineItemObject() == null) type else type.withoutInlineItems()
     }
 
     /** Whether [schema] (or its array items) is a `$ref` to a named enum schema. */
