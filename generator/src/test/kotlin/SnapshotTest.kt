@@ -305,6 +305,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN null declared with an enum WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "null-enums-api",
+            openApiFile = "src/test/resources/null-enums.json",
+        )
+    }
+
+    @Test
     fun `GIVEN nullable variants spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "nullable-variants-api",

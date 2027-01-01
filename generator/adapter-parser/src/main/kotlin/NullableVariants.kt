@@ -3,6 +3,7 @@ package org.litote.openapi.ktor.client.generator.adapter.parser
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -28,11 +29,47 @@ private val nullSchema = JsonObject(mapOf(TYPE_KEY to JsonPrimitive(NULL_TYPE)))
  *   `{ "type": ["string", "null"] }` (`nullable: true` with OpenAPI 3.0);
  * - an `anyOf` with a reference stays, and always declares null as a variant: `{ "nullable": true, "anyOf": [{ "$ref": "…" }] }` ->
  *   `{ "anyOf": [{ "$ref": "…" }, { "type": "null" }] }`. See [Schema.singleReference].
+ *
+ * The variants that only accept null are first replaced by `{ "type": "null" }`: with OpenAPI 3.0, null is declared with
+ * `{ "nullable": true, "enum": [null] }`, which can be a component schema.
  */
 internal fun simplifyNullableVariants(jsonContent: String): String {
     val document = Json.parseToJsonElement(jsonContent) as? JsonObject ?: return jsonContent
     val hasNullableKey = (document["openapi"] as? JsonPrimitive)?.contentOrNull?.startsWith("3.0") == true
-    return document.simplify(hasNullableKey).toString()
+    val schemas = document.objectAt("components").objectAt("schemas")
+    return document.replaceNullVariants(schemas).simplify(hasNullableKey).toString()
+}
+
+private fun JsonElement.replaceNullVariants(schemas: JsonObject): JsonElement =
+    when (this) {
+        is JsonArray -> {
+            JsonArray(map { it.replaceNullVariants(schemas) })
+        }
+
+        is JsonObject -> {
+            JsonObject(
+                mapValues { [key, value] ->
+                    if (value is JsonArray && (key == ANY_OF_KEY || key == ONE_OF_KEY)) {
+                        JsonArray(value.map { if (it.isNullOnly(schemas)) nullSchema else it.replaceNullVariants(schemas) })
+                    } else {
+                        value.replaceNullVariants(schemas)
+                    }
+                },
+            )
+        }
+
+        is JsonPrimitive -> {
+            this
+        }
+    }
+
+/** Whether null is the only value of this schema. The references to an alias are already replaced by its target. */
+private fun JsonElement.isNullOnly(schemas: JsonObject): Boolean {
+    val schema = this as? JsonObject ?: return false
+    val reference = (schema[REF_KEY] as? JsonPrimitive)?.contentOrNull
+    val target = if (reference == null) schema else schemas.objectAt(reference.removePrefix(SCHEMAS_REF_PREFIX))
+    val values = target["enum"] as? JsonArray
+    return target[TYPE_KEY] == JsonPrimitive(NULL_TYPE) || target["const"] == JsonNull || values?.singleOrNull() == JsonNull
 }
 
 private fun JsonElement.simplify(hasNullableKey: Boolean): JsonElement =

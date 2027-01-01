@@ -686,7 +686,8 @@ has no request body, with a warning when the form accepts undeclared fields (`ad
 the inline string enums (or `const`) of a `oneOf` are a single variant. A `oneOf` with only such enums becomes an enum. The referenced
 enums are not merged.
 
-**Nullable unions** (`simplifyNullableVariants`, `NullableVariants.kt`): the JSON document is rewritten before it is decoded (between
+**Nullable unions** (`simplifyNullableVariants`, `NullableVariants.kt`; `enum: [null]` and the references to it are first replaced by
+`type: "null"`): the JSON document is rewritten before it is decoded (between
 `normalizeSchemaReferences` and `declareInlineVariants`), for each `anyOf` / `oneOf` with a single variant other than null.
 - An inline variant replaces the union (`type: ["string", "null"]`, or `nullable: true` with OpenAPI 3.0).
 - A reference stays in the union: read it with `Schema.singleReference` / `Schema.unionIncludesNull`. `ApiModel.resolveSchema`
@@ -981,8 +982,9 @@ is `JsonElement`.
 
 `ApiModel.withSubtypeHints` (`SealedModels.kt`) chooses the serializer of each sealed interface:
 - no discriminator (requests, responses and component schemas): `JsonContentPolymorphicSerializer`, which selects the subtype from
-  its required properties, and from their value when only one is allowed (`SubtypeHint.constantValues`). A `required` name that is not
-  declared in `properties` is ignored when such a constant is enough to select the subtype. When several
+  its required properties, and from their value when only one is allowed (`SubtypeHint.constantValues`). A `required` name that is
+  deprecated or not declared in `properties` is ignored when such a constant, refused by the other subtypes, is enough to select the
+  subtype. When several
   subtypes can match (`ApiModelGenerator.hasAmbiguousSubtypes`), the one that declares the most properties of the JSON is selected
   (`SubtypeHint.serialNames`). The kind of the properties, or of the items of the arrays, that several subtypes declare with different
   kinds is also checked (`SubtypeHint.propertyKinds` / `itemKinds`, from `withDistinctiveKinds`; rendered with the private `hasKind` /

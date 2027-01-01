@@ -130,7 +130,7 @@ internal class SampleValues(
             content = merged.merge(declared)
         }
         unionKeys.filter { it in declared }.forEach { key ->
-            val variants = declared[key].asList().filterNot { it.asObject().text("type") == "null" }
+            val variants = declared[key].asList().filterNot { it.isNullOnly() }
             val hasNullVariant = variants.size < declared[key].asList().size
             // The type of a schema does not make null valid when no variant accepts it.
             isNullable = hasNullVariant || (isNullable && declared["type"].asList().isEmpty())
@@ -146,6 +146,12 @@ internal class SampleValues(
             if (!isConstraint) content = content.withDiscriminator(declared["discriminator"].asObject(), chosen.asObject().text(REF))
         }
         return FlatSchema(JsonObject(content - "allOf" - unionKeys.toSet()), visited, isNullable)
+    }
+
+    /** Whether the only value is null: `{ "type": "null" }`, or `{ "enum": [null] }` with OpenAPI 3.0. */
+    private fun JsonElement.isNullOnly(): Boolean {
+        val schema = document.resolve(this)
+        return schema.text("type") == "null" || schema["enum"].asList().let { it.isNotEmpty() && it.all { value -> value == JsonNull } }
     }
 
     private fun JsonObject.allowedValues(): List<JsonElement> = this["const"]?.let { listOf(it) } ?: this["enum"].asList()

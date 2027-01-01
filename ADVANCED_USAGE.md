@@ -617,7 +617,7 @@ val wallet = Wallet(card = Card(number = "1234"))
 ```
 
 A `oneOf` or an `anyOf` with a single schema and `null` is a nullable type: `anyOf: [{ type: string }, { type: "null" }]` gives
-`String?`.
+`String?`. So does `{ nullable: true, enum: [null] }`, the null of OpenAPI 3.0, even as a `$ref`.
 
 In the other cases, the type stays `JsonElement` for:
 - the `oneOf` of a parameter or of a form field;

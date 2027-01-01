@@ -21,6 +21,7 @@ private val specifications =
         "json-sequence-api" to "json-sequences",
         "mastodon-api" to "mastodon",
         "model-fidelity-api" to "model-fidelity",
+        "null-enums-api" to "null-enums",
         "nullable-variants-api" to "nullable-variants",
         "one-of-values-api" to "one-of-values",
         "parameter-styles-api" to "parameter-styles",
