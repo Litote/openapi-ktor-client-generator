@@ -447,6 +447,7 @@ return when (response.status.value) {
   `GetPetResponseFailure404`, `GetPetResponseFailure4XX`, or `*ResponseFailureDefault` for the class of the `default`
   response, which also covers every undeclared code. Inline bodies are named after their status too
   (`UpdatePetResponse4XXBody`).
+- The `content` declared for a `204`, `205` or `304` response is ignored: HTTP does not allow a body with these codes.
 - A response key that is neither a status code between `100` and `599`, nor a range from `1XX` to `5XX`, nor `default`
   is ignored with a warning.
 

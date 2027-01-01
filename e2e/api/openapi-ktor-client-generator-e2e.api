@@ -8250,7 +8250,9 @@ public final class api/rangeresponses/client/DefaultPetClient : api/rangerespons
 	public fun <init> ()V
 	public fun <init> (Lapi/rangeresponses/client/ClientConfiguration;)V
 	public synthetic fun <init> (Lapi/rangeresponses/client/ClientConfiguration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun archivePet (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun deletePet (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun deletePhoto (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun getPet (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun getPetStatus (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun listPets (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -8276,11 +8278,127 @@ public abstract interface class api/rangeresponses/client/OperationResponseUnkno
 }
 
 public abstract interface class api/rangeresponses/client/PetClient {
+	public abstract fun archivePet (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun deletePet (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun deletePhoto (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getPet (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getPetStatus (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun listPets (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun updatePet (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract class api/rangeresponses/client/PetClient$ArchivePetResponse : api/rangeresponses/client/OperationResponse {
+	public static final field Companion Lapi/rangeresponses/client/PetClient$ArchivePetResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/rangeresponses/client/PetClient$ArchivePetResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/rangeresponses/client/PetClient$ArchivePetResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rangeresponses/client/PetClient$ArchivePetResponseFailure : api/rangeresponses/client/PetClient$ArchivePetResponse, api/rangeresponses/client/OperationResponseFailure {
+	public static final field Companion Lapi/rangeresponses/client/PetClient$ArchivePetResponseFailure$Companion;
+	public fun <init> (Lapi/rangeresponses/model/NotFound;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/rangeresponses/model/NotFound;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/rangeresponses/model/NotFound;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/rangeresponses/model/NotFound;Lio/ktor/http/Headers;)Lapi/rangeresponses/client/PetClient$ArchivePetResponseFailure;
+	public static synthetic fun copy$default (Lapi/rangeresponses/client/PetClient$ArchivePetResponseFailure;Lapi/rangeresponses/model/NotFound;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rangeresponses/client/PetClient$ArchivePetResponseFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/rangeresponses/model/NotFound;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rangeresponses/client/PetClient$ArchivePetResponseFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rangeresponses/client/PetClient$ArchivePetResponseFailure304 : api/rangeresponses/client/PetClient$ArchivePetResponse, api/rangeresponses/client/OperationResponseFailure {
+	public static final field Companion Lapi/rangeresponses/client/PetClient$ArchivePetResponseFailure304$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/ktor/http/Headers;
+	public final fun copy (Lio/ktor/http/Headers;)Lapi/rangeresponses/client/PetClient$ArchivePetResponseFailure304;
+	public static synthetic fun copy$default (Lapi/rangeresponses/client/PetClient$ArchivePetResponseFailure304;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rangeresponses/client/PetClient$ArchivePetResponseFailure304;
+	public fun equals (Ljava/lang/Object;)Z
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getBody ()Lkotlin/Unit;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rangeresponses/client/PetClient$ArchivePetResponseFailure304$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rangeresponses/client/PetClient$ArchivePetResponseSuccess : api/rangeresponses/client/PetClient$ArchivePetResponse, api/rangeresponses/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rangeresponses/client/PetClient$ArchivePetResponseSuccess$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/ktor/http/Headers;
+	public final fun copy (Lio/ktor/http/Headers;)Lapi/rangeresponses/client/PetClient$ArchivePetResponseSuccess;
+	public static synthetic fun copy$default (Lapi/rangeresponses/client/PetClient$ArchivePetResponseSuccess;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rangeresponses/client/PetClient$ArchivePetResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getBody ()Lkotlin/Unit;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rangeresponses/client/PetClient$ArchivePetResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rangeresponses/client/PetClient$ArchivePetResponseSuccess200 : api/rangeresponses/client/PetClient$ArchivePetResponse, api/rangeresponses/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rangeresponses/client/PetClient$ArchivePetResponseSuccess200$Companion;
+	public fun <init> (Lapi/rangeresponses/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/rangeresponses/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/rangeresponses/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/rangeresponses/model/Pet;Lio/ktor/http/Headers;)Lapi/rangeresponses/client/PetClient$ArchivePetResponseSuccess200;
+	public static synthetic fun copy$default (Lapi/rangeresponses/client/PetClient$ArchivePetResponseSuccess200;Lapi/rangeresponses/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rangeresponses/client/PetClient$ArchivePetResponseSuccess200;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/rangeresponses/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rangeresponses/client/PetClient$ArchivePetResponseSuccess200$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rangeresponses/client/PetClient$ArchivePetResponseUnknownFailure : api/rangeresponses/client/PetClient$ArchivePetResponse, api/rangeresponses/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/rangeresponses/client/PetClient$ArchivePetResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/rangeresponses/client/PetClient$ArchivePetResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/rangeresponses/client/PetClient$ArchivePetResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/rangeresponses/client/PetClient$ArchivePetResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rangeresponses/client/PetClient$ArchivePetResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
 public abstract class api/rangeresponses/client/PetClient$DeletePetResponse : api/rangeresponses/client/OperationResponse {
@@ -8354,6 +8472,61 @@ public final class api/rangeresponses/client/PetClient$DeletePetResponseUnknownF
 }
 
 public final class api/rangeresponses/client/PetClient$DeletePetResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/rangeresponses/client/PetClient$DeletePhotoResponse : api/rangeresponses/client/OperationResponse {
+	public static final field Companion Lapi/rangeresponses/client/PetClient$DeletePhotoResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/rangeresponses/client/PetClient$DeletePhotoResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/rangeresponses/client/PetClient$DeletePhotoResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rangeresponses/client/PetClient$DeletePhotoResponseSuccess : api/rangeresponses/client/PetClient$DeletePhotoResponse, api/rangeresponses/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rangeresponses/client/PetClient$DeletePhotoResponseSuccess$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/ktor/http/Headers;
+	public final fun copy (Lio/ktor/http/Headers;)Lapi/rangeresponses/client/PetClient$DeletePhotoResponseSuccess;
+	public static synthetic fun copy$default (Lapi/rangeresponses/client/PetClient$DeletePhotoResponseSuccess;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rangeresponses/client/PetClient$DeletePhotoResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getBody ()Lkotlin/Unit;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public final fun getXTrace ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rangeresponses/client/PetClient$DeletePhotoResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rangeresponses/client/PetClient$DeletePhotoResponseUnknownFailure : api/rangeresponses/client/PetClient$DeletePhotoResponse, api/rangeresponses/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/rangeresponses/client/PetClient$DeletePhotoResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/rangeresponses/client/PetClient$DeletePhotoResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/rangeresponses/client/PetClient$DeletePhotoResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/rangeresponses/client/PetClient$DeletePhotoResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rangeresponses/client/PetClient$DeletePhotoResponseUnknownFailure$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
