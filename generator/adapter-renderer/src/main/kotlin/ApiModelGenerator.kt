@@ -229,7 +229,7 @@ public class ApiModelGenerator public constructor(
                 .returns(returnType)
                 .addCode(
                     if (discriminator != null) {
-                        buildDiscriminatorSelection(subtypeHints, discriminator)
+                        buildDiscriminatorSelection(subtypeHints, discriminator, sealedClassName)
                     } else {
                         buildSelectDeserializerBody(subtypeHints, spec.valueSubtypes, sealedClassName)
                     },
@@ -240,10 +240,8 @@ public class ApiModelGenerator public constructor(
             .addSuperclassConstructorParameter("%T::class", sealedClassName)
             .addFunction(selectFun)
             .apply {
-                if (discriminator == null) {
-                    if (subtypeHints.any { it.propertyKinds.isNotEmpty() }) addFunction(buildHasKindFun())
-                    if (subtypeHints.any { it.itemKinds.isNotEmpty() }) addFunction(buildHasItemKindFun())
-                }
+                if (subtypeHints.any { it.propertyKinds.isNotEmpty() }) addFunction(buildHasKindFun())
+                if (subtypeHints.any { it.itemKinds.isNotEmpty() }) addFunction(buildHasItemKindFun())
             }.build()
     }
 
@@ -274,11 +272,18 @@ public class ApiModelGenerator public constructor(
             .addStatement("return item == null || isExpected(item)")
             .build()
 
-    /** Selects the subtype from the value of the [discriminator] property. */
+    /** Selects the subtype from the value of the [discriminator] property, then from its properties when several ones have this value. */
     private fun buildDiscriminatorSelection(
         subtypeHints: List<SubtypeHint>,
         discriminator: String,
+        sealedInterface: ClassName,
     ): CodeBlock {
+        val hintsByValue =
+            subtypeHints
+                .flatMap { it.discriminatorValues }
+                .distinct()
+                .associateWith { value -> subtypeHints.filter { value in it.discriminatorValues } }
+        val sharedValues = hintsByValue.filterValues { it.size > 1 }
         val code = CodeBlock.builder()
         code.addStatement(
             "val discriminator = ((element as? %T)?.get(%S) as? %T)?.content",
@@ -286,11 +291,19 @@ public class ApiModelGenerator public constructor(
             discriminator,
             jsonPrimitive,
         )
+        sharedValues.entries.groupBy({ it.value }, { it.key }).forEach { [hints, values] ->
+            val condition = values.joinToString(" || ") { "discriminator == %S" }
+            code.beginControlFlow("if ($condition)", *values.toTypedArray())
+            code.add(buildSelectDeserializerBody(hints, emptyList(), sealedInterface, isObject = true))
+            code.endControlFlow()
+        }
         code.beginControlFlow("return when (discriminator)")
         subtypeHints.forEach { (val subtypeName, val discriminatorValues) ->
-            val placeholders = discriminatorValues.joinToString(", ") { "%S" }
-            val args: Array<Any> = (discriminatorValues + listOf(subtypeClassName(subtypeName))).toTypedArray()
-            code.addStatement("$placeholders -> %T.serializer()", *args)
+            val values = discriminatorValues - sharedValues.keys
+            if (values.isNotEmpty()) {
+                val placeholders = values.joinToString(", ") { "%S" }
+                code.addStatement("$placeholders -> %T.serializer()", *values.toTypedArray(), subtypeClassName(subtypeName))
+            }
         }
         code.addStatement("else -> throw %T(%S + discriminator)", serializationException, "Unknown value of $discriminator: ")
         code.endControlFlow()
@@ -318,19 +331,22 @@ public class ApiModelGenerator public constructor(
     /**
      * Selects a subtype that is not an object from the kind of JSON value, else the subtype whose required properties are in the
      * JSON, starting with the one that has the most.
+     *
+     * @param isObject whether the code is in a block where the JSON is known to be an object
      */
     private fun buildSelectDeserializerBody(
         subtypeHints: List<SubtypeHint>,
         valueSubtypes: List<ValueSubtypeSpec>,
         sealedInterface: ClassName,
+        isObject: Boolean = false,
     ): CodeBlock {
         val sorted = subtypeHints.sortedByDescending { it.requiredSerialNames.size }
-        if (hasAmbiguousSubtypes(sorted)) return buildBestSubtypeSelection(sorted, valueSubtypes, sealedInterface)
+        if (hasAmbiguousSubtypes(sorted)) return buildBestSubtypeSelection(sorted, valueSubtypes, sealedInterface, isObject)
         val code = CodeBlock.builder()
         // A subtype without required property is only recognized from the kind of its properties, else it can only be the fallback.
         val conditionalHints = sorted.dropLast(1).filter { it.requiredSerialNames.isNotEmpty() || it.hasKinds }
         if (conditionalHints.isNotEmpty() || valueSubtypes.isEmpty()) {
-            code.addStatement("val keys = (element as? %T)?.keys ?: emptySet()", jsonObject)
+            code.add(keysStatement(isObject))
         }
         code.beginControlFlow("return when")
         valueSelections(valueSubtypes).forEach { [condition, className] ->
@@ -355,6 +371,13 @@ public class ApiModelGenerator public constructor(
         return code.build()
     }
 
+    private fun keysStatement(isObject: Boolean): CodeBlock =
+        if (isObject) {
+            CodeBlock.of("val keys = element.%M.keys\n", jsonObjectExtension)
+        } else {
+            CodeBlock.of("val keys = (element as? %T)?.keys ?: emptySet()\n", jsonObject)
+        }
+
     /**
      * Whether the JSON of a subtype can also have all the required properties of a previous one, which does not declare all its
      * properties: some data would be lost. A subtype that nothing identifies is never selected before the last one, which must then
@@ -375,12 +398,13 @@ public class ApiModelGenerator public constructor(
         sorted: List<SubtypeHint>,
         valueSubtypes: List<ValueSubtypeSpec>,
         sealedInterface: ClassName,
+        isObject: Boolean,
     ): CodeBlock {
         val code = CodeBlock.builder()
         valueSelections(valueSubtypes).forEach { [condition, className] ->
             code.addStatement("if·(%L)·return·%T.serializer()", condition, className)
         }
-        code.addStatement("val keys = (element as? %T)?.keys ?: emptySet()", jsonObject)
+        code.add(keysStatement(isObject))
         val strategy = deserializationStrategy.parameterizedBy(sealedInterface)
         code.add("val candidates = listOfNotNull<%T>(\n", pairClass.parameterizedBy(strategy, SET.parameterizedBy(STRING)))
         code.indent()

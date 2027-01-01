@@ -24,6 +24,9 @@ import kotlinx.io.Buffer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import subtype.selection.api.client.ClientConfiguration.Companion.defaultClientConfiguration
+import subtype.selection.api.model.Animal
+import subtype.selection.api.model.ConversationEntry
+import subtype.selection.api.model.ConversationItem
 import subtype.selection.api.model.CreateFilterRequest
 import subtype.selection.api.model.CreateStatusRequest
 import subtype.selection.api.model.SetAttachmentsRequest
@@ -45,6 +48,18 @@ public interface ShapeClient {
   public suspend fun getTool(): GetToolResponse
 
   public suspend fun setTool(request: Tool): SetToolResponse
+
+  public suspend fun getConversationItem(): GetConversationItemResponse
+
+  public suspend fun setConversationItem(request: ConversationItem): SetConversationItemResponse
+
+  public suspend fun getConversationEntry(): GetConversationEntryResponse
+
+  public suspend fun setConversationEntry(request: ConversationEntry): SetConversationEntryResponse
+
+  public suspend fun getAnimal(): GetAnimalResponse
+
+  public suspend fun setAnimal(request: Animal): SetAnimalResponse
 
   @Serializable
   public sealed class CreateStatusResponse : OperationResponse<Unit> {
@@ -224,6 +239,156 @@ public interface ShapeClient {
     @Transient
     override val cause: Throwable? = null,
   ) : SetToolResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetConversationItemResponse : OperationResponse<ConversationItem> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetConversationItemResponseSuccess(
+    override val body: ConversationItem,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetConversationItemResponse(),
+      OperationResponseSuccess<ConversationItem>
+
+  @Serializable
+  public data class GetConversationItemResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetConversationItemResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SetConversationItemResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SetConversationItemResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SetConversationItemResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SetConversationItemResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : SetConversationItemResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetConversationEntryResponse : OperationResponse<ConversationEntry> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetConversationEntryResponseSuccess(
+    override val body: ConversationEntry,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetConversationEntryResponse(),
+      OperationResponseSuccess<ConversationEntry>
+
+  @Serializable
+  public data class GetConversationEntryResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetConversationEntryResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SetConversationEntryResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SetConversationEntryResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SetConversationEntryResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SetConversationEntryResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : SetConversationEntryResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetAnimalResponse : OperationResponse<Animal> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetAnimalResponseSuccess(
+    override val body: Animal,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetAnimalResponse(),
+      OperationResponseSuccess<Animal>
+
+  @Serializable
+  public data class GetAnimalResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetAnimalResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SetAnimalResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SetAnimalResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SetAnimalResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SetAnimalResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : SetAnimalResponse(),
       OperationResponseUnknownFailure
 }
 
@@ -411,6 +576,162 @@ public class DefaultShapeClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return ShapeClient.SetToolResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun getConversationItem(): ShapeClient.GetConversationItemResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("conversation-items") {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> ShapeClient.GetConversationItemResponseSuccess(response.body<ConversationItem>(), response.headers)
+        else -> ShapeClient.GetConversationItemResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return ShapeClient.GetConversationItemResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun setConversationItem(request: ConversationItem): ShapeClient.SetConversationItemResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.put("conversation-items") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204 -> ShapeClient.SetConversationItemResponseSuccess(response.headers)
+        else -> ShapeClient.SetConversationItemResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return ShapeClient.SetConversationItemResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun getConversationEntry(): ShapeClient.GetConversationEntryResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("conversation-entries") {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> ShapeClient.GetConversationEntryResponseSuccess(response.body<ConversationEntry>(), response.headers)
+        else -> ShapeClient.GetConversationEntryResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return ShapeClient.GetConversationEntryResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun setConversationEntry(request: ConversationEntry): ShapeClient.SetConversationEntryResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.put("conversation-entries") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204 -> ShapeClient.SetConversationEntryResponseSuccess(response.headers)
+        else -> ShapeClient.SetConversationEntryResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return ShapeClient.SetConversationEntryResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun getAnimal(): ShapeClient.GetAnimalResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("animals") {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> ShapeClient.GetAnimalResponseSuccess(response.body<Animal>(), response.headers)
+        else -> ShapeClient.GetAnimalResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return ShapeClient.GetAnimalResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun setAnimal(request: Animal): ShapeClient.SetAnimalResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.put("animals") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204 -> ShapeClient.SetAnimalResponseSuccess(response.headers)
+        else -> ShapeClient.SetAnimalResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return ShapeClient.SetAnimalResponseUnknownFailure(
         statusCode = receivedResponse?.status?.value,
         headers = receivedResponse?.headers ?: Headers.Empty,
         rawBody = receivedResponse?.let { rawBodyText(it) },
