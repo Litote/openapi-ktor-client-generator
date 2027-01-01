@@ -566,6 +566,9 @@ when (val content = response.body) {
 The class is selected from the `discriminator` when there is one, else from the required properties. When several schemas declare
 the same property with different types, the type of its value (or of its first item, for an array) is also used.
 
+When several schemas are strings, the class is selected from the values of their enum. Any other string is read as the schema without
+enum, else as the first one.
+
 The `oneOf` of a property, of the items of an array or of the values of a map is named after its position, unless a component schema
 is a `oneOf` with the same references:
 

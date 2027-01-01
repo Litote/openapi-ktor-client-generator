@@ -24,9 +24,11 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import variant.kinds.api.client.ClientConfiguration.Companion.defaultClientConfiguration
 import variant.kinds.api.model.Error
+import variant.kinds.api.model.Extension
 import variant.kinds.api.model.Labels
 import variant.kinds.api.model.OptionalMessage
 import variant.kinds.api.model.Page
+import variant.kinds.api.model.RankingRule
 import variant.kinds.api.model.Setting
 
 public interface VariantClient {
@@ -49,6 +51,14 @@ public interface VariantClient {
   public suspend fun getOptionalMessage(): GetOptionalMessageResponse
 
   public suspend fun setOptionalMessage(request: OptionalMessage): SetOptionalMessageResponse
+
+  public suspend fun getRankingRule(): GetRankingRuleResponse
+
+  public suspend fun setRankingRule(request: RankingRule): SetRankingRuleResponse
+
+  public suspend fun getExtension(): GetExtensionResponse
+
+  public suspend fun setExtension(request: Extension): SetExtensionResponse
 
   @Serializable
   public sealed class GetErrorResponse : OperationResponse<Error> {
@@ -298,6 +308,106 @@ public interface VariantClient {
     @Transient
     override val cause: Throwable? = null,
   ) : SetOptionalMessageResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetRankingRuleResponse : OperationResponse<RankingRule> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetRankingRuleResponseSuccess(
+    override val body: RankingRule,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetRankingRuleResponse(),
+      OperationResponseSuccess<RankingRule>
+
+  @Serializable
+  public data class GetRankingRuleResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetRankingRuleResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SetRankingRuleResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SetRankingRuleResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SetRankingRuleResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SetRankingRuleResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : SetRankingRuleResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class GetExtensionResponse : OperationResponse<Extension> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class GetExtensionResponseSuccess(
+    override val body: Extension,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : GetExtensionResponse(),
+      OperationResponseSuccess<Extension>
+
+  @Serializable
+  public data class GetExtensionResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : GetExtensionResponse(),
+      OperationResponseUnknownFailure
+
+  @Serializable
+  public sealed class SetExtensionResponse : OperationResponse<Unit> {
+    abstract override val headers: Headers
+  }
+
+  @Serializable
+  public data class SetExtensionResponseSuccess(
+    @Transient
+    override val headers: Headers = Headers.Empty,
+  ) : SetExtensionResponse(),
+      OperationResponseSuccess<Unit> {
+    override val body: Unit
+      get() = Unit
+  }
+
+  @Serializable
+  public data class SetExtensionResponseUnknownFailure(
+    override val statusCode: Int?,
+    @Transient
+    override val headers: Headers = Headers.Empty,
+    override val rawBody: String? = null,
+    @Transient
+    override val cause: Throwable? = null,
+  ) : SetExtensionResponse(),
       OperationResponseUnknownFailure
 }
 
@@ -558,6 +668,110 @@ public class DefaultVariantClient(
     catch(e: Exception) {
       configuration.exceptionLogger(e)
       return VariantClient.SetOptionalMessageResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun getRankingRule(): VariantClient.GetRankingRuleResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("ranking-rule") {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> VariantClient.GetRankingRuleResponseSuccess(response.body<RankingRule>(), response.headers)
+        else -> VariantClient.GetRankingRuleResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.GetRankingRuleResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun setRankingRule(request: RankingRule): VariantClient.SetRankingRuleResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.put("ranking-rule") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204 -> VariantClient.SetRankingRuleResponseSuccess(response.headers)
+        else -> VariantClient.SetRankingRuleResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.SetRankingRuleResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun getExtension(): VariantClient.GetExtensionResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.`get`("extension") {
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        200 -> VariantClient.GetExtensionResponseSuccess(response.body<Extension>(), response.headers)
+        else -> VariantClient.GetExtensionResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.GetExtensionResponseUnknownFailure(
+        statusCode = receivedResponse?.status?.value,
+        headers = receivedResponse?.headers ?: Headers.Empty,
+        rawBody = receivedResponse?.let { rawBodyText(it) },
+        cause = e,
+      )
+    }
+  }
+
+  override suspend fun setExtension(request: Extension): VariantClient.SetExtensionResponse {
+    var receivedResponse: HttpResponse? = null
+    try {
+      val response = configuration.client.put("extension") {
+        setBody(request)
+        contentType(ContentType.Application.Json)
+      }
+      receivedResponse = response
+      return when (response.status.value) {
+        204 -> VariantClient.SetExtensionResponseSuccess(response.headers)
+        else -> VariantClient.SetExtensionResponseUnknownFailure(response.status.value, response.headers, rawBodyText(response))
+      }
+    }
+    catch(e: CancellationException) {
+      throw e
+    }
+    catch(e: Exception) {
+      configuration.exceptionLogger(e)
+      return VariantClient.SetExtensionResponseUnknownFailure(
         statusCode = receivedResponse?.status?.value,
         headers = receivedResponse?.headers ?: Headers.Empty,
         rawBody = receivedResponse?.let { rawBodyText(it) },

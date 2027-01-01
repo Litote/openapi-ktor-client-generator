@@ -402,7 +402,10 @@ public class ApiModelGenerator public constructor(
         return code.build()
     }
 
-    /** The conditions that select the subtypes that are not objects. Several arrays are told apart by their first item. */
+    /**
+     * The conditions that select the subtypes that are not objects. Several arrays are told apart by their first item, and several
+     * strings by the values of their enum: the other strings are read as the one without enum, else as the first one.
+     */
     private fun valueSelections(valueSubtypes: List<ValueSubtypeSpec>): List<Pair<CodeBlock, ClassName>> =
         valueSubtypes.groupBy { it.kind }.flatMap { [kind, sameKind] ->
             val byItem = sameKind.distinctBy { it.itemKind }.filter { it.itemKind != null }
@@ -412,8 +415,16 @@ public class ApiModelGenerator public constructor(
                 } else {
                     emptyList()
                 }
-            itemSelections + (valueCondition(kind) to (byItem.firstOrNull() ?: sameKind.first()).className())
+            val fallback = byItem.firstOrNull() ?: sameKind.firstOrNull { it.values.isEmpty() } ?: sameKind.first()
+            val valueSelections =
+                sameKind
+                    .filter { it != fallback && it.values.isNotEmpty() }
+                    .map { CodeBlock.of("%L·&&·%L", valueCondition(kind), allowedValuesCondition(it.values)) to it.className() }
+            itemSelections + valueSelections + (valueCondition(kind) to fallback.className())
         }
+
+    private fun allowedValuesCondition(values: List<String>): CodeBlock =
+        CodeBlock.of("element.content·in·setOf(${values.joinToString { "%S" }})", *values.toTypedArray())
 
     private fun ValueSubtypeSpec.className(): ClassName = subtypeClassName(owner).nestedClass(name)
 

@@ -209,6 +209,88 @@
           }
         }
       }
+    },
+    "/ranking-rule": {
+      "get": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "getRankingRule",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankingRule"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "setRankingRule",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RankingRule"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/extension": {
+      "get": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "getExtension",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Extension"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "setExtension",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Extension"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -456,6 +538,60 @@
           },
           {
             "$ref": "#/components/schemas/PartialMessage"
+          }
+        ]
+      },
+      "RankingRule": {
+        "oneOf": [
+          {
+            "type": "string",
+            "enum": [
+              "words"
+            ]
+          },
+          {
+            "type": "string",
+            "enum": [
+              "typo",
+              "sort"
+            ]
+          },
+          {
+            "$ref": "#/components/schemas/Order"
+          },
+          {
+            "type": "object",
+            "required": [
+              "asc"
+            ],
+            "properties": {
+              "asc": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "Order": {
+        "type": "string",
+        "enum": [
+          "first",
+          "last"
+        ]
+      },
+      "Extension": {
+        "oneOf": [
+          {
+            "type": "string",
+            "enum": [
+              "none"
+            ]
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer"
           }
         ]
       }

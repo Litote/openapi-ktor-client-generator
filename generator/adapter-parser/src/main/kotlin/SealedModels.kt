@@ -143,7 +143,7 @@ private fun ApiModel.valueSubtypes(
                 .filterNot { models[it].isClass() }
                 .mapNotNull { name -> valueSubtype(name, owner, usedNames, modelPackage) }
         }
-    subtypes.groupBy { it.kind to it.itemKind }.filterValues { it.size > 1 }.forEach { [kinds, sameKind] ->
+    subtypes.groupBy { Triple(it.kind, it.itemKind, it.values) }.filterValues { it.size > 1 }.forEach { [kinds, sameKind] ->
         logger.warn {
             "$parentName has several ${kinds.first.name.lowercase()} variants of the same type: all of them are read as ${sameKind.first().name}"
         }
@@ -169,6 +169,7 @@ private fun ApiModel.valueSubtype(
         kind = kind,
         owner = owner,
         itemKind = if (kind == JsonValueKind.ARRAY) resolveSchema(schema.items)?.jsonValueKind else null,
+        values = if (kind == JsonValueKind.STRING) schema.allowedValues() else emptyList(),
     )
 }
 
