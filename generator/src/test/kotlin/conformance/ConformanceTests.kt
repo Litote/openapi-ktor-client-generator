@@ -35,6 +35,7 @@ private val specifications =
         "sse-api" to "sse-events",
         "string-format-api" to "string-formats",
         "union-parameters-api" to "union-parameters",
+        "union-properties-api" to "union-properties",
         "raw-bodies-api" to "raw-bodies",
         "subtype-selection-api" to "subtype-selection",
         "several-types-api" to "several-types",

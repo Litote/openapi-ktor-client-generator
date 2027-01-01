@@ -289,6 +289,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN properties declared by the variants of a union WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "union-properties-api",
+            openApiFile = "src/test/resources/union-properties.json",
+        )
+    }
+
+    @Test
     fun `GIVEN nullable variants spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "nullable-variants-api",

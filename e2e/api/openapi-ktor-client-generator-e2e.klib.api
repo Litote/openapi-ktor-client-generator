@@ -10578,16 +10578,19 @@ final class api.additionalproperties.model/Square : api.additionalproperties.mod
 }
 
 final class api.additionalproperties.model/Task { // api.additionalproperties.model/Task|null[0]
-    constructor <init>(kotlin/String, kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> = ...) // api.additionalproperties.model/Task.<init>|<init>(kotlin.String;kotlin.collections.Map<kotlin.String,kotlinx.serialization.json.JsonElement>){}[0]
+    constructor <init>(kotlin/String, kotlin/Long? = ..., kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> = ...) // api.additionalproperties.model/Task.<init>|<init>(kotlin.String;kotlin.Long?;kotlin.collections.Map<kotlin.String,kotlinx.serialization.json.JsonElement>){}[0]
 
     final val additionalProperties // api.additionalproperties.model/Task.additionalProperties|{}additionalProperties[0]
         final fun <get-additionalProperties>(): kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> // api.additionalproperties.model/Task.additionalProperties.<get-additionalProperties>|<get-additionalProperties>(){}[0]
     final val name // api.additionalproperties.model/Task.name|{}name[0]
         final fun <get-name>(): kotlin/String // api.additionalproperties.model/Task.name.<get-name>|<get-name>(){}[0]
+    final val size // api.additionalproperties.model/Task.size|{}size[0]
+        final fun <get-size>(): kotlin/Long? // api.additionalproperties.model/Task.size.<get-size>|<get-size>(){}[0]
 
     final fun component1(): kotlin/String // api.additionalproperties.model/Task.component1|component1(){}[0]
-    final fun component2(): kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> // api.additionalproperties.model/Task.component2|component2(){}[0]
-    final fun copy(kotlin/String = ..., kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> = ...): api.additionalproperties.model/Task // api.additionalproperties.model/Task.copy|copy(kotlin.String;kotlin.collections.Map<kotlin.String,kotlinx.serialization.json.JsonElement>){}[0]
+    final fun component2(): kotlin/Long? // api.additionalproperties.model/Task.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> // api.additionalproperties.model/Task.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Long? = ..., kotlin.collections/Map<kotlin/String, kotlinx.serialization.json/JsonElement> = ...): api.additionalproperties.model/Task // api.additionalproperties.model/Task.copy|copy(kotlin.String;kotlin.Long?;kotlin.collections.Map<kotlin.String,kotlinx.serialization.json.JsonElement>){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // api.additionalproperties.model/Task.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // api.additionalproperties.model/Task.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // api.additionalproperties.model/Task.toString|toString(){}[0]

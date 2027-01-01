@@ -1918,15 +1918,17 @@ public final class api/additionalproperties/model/Square$Companion {
 
 public final class api/additionalproperties/model/Task {
 	public static final field Companion Lapi/additionalproperties/model/Task$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()Ljava/util/Map;
-	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lapi/additionalproperties/model/Task;
-	public static synthetic fun copy$default (Lapi/additionalproperties/model/Task;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/Task;
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;)Lapi/additionalproperties/model/Task;
+	public static synthetic fun copy$default (Lapi/additionalproperties/model/Task;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;ILjava/lang/Object;)Lapi/additionalproperties/model/Task;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAdditionalProperties ()Ljava/util/Map;
 	public final fun getName ()Ljava/lang/String;
+	public final fun getSize ()Ljava/lang/Long;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
