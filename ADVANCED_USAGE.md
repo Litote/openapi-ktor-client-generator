@@ -575,7 +575,7 @@ enum class Level { LOW, HIGH }
 ```
 
 When several schemas are still strings, the class is selected from the values of their enum. Any other string is read as the schema without
-enum, else as the first one.
+enum, else as the first one. With an integer and a number, `1` is read as the integer and `1.5` as the number.
 
 The `oneOf` of a property, of the items of an array or of the values of a map is named after its position, unless a component schema
 is a `oneOf` with the same references:

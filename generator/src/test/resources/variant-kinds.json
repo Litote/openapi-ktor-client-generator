@@ -332,6 +332,88 @@
           }
         }
       }
+    },
+    "/measure": {
+      "get": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "getMeasure",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Measure"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "setMeasure",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Measure"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/ratio": {
+      "get": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "getRatio",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ratio"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "variant"
+        ],
+        "operationId": "setRatio",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ratio"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -680,6 +762,34 @@
             ]
           }
         }
+      },
+      "Measure": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number",
+            "format": "float"
+          }
+        ]
+      },
+      "Ratio": {
+        "oneOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
       }
     }
   }

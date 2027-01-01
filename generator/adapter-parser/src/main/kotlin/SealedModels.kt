@@ -203,11 +203,15 @@ private fun ApiModel.valueSubtypes(
                 .filterNot { models[it].isClass() }
                 .mapNotNull { name -> valueSubtype(name, owner, usedNames, modelPackage) }
         }
-    subtypes.groupBy { Triple(it.kind, it.itemKind, it.values) }.filterValues { it.size > 1 }.forEach { [kinds, sameKind] ->
-        logger.warn {
-            "$parentName has several ${kinds.first.name.lowercase()} variants of the same type: all of them are read as ${sameKind.first().name}"
+    // An integer and a number have the same kind, but not the same type.
+    subtypes
+        .groupBy { Triple(it.kind, it.itemKind, it.values) to it.type.takeIf { _ -> it.kind == JsonValueKind.NUMBER } }
+        .filterValues { it.size > 1 }
+        .forEach { [kinds, sameKind] ->
+            logger.warn {
+                "$parentName has several ${kinds.first.first.name.lowercase()} variants of the same type: all of them are read as ${sameKind.first().name}"
+            }
         }
-    }
     return subtypes
 }
 
