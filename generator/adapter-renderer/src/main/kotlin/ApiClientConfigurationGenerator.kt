@@ -560,6 +560,9 @@ public class ApiClientConfigurationGenerator public constructor(
             stringFormatTypes = stringFormatTypes,
             fileSystemWriter = fileSystemWriter,
         ).render()
+        if (configuration.explicitNull) {
+            OptionalGenerator(configuration.clientPackage, configuration.outputDirectory, fileSystemWriter).render()
+        }
         if (this.clientConfiguration.hasYamlContentType) {
             YamlContentConverterGenerator(
                 clientPackage = configuration.clientPackage,

@@ -112,6 +112,12 @@ public abstract class ApiClientGenerator
          */
         public val anyOfMode: Property<AnyOfMode> = objects.property(AnyOfMode::class.java)
 
+        /**
+         * When true, the optional properties of the requests that accept null have the generated type `Optional`: an explicit null can be
+         * sent, for example to erase a value. Defaults to false: a null property is not sent.
+         */
+        public val explicitNull: Property<Boolean> = objects.property(Boolean::class.javaObjectType)
+
         internal fun initConventions(project: Project) {
             openApiFile.convention(project.layout.projectDirectory.file("src/main/openapi/$name.json"))
             basePackage.convention("org.example")
@@ -128,5 +134,6 @@ public abstract class ApiClientGenerator
             additionalSharedGroupPackages.convention(emptyMap())
             engine.convention(ApiGeneratorConfiguration.CIO_ENGINE)
             anyOfMode.convention(AnyOfMode.JSON)
+            explicitNull.convention(false)
         }
     }

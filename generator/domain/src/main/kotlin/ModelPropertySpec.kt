@@ -35,4 +35,9 @@ public data class ModelPropertySpec(
      * It is a constant, or the discriminator of a sealed parent.
      */
     val isDefaultSent: Boolean = false,
+    /**
+     * True when the generated type tells apart the absence of the property from an explicit null. The property is then optional, accepts
+     * null and is used in a request.
+     */
+    val isExplicitNull: Boolean = false,
 )

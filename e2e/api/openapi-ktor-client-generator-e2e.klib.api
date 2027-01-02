@@ -3765,6 +3765,282 @@ abstract interface api.componentparameternames.client/ItemClient { // api.compon
     }
 }
 
+abstract interface api.explicitnull.client/ItemClient { // api.explicitnull.client/ItemClient|null[0]
+    abstract suspend fun getItem(kotlin/String): api.explicitnull.client/ItemClient.GetItemResponse // api.explicitnull.client/ItemClient.getItem|getItem(kotlin.String){}[0]
+    abstract suspend fun updateItem(api.explicitnull.model/ItemUpdate, kotlin/String): api.explicitnull.client/ItemClient.UpdateItemResponse // api.explicitnull.client/ItemClient.updateItem|updateItem(api.explicitnull.model.ItemUpdate;kotlin.String){}[0]
+
+    final class GetItemResponseSuccess : api.explicitnull.client/ItemClient.GetItemResponse, api.explicitnull.client/OperationResponseSuccess<api.explicitnull.model/Item> { // api.explicitnull.client/ItemClient.GetItemResponseSuccess|null[0]
+        constructor <init>(api.explicitnull.model/Item, io.ktor.http/Headers = ...) // api.explicitnull.client/ItemClient.GetItemResponseSuccess.<init>|<init>(api.explicitnull.model.Item;io.ktor.http.Headers){}[0]
+
+        final val body // api.explicitnull.client/ItemClient.GetItemResponseSuccess.body|{}body[0]
+            final fun <get-body>(): api.explicitnull.model/Item // api.explicitnull.client/ItemClient.GetItemResponseSuccess.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.explicitnull.client/ItemClient.GetItemResponseSuccess.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.explicitnull.client/ItemClient.GetItemResponseSuccess.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): api.explicitnull.model/Item // api.explicitnull.client/ItemClient.GetItemResponseSuccess.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.explicitnull.client/ItemClient.GetItemResponseSuccess.component2|component2(){}[0]
+        final fun copy(api.explicitnull.model/Item = ..., io.ktor.http/Headers = ...): api.explicitnull.client/ItemClient.GetItemResponseSuccess // api.explicitnull.client/ItemClient.GetItemResponseSuccess.copy|copy(api.explicitnull.model.Item;io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.client/ItemClient.GetItemResponseSuccess.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.explicitnull.client/ItemClient.GetItemResponseSuccess.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.explicitnull.client/ItemClient.GetItemResponseSuccess.toString|toString(){}[0]
+
+        final object Companion { // api.explicitnull.client/ItemClient.GetItemResponseSuccess.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.client/ItemClient.GetItemResponseSuccess> // api.explicitnull.client/ItemClient.GetItemResponseSuccess.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class GetItemResponseUnknownFailure : api.explicitnull.client/ItemClient.GetItemResponse, api.explicitnull.client/OperationResponseUnknownFailure { // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure|null[0]
+        constructor <init>(kotlin/Int?, io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...) // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.<init>|<init>(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+
+        final val cause // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.cause.<get-cause>|<get-cause>(){}[0]
+        final val headers // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.headers.<get-headers>|<get-headers>(){}[0]
+        final val rawBody // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.rawBody|{}rawBody[0]
+            final fun <get-rawBody>(): kotlin/String? // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.rawBody.<get-rawBody>|<get-rawBody>(){}[0]
+        final val statusCode // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.statusCode|{}statusCode[0]
+            final fun <get-statusCode>(): kotlin/Int? // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+
+        final fun component1(): kotlin/Int? // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.component3|component3(){}[0]
+        final fun component4(): kotlin/Throwable? // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.component4|component4(){}[0]
+        final fun copy(kotlin/Int? = ..., io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...): api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.copy|copy(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.toString|toString(){}[0]
+
+        final object Companion { // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure> // api.explicitnull.client/ItemClient.GetItemResponseUnknownFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class UpdateItemResponseSuccess : api.explicitnull.client/ItemClient.UpdateItemResponse, api.explicitnull.client/OperationResponseSuccess<api.explicitnull.model/Item> { // api.explicitnull.client/ItemClient.UpdateItemResponseSuccess|null[0]
+        constructor <init>(api.explicitnull.model/Item, io.ktor.http/Headers = ...) // api.explicitnull.client/ItemClient.UpdateItemResponseSuccess.<init>|<init>(api.explicitnull.model.Item;io.ktor.http.Headers){}[0]
+
+        final val body // api.explicitnull.client/ItemClient.UpdateItemResponseSuccess.body|{}body[0]
+            final fun <get-body>(): api.explicitnull.model/Item // api.explicitnull.client/ItemClient.UpdateItemResponseSuccess.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.explicitnull.client/ItemClient.UpdateItemResponseSuccess.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.explicitnull.client/ItemClient.UpdateItemResponseSuccess.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): api.explicitnull.model/Item // api.explicitnull.client/ItemClient.UpdateItemResponseSuccess.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.explicitnull.client/ItemClient.UpdateItemResponseSuccess.component2|component2(){}[0]
+        final fun copy(api.explicitnull.model/Item = ..., io.ktor.http/Headers = ...): api.explicitnull.client/ItemClient.UpdateItemResponseSuccess // api.explicitnull.client/ItemClient.UpdateItemResponseSuccess.copy|copy(api.explicitnull.model.Item;io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.client/ItemClient.UpdateItemResponseSuccess.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.explicitnull.client/ItemClient.UpdateItemResponseSuccess.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.explicitnull.client/ItemClient.UpdateItemResponseSuccess.toString|toString(){}[0]
+
+        final object Companion { // api.explicitnull.client/ItemClient.UpdateItemResponseSuccess.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.client/ItemClient.UpdateItemResponseSuccess> // api.explicitnull.client/ItemClient.UpdateItemResponseSuccess.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class UpdateItemResponseUnknownFailure : api.explicitnull.client/ItemClient.UpdateItemResponse, api.explicitnull.client/OperationResponseUnknownFailure { // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure|null[0]
+        constructor <init>(kotlin/Int?, io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...) // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.<init>|<init>(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+
+        final val cause // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.cause.<get-cause>|<get-cause>(){}[0]
+        final val headers // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.headers.<get-headers>|<get-headers>(){}[0]
+        final val rawBody // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.rawBody|{}rawBody[0]
+            final fun <get-rawBody>(): kotlin/String? // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.rawBody.<get-rawBody>|<get-rawBody>(){}[0]
+        final val statusCode // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.statusCode|{}statusCode[0]
+            final fun <get-statusCode>(): kotlin/Int? // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+
+        final fun component1(): kotlin/Int? // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.component3|component3(){}[0]
+        final fun component4(): kotlin/Throwable? // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.component4|component4(){}[0]
+        final fun copy(kotlin/Int? = ..., io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...): api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.copy|copy(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.toString|toString(){}[0]
+
+        final object Companion { // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure> // api.explicitnull.client/ItemClient.UpdateItemResponseUnknownFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    sealed class GetItemResponse : api.explicitnull.client/OperationResponse<api.explicitnull.model/Item> { // api.explicitnull.client/ItemClient.GetItemResponse|null[0]
+        abstract val headers // api.explicitnull.client/ItemClient.GetItemResponse.headers|{}headers[0]
+            abstract fun <get-headers>(): io.ktor.http/Headers // api.explicitnull.client/ItemClient.GetItemResponse.headers.<get-headers>|<get-headers>(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.explicitnull.client/ItemClient.GetItemResponse.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.client/ItemClient.GetItemResponse> // api.explicitnull.client/ItemClient.GetItemResponse.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.explicitnull.client/ItemClient.GetItemResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+
+    sealed class UpdateItemResponse : api.explicitnull.client/OperationResponse<api.explicitnull.model/Item> { // api.explicitnull.client/ItemClient.UpdateItemResponse|null[0]
+        abstract val headers // api.explicitnull.client/ItemClient.UpdateItemResponse.headers|{}headers[0]
+            abstract fun <get-headers>(): io.ktor.http/Headers // api.explicitnull.client/ItemClient.UpdateItemResponse.headers.<get-headers>|<get-headers>(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.explicitnull.client/ItemClient.UpdateItemResponse.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.client/ItemClient.UpdateItemResponse> // api.explicitnull.client/ItemClient.UpdateItemResponse.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.explicitnull.client/ItemClient.UpdateItemResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+}
+
+abstract interface api.explicitnull.client/PaymentClient { // api.explicitnull.client/PaymentClient|null[0]
+    abstract suspend fun updateInline(api.explicitnull.client/PaymentClient.UpdateInlineRequest): api.explicitnull.client/PaymentClient.UpdateInlineResponse // api.explicitnull.client/PaymentClient.updateInline|updateInline(api.explicitnull.client.PaymentClient.UpdateInlineRequest){}[0]
+    abstract suspend fun updatePayment(api.explicitnull.model/PaymentUpdate): api.explicitnull.client/PaymentClient.UpdatePaymentResponse // api.explicitnull.client/PaymentClient.updatePayment|updatePayment(api.explicitnull.model.PaymentUpdate){}[0]
+
+    final class UpdateInlineRequest { // api.explicitnull.client/PaymentClient.UpdateInlineRequest|null[0]
+        constructor <init>(api.explicitnull.client/Optional<kotlin/String?> = ...) // api.explicitnull.client/PaymentClient.UpdateInlineRequest.<init>|<init>(api.explicitnull.client.Optional<kotlin.String?>){}[0]
+
+        final val comment // api.explicitnull.client/PaymentClient.UpdateInlineRequest.comment|{}comment[0]
+            final fun <get-comment>(): api.explicitnull.client/Optional<kotlin/String?> // api.explicitnull.client/PaymentClient.UpdateInlineRequest.comment.<get-comment>|<get-comment>(){}[0]
+
+        final fun component1(): api.explicitnull.client/Optional<kotlin/String?> // api.explicitnull.client/PaymentClient.UpdateInlineRequest.component1|component1(){}[0]
+        final fun copy(api.explicitnull.client/Optional<kotlin/String?> = ...): api.explicitnull.client/PaymentClient.UpdateInlineRequest // api.explicitnull.client/PaymentClient.UpdateInlineRequest.copy|copy(api.explicitnull.client.Optional<kotlin.String?>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.client/PaymentClient.UpdateInlineRequest.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.explicitnull.client/PaymentClient.UpdateInlineRequest.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.explicitnull.client/PaymentClient.UpdateInlineRequest.toString|toString(){}[0]
+
+        final object Companion { // api.explicitnull.client/PaymentClient.UpdateInlineRequest.Companion|null[0]
+            final val $childSerializers // api.explicitnull.client/PaymentClient.UpdateInlineRequest.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.client/PaymentClient.UpdateInlineRequest> // api.explicitnull.client/PaymentClient.UpdateInlineRequest.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class UpdateInlineResponseBody { // api.explicitnull.client/PaymentClient.UpdateInlineResponseBody|null[0]
+        constructor <init>(kotlin/String? = ...) // api.explicitnull.client/PaymentClient.UpdateInlineResponseBody.<init>|<init>(kotlin.String?){}[0]
+
+        final val comment // api.explicitnull.client/PaymentClient.UpdateInlineResponseBody.comment|{}comment[0]
+            final fun <get-comment>(): kotlin/String? // api.explicitnull.client/PaymentClient.UpdateInlineResponseBody.comment.<get-comment>|<get-comment>(){}[0]
+
+        final fun component1(): kotlin/String? // api.explicitnull.client/PaymentClient.UpdateInlineResponseBody.component1|component1(){}[0]
+        final fun copy(kotlin/String? = ...): api.explicitnull.client/PaymentClient.UpdateInlineResponseBody // api.explicitnull.client/PaymentClient.UpdateInlineResponseBody.copy|copy(kotlin.String?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.client/PaymentClient.UpdateInlineResponseBody.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.explicitnull.client/PaymentClient.UpdateInlineResponseBody.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.explicitnull.client/PaymentClient.UpdateInlineResponseBody.toString|toString(){}[0]
+
+        final object Companion { // api.explicitnull.client/PaymentClient.UpdateInlineResponseBody.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.client/PaymentClient.UpdateInlineResponseBody> // api.explicitnull.client/PaymentClient.UpdateInlineResponseBody.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class UpdateInlineResponseSuccess : api.explicitnull.client/OperationResponseSuccess<api.explicitnull.client/PaymentClient.UpdateInlineResponseBody>, api.explicitnull.client/PaymentClient.UpdateInlineResponse { // api.explicitnull.client/PaymentClient.UpdateInlineResponseSuccess|null[0]
+        constructor <init>(api.explicitnull.client/PaymentClient.UpdateInlineResponseBody, io.ktor.http/Headers = ...) // api.explicitnull.client/PaymentClient.UpdateInlineResponseSuccess.<init>|<init>(api.explicitnull.client.PaymentClient.UpdateInlineResponseBody;io.ktor.http.Headers){}[0]
+
+        final val body // api.explicitnull.client/PaymentClient.UpdateInlineResponseSuccess.body|{}body[0]
+            final fun <get-body>(): api.explicitnull.client/PaymentClient.UpdateInlineResponseBody // api.explicitnull.client/PaymentClient.UpdateInlineResponseSuccess.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.explicitnull.client/PaymentClient.UpdateInlineResponseSuccess.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.explicitnull.client/PaymentClient.UpdateInlineResponseSuccess.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): api.explicitnull.client/PaymentClient.UpdateInlineResponseBody // api.explicitnull.client/PaymentClient.UpdateInlineResponseSuccess.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.explicitnull.client/PaymentClient.UpdateInlineResponseSuccess.component2|component2(){}[0]
+        final fun copy(api.explicitnull.client/PaymentClient.UpdateInlineResponseBody = ..., io.ktor.http/Headers = ...): api.explicitnull.client/PaymentClient.UpdateInlineResponseSuccess // api.explicitnull.client/PaymentClient.UpdateInlineResponseSuccess.copy|copy(api.explicitnull.client.PaymentClient.UpdateInlineResponseBody;io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.client/PaymentClient.UpdateInlineResponseSuccess.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.explicitnull.client/PaymentClient.UpdateInlineResponseSuccess.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.explicitnull.client/PaymentClient.UpdateInlineResponseSuccess.toString|toString(){}[0]
+
+        final object Companion { // api.explicitnull.client/PaymentClient.UpdateInlineResponseSuccess.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.client/PaymentClient.UpdateInlineResponseSuccess> // api.explicitnull.client/PaymentClient.UpdateInlineResponseSuccess.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class UpdateInlineResponseUnknownFailure : api.explicitnull.client/OperationResponseUnknownFailure, api.explicitnull.client/PaymentClient.UpdateInlineResponse { // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure|null[0]
+        constructor <init>(kotlin/Int?, io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...) // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.<init>|<init>(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+
+        final val cause // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.cause.<get-cause>|<get-cause>(){}[0]
+        final val headers // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.headers.<get-headers>|<get-headers>(){}[0]
+        final val rawBody // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.rawBody|{}rawBody[0]
+            final fun <get-rawBody>(): kotlin/String? // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.rawBody.<get-rawBody>|<get-rawBody>(){}[0]
+        final val statusCode // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.statusCode|{}statusCode[0]
+            final fun <get-statusCode>(): kotlin/Int? // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+
+        final fun component1(): kotlin/Int? // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.component3|component3(){}[0]
+        final fun component4(): kotlin/Throwable? // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.component4|component4(){}[0]
+        final fun copy(kotlin/Int? = ..., io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...): api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.copy|copy(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.toString|toString(){}[0]
+
+        final object Companion { // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure> // api.explicitnull.client/PaymentClient.UpdateInlineResponseUnknownFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class UpdatePaymentResponseSuccess : api.explicitnull.client/OperationResponseSuccess<kotlin/Unit>, api.explicitnull.client/PaymentClient.UpdatePaymentResponse { // api.explicitnull.client/PaymentClient.UpdatePaymentResponseSuccess|null[0]
+        constructor <init>(io.ktor.http/Headers = ...) // api.explicitnull.client/PaymentClient.UpdatePaymentResponseSuccess.<init>|<init>(io.ktor.http.Headers){}[0]
+
+        final val body // api.explicitnull.client/PaymentClient.UpdatePaymentResponseSuccess.body|{}body[0]
+            final fun <get-body>() // api.explicitnull.client/PaymentClient.UpdatePaymentResponseSuccess.body.<get-body>|<get-body>(){}[0]
+        final val headers // api.explicitnull.client/PaymentClient.UpdatePaymentResponseSuccess.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.explicitnull.client/PaymentClient.UpdatePaymentResponseSuccess.headers.<get-headers>|<get-headers>(){}[0]
+
+        final fun component1(): io.ktor.http/Headers // api.explicitnull.client/PaymentClient.UpdatePaymentResponseSuccess.component1|component1(){}[0]
+        final fun copy(io.ktor.http/Headers = ...): api.explicitnull.client/PaymentClient.UpdatePaymentResponseSuccess // api.explicitnull.client/PaymentClient.UpdatePaymentResponseSuccess.copy|copy(io.ktor.http.Headers){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.client/PaymentClient.UpdatePaymentResponseSuccess.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.explicitnull.client/PaymentClient.UpdatePaymentResponseSuccess.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.explicitnull.client/PaymentClient.UpdatePaymentResponseSuccess.toString|toString(){}[0]
+
+        final object Companion { // api.explicitnull.client/PaymentClient.UpdatePaymentResponseSuccess.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.client/PaymentClient.UpdatePaymentResponseSuccess> // api.explicitnull.client/PaymentClient.UpdatePaymentResponseSuccess.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class UpdatePaymentResponseUnknownFailure : api.explicitnull.client/OperationResponseUnknownFailure, api.explicitnull.client/PaymentClient.UpdatePaymentResponse { // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure|null[0]
+        constructor <init>(kotlin/Int?, io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...) // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.<init>|<init>(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+
+        final val cause // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.cause.<get-cause>|<get-cause>(){}[0]
+        final val headers // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.headers|{}headers[0]
+            final fun <get-headers>(): io.ktor.http/Headers // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.headers.<get-headers>|<get-headers>(){}[0]
+        final val rawBody // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.rawBody|{}rawBody[0]
+            final fun <get-rawBody>(): kotlin/String? // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.rawBody.<get-rawBody>|<get-rawBody>(){}[0]
+        final val statusCode // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.statusCode|{}statusCode[0]
+            final fun <get-statusCode>(): kotlin/Int? // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+
+        final fun component1(): kotlin/Int? // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.component1|component1(){}[0]
+        final fun component2(): io.ktor.http/Headers // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.component3|component3(){}[0]
+        final fun component4(): kotlin/Throwable? // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.component4|component4(){}[0]
+        final fun copy(kotlin/Int? = ..., io.ktor.http/Headers = ..., kotlin/String? = ..., kotlin/Throwable? = ...): api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.copy|copy(kotlin.Int?;io.ktor.http.Headers;kotlin.String?;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.toString|toString(){}[0]
+
+        final object Companion { // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure> // api.explicitnull.client/PaymentClient.UpdatePaymentResponseUnknownFailure.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    sealed class UpdateInlineResponse : api.explicitnull.client/OperationResponse<api.explicitnull.client/PaymentClient.UpdateInlineResponseBody> { // api.explicitnull.client/PaymentClient.UpdateInlineResponse|null[0]
+        abstract val headers // api.explicitnull.client/PaymentClient.UpdateInlineResponse.headers|{}headers[0]
+            abstract fun <get-headers>(): io.ktor.http/Headers // api.explicitnull.client/PaymentClient.UpdateInlineResponse.headers.<get-headers>|<get-headers>(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.explicitnull.client/PaymentClient.UpdateInlineResponse.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.client/PaymentClient.UpdateInlineResponse> // api.explicitnull.client/PaymentClient.UpdateInlineResponse.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.explicitnull.client/PaymentClient.UpdateInlineResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+
+    sealed class UpdatePaymentResponse : api.explicitnull.client/OperationResponse<kotlin/Unit> { // api.explicitnull.client/PaymentClient.UpdatePaymentResponse|null[0]
+        abstract val headers // api.explicitnull.client/PaymentClient.UpdatePaymentResponse.headers|{}headers[0]
+            abstract fun <get-headers>(): io.ktor.http/Headers // api.explicitnull.client/PaymentClient.UpdatePaymentResponse.headers.<get-headers>|<get-headers>(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.explicitnull.client/PaymentClient.UpdatePaymentResponse.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.client/PaymentClient.UpdatePaymentResponse> // api.explicitnull.client/PaymentClient.UpdatePaymentResponse.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.explicitnull.client/PaymentClient.UpdatePaymentResponse.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+}
+
+abstract interface api.explicitnull.model/BaseUpdate { // api.explicitnull.model/BaseUpdate|null[0]
+    abstract val comment // api.explicitnull.model/BaseUpdate.comment|{}comment[0]
+        abstract fun <get-comment>(): api.explicitnull.client/Optional<kotlin/String?> // api.explicitnull.model/BaseUpdate.comment.<get-comment>|<get-comment>(){}[0]
+    abstract val reason // api.explicitnull.model/BaseUpdate.reason|{}reason[0]
+        abstract fun <get-reason>(): kotlin/String? // api.explicitnull.model/BaseUpdate.reason.<get-reason>|<get-reason>(){}[0]
+}
+
 abstract interface api.inheritance.client/Client { // api.inheritance.client/Client|null[0]
     abstract suspend fun createStatus(api.inheritance.model/Status): api.inheritance.client/Client.CreateStatusResponse // api.inheritance.client/Client.createStatus|createStatus(api.inheritance.model.Status){}[0]
 
@@ -11498,6 +11774,55 @@ sealed interface <#A: out kotlin/Any?> api.componentparameternames.client/Operat
         abstract fun <get-body>(): #A // api.componentparameternames.client/OperationResponseSuccess.body.<get-body>|<get-body>(){}[0]
 }
 
+sealed interface <#A: out kotlin/Any?> api.explicitnull.client/OperationResponse { // api.explicitnull.client/OperationResponse|null[0]
+    abstract val headers // api.explicitnull.client/OperationResponse.headers|{}headers[0]
+        abstract fun <get-headers>(): io.ktor.http/Headers // api.explicitnull.client/OperationResponse.headers.<get-headers>|<get-headers>(){}[0]
+}
+
+sealed interface <#A: out kotlin/Any?> api.explicitnull.client/OperationResponseFailure { // api.explicitnull.client/OperationResponseFailure|null[0]
+    abstract val body // api.explicitnull.client/OperationResponseFailure.body|{}body[0]
+        abstract fun <get-body>(): #A // api.explicitnull.client/OperationResponseFailure.body.<get-body>|<get-body>(){}[0]
+}
+
+sealed interface <#A: out kotlin/Any?> api.explicitnull.client/OperationResponseSuccess : api.explicitnull.client/OperationResponse<#A> { // api.explicitnull.client/OperationResponseSuccess|null[0]
+    abstract val body // api.explicitnull.client/OperationResponseSuccess.body|{}body[0]
+        abstract fun <get-body>(): #A // api.explicitnull.client/OperationResponseSuccess.body.<get-body>|<get-body>(){}[0]
+}
+
+sealed interface <#A: out kotlin/Any?> api.explicitnull.client/Optional { // api.explicitnull.client/Optional|null[0]
+    abstract val valueOrNull // api.explicitnull.client/Optional.valueOrNull|{}valueOrNull[0]
+        abstract fun <get-valueOrNull>(): #A? // api.explicitnull.client/Optional.valueOrNull.<get-valueOrNull>|<get-valueOrNull>(){}[0]
+
+    final class <#A1: out kotlin/Any?> Value : api.explicitnull.client/Optional<#A1> { // api.explicitnull.client/Optional.Value|null[0]
+        constructor <init>(#A1) // api.explicitnull.client/Optional.Value.<init>|<init>(1:0){}[0]
+
+        final val value // api.explicitnull.client/Optional.Value.value|{}value[0]
+            final fun <get-value>(): #A1 // api.explicitnull.client/Optional.Value.value.<get-value>|<get-value>(){}[0]
+        final val valueOrNull // api.explicitnull.client/Optional.Value.valueOrNull|{}valueOrNull[0]
+            final fun <get-valueOrNull>(): #A1? // api.explicitnull.client/Optional.Value.valueOrNull.<get-valueOrNull>|<get-valueOrNull>(){}[0]
+
+        final fun component1(): #A1 // api.explicitnull.client/Optional.Value.component1|component1(){}[0]
+        final fun copy(#A1 = ...): api.explicitnull.client/Optional.Value<#A1> // api.explicitnull.client/Optional.Value.copy|copy(1:0){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.client/Optional.Value.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.explicitnull.client/Optional.Value.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.explicitnull.client/Optional.Value.toString|toString(){}[0]
+    }
+
+    final object Absent : api.explicitnull.client/Optional<kotlin/Nothing> { // api.explicitnull.client/Optional.Absent|null[0]
+        final val valueOrNull // api.explicitnull.client/Optional.Absent.valueOrNull|{}valueOrNull[0]
+            final fun <get-valueOrNull>(): kotlin/Nothing? // api.explicitnull.client/Optional.Absent.valueOrNull.<get-valueOrNull>|<get-valueOrNull>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.client/Optional.Absent.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.explicitnull.client/Optional.Absent.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.explicitnull.client/Optional.Absent.toString|toString(){}[0]
+    }
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.explicitnull.client/Optional.Companion|null[0]
+        final fun <#A2: kotlin/Any?> serializer(kotlinx.serialization/KSerializer<#A2>): kotlinx.serialization/KSerializer<api.explicitnull.client/Optional<#A2>> // api.explicitnull.client/Optional.Companion.serializer|serializer(kotlinx.serialization.KSerializer<0:0>){0§<kotlin.Any?>}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.explicitnull.client/Optional.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
 sealed interface <#A: out kotlin/Any?> api.inheritance.client/OperationResponse { // api.inheritance.client/OperationResponse|null[0]
     abstract val headers // api.inheritance.client/OperationResponse.headers|{}headers[0]
         abstract fun <get-headers>(): io.ktor.http/Headers // api.inheritance.client/OperationResponse.headers.<get-headers>|<get-headers>(){}[0]
@@ -11846,6 +12171,22 @@ sealed interface api.componentparameternames.client/OperationResponseUnknownFail
         abstract fun <get-rawBody>(): kotlin/String? // api.componentparameternames.client/OperationResponseUnknownFailure.rawBody.<get-rawBody>|<get-rawBody>(){}[0]
     abstract val statusCode // api.componentparameternames.client/OperationResponseUnknownFailure.statusCode|{}statusCode[0]
         abstract fun <get-statusCode>(): kotlin/Int? // api.componentparameternames.client/OperationResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+}
+
+sealed interface api.explicitnull.client/OperationResponseUnknownFailure { // api.explicitnull.client/OperationResponseUnknownFailure|null[0]
+    abstract val cause // api.explicitnull.client/OperationResponseUnknownFailure.cause|{}cause[0]
+        abstract fun <get-cause>(): kotlin/Throwable? // api.explicitnull.client/OperationResponseUnknownFailure.cause.<get-cause>|<get-cause>(){}[0]
+    abstract val rawBody // api.explicitnull.client/OperationResponseUnknownFailure.rawBody|{}rawBody[0]
+        abstract fun <get-rawBody>(): kotlin/String? // api.explicitnull.client/OperationResponseUnknownFailure.rawBody.<get-rawBody>|<get-rawBody>(){}[0]
+    abstract val statusCode // api.explicitnull.client/OperationResponseUnknownFailure.statusCode|{}statusCode[0]
+        abstract fun <get-statusCode>(): kotlin/Int? // api.explicitnull.client/OperationResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+}
+
+sealed interface api.explicitnull.model/PaymentUpdate { // api.explicitnull.model/PaymentUpdate|null[0]
+    final object Companion : kotlinx.serialization.internal/SerializerFactory, kotlinx.serialization.json/JsonContentPolymorphicSerializer<api.explicitnull.model/PaymentUpdate> { // api.explicitnull.model/PaymentUpdate.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.model/PaymentUpdate> // api.explicitnull.model/PaymentUpdate.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.explicitnull.model/PaymentUpdate.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
 }
 
 sealed interface api.inheritance.client/OperationResponseUnknownFailure { // api.inheritance.client/OperationResponseUnknownFailure|null[0]
@@ -12469,6 +12810,16 @@ sealed interface org.example.client/OperationResponseUnknownFailure { // org.exa
         abstract fun <get-rawBody>(): kotlin/String? // org.example.client/OperationResponseUnknownFailure.rawBody.<get-rawBody>|<get-rawBody>(){}[0]
     abstract val statusCode // org.example.client/OperationResponseUnknownFailure.statusCode|{}statusCode[0]
         abstract fun <get-statusCode>(): kotlin/Int? // org.example.client/OperationResponseUnknownFailure.statusCode.<get-statusCode>|<get-statusCode>(){}[0]
+}
+
+final class <#A: kotlin/Any?> api.explicitnull.client/OptionalSerializer : kotlinx.serialization/KSerializer<api.explicitnull.client/Optional<#A>> { // api.explicitnull.client/OptionalSerializer|null[0]
+    constructor <init>(kotlinx.serialization/KSerializer<#A>) // api.explicitnull.client/OptionalSerializer.<init>|<init>(kotlinx.serialization.KSerializer<1:0>){}[0]
+
+    final val descriptor // api.explicitnull.client/OptionalSerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // api.explicitnull.client/OptionalSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): api.explicitnull.client/Optional<#A> // api.explicitnull.client/OptionalSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, api.explicitnull.client/Optional<#A>) // api.explicitnull.client/OptionalSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;api.explicitnull.client.Optional<1:0>){}[0]
 }
 
 final class api.additionalproperties.client/ClientConfiguration { // api.additionalproperties.client/ClientConfiguration|null[0]
@@ -13448,6 +13799,233 @@ final class api.componentparameternames.client/DefaultItemClient : api.component
     final suspend fun listNotifications(kotlin/Long?, kotlin/String?): api.componentparameternames.client/ItemClient.ListNotificationsResponse // api.componentparameternames.client/DefaultItemClient.listNotifications|listNotifications(kotlin.Long?;kotlin.String?){}[0]
     final suspend fun listSecured(kotlin/String?, kotlin/String?): api.componentparameternames.client/ItemClient.ListSecuredResponse // api.componentparameternames.client/DefaultItemClient.listSecured|listSecured(kotlin.String?;kotlin.String?){}[0]
     final suspend fun listVariables(kotlin/Long?): api.componentparameternames.client/ItemClient.ListVariablesResponse // api.componentparameternames.client/DefaultItemClient.listVariables|listVariables(kotlin.Long?){}[0]
+}
+
+final class api.explicitnull.client/ClientConfiguration { // api.explicitnull.client/ClientConfiguration|null[0]
+    constructor <init>(kotlin/String = ..., io.ktor.client.plugins.logging/LogLevel = ..., kotlin/String? = ..., io.ktor.client.engine/HttpClientEngineFactory<*> = ..., kotlinx.serialization.json/Json = ..., kotlin/Function1<io.ktor.client/HttpClientConfig<*>, kotlin/Unit> = ..., kotlin/Function1<io.ktor.client/HttpClientConfig<*>, kotlin/Unit> = ..., io.ktor.client/HttpClient = ..., kotlin/Function1<kotlin/Throwable, kotlin/Unit> = ...) // api.explicitnull.client/ClientConfiguration.<init>|<init>(kotlin.String;io.ktor.client.plugins.logging.LogLevel;kotlin.String?;io.ktor.client.engine.HttpClientEngineFactory<*>;kotlinx.serialization.json.Json;kotlin.Function1<io.ktor.client.HttpClientConfig<*>,kotlin.Unit>;kotlin.Function1<io.ktor.client.HttpClientConfig<*>,kotlin.Unit>;io.ktor.client.HttpClient;kotlin.Function1<kotlin.Throwable,kotlin.Unit>){}[0]
+
+    final val baseUrl // api.explicitnull.client/ClientConfiguration.baseUrl|{}baseUrl[0]
+        final fun <get-baseUrl>(): kotlin/String // api.explicitnull.client/ClientConfiguration.baseUrl.<get-baseUrl>|<get-baseUrl>(){}[0]
+    final val client // api.explicitnull.client/ClientConfiguration.client|{}client[0]
+        final fun <get-client>(): io.ktor.client/HttpClient // api.explicitnull.client/ClientConfiguration.client.<get-client>|<get-client>(){}[0]
+    final val engine // api.explicitnull.client/ClientConfiguration.engine|{}engine[0]
+        final fun <get-engine>(): io.ktor.client.engine/HttpClientEngineFactory<*> // api.explicitnull.client/ClientConfiguration.engine.<get-engine>|<get-engine>(){}[0]
+    final val exceptionLogger // api.explicitnull.client/ClientConfiguration.exceptionLogger|{}exceptionLogger[0]
+        final fun <get-exceptionLogger>(): kotlin/Function1<kotlin/Throwable, kotlin/Unit> // api.explicitnull.client/ClientConfiguration.exceptionLogger.<get-exceptionLogger>|<get-exceptionLogger>(){}[0]
+    final val httpClientAuthorization // api.explicitnull.client/ClientConfiguration.httpClientAuthorization|{}httpClientAuthorization[0]
+        final fun <get-httpClientAuthorization>(): kotlin/Function1<io.ktor.client/HttpClientConfig<*>, kotlin/Unit> // api.explicitnull.client/ClientConfiguration.httpClientAuthorization.<get-httpClientAuthorization>|<get-httpClientAuthorization>(){}[0]
+    final val httpClientConfig // api.explicitnull.client/ClientConfiguration.httpClientConfig|{}httpClientConfig[0]
+        final fun <get-httpClientConfig>(): kotlin/Function1<io.ktor.client/HttpClientConfig<*>, kotlin/Unit> // api.explicitnull.client/ClientConfiguration.httpClientConfig.<get-httpClientConfig>|<get-httpClientConfig>(){}[0]
+    final val json // api.explicitnull.client/ClientConfiguration.json|{}json[0]
+        final fun <get-json>(): kotlinx.serialization.json/Json // api.explicitnull.client/ClientConfiguration.json.<get-json>|<get-json>(){}[0]
+    final val logLevel // api.explicitnull.client/ClientConfiguration.logLevel|{}logLevel[0]
+        final fun <get-logLevel>(): io.ktor.client.plugins.logging/LogLevel // api.explicitnull.client/ClientConfiguration.logLevel.<get-logLevel>|<get-logLevel>(){}[0]
+    final val userAgent // api.explicitnull.client/ClientConfiguration.userAgent|{}userAgent[0]
+        final fun <get-userAgent>(): kotlin/String? // api.explicitnull.client/ClientConfiguration.userAgent.<get-userAgent>|<get-userAgent>(){}[0]
+
+    final object Companion { // api.explicitnull.client/ClientConfiguration.Companion|null[0]
+        final val defaultClientConfiguration // api.explicitnull.client/ClientConfiguration.Companion.defaultClientConfiguration|{}defaultClientConfiguration[0]
+            final fun <get-defaultClientConfiguration>(): api.explicitnull.client/ClientConfiguration // api.explicitnull.client/ClientConfiguration.Companion.defaultClientConfiguration.<get-defaultClientConfiguration>|<get-defaultClientConfiguration>(){}[0]
+
+        final fun defaultHttpClientConfig(kotlin/String, kotlinx.serialization.json/Json, io.ktor.client.plugins.logging/LogLevel, kotlin/String? = ..., kotlin/Function1<io.ktor.client/HttpClientConfig<*>, kotlin/Unit>): kotlin/Function1<io.ktor.client/HttpClientConfig<*>, kotlin/Unit> // api.explicitnull.client/ClientConfiguration.Companion.defaultHttpClientConfig|defaultHttpClientConfig(kotlin.String;kotlinx.serialization.json.Json;io.ktor.client.plugins.logging.LogLevel;kotlin.String?;kotlin.Function1<io.ktor.client.HttpClientConfig<*>,kotlin.Unit>){}[0]
+    }
+}
+
+final class api.explicitnull.client/DefaultItemClient : api.explicitnull.client/ItemClient { // api.explicitnull.client/DefaultItemClient|null[0]
+    constructor <init>(api.explicitnull.client/ClientConfiguration = ...) // api.explicitnull.client/DefaultItemClient.<init>|<init>(api.explicitnull.client.ClientConfiguration){}[0]
+
+    final suspend fun getItem(kotlin/String): api.explicitnull.client/ItemClient.GetItemResponse // api.explicitnull.client/DefaultItemClient.getItem|getItem(kotlin.String){}[0]
+    final suspend fun updateItem(api.explicitnull.model/ItemUpdate, kotlin/String): api.explicitnull.client/ItemClient.UpdateItemResponse // api.explicitnull.client/DefaultItemClient.updateItem|updateItem(api.explicitnull.model.ItemUpdate;kotlin.String){}[0]
+}
+
+final class api.explicitnull.client/DefaultPaymentClient : api.explicitnull.client/PaymentClient { // api.explicitnull.client/DefaultPaymentClient|null[0]
+    constructor <init>(api.explicitnull.client/ClientConfiguration = ...) // api.explicitnull.client/DefaultPaymentClient.<init>|<init>(api.explicitnull.client.ClientConfiguration){}[0]
+
+    final suspend fun updateInline(api.explicitnull.client/PaymentClient.UpdateInlineRequest): api.explicitnull.client/PaymentClient.UpdateInlineResponse // api.explicitnull.client/DefaultPaymentClient.updateInline|updateInline(api.explicitnull.client.PaymentClient.UpdateInlineRequest){}[0]
+    final suspend fun updatePayment(api.explicitnull.model/PaymentUpdate): api.explicitnull.client/PaymentClient.UpdatePaymentResponse // api.explicitnull.client/DefaultPaymentClient.updatePayment|updatePayment(api.explicitnull.model.PaymentUpdate){}[0]
+}
+
+final class api.explicitnull.model/BankUpdate : api.explicitnull.model/BaseUpdate, api.explicitnull.model/PaymentUpdate { // api.explicitnull.model/BankUpdate|null[0]
+    constructor <init>(api.explicitnull.client/Optional<kotlin/String?> = ..., kotlin/String, kotlin/String? = ...) // api.explicitnull.model/BankUpdate.<init>|<init>(api.explicitnull.client.Optional<kotlin.String?>;kotlin.String;kotlin.String?){}[0]
+
+    final val comment // api.explicitnull.model/BankUpdate.comment|{}comment[0]
+        final fun <get-comment>(): api.explicitnull.client/Optional<kotlin/String?> // api.explicitnull.model/BankUpdate.comment.<get-comment>|<get-comment>(){}[0]
+    final val iban // api.explicitnull.model/BankUpdate.iban|{}iban[0]
+        final fun <get-iban>(): kotlin/String // api.explicitnull.model/BankUpdate.iban.<get-iban>|<get-iban>(){}[0]
+    final val reason // api.explicitnull.model/BankUpdate.reason|{}reason[0]
+        final fun <get-reason>(): kotlin/String? // api.explicitnull.model/BankUpdate.reason.<get-reason>|<get-reason>(){}[0]
+
+    final fun component1(): api.explicitnull.client/Optional<kotlin/String?> // api.explicitnull.model/BankUpdate.component1|component1(){}[0]
+    final fun component2(): kotlin/String // api.explicitnull.model/BankUpdate.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // api.explicitnull.model/BankUpdate.component3|component3(){}[0]
+    final fun copy(api.explicitnull.client/Optional<kotlin/String?> = ..., kotlin/String = ..., kotlin/String? = ...): api.explicitnull.model/BankUpdate // api.explicitnull.model/BankUpdate.copy|copy(api.explicitnull.client.Optional<kotlin.String?>;kotlin.String;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.model/BankUpdate.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // api.explicitnull.model/BankUpdate.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // api.explicitnull.model/BankUpdate.toString|toString(){}[0]
+
+    final object Companion { // api.explicitnull.model/BankUpdate.Companion|null[0]
+        final val $childSerializers // api.explicitnull.model/BankUpdate.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.model/BankUpdate> // api.explicitnull.model/BankUpdate.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class api.explicitnull.model/CardUpdate : api.explicitnull.model/BaseUpdate, api.explicitnull.model/PaymentUpdate { // api.explicitnull.model/CardUpdate|null[0]
+    constructor <init>(kotlin/String, api.explicitnull.client/Optional<kotlin/String?> = ..., api.explicitnull.client/Optional<kotlin/String?> = ..., kotlin/String? = ...) // api.explicitnull.model/CardUpdate.<init>|<init>(kotlin.String;api.explicitnull.client.Optional<kotlin.String?>;api.explicitnull.client.Optional<kotlin.String?>;kotlin.String?){}[0]
+
+    final val card // api.explicitnull.model/CardUpdate.card|{}card[0]
+        final fun <get-card>(): kotlin/String // api.explicitnull.model/CardUpdate.card.<get-card>|<get-card>(){}[0]
+    final val comment // api.explicitnull.model/CardUpdate.comment|{}comment[0]
+        final fun <get-comment>(): api.explicitnull.client/Optional<kotlin/String?> // api.explicitnull.model/CardUpdate.comment.<get-comment>|<get-comment>(){}[0]
+    final val holder // api.explicitnull.model/CardUpdate.holder|{}holder[0]
+        final fun <get-holder>(): api.explicitnull.client/Optional<kotlin/String?> // api.explicitnull.model/CardUpdate.holder.<get-holder>|<get-holder>(){}[0]
+    final val reason // api.explicitnull.model/CardUpdate.reason|{}reason[0]
+        final fun <get-reason>(): kotlin/String? // api.explicitnull.model/CardUpdate.reason.<get-reason>|<get-reason>(){}[0]
+
+    final fun component1(): kotlin/String // api.explicitnull.model/CardUpdate.component1|component1(){}[0]
+    final fun component2(): api.explicitnull.client/Optional<kotlin/String?> // api.explicitnull.model/CardUpdate.component2|component2(){}[0]
+    final fun component3(): api.explicitnull.client/Optional<kotlin/String?> // api.explicitnull.model/CardUpdate.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // api.explicitnull.model/CardUpdate.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., api.explicitnull.client/Optional<kotlin/String?> = ..., api.explicitnull.client/Optional<kotlin/String?> = ..., kotlin/String? = ...): api.explicitnull.model/CardUpdate // api.explicitnull.model/CardUpdate.copy|copy(kotlin.String;api.explicitnull.client.Optional<kotlin.String?>;api.explicitnull.client.Optional<kotlin.String?>;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.model/CardUpdate.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // api.explicitnull.model/CardUpdate.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // api.explicitnull.model/CardUpdate.toString|toString(){}[0]
+
+    final object Companion { // api.explicitnull.model/CardUpdate.Companion|null[0]
+        final val $childSerializers // api.explicitnull.model/CardUpdate.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.model/CardUpdate> // api.explicitnull.model/CardUpdate.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class api.explicitnull.model/Item { // api.explicitnull.model/Item|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String, api.explicitnull.model/Owner? = ...) // api.explicitnull.model/Item.<init>|<init>(kotlin.String?;kotlin.String;api.explicitnull.model.Owner?){}[0]
+
+    final val description // api.explicitnull.model/Item.description|{}description[0]
+        final fun <get-description>(): kotlin/String? // api.explicitnull.model/Item.description.<get-description>|<get-description>(){}[0]
+    final val id // api.explicitnull.model/Item.id|{}id[0]
+        final fun <get-id>(): kotlin/String // api.explicitnull.model/Item.id.<get-id>|<get-id>(){}[0]
+    final val owner // api.explicitnull.model/Item.owner|{}owner[0]
+        final fun <get-owner>(): api.explicitnull.model/Owner? // api.explicitnull.model/Item.owner.<get-owner>|<get-owner>(){}[0]
+
+    final fun component1(): kotlin/String? // api.explicitnull.model/Item.component1|component1(){}[0]
+    final fun component2(): kotlin/String // api.explicitnull.model/Item.component2|component2(){}[0]
+    final fun component3(): api.explicitnull.model/Owner? // api.explicitnull.model/Item.component3|component3(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/String = ..., api.explicitnull.model/Owner? = ...): api.explicitnull.model/Item // api.explicitnull.model/Item.copy|copy(kotlin.String?;kotlin.String;api.explicitnull.model.Owner?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.model/Item.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // api.explicitnull.model/Item.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // api.explicitnull.model/Item.toString|toString(){}[0]
+
+    final object Companion { // api.explicitnull.model/Item.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.model/Item> // api.explicitnull.model/Item.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class api.explicitnull.model/ItemUpdate { // api.explicitnull.model/ItemUpdate|null[0]
+    constructor <init>(kotlin/String? = ..., api.explicitnull.client/Optional<kotlin/String?> = ..., api.explicitnull.client/Optional<api.explicitnull.model/ItemUpdate.Details?> = ..., kotlinx.serialization.json/JsonElement? = ..., kotlin/String? = ..., api.explicitnull.client/Optional<api.explicitnull.model/Owner?> = ..., api.explicitnull.client/Optional<kotlin/Long?> = ..., kotlin/Long? = ..., api.explicitnull.client/Optional<api.explicitnull.model/ItemUpdate.Status?> = ..., api.explicitnull.client/Optional<kotlin.collections/List<kotlin/String>?> = ..., kotlin/String? = ...) // api.explicitnull.model/ItemUpdate.<init>|<init>(kotlin.String?;api.explicitnull.client.Optional<kotlin.String?>;api.explicitnull.client.Optional<api.explicitnull.model.ItemUpdate.Details?>;kotlinx.serialization.json.JsonElement?;kotlin.String?;api.explicitnull.client.Optional<api.explicitnull.model.Owner?>;api.explicitnull.client.Optional<kotlin.Long?>;kotlin.Long?;api.explicitnull.client.Optional<api.explicitnull.model.ItemUpdate.Status?>;api.explicitnull.client.Optional<kotlin.collections.List<kotlin.String>?>;kotlin.String?){}[0]
+
+    final val color // api.explicitnull.model/ItemUpdate.color|{}color[0]
+        final fun <get-color>(): kotlin/String? // api.explicitnull.model/ItemUpdate.color.<get-color>|<get-color>(){}[0]
+    final val description // api.explicitnull.model/ItemUpdate.description|{}description[0]
+        final fun <get-description>(): api.explicitnull.client/Optional<kotlin/String?> // api.explicitnull.model/ItemUpdate.description.<get-description>|<get-description>(){}[0]
+    final val details // api.explicitnull.model/ItemUpdate.details|{}details[0]
+        final fun <get-details>(): api.explicitnull.client/Optional<api.explicitnull.model/ItemUpdate.Details?> // api.explicitnull.model/ItemUpdate.details.<get-details>|<get-details>(){}[0]
+    final val metadata // api.explicitnull.model/ItemUpdate.metadata|{}metadata[0]
+        final fun <get-metadata>(): kotlinx.serialization.json/JsonElement? // api.explicitnull.model/ItemUpdate.metadata.<get-metadata>|<get-metadata>(){}[0]
+    final val note // api.explicitnull.model/ItemUpdate.note|{}note[0]
+        final fun <get-note>(): kotlin/String? // api.explicitnull.model/ItemUpdate.note.<get-note>|<get-note>(){}[0]
+    final val owner // api.explicitnull.model/ItemUpdate.owner|{}owner[0]
+        final fun <get-owner>(): api.explicitnull.client/Optional<api.explicitnull.model/Owner?> // api.explicitnull.model/ItemUpdate.owner.<get-owner>|<get-owner>(){}[0]
+    final val priority // api.explicitnull.model/ItemUpdate.priority|{}priority[0]
+        final fun <get-priority>(): api.explicitnull.client/Optional<kotlin/Long?> // api.explicitnull.model/ItemUpdate.priority.<get-priority>|<get-priority>(){}[0]
+    final val revision // api.explicitnull.model/ItemUpdate.revision|{}revision[0]
+        final fun <get-revision>(): kotlin/Long? // api.explicitnull.model/ItemUpdate.revision.<get-revision>|<get-revision>(){}[0]
+    final val status // api.explicitnull.model/ItemUpdate.status|{}status[0]
+        final fun <get-status>(): api.explicitnull.client/Optional<api.explicitnull.model/ItemUpdate.Status?> // api.explicitnull.model/ItemUpdate.status.<get-status>|<get-status>(){}[0]
+    final val tags // api.explicitnull.model/ItemUpdate.tags|{}tags[0]
+        final fun <get-tags>(): api.explicitnull.client/Optional<kotlin.collections/List<kotlin/String>?> // api.explicitnull.model/ItemUpdate.tags.<get-tags>|<get-tags>(){}[0]
+    final val title // api.explicitnull.model/ItemUpdate.title|{}title[0]
+        final fun <get-title>(): kotlin/String? // api.explicitnull.model/ItemUpdate.title.<get-title>|<get-title>(){}[0]
+
+    final fun component1(): kotlin/String? // api.explicitnull.model/ItemUpdate.component1|component1(){}[0]
+    final fun component10(): api.explicitnull.client/Optional<kotlin.collections/List<kotlin/String>?> // api.explicitnull.model/ItemUpdate.component10|component10(){}[0]
+    final fun component11(): kotlin/String? // api.explicitnull.model/ItemUpdate.component11|component11(){}[0]
+    final fun component2(): api.explicitnull.client/Optional<kotlin/String?> // api.explicitnull.model/ItemUpdate.component2|component2(){}[0]
+    final fun component3(): api.explicitnull.client/Optional<api.explicitnull.model/ItemUpdate.Details?> // api.explicitnull.model/ItemUpdate.component3|component3(){}[0]
+    final fun component4(): kotlinx.serialization.json/JsonElement? // api.explicitnull.model/ItemUpdate.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // api.explicitnull.model/ItemUpdate.component5|component5(){}[0]
+    final fun component6(): api.explicitnull.client/Optional<api.explicitnull.model/Owner?> // api.explicitnull.model/ItemUpdate.component6|component6(){}[0]
+    final fun component7(): api.explicitnull.client/Optional<kotlin/Long?> // api.explicitnull.model/ItemUpdate.component7|component7(){}[0]
+    final fun component8(): kotlin/Long? // api.explicitnull.model/ItemUpdate.component8|component8(){}[0]
+    final fun component9(): api.explicitnull.client/Optional<api.explicitnull.model/ItemUpdate.Status?> // api.explicitnull.model/ItemUpdate.component9|component9(){}[0]
+    final fun copy(kotlin/String? = ..., api.explicitnull.client/Optional<kotlin/String?> = ..., api.explicitnull.client/Optional<api.explicitnull.model/ItemUpdate.Details?> = ..., kotlinx.serialization.json/JsonElement? = ..., kotlin/String? = ..., api.explicitnull.client/Optional<api.explicitnull.model/Owner?> = ..., api.explicitnull.client/Optional<kotlin/Long?> = ..., kotlin/Long? = ..., api.explicitnull.client/Optional<api.explicitnull.model/ItemUpdate.Status?> = ..., api.explicitnull.client/Optional<kotlin.collections/List<kotlin/String>?> = ..., kotlin/String? = ...): api.explicitnull.model/ItemUpdate // api.explicitnull.model/ItemUpdate.copy|copy(kotlin.String?;api.explicitnull.client.Optional<kotlin.String?>;api.explicitnull.client.Optional<api.explicitnull.model.ItemUpdate.Details?>;kotlinx.serialization.json.JsonElement?;kotlin.String?;api.explicitnull.client.Optional<api.explicitnull.model.Owner?>;api.explicitnull.client.Optional<kotlin.Long?>;kotlin.Long?;api.explicitnull.client.Optional<api.explicitnull.model.ItemUpdate.Status?>;api.explicitnull.client.Optional<kotlin.collections.List<kotlin.String>?>;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.model/ItemUpdate.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // api.explicitnull.model/ItemUpdate.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // api.explicitnull.model/ItemUpdate.toString|toString(){}[0]
+
+    final enum class Status : kotlin/Enum<api.explicitnull.model/ItemUpdate.Status> { // api.explicitnull.model/ItemUpdate.Status|null[0]
+        enum entry CLOSED // api.explicitnull.model/ItemUpdate.Status.CLOSED|null[0]
+        enum entry OPEN // api.explicitnull.model/ItemUpdate.Status.OPEN|null[0]
+
+        final val entries // api.explicitnull.model/ItemUpdate.Status.entries|#static{}entries[0]
+            final fun <get-entries>(): kotlin.enums/EnumEntries<api.explicitnull.model/ItemUpdate.Status> // api.explicitnull.model/ItemUpdate.Status.entries.<get-entries>|<get-entries>#static(){}[0]
+
+        final fun serialName(): kotlin/String // api.explicitnull.model/ItemUpdate.Status.serialName|serialName(){}[0]
+        final fun valueOf(kotlin/String): api.explicitnull.model/ItemUpdate.Status // api.explicitnull.model/ItemUpdate.Status.valueOf|valueOf#static(kotlin.String){}[0]
+        final fun values(): kotlin/Array<api.explicitnull.model/ItemUpdate.Status> // api.explicitnull.model/ItemUpdate.Status.values|values#static(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // api.explicitnull.model/ItemUpdate.Status.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.model/ItemUpdate.Status> // api.explicitnull.model/ItemUpdate.Status.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // api.explicitnull.model/ItemUpdate.Status.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+
+    final class Details { // api.explicitnull.model/ItemUpdate.Details|null[0]
+        constructor <init>(api.explicitnull.client/Optional<kotlin/String?> = ...) // api.explicitnull.model/ItemUpdate.Details.<init>|<init>(api.explicitnull.client.Optional<kotlin.String?>){}[0]
+
+        final val dueDate // api.explicitnull.model/ItemUpdate.Details.dueDate|{}dueDate[0]
+            final fun <get-dueDate>(): api.explicitnull.client/Optional<kotlin/String?> // api.explicitnull.model/ItemUpdate.Details.dueDate.<get-dueDate>|<get-dueDate>(){}[0]
+
+        final fun component1(): api.explicitnull.client/Optional<kotlin/String?> // api.explicitnull.model/ItemUpdate.Details.component1|component1(){}[0]
+        final fun copy(api.explicitnull.client/Optional<kotlin/String?> = ...): api.explicitnull.model/ItemUpdate.Details // api.explicitnull.model/ItemUpdate.Details.copy|copy(api.explicitnull.client.Optional<kotlin.String?>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.model/ItemUpdate.Details.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // api.explicitnull.model/ItemUpdate.Details.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // api.explicitnull.model/ItemUpdate.Details.toString|toString(){}[0]
+
+        final object Companion { // api.explicitnull.model/ItemUpdate.Details.Companion|null[0]
+            final val $childSerializers // api.explicitnull.model/ItemUpdate.Details.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.model/ItemUpdate.Details> // api.explicitnull.model/ItemUpdate.Details.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final object Companion { // api.explicitnull.model/ItemUpdate.Companion|null[0]
+        final val $childSerializers // api.explicitnull.model/ItemUpdate.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.model/ItemUpdate> // api.explicitnull.model/ItemUpdate.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class api.explicitnull.model/Owner { // api.explicitnull.model/Owner|null[0]
+    constructor <init>(api.explicitnull.client/Optional<kotlin/String?> = ..., kotlin/String) // api.explicitnull.model/Owner.<init>|<init>(api.explicitnull.client.Optional<kotlin.String?>;kotlin.String){}[0]
+
+    final val email // api.explicitnull.model/Owner.email|{}email[0]
+        final fun <get-email>(): api.explicitnull.client/Optional<kotlin/String?> // api.explicitnull.model/Owner.email.<get-email>|<get-email>(){}[0]
+    final val name // api.explicitnull.model/Owner.name|{}name[0]
+        final fun <get-name>(): kotlin/String // api.explicitnull.model/Owner.name.<get-name>|<get-name>(){}[0]
+
+    final fun component1(): api.explicitnull.client/Optional<kotlin/String?> // api.explicitnull.model/Owner.component1|component1(){}[0]
+    final fun component2(): kotlin/String // api.explicitnull.model/Owner.component2|component2(){}[0]
+    final fun copy(api.explicitnull.client/Optional<kotlin/String?> = ..., kotlin/String = ...): api.explicitnull.model/Owner // api.explicitnull.model/Owner.copy|copy(api.explicitnull.client.Optional<kotlin.String?>;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // api.explicitnull.model/Owner.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // api.explicitnull.model/Owner.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // api.explicitnull.model/Owner.toString|toString(){}[0]
+
+    final object Companion { // api.explicitnull.model/Owner.Companion|null[0]
+        final val $childSerializers // api.explicitnull.model/Owner.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<api.explicitnull.model/Owner> // api.explicitnull.model/Owner.Companion.serializer|serializer(){}[0]
+    }
 }
 
 final class api.inheritance.client/ClientConfiguration { // api.inheritance.client/ClientConfiguration|null[0]
@@ -16429,6 +17007,8 @@ final fun api.clashingnames.client/NamesClient(api.clashingnames.client/ClientCo
 final fun api.clashingnames.client/UserClient(api.clashingnames.client/ClientConfiguration = ...): api.clashingnames.client/UserClient // api.clashingnames.client/UserClient|UserClient(api.clashingnames.client.ClientConfiguration){}[0]
 final fun api.clashingnames.client/日本Client(api.clashingnames.client/ClientConfiguration = ...): api.clashingnames.client/日本Client // api.clashingnames.client/日本Client|日本Client(api.clashingnames.client.ClientConfiguration){}[0]
 final fun api.componentparameternames.client/ItemClient(api.componentparameternames.client/ClientConfiguration = ...): api.componentparameternames.client/ItemClient // api.componentparameternames.client/ItemClient|ItemClient(api.componentparameternames.client.ClientConfiguration){}[0]
+final fun api.explicitnull.client/ItemClient(api.explicitnull.client/ClientConfiguration = ...): api.explicitnull.client/ItemClient // api.explicitnull.client/ItemClient|ItemClient(api.explicitnull.client.ClientConfiguration){}[0]
+final fun api.explicitnull.client/PaymentClient(api.explicitnull.client/ClientConfiguration = ...): api.explicitnull.client/PaymentClient // api.explicitnull.client/PaymentClient|PaymentClient(api.explicitnull.client.ClientConfiguration){}[0]
 final fun api.inheritance.client/Client(api.inheritance.client/ClientConfiguration = ...): api.inheritance.client/Client // api.inheritance.client/Client|Client(api.inheritance.client.ClientConfiguration){}[0]
 final fun api.inlineenums.client/OrderClient(api.inlineenums.client/ClientConfiguration = ...): api.inlineenums.client/OrderClient // api.inlineenums.client/OrderClient|OrderClient(api.inlineenums.client.ClientConfiguration){}[0]
 final fun api.inlineresponses.client/RoutingClient(api.inlineresponses.client/ClientConfiguration = ...): api.inlineresponses.client/RoutingClient // api.inlineresponses.client/RoutingClient|RoutingClient(api.inlineresponses.client.ClientConfiguration){}[0]

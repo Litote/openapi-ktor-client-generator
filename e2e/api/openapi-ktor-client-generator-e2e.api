@@ -4476,6 +4476,540 @@ public abstract interface class api/componentparameternames/client/OperationResp
 	public abstract fun getStatusCode ()Ljava/lang/Integer;
 }
 
+public final class api/explicitnull/client/ClientConfiguration {
+	public static final field Companion Lapi/explicitnull/client/ClientConfiguration$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lio/ktor/client/engine/HttpClientEngineFactory;Lkotlinx/serialization/json/Json;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/ktor/client/HttpClient;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lio/ktor/client/engine/HttpClientEngineFactory;Lkotlinx/serialization/json/Json;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/ktor/client/HttpClient;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBaseUrl ()Ljava/lang/String;
+	public final fun getClient ()Lio/ktor/client/HttpClient;
+	public final fun getEngine ()Lio/ktor/client/engine/HttpClientEngineFactory;
+	public final fun getExceptionLogger ()Lkotlin/jvm/functions/Function1;
+	public final fun getHttpClientAuthorization ()Lkotlin/jvm/functions/Function1;
+	public final fun getHttpClientConfig ()Lkotlin/jvm/functions/Function1;
+	public final fun getJson ()Lkotlinx/serialization/json/Json;
+	public final fun getLogLevel ()Lio/ktor/client/plugins/logging/LogLevel;
+	public final fun getUserAgent ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/client/ClientConfiguration$Companion {
+	public final fun defaultHttpClientConfig (Ljava/lang/String;Lkotlinx/serialization/json/Json;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lkotlin/jvm/functions/Function1;
+	public static synthetic fun defaultHttpClientConfig$default (Lapi/explicitnull/client/ClientConfiguration$Companion;Ljava/lang/String;Lkotlinx/serialization/json/Json;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lkotlin/jvm/functions/Function1;
+	public final fun getDefaultClientConfiguration ()Lapi/explicitnull/client/ClientConfiguration;
+}
+
+public final class api/explicitnull/client/DefaultItemClient : api/explicitnull/client/ItemClient {
+	public fun <init> ()V
+	public fun <init> (Lapi/explicitnull/client/ClientConfiguration;)V
+	public synthetic fun <init> (Lapi/explicitnull/client/ClientConfiguration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getItem (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun updateItem (Lapi/explicitnull/model/ItemUpdate;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class api/explicitnull/client/DefaultPaymentClient : api/explicitnull/client/PaymentClient {
+	public fun <init> ()V
+	public fun <init> (Lapi/explicitnull/client/ClientConfiguration;)V
+	public synthetic fun <init> (Lapi/explicitnull/client/ClientConfiguration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun updateInline (Lapi/explicitnull/client/PaymentClient$UpdateInlineRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun updatePayment (Lapi/explicitnull/model/PaymentUpdate;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class api/explicitnull/client/ItemClient {
+	public abstract fun getItem (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun updateItem (Lapi/explicitnull/model/ItemUpdate;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract class api/explicitnull/client/ItemClient$GetItemResponse : api/explicitnull/client/OperationResponse {
+	public static final field Companion Lapi/explicitnull/client/ItemClient$GetItemResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/explicitnull/client/ItemClient$GetItemResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/explicitnull/client/ItemClient$GetItemResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/client/ItemClient$GetItemResponseSuccess : api/explicitnull/client/ItemClient$GetItemResponse, api/explicitnull/client/OperationResponseSuccess {
+	public static final field Companion Lapi/explicitnull/client/ItemClient$GetItemResponseSuccess$Companion;
+	public fun <init> (Lapi/explicitnull/model/Item;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/explicitnull/model/Item;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/explicitnull/model/Item;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/explicitnull/model/Item;Lio/ktor/http/Headers;)Lapi/explicitnull/client/ItemClient$GetItemResponseSuccess;
+	public static synthetic fun copy$default (Lapi/explicitnull/client/ItemClient$GetItemResponseSuccess;Lapi/explicitnull/model/Item;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/explicitnull/client/ItemClient$GetItemResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/explicitnull/model/Item;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/client/ItemClient$GetItemResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/client/ItemClient$GetItemResponseUnknownFailure : api/explicitnull/client/ItemClient$GetItemResponse, api/explicitnull/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/explicitnull/client/ItemClient$GetItemResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/explicitnull/client/ItemClient$GetItemResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/explicitnull/client/ItemClient$GetItemResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/explicitnull/client/ItemClient$GetItemResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/client/ItemClient$GetItemResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/explicitnull/client/ItemClient$UpdateItemResponse : api/explicitnull/client/OperationResponse {
+	public static final field Companion Lapi/explicitnull/client/ItemClient$UpdateItemResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/explicitnull/client/ItemClient$UpdateItemResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/explicitnull/client/ItemClient$UpdateItemResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/client/ItemClient$UpdateItemResponseSuccess : api/explicitnull/client/ItemClient$UpdateItemResponse, api/explicitnull/client/OperationResponseSuccess {
+	public static final field Companion Lapi/explicitnull/client/ItemClient$UpdateItemResponseSuccess$Companion;
+	public fun <init> (Lapi/explicitnull/model/Item;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/explicitnull/model/Item;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/explicitnull/model/Item;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/explicitnull/model/Item;Lio/ktor/http/Headers;)Lapi/explicitnull/client/ItemClient$UpdateItemResponseSuccess;
+	public static synthetic fun copy$default (Lapi/explicitnull/client/ItemClient$UpdateItemResponseSuccess;Lapi/explicitnull/model/Item;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/explicitnull/client/ItemClient$UpdateItemResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/explicitnull/model/Item;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/client/ItemClient$UpdateItemResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/client/ItemClient$UpdateItemResponseUnknownFailure : api/explicitnull/client/ItemClient$UpdateItemResponse, api/explicitnull/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/explicitnull/client/ItemClient$UpdateItemResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/explicitnull/client/ItemClient$UpdateItemResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/explicitnull/client/ItemClient$UpdateItemResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/explicitnull/client/ItemClient$UpdateItemResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/client/ItemClient$UpdateItemResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/client/ItemClientKt {
+	public static final fun ItemClient (Lapi/explicitnull/client/ClientConfiguration;)Lapi/explicitnull/client/ItemClient;
+	public static synthetic fun ItemClient$default (Lapi/explicitnull/client/ClientConfiguration;ILjava/lang/Object;)Lapi/explicitnull/client/ItemClient;
+}
+
+public abstract interface class api/explicitnull/client/OperationResponse {
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+}
+
+public abstract interface class api/explicitnull/client/OperationResponseFailure {
+	public abstract fun getBody ()Ljava/lang/Object;
+}
+
+public abstract interface class api/explicitnull/client/OperationResponseSuccess : api/explicitnull/client/OperationResponse {
+	public abstract fun getBody ()Ljava/lang/Object;
+}
+
+public abstract interface class api/explicitnull/client/OperationResponseUnknownFailure {
+	public abstract fun getCause ()Ljava/lang/Throwable;
+	public abstract fun getRawBody ()Ljava/lang/String;
+	public abstract fun getStatusCode ()Ljava/lang/Integer;
+}
+
+public abstract interface class api/explicitnull/client/Optional {
+	public static final field Companion Lapi/explicitnull/client/Optional$Companion;
+	public abstract fun getValueOrNull ()Ljava/lang/Object;
+}
+
+public final class api/explicitnull/client/Optional$Absent : api/explicitnull/client/Optional {
+	public static final field INSTANCE Lapi/explicitnull/client/Optional$Absent;
+	public fun equals (Ljava/lang/Object;)Z
+	public synthetic fun getValueOrNull ()Ljava/lang/Object;
+	public fun getValueOrNull ()Ljava/lang/Void;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/client/Optional$Companion {
+	public final fun serializer (Lkotlinx/serialization/KSerializer;)Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/client/Optional$Value : api/explicitnull/client/Optional {
+	public fun <init> (Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/Object;)Lapi/explicitnull/client/Optional$Value;
+	public static synthetic fun copy$default (Lapi/explicitnull/client/Optional$Value;Ljava/lang/Object;ILjava/lang/Object;)Lapi/explicitnull/client/Optional$Value;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/Object;
+	public fun getValueOrNull ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/client/OptionalSerializer : kotlinx/serialization/KSerializer {
+	public fun <init> (Lkotlinx/serialization/KSerializer;)V
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lapi/explicitnull/client/Optional;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lapi/explicitnull/client/Optional;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public abstract interface class api/explicitnull/client/PaymentClient {
+	public abstract fun updateInline (Lapi/explicitnull/client/PaymentClient$UpdateInlineRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun updatePayment (Lapi/explicitnull/model/PaymentUpdate;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class api/explicitnull/client/PaymentClient$UpdateInlineRequest {
+	public static final field Companion Lapi/explicitnull/client/PaymentClient$UpdateInlineRequest$Companion;
+	public fun <init> ()V
+	public fun <init> (Lapi/explicitnull/client/Optional;)V
+	public synthetic fun <init> (Lapi/explicitnull/client/Optional;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/explicitnull/client/Optional;
+	public final fun copy (Lapi/explicitnull/client/Optional;)Lapi/explicitnull/client/PaymentClient$UpdateInlineRequest;
+	public static synthetic fun copy$default (Lapi/explicitnull/client/PaymentClient$UpdateInlineRequest;Lapi/explicitnull/client/Optional;ILjava/lang/Object;)Lapi/explicitnull/client/PaymentClient$UpdateInlineRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getComment ()Lapi/explicitnull/client/Optional;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/client/PaymentClient$UpdateInlineRequest$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/explicitnull/client/PaymentClient$UpdateInlineResponse : api/explicitnull/client/OperationResponse {
+	public static final field Companion Lapi/explicitnull/client/PaymentClient$UpdateInlineResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/explicitnull/client/PaymentClient$UpdateInlineResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/explicitnull/client/PaymentClient$UpdateInlineResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/client/PaymentClient$UpdateInlineResponseBody {
+	public static final field Companion Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseBody$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseBody;
+	public static synthetic fun copy$default (Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseBody;Ljava/lang/String;ILjava/lang/Object;)Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseBody;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getComment ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/client/PaymentClient$UpdateInlineResponseBody$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/client/PaymentClient$UpdateInlineResponseSuccess : api/explicitnull/client/PaymentClient$UpdateInlineResponse, api/explicitnull/client/OperationResponseSuccess {
+	public static final field Companion Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseSuccess$Companion;
+	public fun <init> (Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseBody;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseBody;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseBody;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseBody;Lio/ktor/http/Headers;)Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseSuccess;
+	public static synthetic fun copy$default (Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseSuccess;Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseBody;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseBody;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/client/PaymentClient$UpdateInlineResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/client/PaymentClient$UpdateInlineResponseUnknownFailure : api/explicitnull/client/PaymentClient$UpdateInlineResponse, api/explicitnull/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/explicitnull/client/PaymentClient$UpdateInlineResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/client/PaymentClient$UpdateInlineResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/explicitnull/client/PaymentClient$UpdatePaymentResponse : api/explicitnull/client/OperationResponse {
+	public static final field Companion Lapi/explicitnull/client/PaymentClient$UpdatePaymentResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/explicitnull/client/PaymentClient$UpdatePaymentResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/explicitnull/client/PaymentClient$UpdatePaymentResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/client/PaymentClient$UpdatePaymentResponseSuccess : api/explicitnull/client/PaymentClient$UpdatePaymentResponse, api/explicitnull/client/OperationResponseSuccess {
+	public static final field Companion Lapi/explicitnull/client/PaymentClient$UpdatePaymentResponseSuccess$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/ktor/http/Headers;
+	public final fun copy (Lio/ktor/http/Headers;)Lapi/explicitnull/client/PaymentClient$UpdatePaymentResponseSuccess;
+	public static synthetic fun copy$default (Lapi/explicitnull/client/PaymentClient$UpdatePaymentResponseSuccess;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/explicitnull/client/PaymentClient$UpdatePaymentResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getBody ()Lkotlin/Unit;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/client/PaymentClient$UpdatePaymentResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/client/PaymentClient$UpdatePaymentResponseUnknownFailure : api/explicitnull/client/PaymentClient$UpdatePaymentResponse, api/explicitnull/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/explicitnull/client/PaymentClient$UpdatePaymentResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/explicitnull/client/PaymentClient$UpdatePaymentResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/explicitnull/client/PaymentClient$UpdatePaymentResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/explicitnull/client/PaymentClient$UpdatePaymentResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/client/PaymentClient$UpdatePaymentResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/client/PaymentClientKt {
+	public static final fun PaymentClient (Lapi/explicitnull/client/ClientConfiguration;)Lapi/explicitnull/client/PaymentClient;
+	public static synthetic fun PaymentClient$default (Lapi/explicitnull/client/ClientConfiguration;ILjava/lang/Object;)Lapi/explicitnull/client/PaymentClient;
+}
+
+public final class api/explicitnull/model/BankUpdate : api/explicitnull/model/BaseUpdate, api/explicitnull/model/PaymentUpdate {
+	public static final field Companion Lapi/explicitnull/model/BankUpdate$Companion;
+	public fun <init> (Lapi/explicitnull/client/Optional;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Lapi/explicitnull/client/Optional;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/explicitnull/client/Optional;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lapi/explicitnull/client/Optional;Ljava/lang/String;Ljava/lang/String;)Lapi/explicitnull/model/BankUpdate;
+	public static synthetic fun copy$default (Lapi/explicitnull/model/BankUpdate;Lapi/explicitnull/client/Optional;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lapi/explicitnull/model/BankUpdate;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getComment ()Lapi/explicitnull/client/Optional;
+	public final fun getIban ()Ljava/lang/String;
+	public fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/model/BankUpdate$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class api/explicitnull/model/BaseUpdate {
+	public abstract fun getComment ()Lapi/explicitnull/client/Optional;
+	public abstract fun getReason ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/model/CardUpdate : api/explicitnull/model/BaseUpdate, api/explicitnull/model/PaymentUpdate {
+	public static final field Companion Lapi/explicitnull/model/CardUpdate$Companion;
+	public fun <init> (Ljava/lang/String;Lapi/explicitnull/client/Optional;Lapi/explicitnull/client/Optional;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lapi/explicitnull/client/Optional;Lapi/explicitnull/client/Optional;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lapi/explicitnull/client/Optional;
+	public final fun component3 ()Lapi/explicitnull/client/Optional;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lapi/explicitnull/client/Optional;Lapi/explicitnull/client/Optional;Ljava/lang/String;)Lapi/explicitnull/model/CardUpdate;
+	public static synthetic fun copy$default (Lapi/explicitnull/model/CardUpdate;Ljava/lang/String;Lapi/explicitnull/client/Optional;Lapi/explicitnull/client/Optional;Ljava/lang/String;ILjava/lang/Object;)Lapi/explicitnull/model/CardUpdate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCard ()Ljava/lang/String;
+	public fun getComment ()Lapi/explicitnull/client/Optional;
+	public final fun getHolder ()Lapi/explicitnull/client/Optional;
+	public fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/model/CardUpdate$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/model/Item {
+	public static final field Companion Lapi/explicitnull/model/Item$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lapi/explicitnull/model/Owner;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lapi/explicitnull/model/Owner;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lapi/explicitnull/model/Owner;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lapi/explicitnull/model/Owner;)Lapi/explicitnull/model/Item;
+	public static synthetic fun copy$default (Lapi/explicitnull/model/Item;Ljava/lang/String;Ljava/lang/String;Lapi/explicitnull/model/Owner;ILjava/lang/Object;)Lapi/explicitnull/model/Item;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getOwner ()Lapi/explicitnull/model/Owner;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/model/Item$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/model/ItemUpdate {
+	public static final field Companion Lapi/explicitnull/model/ItemUpdate$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Lapi/explicitnull/client/Optional;Lapi/explicitnull/client/Optional;Lkotlinx/serialization/json/JsonElement;Ljava/lang/String;Lapi/explicitnull/client/Optional;Lapi/explicitnull/client/Optional;Ljava/lang/Long;Lapi/explicitnull/client/Optional;Lapi/explicitnull/client/Optional;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lapi/explicitnull/client/Optional;Lapi/explicitnull/client/Optional;Lkotlinx/serialization/json/JsonElement;Ljava/lang/String;Lapi/explicitnull/client/Optional;Lapi/explicitnull/client/Optional;Ljava/lang/Long;Lapi/explicitnull/client/Optional;Lapi/explicitnull/client/Optional;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Lapi/explicitnull/client/Optional;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component2 ()Lapi/explicitnull/client/Optional;
+	public final fun component3 ()Lapi/explicitnull/client/Optional;
+	public final fun component4 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Lapi/explicitnull/client/Optional;
+	public final fun component7 ()Lapi/explicitnull/client/Optional;
+	public final fun component8 ()Ljava/lang/Long;
+	public final fun component9 ()Lapi/explicitnull/client/Optional;
+	public final fun copy (Ljava/lang/String;Lapi/explicitnull/client/Optional;Lapi/explicitnull/client/Optional;Lkotlinx/serialization/json/JsonElement;Ljava/lang/String;Lapi/explicitnull/client/Optional;Lapi/explicitnull/client/Optional;Ljava/lang/Long;Lapi/explicitnull/client/Optional;Lapi/explicitnull/client/Optional;Ljava/lang/String;)Lapi/explicitnull/model/ItemUpdate;
+	public static synthetic fun copy$default (Lapi/explicitnull/model/ItemUpdate;Ljava/lang/String;Lapi/explicitnull/client/Optional;Lapi/explicitnull/client/Optional;Lkotlinx/serialization/json/JsonElement;Ljava/lang/String;Lapi/explicitnull/client/Optional;Lapi/explicitnull/client/Optional;Ljava/lang/Long;Lapi/explicitnull/client/Optional;Lapi/explicitnull/client/Optional;Ljava/lang/String;ILjava/lang/Object;)Lapi/explicitnull/model/ItemUpdate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor ()Ljava/lang/String;
+	public final fun getDescription ()Lapi/explicitnull/client/Optional;
+	public final fun getDetails ()Lapi/explicitnull/client/Optional;
+	public final fun getMetadata ()Lkotlinx/serialization/json/JsonElement;
+	public final fun getNote ()Ljava/lang/String;
+	public final fun getOwner ()Lapi/explicitnull/client/Optional;
+	public final fun getPriority ()Lapi/explicitnull/client/Optional;
+	public final fun getRevision ()Ljava/lang/Long;
+	public final fun getStatus ()Lapi/explicitnull/client/Optional;
+	public final fun getTags ()Lapi/explicitnull/client/Optional;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/model/ItemUpdate$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/model/ItemUpdate$Details {
+	public static final field Companion Lapi/explicitnull/model/ItemUpdate$Details$Companion;
+	public fun <init> ()V
+	public fun <init> (Lapi/explicitnull/client/Optional;)V
+	public synthetic fun <init> (Lapi/explicitnull/client/Optional;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/explicitnull/client/Optional;
+	public final fun copy (Lapi/explicitnull/client/Optional;)Lapi/explicitnull/model/ItemUpdate$Details;
+	public static synthetic fun copy$default (Lapi/explicitnull/model/ItemUpdate$Details;Lapi/explicitnull/client/Optional;ILjava/lang/Object;)Lapi/explicitnull/model/ItemUpdate$Details;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDueDate ()Lapi/explicitnull/client/Optional;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/model/ItemUpdate$Details$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/model/ItemUpdate$Status : java/lang/Enum {
+	public static final field CLOSED Lapi/explicitnull/model/ItemUpdate$Status;
+	public static final field Companion Lapi/explicitnull/model/ItemUpdate$Status$Companion;
+	public static final field OPEN Lapi/explicitnull/model/ItemUpdate$Status;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun serialName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lapi/explicitnull/model/ItemUpdate$Status;
+	public static fun values ()[Lapi/explicitnull/model/ItemUpdate$Status;
+}
+
+public final class api/explicitnull/model/ItemUpdate$Status$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/explicitnull/model/Owner {
+	public static final field Companion Lapi/explicitnull/model/Owner$Companion;
+	public fun <init> (Lapi/explicitnull/client/Optional;Ljava/lang/String;)V
+	public synthetic fun <init> (Lapi/explicitnull/client/Optional;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/explicitnull/client/Optional;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lapi/explicitnull/client/Optional;Ljava/lang/String;)Lapi/explicitnull/model/Owner;
+	public static synthetic fun copy$default (Lapi/explicitnull/model/Owner;Lapi/explicitnull/client/Optional;Ljava/lang/String;ILjava/lang/Object;)Lapi/explicitnull/model/Owner;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEmail ()Lapi/explicitnull/client/Optional;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/explicitnull/model/Owner$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class api/explicitnull/model/PaymentUpdate {
+	public static final field Companion Lapi/explicitnull/model/PaymentUpdate$Companion;
+}
+
+public final class api/explicitnull/model/PaymentUpdate$Companion : kotlinx/serialization/json/JsonContentPolymorphicSerializer {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public abstract interface class api/inheritance/client/Client {
 	public abstract fun createStatus (Lapi/inheritance/model/Status;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }

@@ -46,6 +46,7 @@ private val specifications =
         "inline-items-api" to "inline-items",
         "variant-kinds-api" to "variant-kinds",
         "any-of-api" to "any-of",
+        "explicit-null-api" to "explicit-null",
         "nested-one-of-api" to "nested-one-of",
         "nested-all-of-api" to "nested-all-of",
         "additional-properties-api" to "additional-properties",

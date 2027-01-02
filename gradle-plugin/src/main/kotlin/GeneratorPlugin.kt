@@ -132,6 +132,7 @@ public class GeneratorPlugin : Plugin<Project> {
             task.userAgent.set(generatorExtension.userAgent)
             task.engine.set(generatorExtension.engine)
             task.anyOfMode.set(generatorExtension.anyOfMode)
+            task.explicitNull.set(generatorExtension.explicitNull)
             val generatorSkip: Boolean? = generatorExtension.skip.getOrNull()
             if (skip == true && generatorSkip != false) {
                 task.skip.set(true)

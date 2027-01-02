@@ -123,7 +123,7 @@ public class OpenApiSpecificationParser(
             clientConfiguration = clientConfigurationSpec,
             clients = clientSpecs,
             models = modelSpecs,
-        )
+        ).let { if (configuration.explicitNull) it.withExplicitNullInRequests() else it }
     }
 
     private fun warnAboutIgnoredElements(apiModel: ApiModel) {
@@ -1630,16 +1630,21 @@ public class OpenApiSpecificationParser(
                 .let { if (it == nestedName) it.uncapitalize() else it }
                 .let { if (it == nestedName) "${it}Value" else it }
 
+        val defaultLiteral = defaultValue?.let { propertyDefaultLiteral(it, property.type, schema.enumValues) }
+        // Null is sent when it is not the default value. A `JsonElement` can be the null of JSON.
+        val isNullAlreadySent = type is DomainTypeSpec.JsonTypeSpec || (defaultLiteral != null && defaultLiteral != "null")
+
         return ModelPropertySpec(
             originalName = property.initialName,
             camelCaseName = fieldName,
             type = type,
             needsSerialName = property.needsSerialName || fieldName != property.initialName,
             isEnum = inlineEnum != null || (property.asReference != null && apiModel.isEnum(property)),
-            schemaDefaultValue = defaultValue?.let { propertyDefaultLiteral(it, property.type, schema.enumValues) },
+            schemaDefaultValue = defaultLiteral,
             nestedModels = listOfNotNull(nestedModel),
             isRequired = property.isRequired,
             isDefaultSent = schema?.isConstantWithDefault == true && !schema.isReadOnlyOrWriteOnly,
+            isExplicitNull = configuration.explicitNull && property.isOptionalNullable && !isNullAlreadySent,
         )
     }
 

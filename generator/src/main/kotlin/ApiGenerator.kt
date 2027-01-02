@@ -5,6 +5,7 @@ import org.litote.openapi.ktor.client.generator.adapter.parser.OpenApiSpecificat
 import org.litote.openapi.ktor.client.generator.adapter.renderer.ApiClientConfigurationGenerator
 import org.litote.openapi.ktor.client.generator.adapter.renderer.ApiClientGenerator
 import org.litote.openapi.ktor.client.generator.adapter.renderer.ApiModelGenerator
+import org.litote.openapi.ktor.client.generator.adapter.renderer.sharedClientPackage
 import org.litote.openapi.ktor.client.generator.adapter.writer.KotlinPoetFileWriter
 import org.litote.openapi.ktor.client.generator.application.GenerateCodeService
 import org.litote.openapi.ktor.client.generator.application.GenerationSpecPartitioner
@@ -202,7 +203,7 @@ public fun generate(configuration: ApiGeneratorConfiguration): GenerationResult 
                 modelPackageOverrides = configuration.modelPackageOverrides,
                 fallbackModelPackage = configuration.resolvedModelPackage,
                 modules = configuration.modules,
-                clientPackage = configuration.clientPackage,
+                clientPackage = configuration.sharedClientPackage,
             ).apply { configuration.modules.forEach { it.processModel(this) } }
         val modelRenderer =
             ApiModelRenderer { modelSpec ->
