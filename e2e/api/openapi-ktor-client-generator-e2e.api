@@ -2489,6 +2489,1511 @@ public final class api/binaryresponses/model/Error$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public abstract interface class api/clashingnames/client/Client {
+	public abstract fun untagged (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract class api/clashingnames/client/Client$UntaggedResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/Client$UntaggedResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/Client$UntaggedResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/Client$UntaggedResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/Client$UntaggedResponseSuccess : api/clashingnames/client/Client$UntaggedResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/Client$UntaggedResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/Client$UntaggedResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/Client$UntaggedResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/Client$UntaggedResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/Client$UntaggedResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/Client$UntaggedResponseUnknownFailure : api/clashingnames/client/Client$UntaggedResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/Client$UntaggedResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/Client$UntaggedResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/Client$UntaggedResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/Client$UntaggedResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/Client$UntaggedResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/ClientConfiguration {
+	public static final field Companion Lapi/clashingnames/client/ClientConfiguration$Companion;
+	public static final field PARAMETER_LINE_DEFAULT_VALUE Ljava/lang/String;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lio/ktor/client/engine/HttpClientEngineFactory;Lkotlinx/serialization/json/Json;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/ktor/client/HttpClient;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lio/ktor/client/engine/HttpClientEngineFactory;Lkotlinx/serialization/json/Json;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/ktor/client/HttpClient;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBaseUrl ()Ljava/lang/String;
+	public final fun getClient ()Lio/ktor/client/HttpClient;
+	public final fun getEngine ()Lio/ktor/client/engine/HttpClientEngineFactory;
+	public final fun getExceptionLogger ()Lkotlin/jvm/functions/Function1;
+	public final fun getHttpClientAuthorization ()Lkotlin/jvm/functions/Function1;
+	public final fun getHttpClientConfig ()Lkotlin/jvm/functions/Function1;
+	public final fun getJson ()Lkotlinx/serialization/json/Json;
+	public final fun getLogLevel ()Lio/ktor/client/plugins/logging/LogLevel;
+	public final fun getUserAgent ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/ClientConfiguration$Companion {
+	public final fun defaultHttpClientConfig (Ljava/lang/String;Lkotlinx/serialization/json/Json;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lkotlin/jvm/functions/Function1;
+	public static synthetic fun defaultHttpClientConfig$default (Lapi/clashingnames/client/ClientConfiguration$Companion;Ljava/lang/String;Lkotlinx/serialization/json/Json;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lkotlin/jvm/functions/Function1;
+	public final fun getDefaultClientConfiguration ()Lapi/clashingnames/client/ClientConfiguration;
+}
+
+public final class api/clashingnames/client/ClientKt {
+	public static final fun Client (Lapi/clashingnames/client/ClientConfiguration;)Lapi/clashingnames/client/Client;
+	public static synthetic fun Client$default (Lapi/clashingnames/client/ClientConfiguration;ILjava/lang/Object;)Lapi/clashingnames/client/Client;
+}
+
+public abstract interface class api/clashingnames/client/Default2Client {
+	public abstract fun inDefault (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract class api/clashingnames/client/Default2Client$InDefaultResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/Default2Client$InDefaultResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/Default2Client$InDefaultResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/Default2Client$InDefaultResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/Default2Client$InDefaultResponseSuccess : api/clashingnames/client/Default2Client$InDefaultResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/Default2Client$InDefaultResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/Default2Client$InDefaultResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/Default2Client$InDefaultResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/Default2Client$InDefaultResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/Default2Client$InDefaultResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/Default2Client$InDefaultResponseUnknownFailure : api/clashingnames/client/Default2Client$InDefaultResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/Default2Client$InDefaultResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/Default2Client$InDefaultResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/Default2Client$InDefaultResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/Default2Client$InDefaultResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/Default2Client$InDefaultResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/Default2ClientKt {
+	public static final fun Default2Client (Lapi/clashingnames/client/ClientConfiguration;)Lapi/clashingnames/client/Default2Client;
+	public static synthetic fun Default2Client$default (Lapi/clashingnames/client/ClientConfiguration;ILjava/lang/Object;)Lapi/clashingnames/client/Default2Client;
+}
+
+public final class api/clashingnames/client/DefaultClient : api/clashingnames/client/Client {
+	public fun <init> ()V
+	public fun <init> (Lapi/clashingnames/client/ClientConfiguration;)V
+	public synthetic fun <init> (Lapi/clashingnames/client/ClientConfiguration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun untagged (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class api/clashingnames/client/DefaultDefault2Client : api/clashingnames/client/Default2Client {
+	public fun <init> ()V
+	public fun <init> (Lapi/clashingnames/client/ClientConfiguration;)V
+	public synthetic fun <init> (Lapi/clashingnames/client/ClientConfiguration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun inDefault (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class api/clashingnames/client/DefaultNamesClient : api/clashingnames/client/NamesClient {
+	public fun <init> ()V
+	public fun <init> (Lapi/clashingnames/client/ClientConfiguration;)V
+	public synthetic fun <init> (Lapi/clashingnames/client/ClientConfiguration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun accents (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lapi/clashingnames/client/NamesClient$État;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun companions (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun defaults (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun download (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun downloadStreaming (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun exceptions (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getHashCode (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getToString (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun keywords (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun localArrays (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun locals (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun withBody (Lapi/clashingnames/model/Pet;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun withForm (Lapi/clashingnames/client/NamesClient$WithFormForm;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun withMediaTypes (Ljava/util/List;Lapi/clashingnames/client/NamesClient$WithMediaTypesRequestContentType;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun withMediaTypes (Lkotlinx/coroutines/flow/Flow;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class api/clashingnames/client/DefaultUserClient : api/clashingnames/client/UserClient {
+	public fun <init> ()V
+	public fun <init> (Lapi/clashingnames/client/ClientConfiguration;)V
+	public synthetic fun <init> (Lapi/clashingnames/client/ClientConfiguration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun both (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun users0 (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun users1 (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun users2 (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun users3 (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class api/clashingnames/client/Default日本Client : api/clashingnames/client/日本Client {
+	public fun <init> ()V
+	public fun <init> (Lapi/clashingnames/client/ClientConfiguration;)V
+	public synthetic fun <init> (Lapi/clashingnames/client/ClientConfiguration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun inJapanese (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class api/clashingnames/client/NamesClient {
+	public abstract fun accents (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lapi/clashingnames/client/NamesClient$État;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun accents$default (Lapi/clashingnames/client/NamesClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lapi/clashingnames/client/NamesClient$État;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun companions (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun defaults (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun defaults$default (Lapi/clashingnames/client/NamesClient;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun download (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun download$default (Lapi/clashingnames/client/NamesClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun downloadStreaming (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun downloadStreaming$default (Lapi/clashingnames/client/NamesClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun exceptions (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getHashCode (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getToString (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun keywords (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun keywords$default (Lapi/clashingnames/client/NamesClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun localArrays (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun localArrays$default (Lapi/clashingnames/client/NamesClient;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun locals (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun locals$default (Lapi/clashingnames/client/NamesClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun withBody (Lapi/clashingnames/model/Pet;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun withForm (Lapi/clashingnames/client/NamesClient$WithFormForm;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun withForm$default (Lapi/clashingnames/client/NamesClient;Lapi/clashingnames/client/NamesClient$WithFormForm;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun withMediaTypes (Ljava/util/List;Lapi/clashingnames/client/NamesClient$WithMediaTypesRequestContentType;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun withMediaTypes (Lkotlinx/coroutines/flow/Flow;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun withMediaTypes$default (Lapi/clashingnames/client/NamesClient;Ljava/util/List;Lapi/clashingnames/client/NamesClient$WithMediaTypesRequestContentType;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract class api/clashingnames/client/NamesClient$AccentsResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$AccentsResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/NamesClient$AccentsResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/NamesClient$AccentsResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$AccentsResponseSuccess : api/clashingnames/client/NamesClient$AccentsResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$AccentsResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Accents;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Accents;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Accents;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Accents;Lio/ktor/http/Headers;)Lapi/clashingnames/client/NamesClient$AccentsResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$AccentsResponseSuccess;Lapi/clashingnames/model/Accents;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$AccentsResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Accents;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$AccentsResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$AccentsResponseUnknownFailure : api/clashingnames/client/NamesClient$AccentsResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$AccentsResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/NamesClient$AccentsResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$AccentsResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$AccentsResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$AccentsResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/clashingnames/client/NamesClient$CompanionsResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$CompanionsResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/NamesClient$CompanionsResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/NamesClient$CompanionsResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$CompanionsResponseSuccess : api/clashingnames/client/NamesClient$CompanionsResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$CompanionsResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/CompanionModel;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/CompanionModel;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/CompanionModel;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/CompanionModel;Lio/ktor/http/Headers;)Lapi/clashingnames/client/NamesClient$CompanionsResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$CompanionsResponseSuccess;Lapi/clashingnames/model/CompanionModel;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$CompanionsResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/CompanionModel;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$CompanionsResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$CompanionsResponseUnknownFailure : api/clashingnames/client/NamesClient$CompanionsResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$CompanionsResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/NamesClient$CompanionsResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$CompanionsResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$CompanionsResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$CompanionsResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$DefaultImpls {
+	public static synthetic fun accents$default (Lapi/clashingnames/client/NamesClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lapi/clashingnames/client/NamesClient$État;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun defaults$default (Lapi/clashingnames/client/NamesClient;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun download$default (Lapi/clashingnames/client/NamesClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun downloadStreaming$default (Lapi/clashingnames/client/NamesClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun keywords$default (Lapi/clashingnames/client/NamesClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun localArrays$default (Lapi/clashingnames/client/NamesClient;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun locals$default (Lapi/clashingnames/client/NamesClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun withForm$default (Lapi/clashingnames/client/NamesClient;Lapi/clashingnames/client/NamesClient$WithFormForm;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun withMediaTypes$default (Lapi/clashingnames/client/NamesClient;Ljava/util/List;Lapi/clashingnames/client/NamesClient$WithMediaTypesRequestContentType;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract class api/clashingnames/client/NamesClient$DefaultsResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$DefaultsResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/NamesClient$DefaultsResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/NamesClient$DefaultsResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$DefaultsResponseSuccess : api/clashingnames/client/NamesClient$DefaultsResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$DefaultsResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/NamesClient$DefaultsResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$DefaultsResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$DefaultsResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$DefaultsResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$DefaultsResponseUnknownFailure : api/clashingnames/client/NamesClient$DefaultsResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$DefaultsResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/NamesClient$DefaultsResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$DefaultsResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$DefaultsResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$DefaultsResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/clashingnames/client/NamesClient$DownloadResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$DownloadResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/NamesClient$DownloadResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/NamesClient$DownloadResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$DownloadResponseSuccess : api/clashingnames/client/NamesClient$DownloadResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$DownloadResponseSuccess$Companion;
+	public fun <init> ([BLio/ktor/http/Headers;)V
+	public synthetic fun <init> ([BLio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()[B
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy ([BLio/ktor/http/Headers;)Lapi/clashingnames/client/NamesClient$DownloadResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$DownloadResponseSuccess;[BLio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$DownloadResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getBody ()[B
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$DownloadResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$DownloadResponseUnknownFailure : api/clashingnames/client/NamesClient$DownloadResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$DownloadResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/NamesClient$DownloadResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$DownloadResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$DownloadResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$DownloadResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/clashingnames/client/NamesClient$DownloadStreamingResponse : api/clashingnames/client/OperationResponse {
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+}
+
+public final class api/clashingnames/client/NamesClient$DownloadStreamingResponseSuccess : api/clashingnames/client/NamesClient$DownloadStreamingResponse, api/clashingnames/client/OperationResponseSuccess {
+	public fun <init> (Lio/ktor/utils/io/ByteReadChannel;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lio/ktor/utils/io/ByteReadChannel;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getBody ()Lio/ktor/utils/io/ByteReadChannel;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+}
+
+public final class api/clashingnames/client/NamesClient$DownloadStreamingResponseUnknownFailure : api/clashingnames/client/NamesClient$DownloadStreamingResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+}
+
+public abstract class api/clashingnames/client/NamesClient$ExceptionsResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$ExceptionsResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/NamesClient$ExceptionsResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/NamesClient$ExceptionsResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$ExceptionsResponseSuccess : api/clashingnames/client/NamesClient$ExceptionsResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$ExceptionsResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Exception;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Exception;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Exception;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Exception;Lio/ktor/http/Headers;)Lapi/clashingnames/client/NamesClient$ExceptionsResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$ExceptionsResponseSuccess;Lapi/clashingnames/model/Exception;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$ExceptionsResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Exception;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$ExceptionsResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$ExceptionsResponseUnknownFailure : api/clashingnames/client/NamesClient$ExceptionsResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$ExceptionsResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/NamesClient$ExceptionsResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$ExceptionsResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$ExceptionsResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$ExceptionsResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/clashingnames/client/NamesClient$GetHashCodeResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$GetHashCodeResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/NamesClient$GetHashCodeResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/NamesClient$GetHashCodeResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$GetHashCodeResponseSuccess : api/clashingnames/client/NamesClient$GetHashCodeResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$GetHashCodeResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/NamesClient$GetHashCodeResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$GetHashCodeResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$GetHashCodeResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$GetHashCodeResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$GetHashCodeResponseUnknownFailure : api/clashingnames/client/NamesClient$GetHashCodeResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$GetHashCodeResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/NamesClient$GetHashCodeResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$GetHashCodeResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$GetHashCodeResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$GetHashCodeResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/clashingnames/client/NamesClient$GetToStringResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$GetToStringResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/NamesClient$GetToStringResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/NamesClient$GetToStringResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$GetToStringResponseSuccess : api/clashingnames/client/NamesClient$GetToStringResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$GetToStringResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/NamesClient$GetToStringResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$GetToStringResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$GetToStringResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$GetToStringResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$GetToStringResponseUnknownFailure : api/clashingnames/client/NamesClient$GetToStringResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$GetToStringResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/NamesClient$GetToStringResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$GetToStringResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$GetToStringResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$GetToStringResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$ItParameter : java/lang/Enum {
+	public static final field A Lapi/clashingnames/client/NamesClient$ItParameter;
+	public static final field B Lapi/clashingnames/client/NamesClient$ItParameter;
+	public static final field Companion Lapi/clashingnames/client/NamesClient$ItParameter$Companion;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun serialName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lapi/clashingnames/client/NamesClient$ItParameter;
+	public static fun values ()[Lapi/clashingnames/client/NamesClient$ItParameter;
+}
+
+public final class api/clashingnames/client/NamesClient$ItParameter$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/clashingnames/client/NamesClient$KeywordsResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$KeywordsResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/NamesClient$KeywordsResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/NamesClient$KeywordsResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$KeywordsResponseSuccess : api/clashingnames/client/NamesClient$KeywordsResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$KeywordsResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/NamesClient$KeywordsResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$KeywordsResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$KeywordsResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$KeywordsResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$KeywordsResponseUnknownFailure : api/clashingnames/client/NamesClient$KeywordsResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$KeywordsResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/NamesClient$KeywordsResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$KeywordsResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$KeywordsResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$KeywordsResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/clashingnames/client/NamesClient$LocalArraysResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$LocalArraysResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/NamesClient$LocalArraysResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/NamesClient$LocalArraysResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$LocalArraysResponseSuccess : api/clashingnames/client/NamesClient$LocalArraysResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$LocalArraysResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/NamesClient$LocalArraysResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$LocalArraysResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$LocalArraysResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$LocalArraysResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$LocalArraysResponseUnknownFailure : api/clashingnames/client/NamesClient$LocalArraysResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$LocalArraysResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/NamesClient$LocalArraysResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$LocalArraysResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$LocalArraysResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$LocalArraysResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/clashingnames/client/NamesClient$LocalsResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$LocalsResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/NamesClient$LocalsResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/NamesClient$LocalsResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$LocalsResponseSuccess : api/clashingnames/client/NamesClient$LocalsResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$LocalsResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/NamesClient$LocalsResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$LocalsResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$LocalsResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$LocalsResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$LocalsResponseUnknownFailure : api/clashingnames/client/NamesClient$LocalsResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$LocalsResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/NamesClient$LocalsResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$LocalsResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$LocalsResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$LocalsResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/clashingnames/client/NamesClient$WithBodyResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$WithBodyResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/NamesClient$WithBodyResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/NamesClient$WithBodyResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$WithBodyResponseSuccess : api/clashingnames/client/NamesClient$WithBodyResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$WithBodyResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/NamesClient$WithBodyResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$WithBodyResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$WithBodyResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$WithBodyResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$WithBodyResponseUnknownFailure : api/clashingnames/client/NamesClient$WithBodyResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$WithBodyResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/NamesClient$WithBodyResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$WithBodyResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$WithBodyResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$WithBodyResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$WithFormForm {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lapi/clashingnames/client/NamesClient$WithFormForm;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$WithFormForm;Ljava/lang/String;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$WithFormForm;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getA ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class api/clashingnames/client/NamesClient$WithFormResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$WithFormResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/NamesClient$WithFormResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/NamesClient$WithFormResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$WithFormResponseSuccess : api/clashingnames/client/NamesClient$WithFormResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$WithFormResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/NamesClient$WithFormResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$WithFormResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$WithFormResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$WithFormResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$WithFormResponseUnknownFailure : api/clashingnames/client/NamesClient$WithFormResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$WithFormResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/NamesClient$WithFormResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$WithFormResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$WithFormResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$WithFormResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$WithMediaTypesRequestContentType : java/lang/Enum {
+	public static final field APPLICATION_JSON Lapi/clashingnames/client/NamesClient$WithMediaTypesRequestContentType;
+	public static final field APPLICATION_X_NDJSON Lapi/clashingnames/client/NamesClient$WithMediaTypesRequestContentType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getMediaType ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lapi/clashingnames/client/NamesClient$WithMediaTypesRequestContentType;
+	public static fun values ()[Lapi/clashingnames/client/NamesClient$WithMediaTypesRequestContentType;
+}
+
+public abstract class api/clashingnames/client/NamesClient$WithMediaTypesResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$WithMediaTypesResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/NamesClient$WithMediaTypesResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/NamesClient$WithMediaTypesResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$WithMediaTypesResponseSuccess : api/clashingnames/client/NamesClient$WithMediaTypesResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$WithMediaTypesResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/NamesClient$WithMediaTypesResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$WithMediaTypesResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$WithMediaTypesResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$WithMediaTypesResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$WithMediaTypesResponseUnknownFailure : api/clashingnames/client/NamesClient$WithMediaTypesResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$WithMediaTypesResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/NamesClient$WithMediaTypesResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/NamesClient$WithMediaTypesResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient$WithMediaTypesResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/NamesClient$WithMediaTypesResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClient$État : java/lang/Enum {
+	public static final field Companion Lapi/clashingnames/client/NamesClient$État$Companion;
+	public static final field HIVER Lapi/clashingnames/client/NamesClient$État;
+	public static final field ÉTÉ Lapi/clashingnames/client/NamesClient$État;
+	public static final field 日本 Lapi/clashingnames/client/NamesClient$État;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun serialName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lapi/clashingnames/client/NamesClient$État;
+	public static fun values ()[Lapi/clashingnames/client/NamesClient$État;
+}
+
+public final class api/clashingnames/client/NamesClient$État$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/NamesClientKt {
+	public static final fun NamesClient (Lapi/clashingnames/client/ClientConfiguration;)Lapi/clashingnames/client/NamesClient;
+	public static synthetic fun NamesClient$default (Lapi/clashingnames/client/ClientConfiguration;ILjava/lang/Object;)Lapi/clashingnames/client/NamesClient;
+}
+
+public abstract interface class api/clashingnames/client/OperationResponse {
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+}
+
+public abstract interface class api/clashingnames/client/OperationResponseFailure {
+	public abstract fun getBody ()Ljava/lang/Object;
+}
+
+public abstract interface class api/clashingnames/client/OperationResponseSuccess : api/clashingnames/client/OperationResponse {
+	public abstract fun getBody ()Ljava/lang/Object;
+}
+
+public abstract interface class api/clashingnames/client/OperationResponseUnknownFailure {
+	public abstract fun getCause ()Ljava/lang/Throwable;
+	public abstract fun getRawBody ()Ljava/lang/String;
+	public abstract fun getStatusCode ()Ljava/lang/Integer;
+}
+
+public abstract interface class api/clashingnames/client/UserClient {
+	public abstract fun both (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun users0 (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun users1 (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun users2 (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun users3 (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract class api/clashingnames/client/UserClient$BothResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/UserClient$BothResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/UserClient$BothResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/UserClient$BothResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/UserClient$BothResponseSuccess : api/clashingnames/client/UserClient$BothResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/UserClient$BothResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/UserClient$BothResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/UserClient$BothResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/UserClient$BothResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/UserClient$BothResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/UserClient$BothResponseUnknownFailure : api/clashingnames/client/UserClient$BothResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/UserClient$BothResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/UserClient$BothResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/UserClient$BothResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/UserClient$BothResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/UserClient$BothResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/clashingnames/client/UserClient$Users0Response : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/UserClient$Users0Response$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/UserClient$Users0Response;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/UserClient$Users0Response$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/UserClient$Users0ResponseSuccess : api/clashingnames/client/UserClient$Users0Response, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/UserClient$Users0ResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/UserClient$Users0ResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/UserClient$Users0ResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/UserClient$Users0ResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/UserClient$Users0ResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/UserClient$Users0ResponseUnknownFailure : api/clashingnames/client/UserClient$Users0Response, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/UserClient$Users0ResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/UserClient$Users0ResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/UserClient$Users0ResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/UserClient$Users0ResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/UserClient$Users0ResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/clashingnames/client/UserClient$Users1Response : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/UserClient$Users1Response$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/UserClient$Users1Response;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/UserClient$Users1Response$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/UserClient$Users1ResponseSuccess : api/clashingnames/client/UserClient$Users1Response, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/UserClient$Users1ResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/UserClient$Users1ResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/UserClient$Users1ResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/UserClient$Users1ResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/UserClient$Users1ResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/UserClient$Users1ResponseUnknownFailure : api/clashingnames/client/UserClient$Users1Response, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/UserClient$Users1ResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/UserClient$Users1ResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/UserClient$Users1ResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/UserClient$Users1ResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/UserClient$Users1ResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/clashingnames/client/UserClient$Users2Response : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/UserClient$Users2Response$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/UserClient$Users2Response;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/UserClient$Users2Response$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/UserClient$Users2ResponseSuccess : api/clashingnames/client/UserClient$Users2Response, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/UserClient$Users2ResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/UserClient$Users2ResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/UserClient$Users2ResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/UserClient$Users2ResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/UserClient$Users2ResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/UserClient$Users2ResponseUnknownFailure : api/clashingnames/client/UserClient$Users2Response, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/UserClient$Users2ResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/UserClient$Users2ResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/UserClient$Users2ResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/UserClient$Users2ResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/UserClient$Users2ResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/clashingnames/client/UserClient$Users3Response : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/UserClient$Users3Response$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/UserClient$Users3Response;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/UserClient$Users3Response$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/UserClient$Users3ResponseSuccess : api/clashingnames/client/UserClient$Users3Response, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/UserClient$Users3ResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/UserClient$Users3ResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/UserClient$Users3ResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/UserClient$Users3ResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/UserClient$Users3ResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/UserClient$Users3ResponseUnknownFailure : api/clashingnames/client/UserClient$Users3Response, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/UserClient$Users3ResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/UserClient$Users3ResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/UserClient$Users3ResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/UserClient$Users3ResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/UserClient$Users3ResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/UserClientKt {
+	public static final fun UserClient (Lapi/clashingnames/client/ClientConfiguration;)Lapi/clashingnames/client/UserClient;
+	public static synthetic fun UserClient$default (Lapi/clashingnames/client/ClientConfiguration;ILjava/lang/Object;)Lapi/clashingnames/client/UserClient;
+}
+
+public abstract interface class api/clashingnames/client/日本Client {
+	public abstract fun inJapanese (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract class api/clashingnames/client/日本Client$InJapaneseResponse : api/clashingnames/client/OperationResponse {
+	public static final field Companion Lapi/clashingnames/client/日本Client$InJapaneseResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/clashingnames/client/日本Client$InJapaneseResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/clashingnames/client/日本Client$InJapaneseResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/日本Client$InJapaneseResponseSuccess : api/clashingnames/client/日本Client$InJapaneseResponse, api/clashingnames/client/OperationResponseSuccess {
+	public static final field Companion Lapi/clashingnames/client/日本Client$InJapaneseResponseSuccess$Companion;
+	public fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/Pet;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;)Lapi/clashingnames/client/日本Client$InJapaneseResponseSuccess;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/日本Client$InJapaneseResponseSuccess;Lapi/clashingnames/model/Pet;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/clashingnames/client/日本Client$InJapaneseResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/clashingnames/model/Pet;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/日本Client$InJapaneseResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/日本Client$InJapaneseResponseUnknownFailure : api/clashingnames/client/日本Client$InJapaneseResponse, api/clashingnames/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/clashingnames/client/日本Client$InJapaneseResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/clashingnames/client/日本Client$InJapaneseResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/clashingnames/client/日本Client$InJapaneseResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/clashingnames/client/日本Client$InJapaneseResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/client/日本Client$InJapaneseResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/client/日本ClientKt {
+	public static final fun 日本Client (Lapi/clashingnames/client/ClientConfiguration;)Lapi/clashingnames/client/日本Client;
+	public static synthetic fun 日本Client$default (Lapi/clashingnames/client/ClientConfiguration;ILjava/lang/Object;)Lapi/clashingnames/client/日本Client;
+}
+
+public final class api/clashingnames/model/Accents {
+	public static final field Companion Lapi/clashingnames/model/Accents$Companion;
+	public fun <init> (Ljava/lang/Long;Ljava/lang/String;Lapi/clashingnames/model/Accents$Saison;Lapi/clashingnames/model/Accents$日本;)V
+	public synthetic fun <init> (Ljava/lang/Long;Ljava/lang/String;Lapi/clashingnames/model/Accents$Saison;Lapi/clashingnames/model/Accents$日本;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Long;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lapi/clashingnames/model/Accents$Saison;
+	public final fun component4 ()Lapi/clashingnames/model/Accents$日本;
+	public final fun copy (Ljava/lang/Long;Ljava/lang/String;Lapi/clashingnames/model/Accents$Saison;Lapi/clashingnames/model/Accents$日本;)Lapi/clashingnames/model/Accents;
+	public static synthetic fun copy$default (Lapi/clashingnames/model/Accents;Ljava/lang/Long;Ljava/lang/String;Lapi/clashingnames/model/Accents$Saison;Lapi/clashingnames/model/Accents$日本;ILjava/lang/Object;)Lapi/clashingnames/model/Accents;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnnée ()Ljava/lang/Long;
+	public final fun getPrénom ()Ljava/lang/String;
+	public final fun getSaison ()Lapi/clashingnames/model/Accents$Saison;
+	public final fun get日本Value ()Lapi/clashingnames/model/Accents$日本;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/model/Accents$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/model/Accents$Saison : java/lang/Enum {
+	public static final field Companion Lapi/clashingnames/model/Accents$Saison$Companion;
+	public static final field HIVER Lapi/clashingnames/model/Accents$Saison;
+	public static final field ÉTÉ Lapi/clashingnames/model/Accents$Saison;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun serialName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lapi/clashingnames/model/Accents$Saison;
+	public static fun values ()[Lapi/clashingnames/model/Accents$Saison;
+}
+
+public final class api/clashingnames/model/Accents$Saison$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/model/Accents$日本 {
+	public static final field Companion Lapi/clashingnames/model/Accents$日本$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lapi/clashingnames/model/Accents$日本;
+	public static synthetic fun copy$default (Lapi/clashingnames/model/Accents$日本;Ljava/lang/String;ILjava/lang/Object;)Lapi/clashingnames/model/Accents$日本;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun get名 ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/model/Accents$日本$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/model/CompanionModel {
+	public static final field Companion Lapi/clashingnames/model/CompanionModel$Companion;
+	public fun <init> (Lapi/clashingnames/model/CompanionModel;Lapi/clashingnames/model/CompanionModel$Kind;)V
+	public synthetic fun <init> (Lapi/clashingnames/model/CompanionModel;Lapi/clashingnames/model/CompanionModel$Kind;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/clashingnames/model/CompanionModel;
+	public final fun component2 ()Lapi/clashingnames/model/CompanionModel$Kind;
+	public final fun copy (Lapi/clashingnames/model/CompanionModel;Lapi/clashingnames/model/CompanionModel$Kind;)Lapi/clashingnames/model/CompanionModel;
+	public static synthetic fun copy$default (Lapi/clashingnames/model/CompanionModel;Lapi/clashingnames/model/CompanionModel;Lapi/clashingnames/model/CompanionModel$Kind;ILjava/lang/Object;)Lapi/clashingnames/model/CompanionModel;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFriend ()Lapi/clashingnames/model/CompanionModel;
+	public final fun getKind ()Lapi/clashingnames/model/CompanionModel$Kind;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/model/CompanionModel$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/model/CompanionModel$Kind : java/lang/Enum {
+	public static final field CAT Lapi/clashingnames/model/CompanionModel$Kind;
+	public static final field Companion Lapi/clashingnames/model/CompanionModel$Kind$Companion;
+	public static final field DOG Lapi/clashingnames/model/CompanionModel$Kind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun serialName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lapi/clashingnames/model/CompanionModel$Kind;
+	public static fun values ()[Lapi/clashingnames/model/CompanionModel$Kind;
+}
+
+public final class api/clashingnames/model/CompanionModel$Kind$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/model/Exception {
+	public static final field Companion Lapi/clashingnames/model/Exception$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lapi/clashingnames/model/Exception;
+	public static synthetic fun copy$default (Lapi/clashingnames/model/Exception;Ljava/lang/String;ILjava/lang/Object;)Lapi/clashingnames/model/Exception;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/model/Exception$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/clashingnames/model/Pet {
+	public static final field Companion Lapi/clashingnames/model/Pet$Companion;
+	public fun <init> (Ljava/lang/Long;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/Long;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Long;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/Long;Ljava/lang/String;)Lapi/clashingnames/model/Pet;
+	public static synthetic fun copy$default (Lapi/clashingnames/model/Pet;Ljava/lang/Long;Ljava/lang/String;ILjava/lang/Object;)Lapi/clashingnames/model/Pet;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMinimum ()Ljava/lang/Long;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/clashingnames/model/Pet$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class api/componentparameternames/client/ClientConfiguration {
 	public static final field Companion Lapi/componentparameternames/client/ClientConfiguration$Companion;
 	public static final field PARAMETER_PAGE_DEFAULT_VALUE J
@@ -9229,6 +10734,1131 @@ public final class api/rangeresponses/model/ServerError {
 }
 
 public final class api/rangeresponses/model/ServerError$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/ClientConfiguration {
+	public static final field Companion Lapi/rareconstructs/client/ClientConfiguration$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lio/ktor/client/engine/HttpClientEngineFactory;Lkotlinx/serialization/json/Json;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/ktor/client/HttpClient;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lio/ktor/client/engine/HttpClientEngineFactory;Lkotlinx/serialization/json/Json;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/ktor/client/HttpClient;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBaseUrl ()Ljava/lang/String;
+	public final fun getClient ()Lio/ktor/client/HttpClient;
+	public final fun getEngine ()Lio/ktor/client/engine/HttpClientEngineFactory;
+	public final fun getExceptionLogger ()Lkotlin/jvm/functions/Function1;
+	public final fun getHttpClientAuthorization ()Lkotlin/jvm/functions/Function1;
+	public final fun getHttpClientConfig ()Lkotlin/jvm/functions/Function1;
+	public final fun getJson ()Lkotlinx/serialization/json/Json;
+	public final fun getLogLevel ()Lio/ktor/client/plugins/logging/LogLevel;
+	public final fun getUserAgent ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/ClientConfiguration$Companion {
+	public final fun defaultHttpClientConfig (Ljava/lang/String;Lkotlinx/serialization/json/Json;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lkotlin/jvm/functions/Function1;
+	public static synthetic fun defaultHttpClientConfig$default (Lapi/rareconstructs/client/ClientConfiguration$Companion;Ljava/lang/String;Lkotlinx/serialization/json/Json;Lio/ktor/client/plugins/logging/LogLevel;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lkotlin/jvm/functions/Function1;
+	public final fun getDefaultClientConfiguration ()Lapi/rareconstructs/client/ClientConfiguration;
+}
+
+public final class api/rareconstructs/client/DefaultRareClient : api/rareconstructs/client/RareClient {
+	public fun <init> ()V
+	public fun <init> (Lapi/rareconstructs/client/ClientConfiguration;)V
+	public synthetic fun <init> (Lapi/rareconstructs/client/ClientConfiguration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun code (Ljava/lang/String;Lapi/rareconstructs/model/BaseLevel;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun copyFile (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun deepBody (Lapi/rareconstructs/model/OwnerAddress;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun deepDefinition (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun deepPath (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun deepProperty (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun deleteReferenced (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun events (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
+	public fun events (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun filters (Lapi/rareconstructs/model/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getReferenced (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun mSearchFilesWithName (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun search (Lapi/rareconstructs/model/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun values (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun withEmptyResponses (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun withoutResponses (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class api/rareconstructs/client/OperationResponse {
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+}
+
+public abstract interface class api/rareconstructs/client/OperationResponseFailure {
+	public abstract fun getBody ()Ljava/lang/Object;
+}
+
+public abstract interface class api/rareconstructs/client/OperationResponseSuccess : api/rareconstructs/client/OperationResponse {
+	public abstract fun getBody ()Ljava/lang/Object;
+}
+
+public abstract interface class api/rareconstructs/client/OperationResponseUnknownFailure {
+	public abstract fun getCause ()Ljava/lang/Throwable;
+	public abstract fun getRawBody ()Ljava/lang/String;
+	public abstract fun getStatusCode ()Ljava/lang/Integer;
+}
+
+public abstract interface class api/rareconstructs/client/RareClient {
+	public abstract fun code (Ljava/lang/String;Lapi/rareconstructs/model/BaseLevel;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun code$default (Lapi/rareconstructs/client/RareClient;Ljava/lang/String;Lapi/rareconstructs/model/BaseLevel;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun copyFile (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun deepBody (Lapi/rareconstructs/model/OwnerAddress;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun deepDefinition (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun deepPath (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun deepProperty (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun deleteReferenced (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun events (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun events (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun events$default (Lapi/rareconstructs/client/RareClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun events$default (Lapi/rareconstructs/client/RareClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun filters (Lapi/rareconstructs/model/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun filters$default (Lapi/rareconstructs/client/RareClient;Lapi/rareconstructs/model/Filter;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun getReferenced (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun mSearchFilesWithName (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun search (Lapi/rareconstructs/model/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun values (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun withEmptyResponses (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun withoutResponses (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract class api/rareconstructs/client/RareClient$CodeResponse : api/rareconstructs/client/OperationResponse {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$CodeResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/rareconstructs/client/RareClient$CodeResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/rareconstructs/client/RareClient$CodeResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$CodeResponseSuccess : api/rareconstructs/client/RareClient$CodeResponse, api/rareconstructs/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$CodeResponseSuccess$Companion;
+	public fun <init> (Ljava/lang/String;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Ljava/lang/String;Lio/ktor/http/Headers;)Lapi/rareconstructs/client/RareClient$CodeResponseSuccess;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$CodeResponseSuccess;Ljava/lang/String;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$CodeResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getBody ()Ljava/lang/String;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$CodeResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$CodeResponseUnknownFailure : api/rareconstructs/client/RareClient$CodeResponse, api/rareconstructs/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$CodeResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/rareconstructs/client/RareClient$CodeResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$CodeResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$CodeResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$CodeResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/rareconstructs/client/RareClient$CopyFileResponse : api/rareconstructs/client/OperationResponse {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$CopyFileResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/rareconstructs/client/RareClient$CopyFileResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/rareconstructs/client/RareClient$CopyFileResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$CopyFileResponseSuccess : api/rareconstructs/client/RareClient$CopyFileResponse, api/rareconstructs/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$CopyFileResponseSuccess$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/ktor/http/Headers;
+	public final fun copy (Lio/ktor/http/Headers;)Lapi/rareconstructs/client/RareClient$CopyFileResponseSuccess;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$CopyFileResponseSuccess;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$CopyFileResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getBody ()Lkotlin/Unit;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$CopyFileResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$CopyFileResponseUnknownFailure : api/rareconstructs/client/RareClient$CopyFileResponse, api/rareconstructs/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$CopyFileResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/rareconstructs/client/RareClient$CopyFileResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$CopyFileResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$CopyFileResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$CopyFileResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/rareconstructs/client/RareClient$DeepBodyResponse : api/rareconstructs/client/OperationResponse {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$DeepBodyResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/rareconstructs/client/RareClient$DeepBodyResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/rareconstructs/client/RareClient$DeepBodyResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$DeepBodyResponseSuccess : api/rareconstructs/client/RareClient$DeepBodyResponse, api/rareconstructs/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$DeepBodyResponseSuccess$Companion;
+	public fun <init> (Lapi/rareconstructs/model/OwnerKind;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/rareconstructs/model/OwnerKind;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/rareconstructs/model/OwnerKind;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/rareconstructs/model/OwnerKind;Lio/ktor/http/Headers;)Lapi/rareconstructs/client/RareClient$DeepBodyResponseSuccess;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$DeepBodyResponseSuccess;Lapi/rareconstructs/model/OwnerKind;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$DeepBodyResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/rareconstructs/model/OwnerKind;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$DeepBodyResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$DeepBodyResponseUnknownFailure : api/rareconstructs/client/RareClient$DeepBodyResponse, api/rareconstructs/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$DeepBodyResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/rareconstructs/client/RareClient$DeepBodyResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$DeepBodyResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$DeepBodyResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$DeepBodyResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/rareconstructs/client/RareClient$DeepDefinitionResponse : api/rareconstructs/client/OperationResponse {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$DeepDefinitionResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/rareconstructs/client/RareClient$DeepDefinitionResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/rareconstructs/client/RareClient$DeepDefinitionResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$DeepDefinitionResponseSuccess : api/rareconstructs/client/RareClient$DeepDefinitionResponse, api/rareconstructs/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$DeepDefinitionResponseSuccess$Companion;
+	public fun <init> (Lapi/rareconstructs/model/Tree;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/rareconstructs/model/Tree;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/rareconstructs/model/Tree;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/rareconstructs/model/Tree;Lio/ktor/http/Headers;)Lapi/rareconstructs/client/RareClient$DeepDefinitionResponseSuccess;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$DeepDefinitionResponseSuccess;Lapi/rareconstructs/model/Tree;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$DeepDefinitionResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/rareconstructs/model/Tree;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$DeepDefinitionResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$DeepDefinitionResponseUnknownFailure : api/rareconstructs/client/RareClient$DeepDefinitionResponse, api/rareconstructs/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$DeepDefinitionResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/rareconstructs/client/RareClient$DeepDefinitionResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$DeepDefinitionResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$DeepDefinitionResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$DeepDefinitionResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/rareconstructs/client/RareClient$DeepPathResponse : api/rareconstructs/client/OperationResponse {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$DeepPathResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/rareconstructs/client/RareClient$DeepPathResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/rareconstructs/client/RareClient$DeepPathResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$DeepPathResponseSuccess : api/rareconstructs/client/RareClient$DeepPathResponse, api/rareconstructs/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$DeepPathResponseSuccess$Companion;
+	public fun <init> (Lapi/rareconstructs/model/OwnerAddress;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/rareconstructs/model/OwnerAddress;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/rareconstructs/model/OwnerAddress;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/rareconstructs/model/OwnerAddress;Lio/ktor/http/Headers;)Lapi/rareconstructs/client/RareClient$DeepPathResponseSuccess;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$DeepPathResponseSuccess;Lapi/rareconstructs/model/OwnerAddress;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$DeepPathResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/rareconstructs/model/OwnerAddress;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$DeepPathResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$DeepPathResponseUnknownFailure : api/rareconstructs/client/RareClient$DeepPathResponse, api/rareconstructs/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$DeepPathResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/rareconstructs/client/RareClient$DeepPathResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$DeepPathResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$DeepPathResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$DeepPathResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/rareconstructs/client/RareClient$DeepPropertyResponse : api/rareconstructs/client/OperationResponse {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$DeepPropertyResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/rareconstructs/client/RareClient$DeepPropertyResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/rareconstructs/client/RareClient$DeepPropertyResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$DeepPropertyResponseSuccess : api/rareconstructs/client/RareClient$DeepPropertyResponse, api/rareconstructs/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$DeepPropertyResponseSuccess$Companion;
+	public fun <init> (Lapi/rareconstructs/model/OwnerAddress;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/rareconstructs/model/OwnerAddress;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/rareconstructs/model/OwnerAddress;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/rareconstructs/model/OwnerAddress;Lio/ktor/http/Headers;)Lapi/rareconstructs/client/RareClient$DeepPropertyResponseSuccess;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$DeepPropertyResponseSuccess;Lapi/rareconstructs/model/OwnerAddress;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$DeepPropertyResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/rareconstructs/model/OwnerAddress;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$DeepPropertyResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$DeepPropertyResponseUnknownFailure : api/rareconstructs/client/RareClient$DeepPropertyResponse, api/rareconstructs/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$DeepPropertyResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/rareconstructs/client/RareClient$DeepPropertyResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$DeepPropertyResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$DeepPropertyResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$DeepPropertyResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$DefaultImpls {
+	public static synthetic fun code$default (Lapi/rareconstructs/client/RareClient;Ljava/lang/String;Lapi/rareconstructs/model/BaseLevel;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun events$default (Lapi/rareconstructs/client/RareClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun events$default (Lapi/rareconstructs/client/RareClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun filters$default (Lapi/rareconstructs/client/RareClient;Lapi/rareconstructs/model/Filter;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract class api/rareconstructs/client/RareClient$DeleteReferencedResponse : api/rareconstructs/client/OperationResponse {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$DeleteReferencedResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/rareconstructs/client/RareClient$DeleteReferencedResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/rareconstructs/client/RareClient$DeleteReferencedResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$DeleteReferencedResponseSuccess : api/rareconstructs/client/RareClient$DeleteReferencedResponse, api/rareconstructs/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$DeleteReferencedResponseSuccess$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/ktor/http/Headers;
+	public final fun copy (Lio/ktor/http/Headers;)Lapi/rareconstructs/client/RareClient$DeleteReferencedResponseSuccess;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$DeleteReferencedResponseSuccess;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$DeleteReferencedResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getBody ()Lkotlin/Unit;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$DeleteReferencedResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$DeleteReferencedResponseUnknownFailure : api/rareconstructs/client/RareClient$DeleteReferencedResponse, api/rareconstructs/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$DeleteReferencedResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/rareconstructs/client/RareClient$DeleteReferencedResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$DeleteReferencedResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$DeleteReferencedResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$DeleteReferencedResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class api/rareconstructs/client/RareClient$EventsEvent {
+	public abstract fun getEvent ()Ljava/lang/String;
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun getRetry ()Ljava/lang/Long;
+}
+
+public final class api/rareconstructs/client/RareClient$EventsEvent$Event : api/rareconstructs/client/RareClient$EventsEvent {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)Lapi/rareconstructs/client/RareClient$EventsEvent$Event;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$EventsEvent$Event;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$EventsEvent$Event;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getData ()Ljava/lang/String;
+	public fun getEvent ()Ljava/lang/String;
+	public fun getId ()Ljava/lang/String;
+	public fun getRetry ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$EventsEvent$Unknown : api/rareconstructs/client/RareClient$EventsEvent {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)Lapi/rareconstructs/client/RareClient$EventsEvent$Unknown;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$EventsEvent$Unknown;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$EventsEvent$Unknown;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getData ()Ljava/lang/String;
+	public fun getEvent ()Ljava/lang/String;
+	public fun getId ()Ljava/lang/String;
+	public fun getRetry ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$EventsEvent$UnknownEvent : api/rareconstructs/client/RareClient$EventsEvent {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)Lapi/rareconstructs/client/RareClient$EventsEvent$UnknownEvent;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$EventsEvent$UnknownEvent;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$EventsEvent$UnknownEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getData ()Ljava/lang/String;
+	public fun getEvent ()Ljava/lang/String;
+	public fun getId ()Ljava/lang/String;
+	public fun getRetry ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$EventsEvent$UserCreated : api/rareconstructs/client/RareClient$EventsEvent {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)Lapi/rareconstructs/client/RareClient$EventsEvent$UserCreated;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$EventsEvent$UserCreated;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$EventsEvent$UserCreated;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getData ()Ljava/lang/String;
+	public fun getEvent ()Ljava/lang/String;
+	public fun getId ()Ljava/lang/String;
+	public fun getRetry ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$EventsEvent$UserCreated_2 : api/rareconstructs/client/RareClient$EventsEvent {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)Lapi/rareconstructs/client/RareClient$EventsEvent$UserCreated_2;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$EventsEvent$UserCreated_2;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$EventsEvent$UserCreated_2;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getData ()Ljava/lang/String;
+	public fun getEvent ()Ljava/lang/String;
+	public fun getId ()Ljava/lang/String;
+	public fun getRetry ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class api/rareconstructs/client/RareClient$FiltersResponse : api/rareconstructs/client/OperationResponse {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$FiltersResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/rareconstructs/client/RareClient$FiltersResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/rareconstructs/client/RareClient$FiltersResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$FiltersResponseSuccess : api/rareconstructs/client/RareClient$FiltersResponse, api/rareconstructs/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$FiltersResponseSuccess$Companion;
+	public fun <init> (Lapi/rareconstructs/model/Owner;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/rareconstructs/model/Owner;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/rareconstructs/model/Owner;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/rareconstructs/model/Owner;Lio/ktor/http/Headers;)Lapi/rareconstructs/client/RareClient$FiltersResponseSuccess;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$FiltersResponseSuccess;Lapi/rareconstructs/model/Owner;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$FiltersResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/rareconstructs/model/Owner;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$FiltersResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$FiltersResponseUnknownFailure : api/rareconstructs/client/RareClient$FiltersResponse, api/rareconstructs/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$FiltersResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/rareconstructs/client/RareClient$FiltersResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$FiltersResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$FiltersResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$FiltersResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/rareconstructs/client/RareClient$GetReferencedResponse : api/rareconstructs/client/OperationResponse {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$GetReferencedResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/rareconstructs/client/RareClient$GetReferencedResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/rareconstructs/client/RareClient$GetReferencedResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$GetReferencedResponseSuccess : api/rareconstructs/client/RareClient$GetReferencedResponse, api/rareconstructs/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$GetReferencedResponseSuccess$Companion;
+	public fun <init> (Lapi/rareconstructs/model/Owner;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/rareconstructs/model/Owner;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/rareconstructs/model/Owner;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/rareconstructs/model/Owner;Lio/ktor/http/Headers;)Lapi/rareconstructs/client/RareClient$GetReferencedResponseSuccess;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$GetReferencedResponseSuccess;Lapi/rareconstructs/model/Owner;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$GetReferencedResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/rareconstructs/model/Owner;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$GetReferencedResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$GetReferencedResponseUnknownFailure : api/rareconstructs/client/RareClient$GetReferencedResponse, api/rareconstructs/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$GetReferencedResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/rareconstructs/client/RareClient$GetReferencedResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$GetReferencedResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$GetReferencedResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$GetReferencedResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/rareconstructs/client/RareClient$MSearchFilesWithNameResponse : api/rareconstructs/client/OperationResponse {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$MSearchFilesWithNameResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/rareconstructs/client/RareClient$MSearchFilesWithNameResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/rareconstructs/client/RareClient$MSearchFilesWithNameResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$MSearchFilesWithNameResponseSuccess : api/rareconstructs/client/RareClient$MSearchFilesWithNameResponse, api/rareconstructs/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$MSearchFilesWithNameResponseSuccess$Companion;
+	public fun <init> (Lapi/rareconstructs/model/Owner;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/rareconstructs/model/Owner;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/rareconstructs/model/Owner;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/rareconstructs/model/Owner;Lio/ktor/http/Headers;)Lapi/rareconstructs/client/RareClient$MSearchFilesWithNameResponseSuccess;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$MSearchFilesWithNameResponseSuccess;Lapi/rareconstructs/model/Owner;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$MSearchFilesWithNameResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/rareconstructs/model/Owner;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$MSearchFilesWithNameResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$MSearchFilesWithNameResponseUnknownFailure : api/rareconstructs/client/RareClient$MSearchFilesWithNameResponse, api/rareconstructs/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$MSearchFilesWithNameResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/rareconstructs/client/RareClient$MSearchFilesWithNameResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$MSearchFilesWithNameResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$MSearchFilesWithNameResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$MSearchFilesWithNameResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/rareconstructs/client/RareClient$SearchResponse : api/rareconstructs/client/OperationResponse {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$SearchResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/rareconstructs/client/RareClient$SearchResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/rareconstructs/client/RareClient$SearchResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$SearchResponseSuccess : api/rareconstructs/client/RareClient$SearchResponse, api/rareconstructs/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$SearchResponseSuccess$Companion;
+	public fun <init> (Ljava/util/List;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Ljava/util/List;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Ljava/util/List;Lio/ktor/http/Headers;)Lapi/rareconstructs/client/RareClient$SearchResponseSuccess;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$SearchResponseSuccess;Ljava/util/List;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$SearchResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getBody ()Ljava/util/List;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$SearchResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$SearchResponseUnknownFailure : api/rareconstructs/client/RareClient$SearchResponse, api/rareconstructs/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$SearchResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/rareconstructs/client/RareClient$SearchResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$SearchResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$SearchResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$SearchResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/rareconstructs/client/RareClient$ValuesResponse : api/rareconstructs/client/OperationResponse {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$ValuesResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/rareconstructs/client/RareClient$ValuesResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/rareconstructs/client/RareClient$ValuesResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$ValuesResponseSuccess : api/rareconstructs/client/RareClient$ValuesResponse, api/rareconstructs/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$ValuesResponseSuccess$Companion;
+	public fun <init> (Lapi/rareconstructs/model/Values;Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lapi/rareconstructs/model/Values;Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/rareconstructs/model/Values;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun copy (Lapi/rareconstructs/model/Values;Lio/ktor/http/Headers;)Lapi/rareconstructs/client/RareClient$ValuesResponseSuccess;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$ValuesResponseSuccess;Lapi/rareconstructs/model/Values;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$ValuesResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBody ()Lapi/rareconstructs/model/Values;
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$ValuesResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$ValuesResponseUnknownFailure : api/rareconstructs/client/RareClient$ValuesResponse, api/rareconstructs/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$ValuesResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/rareconstructs/client/RareClient$ValuesResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$ValuesResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$ValuesResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$ValuesResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/rareconstructs/client/RareClient$WithEmptyResponsesResponse : api/rareconstructs/client/OperationResponse {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$WithEmptyResponsesResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/rareconstructs/client/RareClient$WithEmptyResponsesResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/rareconstructs/client/RareClient$WithEmptyResponsesResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$WithEmptyResponsesResponseSuccess : api/rareconstructs/client/RareClient$WithEmptyResponsesResponse, api/rareconstructs/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$WithEmptyResponsesResponseSuccess$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/ktor/http/Headers;
+	public final fun copy (Lio/ktor/http/Headers;)Lapi/rareconstructs/client/RareClient$WithEmptyResponsesResponseSuccess;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$WithEmptyResponsesResponseSuccess;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$WithEmptyResponsesResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getBody ()Lkotlin/Unit;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$WithEmptyResponsesResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$WithEmptyResponsesResponseUnknownFailure : api/rareconstructs/client/RareClient$WithEmptyResponsesResponse, api/rareconstructs/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$WithEmptyResponsesResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/rareconstructs/client/RareClient$WithEmptyResponsesResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$WithEmptyResponsesResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$WithEmptyResponsesResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$WithEmptyResponsesResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class api/rareconstructs/client/RareClient$WithoutResponsesResponse : api/rareconstructs/client/OperationResponse {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$WithoutResponsesResponse$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public abstract fun getHeaders ()Lio/ktor/http/Headers;
+	public static final synthetic fun write$Self (Lapi/rareconstructs/client/RareClient$WithoutResponsesResponse;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class api/rareconstructs/client/RareClient$WithoutResponsesResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$WithoutResponsesResponseSuccess : api/rareconstructs/client/RareClient$WithoutResponsesResponse, api/rareconstructs/client/OperationResponseSuccess {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$WithoutResponsesResponseSuccess$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/ktor/http/Headers;)V
+	public synthetic fun <init> (Lio/ktor/http/Headers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/ktor/http/Headers;
+	public final fun copy (Lio/ktor/http/Headers;)Lapi/rareconstructs/client/RareClient$WithoutResponsesResponseSuccess;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$WithoutResponsesResponseSuccess;Lio/ktor/http/Headers;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$WithoutResponsesResponseSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public synthetic fun getBody ()Ljava/lang/Object;
+	public fun getBody ()Lkotlin/Unit;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$WithoutResponsesResponseSuccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClient$WithoutResponsesResponseUnknownFailure : api/rareconstructs/client/RareClient$WithoutResponsesResponse, api/rareconstructs/client/OperationResponseUnknownFailure {
+	public static final field Companion Lapi/rareconstructs/client/RareClient$WithoutResponsesResponseUnknownFailure$Companion;
+	public fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Lio/ktor/http/Headers;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;)Lapi/rareconstructs/client/RareClient$WithoutResponsesResponseUnknownFailure;
+	public static synthetic fun copy$default (Lapi/rareconstructs/client/RareClient$WithoutResponsesResponseUnknownFailure;Ljava/lang/Integer;Lio/ktor/http/Headers;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient$WithoutResponsesResponseUnknownFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCause ()Ljava/lang/Throwable;
+	public fun getHeaders ()Lio/ktor/http/Headers;
+	public fun getRawBody ()Ljava/lang/String;
+	public fun getStatusCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/client/RareClient$WithoutResponsesResponseUnknownFailure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/client/RareClientKt {
+	public static final fun RareClient (Lapi/rareconstructs/client/ClientConfiguration;)Lapi/rareconstructs/client/RareClient;
+	public static synthetic fun RareClient$default (Lapi/rareconstructs/client/ClientConfiguration;ILjava/lang/Object;)Lapi/rareconstructs/client/RareClient;
+}
+
+public final class api/rareconstructs/model/BaseLevel : java/lang/Enum {
+	public static final field Companion Lapi/rareconstructs/model/BaseLevel$Companion;
+	public static final field HIGH Lapi/rareconstructs/model/BaseLevel;
+	public static final field LOW Lapi/rareconstructs/model/BaseLevel;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun serialName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lapi/rareconstructs/model/BaseLevel;
+	public static fun values ()[Lapi/rareconstructs/model/BaseLevel;
+}
+
+public final class api/rareconstructs/model/BaseLevel$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/model/Filter {
+	public static final field Companion Lapi/rareconstructs/model/Filter$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Lapi/rareconstructs/model/Filter;
+	public static synthetic fun copy$default (Lapi/rareconstructs/model/Filter;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lapi/rareconstructs/model/Filter;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getSizes ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/model/Filter$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/model/Node {
+	public static final field Companion Lapi/rareconstructs/model/Node$Companion;
+	public fun <init> (Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/List;Ljava/lang/String;)Lapi/rareconstructs/model/Node;
+	public static synthetic fun copy$default (Lapi/rareconstructs/model/Node;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lapi/rareconstructs/model/Node;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChildren ()Ljava/util/List;
+	public final fun getLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/model/Node$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/model/Owner {
+	public static final field Companion Lapi/rareconstructs/model/Owner$Companion;
+	public fun <init> (Lapi/rareconstructs/model/Owner$Address;Lapi/rareconstructs/model/Owner$Kind;Ljava/lang/String;)V
+	public synthetic fun <init> (Lapi/rareconstructs/model/Owner$Address;Lapi/rareconstructs/model/Owner$Kind;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/rareconstructs/model/Owner$Address;
+	public final fun component2 ()Lapi/rareconstructs/model/Owner$Kind;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lapi/rareconstructs/model/Owner$Address;Lapi/rareconstructs/model/Owner$Kind;Ljava/lang/String;)Lapi/rareconstructs/model/Owner;
+	public static synthetic fun copy$default (Lapi/rareconstructs/model/Owner;Lapi/rareconstructs/model/Owner$Address;Lapi/rareconstructs/model/Owner$Kind;Ljava/lang/String;ILjava/lang/Object;)Lapi/rareconstructs/model/Owner;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Lapi/rareconstructs/model/Owner$Address;
+	public final fun getKind ()Lapi/rareconstructs/model/Owner$Kind;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/model/Owner$Address {
+	public static final field Companion Lapi/rareconstructs/model/Owner$Address$Companion;
+	public fun <init> (Ljava/lang/String;Lapi/rareconstructs/model/OwnerAddress;)V
+	public synthetic fun <init> (Ljava/lang/String;Lapi/rareconstructs/model/OwnerAddress;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lapi/rareconstructs/model/OwnerAddress;
+	public final fun copy (Ljava/lang/String;Lapi/rareconstructs/model/OwnerAddress;)Lapi/rareconstructs/model/Owner$Address;
+	public static synthetic fun copy$default (Lapi/rareconstructs/model/Owner$Address;Ljava/lang/String;Lapi/rareconstructs/model/OwnerAddress;ILjava/lang/Object;)Lapi/rareconstructs/model/Owner$Address;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCity ()Ljava/lang/String;
+	public final fun getPrevious ()Lapi/rareconstructs/model/OwnerAddress;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/model/Owner$Address$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/model/Owner$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/model/Owner$Kind : java/lang/Enum {
+	public static final field COMPANY Lapi/rareconstructs/model/Owner$Kind;
+	public static final field Companion Lapi/rareconstructs/model/Owner$Kind$Companion;
+	public static final field PERSON Lapi/rareconstructs/model/Owner$Kind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun serialName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lapi/rareconstructs/model/Owner$Kind;
+	public static fun values ()[Lapi/rareconstructs/model/Owner$Kind;
+}
+
+public final class api/rareconstructs/model/Owner$Kind$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/model/OwnerAddress {
+	public static final field Companion Lapi/rareconstructs/model/OwnerAddress$Companion;
+	public fun <init> (Ljava/lang/String;Lapi/rareconstructs/model/OwnerAddress;)V
+	public synthetic fun <init> (Ljava/lang/String;Lapi/rareconstructs/model/OwnerAddress;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lapi/rareconstructs/model/OwnerAddress;
+	public final fun copy (Ljava/lang/String;Lapi/rareconstructs/model/OwnerAddress;)Lapi/rareconstructs/model/OwnerAddress;
+	public static synthetic fun copy$default (Lapi/rareconstructs/model/OwnerAddress;Ljava/lang/String;Lapi/rareconstructs/model/OwnerAddress;ILjava/lang/Object;)Lapi/rareconstructs/model/OwnerAddress;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCity ()Ljava/lang/String;
+	public final fun getPrevious ()Lapi/rareconstructs/model/OwnerAddress;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/model/OwnerAddress$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/model/OwnerKind : java/lang/Enum {
+	public static final field COMPANY Lapi/rareconstructs/model/OwnerKind;
+	public static final field Companion Lapi/rareconstructs/model/OwnerKind$Companion;
+	public static final field PERSON Lapi/rareconstructs/model/OwnerKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun serialName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lapi/rareconstructs/model/OwnerKind;
+	public static fun values ()[Lapi/rareconstructs/model/OwnerKind;
+}
+
+public final class api/rareconstructs/model/OwnerKind$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/model/Tree {
+	public static final field Companion Lapi/rareconstructs/model/Tree$Companion;
+	public fun <init> (Lapi/rareconstructs/model/Node;Lapi/rareconstructs/model/Node;)V
+	public synthetic fun <init> (Lapi/rareconstructs/model/Node;Lapi/rareconstructs/model/Node;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lapi/rareconstructs/model/Node;
+	public final fun component2 ()Lapi/rareconstructs/model/Node;
+	public final fun copy (Lapi/rareconstructs/model/Node;Lapi/rareconstructs/model/Node;)Lapi/rareconstructs/model/Tree;
+	public static synthetic fun copy$default (Lapi/rareconstructs/model/Tree;Lapi/rareconstructs/model/Node;Lapi/rareconstructs/model/Node;ILjava/lang/Object;)Lapi/rareconstructs/model/Tree;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOther ()Lapi/rareconstructs/model/Node;
+	public final fun getRoot ()Lapi/rareconstructs/model/Node;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/model/Tree$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class api/rareconstructs/model/Values {
+	public static final field Companion Lapi/rareconstructs/model/Values$Companion;
+	public fun <init> (DLjava/lang/String;Lapi/rareconstructs/model/BaseLevel;Ljava/util/List;)V
+	public final fun component1 ()D
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lapi/rareconstructs/model/BaseLevel;
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (DLjava/lang/String;Lapi/rareconstructs/model/BaseLevel;Ljava/util/List;)Lapi/rareconstructs/model/Values;
+	public static synthetic fun copy$default (Lapi/rareconstructs/model/Values;DLjava/lang/String;Lapi/rareconstructs/model/BaseLevel;Ljava/util/List;ILjava/lang/Object;)Lapi/rareconstructs/model/Values;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()D
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getLevel ()Lapi/rareconstructs/model/BaseLevel;
+	public final fun getTags ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class api/rareconstructs/model/Values$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 

@@ -1,0 +1,579 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Constructs that few specifications use",
+    "version": "1"
+  },
+  "paths": {
+    "/responses/none": {
+      "get": {
+        "tags": [
+          "rare"
+        ],
+        "operationId": "withoutResponses"
+      }
+    },
+    "/responses/empty": {
+      "get": {
+        "tags": [
+          "rare"
+        ],
+        "operationId": "withEmptyResponses",
+        "responses": {}
+      }
+    },
+    "/referenced/{id}": {
+      "$ref": "#/components/pathItems/Referenced"
+    },
+    "/search": {
+      "query": {
+        "tags": [
+          "rare"
+        ],
+        "operationId": "search",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Filter"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Owner"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/files/{name}": {
+      "parameters": [
+        {
+          "name": "name",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "additionalOperations": {
+        "COPY": {
+          "tags": [
+            "rare"
+          ],
+          "operationId": "copyFile",
+          "parameters": [
+            {
+              "name": "to",
+              "in": "query",
+              "schema": {
+                "type": "string"
+              },
+              "required": true
+            }
+          ],
+          "responses": {
+            "204": {
+              "description": "copied"
+            }
+          }
+        },
+        "M-SEARCH": {
+          "tags": [
+            "rare"
+          ],
+          "responses": {
+            "200": {
+              "description": "ok",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Owner"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deep": {
+      "get": {
+        "tags": [
+          "rare"
+        ],
+        "operationId": "deepProperty",
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Owner/properties/address"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deep/defs": {
+      "get": {
+        "tags": [
+          "rare"
+        ],
+        "operationId": "deepDefinition",
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tree"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deep/path": {
+      "get": {
+        "tags": [
+          "rare"
+        ],
+        "operationId": "deepPath",
+        "parameters": [
+          {
+            "$ref": "#/paths/~1files~1%7Bname%7D/additionalOperations/COPY/parameters/0"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/paths/~1deep/get/responses/200"
+          }
+        }
+      }
+    },
+    "/deep/body": {
+      "post": {
+        "tags": [
+          "rare"
+        ],
+        "operationId": "deepBody",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/paths/~1deep/get/responses/200/content/application~1json/schema"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Owner/properties/kind"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/values": {
+      "get": {
+        "tags": [
+          "rare"
+        ],
+        "operationId": "values",
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Values"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/values/code": {
+      "get": {
+        "tags": [
+          "rare"
+        ],
+        "operationId": "code",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Code"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Level"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Code"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events": {
+      "get": {
+        "tags": [
+          "rare"
+        ],
+        "operationId": "events",
+        "parameters": [
+          {
+            "name": "incoming",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "block",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serverSentEvent",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "text/event-stream": {
+                "itemSchema": {
+                  "type": "object",
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "event": {
+                          "const": "unknown"
+                        },
+                        "data": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "event": {
+                          "const": "user.created"
+                        },
+                        "data": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "event": {
+                          "const": "user_created"
+                        },
+                        "data": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "event": {
+                          "const": "*"
+                        },
+                        "data": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/filters": {
+      "get": {
+        "tags": [
+          "rare"
+        ],
+        "operationId": "filters",
+        "parameters": [
+          {
+            "name": "filter",
+            "in": "querystring",
+            "content": {
+              "application/x-www-form-urlencoded": {
+                "schema": {
+                  "$ref": "#/components/schemas/Filter"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Owner"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "pathItems": {
+      "Referenced": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "get": {
+          "tags": [
+            "rare"
+          ],
+          "operationId": "getReferenced",
+          "responses": {
+            "200": {
+              "description": "ok",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Owner"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "delete": {
+          "tags": [
+            "rare"
+          ],
+          "operationId": "deleteReferenced",
+          "responses": {
+            "204": {
+              "description": "deleted"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Owner": {
+        "type": "object",
+        "required": [
+          "name",
+          "address"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "company"
+            ]
+          },
+          "address": {
+            "type": "object",
+            "required": [
+              "city"
+            ],
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "previous": {
+                "$ref": "#/components/schemas/Owner/properties/address"
+              }
+            }
+          }
+        }
+      },
+      "Tree": {
+        "type": "object",
+        "required": [
+          "root"
+        ],
+        "properties": {
+          "root": {
+            "$ref": "#/components/schemas/Tree/$defs/node"
+          },
+          "other": {
+            "$ref": "#/components/schemas/Tree/$defs/node"
+          }
+        },
+        "$defs": {
+          "node": {
+            "type": "object",
+            "required": [
+              "label"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "children": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Tree/$defs/node"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Filter": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sizes": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "Code": {
+        "allOf": [
+          {
+            "type": "string"
+          },
+          {
+            "maxLength": 30
+          }
+        ]
+      },
+      "Level": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseLevel"
+          },
+          {
+            "description": "level"
+          }
+        ]
+      },
+      "BaseLevel": {
+        "type": "string",
+        "enum": [
+          "low",
+          "high"
+        ]
+      },
+      "Tags": {
+        "allOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          {
+            "maxItems": 3
+          }
+        ]
+      },
+      "Amount": {
+        "allOf": [
+          {
+            "type": "number"
+          },
+          {
+            "minimum": 0
+          }
+        ]
+      },
+      "Values": {
+        "type": "object",
+        "required": [
+          "code",
+          "level",
+          "amount",
+          "tags"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/Code"
+          },
+          "level": {
+            "$ref": "#/components/schemas/Level"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "tags": {
+            "$ref": "#/components/schemas/Tags"
+          }
+        }
+      }
+    }
+  }
+}

@@ -63,6 +63,8 @@ internal class SchemaValidator(
         }
 
     private fun convertSchema(schema: JsonObject): JsonObject {
+        val pathReference = schema.text(REF)?.takeIf { it.startsWith("#/paths/") }
+        if (pathReference != null) return convertSchema(document.target(pathReference))
         val reference = schema.text(REF)?.let { REF to JsonPrimitive("$DOCUMENT_ID$it") }
         if (reference != null && document.isOpenApi30) return JsonObject(mapOf(reference))
         val properties = schema["properties"].asObject()

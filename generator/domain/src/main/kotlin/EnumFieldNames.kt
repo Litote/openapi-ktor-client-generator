@@ -1,13 +1,12 @@
 package org.litote.openapi.ktor.client.generator.domain
 
 import org.litote.openapi.ktor.client.generator.shared.capitalize
+import org.litote.openapi.ktor.client.generator.shared.replaceNonIdentifierChars
 import org.litote.openapi.ktor.client.generator.shared.sanitizeToIdentifier
 import org.litote.openapi.ktor.client.generator.shared.snakeToCamelCase
 import org.litote.openapi.ktor.client.generator.shared.toUpperSnakeCase
 
 private const val EMPTY_VALUE_NAME = "EMPTY"
-private val identifierChar = "[A-Za-z0-9]".toRegex()
-private val nonIdentifierChars = "[^A-Za-z0-9]+".toRegex()
 
 /**
  * Converts a raw string value (e.g. from an OpenAPI enum) to a valid Kotlin UPPER_SNAKE_CASE identifier.
@@ -78,9 +77,9 @@ private fun String.spelledFieldName(): String =
         .toArray()
         .joinToString("") { char ->
             val text = String(Character.toChars(char))
-            if (text.matches(identifierChar)) text else " ${symbolName(char)} "
+            if (text.replaceNonIdentifierChars("").isNotEmpty()) text else " ${symbolName(char)} "
         }.trim()
-        .replace(nonIdentifierChars, "_")
+        .replaceNonIdentifierChars("_")
         .toUpperSnakeCase()
         .ifEmpty { EMPTY_VALUE_NAME }
 

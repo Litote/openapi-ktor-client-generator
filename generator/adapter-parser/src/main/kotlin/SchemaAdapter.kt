@@ -38,6 +38,7 @@ import community.flock.kotlinx.openapi.bindings.OpenAPIV32MediaType
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Model
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Parameter
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32ParameterLocation
+import community.flock.kotlinx.openapi.bindings.OpenAPIV32PathItem
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32RequestBody
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Response
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Schema
@@ -47,7 +48,9 @@ import community.flock.kotlinx.openapi.bindings.OpenAPIV32Style
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32Type
 import community.flock.kotlinx.openapi.bindings.OpenAPIV32TypeArray
 import community.flock.kotlinx.openapi.bindings.OpenAPIV3Model
+import community.flock.kotlinx.openapi.bindings.Operation
 import community.flock.kotlinx.openapi.bindings.ParameterOrReference
+import community.flock.kotlinx.openapi.bindings.PathItem
 import community.flock.kotlinx.openapi.bindings.Reference
 import community.flock.kotlinx.openapi.bindings.RequestBodyOrReference
 import community.flock.kotlinx.openapi.bindings.ResponseOrReference
@@ -59,6 +62,26 @@ import kotlinx.serialization.json.JsonElement
 import org.litote.openapi.ktor.client.generator.domain.ParameterLocationSpec
 import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeLocationSpec
 import org.litote.openapi.ktor.client.generator.domain.SecuritySchemeSpec
+import org.litote.openapi.ktor.client.generator.shared.replaceNonIdentifierChars
+import org.litote.openapi.ktor.client.generator.shared.toOrNull
+
+/** The operations of this path item with their method: `query` and the additional ones only exist since OpenAPI 3.2. */
+internal val PathItem.operations: List<Pair<String, Operation>>
+    get() {
+        val commonOperations =
+            listOfNotNull(
+                "get" toOrNull get,
+                "put" toOrNull put,
+                "post" toOrNull post,
+                "delete" toOrNull delete,
+                "options" toOrNull options,
+                "head" toOrNull head,
+                "patch" toOrNull patch,
+                "trace" toOrNull trace,
+            )
+        val pathItem = this as? OpenAPIV32PathItem ?: return commonOperations
+        return commonOperations + listOfNotNull("query" toOrNull pathItem.query) + pathItem.additionalOperations.orEmpty().toList()
+    }
 
 internal enum class ApiSchemaType { STRING, NUMBER, INTEGER, BOOLEAN, ARRAY, OBJECT, NULL }
 
@@ -529,15 +552,14 @@ internal fun ApiSecurityScheme.toSpec(
         }
     }
 
-private val securitySchemeNameSeparatorRegex = "[^a-zA-Z0-9]+".toRegex()
-
 /**
  * The camelCase Kotlin parameter name of a security scheme: `api_key_header` gives `apiKeyHeader`, `BearerAuth`
  * gives `bearerAuth`, `OAuth2` gives `oauth2`, `APIKey` gives `apiKey` and `API_KEY` gives `apiKey`.
  */
 internal fun securitySchemeParamName(schemeName: String): String =
     schemeName
-        .split(securitySchemeNameSeparatorRegex)
+        .replaceNonIdentifierChars("_")
+        .split('_')
         .filter { it.isNotEmpty() }
         .map { word -> if (word.none { it.isLowerCase() }) word.lowercase() else word }
         .mapIndexed { i, word -> if (i == 0) word.lowercaseLeadingCapitals() else word.replaceFirstChar { it.uppercase() } }

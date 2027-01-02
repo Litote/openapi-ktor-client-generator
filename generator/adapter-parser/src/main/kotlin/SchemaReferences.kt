@@ -13,6 +13,10 @@ private const val COMPONENTS_KEY = "components"
 private const val SCHEMAS_KEY = "schemas"
 private const val DEFAULT_NAME = "Schema"
 private const val MAPPING_KEY = "mapping"
+
+/** The name of the companion objects of the serializable classes, which hides a class with this name. */
+private const val COMPANION_NAME = "Companion"
+private const val MODEL_SUFFIX = "Model"
 internal const val SCHEMAS_REF_PREFIX = "#/components/schemas/"
 
 /**
@@ -20,7 +24,7 @@ internal const val SCHEMAS_REF_PREFIX = "#/components/schemas/"
  * - a reference to the `$id` or the `$anchor` of a schema is replaced, see [resolveSchemaIdentifiers];
  * - a reference to a schema that is itself only a reference (`"PetAlias": { "$ref": "#/components/schemas/Pet" }`) is
  *   replaced by a reference to its target;
- * - a schema whose name is not a valid class name is renamed (`billing.alert` -> `BillingAlert`).
+ * - a schema whose name is not a valid class name is renamed (`billing.alert` -> `BillingAlert`, `Companion` -> `CompanionModel`).
  *
  * The references of the discriminator mappings are replaced too.
  */
@@ -49,13 +53,14 @@ internal fun normalizeSchemaReferences(jsonContent: String): String {
 
 /** The class name of each of the schema [names] that is not a valid one, distinct from the other names. */
 private fun invalidNameReplacements(names: Set<String>): Map<String, String> {
-    val [validNames, invalidNames] = names.partition { it.toKotlinName() == it }
+    val [validNames, invalidNames] = names.partition { it.toKotlinName() == it && it != COMPANION_NAME }
     val usedNames = validNames.toMutableSet()
     return invalidNames.associateWith { name ->
         name
             .toKotlinName()
             .capitalize()
             .ifEmpty { DEFAULT_NAME }
+            .let { if (it == COMPANION_NAME) "$it$MODEL_SUFFIX" else it }
             .uniqueIn(usedNames)
     }
 }

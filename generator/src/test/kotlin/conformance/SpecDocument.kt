@@ -8,8 +8,9 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import java.io.File
+import java.net.URLDecoder
 
-internal val HTTP_METHODS = listOf("get", "put", "post", "delete", "options", "head", "patch", "trace")
+internal val HTTP_METHODS = listOf("get", "put", "post", "delete", "options", "head", "patch", "trace", "query")
 internal val EMPTY_OBJECT = JsonObject(emptyMap())
 internal const val REF = "\$ref"
 
@@ -36,7 +37,8 @@ internal class SpecDocument(
     val operations: List<SpecOperation> =
         root["paths"].asObject().flatMap { [path, item] ->
             val pathItem = resolve(item)
-            HTTP_METHODS.mapNotNull { method -> (pathItem[method] as? JsonObject)?.let { operation(path, method, pathItem, it) } }
+            val operations = pathItem.filterKeys { it in HTTP_METHODS } + pathItem["additionalOperations"].asObject()
+            operations.map { [method, operation] -> operation(path, method, pathItem, operation.asObject()) }
         }
 
     /** The object that [element] refers to, or [element] itself. */
@@ -52,8 +54,13 @@ internal class SpecDocument(
         reference
             .removePrefix("#/")
             .split('/')
-            .fold(root as JsonElement) { element, key -> element.asObject()[key.replace("~1", "/").replace("~0", "~")] ?: EMPTY_OBJECT }
+            .fold(root as JsonElement) { element, key -> element.child(key.replace("~1", "/").replace("~0", "~")) }
             .asObject()
+
+    private fun JsonElement.child(key: String): JsonElement {
+        val name = URLDecoder.decode(key, Charsets.UTF_8)
+        return (if (this is JsonArray) getOrNull(name.toInt()) else asObject()[name]) ?: EMPTY_OBJECT
+    }
 
     private fun operation(
         path: String,
@@ -122,10 +129,13 @@ internal class SpecParameter(
     parameter: JsonObject,
 ) {
     val name: String = parameter.text("name").orEmpty()
-    val location: String = parameter.text("in").orEmpty()
+    private val isQueryString: Boolean = parameter.text("in") == "querystring"
+
+    /** An object sent as the whole query string is the same as an exploded query parameter. */
+    val location: String = if (isQueryString) "query" else parameter.text("in").orEmpty()
     val isRequired: Boolean = parameter.flag("required") == true
     val isGenerated: Boolean = isRequired || parameter.flag("deprecated") != true
-    val isJson: Boolean = "content" in parameter
+    val isJson: Boolean = "content" in parameter && !isQueryString
     val schema: JsonElement? =
         parameter["schema"] ?: parameter["content"]
             .asObject()

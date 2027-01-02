@@ -489,7 +489,8 @@ Elements ignored with a warning: the `servers` of the paths and operations that 
 (`OpenApiSpecificationParser.warnAboutIgnoredElements`, `ApiModel.ignoredServers`), and the `additionalProperties` of the forms
 that have fields (`warnAboutIgnoredFields`).
 
-Ktor has no `trace` function: `OperationBuilder` calls `request` / `prepareRequest` and sets the method for a `TRACE` operation.
+Ktor has no `trace` function: `OperationBuilder` calls `request` / `prepareRequest` and sets the method for a `TRACE` operation, and for the
+`QUERY` and additional ones of OpenAPI 3.2 (`customMethod`).
 
 `ClientConfiguration` always has a `userAgent: String?` parameter (after the module parameters, before `engine`), whose default is
 `ApiGeneratorConfiguration.userAgent` (Gradle DSL `userAgent`). `defaultHttpClientConfig(..., userAgent: String? = null, httpClientAuthorization)`
@@ -654,7 +655,7 @@ not generated as model classes: `ApiModel.getClassName` replaces every `$ref` to
 array is generated as a model named after the schema. Recursive definitions stop on `JsonElement`.
 
 **Model property defaults**: `propertyDefaultLiteral` (`ParserNames.kt`) converts numeric defaults to the property
-type (`default: 25` on a `number` → `25.0`, on a `float` → `25.0F`), like `parameterDefaultLiteral` does for parameters.
+type (`default: 25` on a `number` → `25.0`, on a `float` → `25.0F`), like `parameterDefaultValue` does for parameters.
 A default of an enum becomes the name of its constant (`enumFieldNames`). A default of an untyped property (`JsonElement`,
 e.g. `anyOf` or no `type`) is kept as JSON text and rendered as `JsonPrimitive("auto")`. A default that is not a value of the
 type (string on a number, a boolean, a list or a model, unknown enum value, `null` on a non-nullable type) is ignored.
@@ -662,17 +663,44 @@ type (string on a number, a boolean, a list or a model, unknown enum value, `nul
 **Schemas that accept any value** (`declareAnySchemas`, `AnySchemas.kt`): the JSON document is rewritten first. An array without `items`
 gets an empty item schema, and a boolean schema (`items: true`, OpenAPI 3.1) becomes an empty schema, so both give `JsonElement`.
 
+**Nested references** (`replaceNestedReferences`, `NestedReferences.kt`): the JSON document is rewritten first, so that every other stage only
+meets references to components.
+- A path item that is only a `$ref` is replaced by its target.
+- A reference to a schema nested in the document (`#/components/schemas/Pet/properties/owner`, `#/$defs/Owner` resolved from the
+  schemas that contain it) leads to a copy of it, a new component named after its path (`PetOwner`).
+- A reference to another nested element (parameter, response…) is replaced by its target.
+
+`checkReferences` (`ReferenceCheck.kt`) runs on the final document: the generation fails when an operation kept by the filter uses a reference
+that is not in the document (other file, missing component), with the list of them. The unused ones are ignored.
+
+**Operations of a path item**: read them with `PathItem.operations` (model) or `mapOperations` (JSON, `Operations.kt`), which include `query` and
+the `additionalOperations` of OpenAPI 3.2. `OperationBuilder.customMethod` sends the methods that have no Ktor function.
+
+**`in: querystring`** (`replaceQueryStrings`, `QueryStrings.kt`): rewritten as an exploded query parameter, since the OpenAPI library fails on it.
+
+**`allOf` of values** (`mergeValueCompositions`, `ValueCompositions.kt`): a component schema whose `allOf` only has strings, numbers, arrays… is merged in a
+single schema, or becomes a reference to the only enum of its parts.
+
+**Large schemas** (`replaceLargeSchemas`, `LargeSchemas.kt`, last stage): a schema whose class would have more than 255 constructor parameters, with
+the ones that Kotlin adds, becomes an empty schema (`JsonElement`), and so do the unions that contain it.
+
+**Clients**: `OpenApiSpecificationParser.buildClientSpecs` groups the operations by client name, since several tags can give the same one. The
+name of a client is never the one of the implementation of another one (`clientNames`). `operationNames` gives the names of the
+operations of a client.
+
 **Schema references** (`normalizeSchemaReferences`, `SchemaReferences.kt`): the JSON document is rewritten before it is decoded.
 - The references to a component schema that is only a `$ref` (`"PetAlias": { "$ref": ".../Pet" }`) lead to its final target. No
   model is generated for the alias.
 - The references to the `$id` or the `$anchor` of a schema (`resolveSchemaIdentifiers`, `SchemaIdentifiers.kt`) lead to the component. A
   referenced schema that is nested in a component is copied to a new one, named after its anchor (`pet_details_id` → `PetDetailsId`).
-- A schema whose name is not a valid class name is renamed: `billing.alert` → `BillingAlert` (`_2` suffix on a clash).
+- A schema whose name is not a valid class name is renamed: `billing.alert` → `BillingAlert` (`_2` suffix on a clash). So is `Companion` (`CompanionModel`).
 
 **Names** (`String.toKotlinName`): the ASCII characters refused between backticks by the JVM (`.`, `/`, `:`, …) or by Android (`#`, `(`,
 space, …) are removed. The other ones are kept (`simple-user` keeps its backticks: render the names with `%N`). It applies to the schemas and to
 the `operationId`s (`orgs/update` → `orgsUpdate`). `propertyFieldNames` tells apart the properties of a model with the same
-name or JVM getter (`+1` / `-1` → `plus1` / `minus1`). A parameter named `configuration` becomes `configurationParameter`.
+name or JVM getter (`+1` / `-1` → `plus1` / `minus1`). A parameter with a name used by the generated function
+(`reservedParameterNames`: `configuration`, `response`, `parameters` in a query…) gets a `Parameter` suffix: add there every new local variable of
+the generated functions. The letters of every alphabet are kept: use `replaceNonIdentifierChars` or `sanitizeToIdentifier`, never `[A-Za-z]`.
 
 **Component parameters** (`ApiModel.componentParameters`): the default value of each one is a constant of `ClientConfiguration`,
 `PARAMETER_<NAME>_DEFAULT_VALUE`. When several ones with a default have the same `name`, their constants are named after their
@@ -811,8 +839,9 @@ Bodies are read with `response.body<ByteArray>()` or `response.body<String>()`, 
 A JSON (or YAML) string body is encoded and decoded by the generated code, for the same reason (`JsonStringHelpers.kt`): `json.encodeToString(request)`,
 and the private helper `decodeJsonString`, which returns a text without quotes as is (servers often send it with `application/json`).
 
-**Responses without body** (`removeContentOfEmptyResponses`, `EmptyResponses.kt`): the JSON document is rewritten before it is decoded, so
-that the `204`, `205` and `304` responses of the operations have no `content`, even when they reference a component response.
+**Responses without body** (`normalizeResponses`, `Responses.kt`): the JSON document is rewritten before it is decoded, so
+that the `204`, `205` and `304` responses of the operations have no `content`, even when they reference a component response. An operation without response gets a `default` one without
+`content`.
 
 ### Streaming variant of binary operations (`OperationBuilder.buildStreamingOperation`)
 
@@ -870,7 +899,7 @@ that the `204`, `205` and `304` responses of the operations have no `content`, e
   `encodedContentSchema` in `SchemaAdapter.kt`), or a non-string schema; else `STRING`. Inline data objects become
   `<Op><EventClass>Data` in `OperationSpec.inlineModels`; `collectDirectRefs` collects the `dataType` refs, and
   `ApiModel.schemaAllReferences` follows `contentSchema` and inline `oneOf`/`anyOf`/`allOf` schemas.
-- `sseEventClassName` (domain, shared by parser and renderer): `Event` for a single unnamed kind, `Default` for the
+- `sseEventClassNames` (domain, shared by parser and renderer) tells apart the clashing names (`unknown` → `UnknownEvent`), from `sseEventClassName`: `Event` for a single unnamed kind, `Default` for the
   fallback, else the event name in PascalCase.
 - Renderer: the `block` method is unchanged; `OperationBuilder.buildTypedSseOperation` adds a non-suspend overload
   returning `Flow<<Op>Event>` (`channelFlow` + `sse(...)` + `incoming.collect` + `send(SseEventTypes.decoding())`), with

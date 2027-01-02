@@ -113,13 +113,14 @@ internal class GeneratedClients(
                 configurationClass.java.protectionDomain.codeSource.location
                     .toURI(),
             )
-        return classes
-            .resolve("$basePackage.client".replace('.', '/'))
-            .list()
-            .orEmpty()
-            .filter { it.startsWith("Default") && it.endsWith("Client.class") }
-            .map { it.removePrefix("Default").removeSuffix(".class") }
-            .sorted()
+        val names =
+            classes
+                .resolve("$basePackage.client".replace('.', '/'))
+                .list()
+                .orEmpty()
+                .filter { it.endsWith("Client.class") }
+                .map { it.removeSuffix(".class") }
+        return names.filter { "Default$it" in names }.sorted()
     }
 
     /** The value of the Kotlin [type] read from [value]. Fails when the type cannot hold all the data. */

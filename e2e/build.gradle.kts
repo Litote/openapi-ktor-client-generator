@@ -41,6 +41,7 @@ val apiSpecifications =
     listOf(
         "additional-properties",
         "binary-responses",
+        "clashing-names",
         "component-parameter-names",
         "inheritance",
         "inline-enums",
@@ -52,6 +53,7 @@ val apiSpecifications =
         "one-of-values",
         "parameter-styles",
         "range-responses",
+        "rare-constructs",
         "request-one-of",
         "response-headers",
         "sample",
