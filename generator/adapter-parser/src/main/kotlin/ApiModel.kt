@@ -47,6 +47,7 @@ import org.litote.openapi.ktor.client.generator.domain.uniqueIn
 import org.litote.openapi.ktor.client.generator.shared.capitalize
 import org.litote.openapi.ktor.client.generator.shared.ensureEndsWith
 import org.litote.openapi.ktor.client.generator.shared.snakeToCamelCase
+import org.yaml.snakeyaml.LoaderOptions
 import java.nio.file.Files
 import java.nio.file.Path
 import org.yaml.snakeyaml.Yaml as SnakeYaml
@@ -153,7 +154,7 @@ internal class ApiModel private constructor(
 
             val resolvedContent = replaceQueryStrings(replaceNestedReferences(jsonContent))
             val operationsContent = normalizeResponses(inlinePathParameters(resolvedContent))
-            val mergedContent = mergeStringEnums(normalizeSchemaReferences(mergeValueCompositions(operationsContent)))
+            val mergedContent = mergeStringEnums(normalizeSchemaReferences(simplifyCompositions(operationsContent)))
             val sharedContent = declareSharedProperties(simplifyNullableVariants(mergedContent))
             val simplifiedContent = liftAdditionalProperties(liftUnionProperties(sharedContent))
             val unionContent = declareSealedUnions(simplifiedContent, includesAnyOf = configuration.anyOfMode == AnyOfMode.SEALED)
@@ -166,7 +167,8 @@ internal class ApiModel private constructor(
         }
 
         private fun yamlToJson(yamlContent: String): String {
-            val snakeYaml = SnakeYaml()
+            // The default limit is 3 MB, and the content is the one of a file chosen by the user.
+            val snakeYaml = SnakeYaml(LoaderOptions().apply { codePointLimit = Int.MAX_VALUE })
             val parsed = snakeYaml.load<Any>(yamlContent)
             return Json.encodeToString(JsonElement.serializer(), anyToJsonElement(parsed))
         }

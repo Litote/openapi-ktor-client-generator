@@ -678,8 +678,13 @@ the `additionalOperations` of OpenAPI 3.2. `OperationBuilder.customMethod` sends
 
 **`in: querystring`** (`replaceQueryStrings`, `QueryStrings.kt`): rewritten as an exploded query parameter, since the OpenAPI library fails on it.
 
-**`allOf` of values** (`mergeValueCompositions`, `ValueCompositions.kt`): a component schema whose `allOf` only has strings, numbers, arrays… is merged in a
-single schema, or becomes a reference to the only enum of its parts.
+**`allOf` that do not merge objects** (`simplifyCompositions`, `Compositions.kt`): the JSON document is rewritten.
+- A schema whose `allOf` only has strings, numbers, arrays… is merged in a single schema. A component schema can also become a reference
+  to the only enum of its parts.
+- An `allOf` with a single reference, used to add a description or `nullable` to it, becomes an `anyOf` with this reference, read like the
+  other nullable unions (`Schema.singleReference`). The component schemas and the variants of a union keep their `allOf`: they have
+  their own class.
+- The other `allOf` of the properties and the bodies (several references, a reference and `properties`) are still `JsonElement`.
 
 **Large schemas** (`replaceLargeSchemas`, `LargeSchemas.kt`, last stage): a schema whose class would have more than 255 constructor parameters, with
 the ones that Kotlin adds, becomes an empty schema (`JsonElement`), and so do the unions that contain it.

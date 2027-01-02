@@ -72,6 +72,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN allOf that describe a reference or a value WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "compositions-api",
+            openApiFile = "src/test/resources/compositions.json",
+        )
+    }
+
+    @Test
     fun `GIVEN sample spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "sample-api",

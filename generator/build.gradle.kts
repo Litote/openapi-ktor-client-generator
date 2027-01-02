@@ -74,6 +74,7 @@ kotlin {
         "src/test/resources/snapshots/security-api/src/main/kotlin",
         "src/test/resources/snapshots/clashing-names-api/src/main/kotlin",
         "src/test/resources/snapshots/rare-constructs-api/src/main/kotlin",
+        "src/test/resources/snapshots/compositions-api/src/main/kotlin",
     )
 }
 
