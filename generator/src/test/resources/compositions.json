@@ -1,0 +1,290 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Compositions that only describe a reference or a value",
+    "version": "1"
+  },
+  "paths": {
+    "/owners": {
+      "post": {
+        "operationId": "createOwner",
+        "tags": [
+          "owner"
+        ],
+        "parameters": [
+          {
+            "name": "level",
+            "in": "query",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Level"
+                }
+              ],
+              "description": "d"
+            }
+          },
+          {
+            "name": "levels",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Level"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Owner"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Owner"
+                    }
+                  ],
+                  "description": "d"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/forms": {
+      "post": {
+        "operationId": "sendForm",
+        "tags": [
+          "owner"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "level"
+                ],
+                "properties": {
+                  "level": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/Level"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Level": {
+        "type": "string",
+        "enum": [
+          "low",
+          "high"
+        ]
+      },
+      "Code": {
+        "type": "string"
+      },
+      "Pet": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "Dog": {
+        "type": "object",
+        "required": [
+          "bark"
+        ],
+        "properties": {
+          "bark": {
+            "type": "string"
+          }
+        }
+      },
+      "Animal": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Pet"
+          },
+          {
+            "$ref": "#/components/schemas/Dog"
+          }
+        ]
+      },
+      "Named": {
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "Owner": {
+        "type": "object",
+        "required": [
+          "pet",
+          "level",
+          "code"
+        ],
+        "properties": {
+          "pet": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Pet"
+              }
+            ],
+            "description": "The first pet."
+          },
+          "nullablePet": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Pet"
+              }
+            ],
+            "nullable": true
+          },
+          "describedPet": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Pet"
+              },
+              {
+                "description": "Another one."
+              }
+            ]
+          },
+          "pets": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Pet"
+                }
+              ]
+            }
+          },
+          "petsByName": {
+            "type": "object",
+            "additionalProperties": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Pet"
+                }
+              ]
+            }
+          },
+          "animal": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Animal"
+              }
+            ],
+            "title": "animal"
+          },
+          "level": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Level"
+              }
+            ],
+            "description": "The level."
+          },
+          "code": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Code"
+              },
+              {
+                "maxLength": 30
+              }
+            ]
+          },
+          "text": {
+            "allOf": [
+              {
+                "type": "string"
+              },
+              {
+                "maxLength": 30
+              }
+            ]
+          },
+          "named": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Named"
+              }
+            ],
+            "readOnly": true
+          },
+          "allOf": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Level"
+              }
+            ]
+          },
+          "mixed": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Pet"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "size": {
+                    "type": "integer"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

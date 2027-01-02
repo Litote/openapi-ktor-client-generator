@@ -52,6 +52,7 @@ private val specifications =
         "yaml-api" to "yaml-api",
         "clashing-names-api" to "clashing-names",
         "rare-constructs-api" to "rare-constructs",
+        "compositions-api" to "compositions",
     )
 
 /**

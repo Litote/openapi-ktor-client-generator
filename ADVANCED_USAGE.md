@@ -725,6 +725,21 @@ The references to other files are not. When a generated operation uses one of th
 generation fails with the list of these references. Bundle the files of the specification in a single one first, for example with
 `redocly bundle`.
 
+### `allOf` in a property, a parameter or a body
+
+An `allOf` with a single reference has the type of this reference. It is the usual way to describe a reference with OpenAPI 3.0:
+
+```json
+"owner": { "allOf": [{ "$ref": "#/components/schemas/User" }], "description": "The owner.", "nullable": true }
+```
+
+```kotlin
+val owner: User? = null
+```
+
+An `allOf` that merges several objects has its own class when it is a component schema. In a property or a body, it is a `JsonElement`: declare it in
+`#/components/schemas` to have a class.
+
 ### Schemas with too many properties
 
 The JVM does not accept a constructor with more than 255 parameters. A schema with more properties than that (about 245, and half as
