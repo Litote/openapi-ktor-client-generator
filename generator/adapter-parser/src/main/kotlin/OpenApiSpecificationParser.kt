@@ -36,7 +36,8 @@ import org.litote.openapi.ktor.client.generator.domain.ResponseEntrySpec
 import org.litote.openapi.ktor.client.generator.domain.ResponseHeaderSpec
 import org.litote.openapi.ktor.client.generator.domain.SseEventSpec
 import org.litote.openapi.ktor.client.generator.domain.propertyFieldNames
-import org.litote.openapi.ktor.client.generator.domain.sseEventClassName
+import org.litote.openapi.ktor.client.generator.domain.sseEventClassNames
+import org.litote.openapi.ktor.client.generator.domain.uniqueIn
 import org.litote.openapi.ktor.client.generator.port.ApiSpecificationParser
 import org.litote.openapi.ktor.client.generator.shared.capitalize
 import org.litote.openapi.ktor.client.generator.shared.sanitizeToIdentifier
@@ -66,8 +67,20 @@ public class OpenApiSpecificationParser(
         private val STRUCTURED_RESPONSE_MEDIA_TYPES =
             listOf(JSON_MEDIA_TYPE, YAML_MEDIA_TYPE, X_YAML_MEDIA_TYPE, "*/*")
 
-        /** The field of the generated clients: a parameter with this name would hide it. */
-        private const val CONFIGURATION_FIELD = "configuration"
+        /** The start of the name of the implementation of a client. */
+        private const val IMPLEMENTATION_PREFIX = "Default"
+
+        /** The functions without parameter of every class, as names of operations. */
+        private val INHERITED_FUNCTIONS = setOf("ToString", "HashCode")
+
+        /** The names used in every generated function: the field of the client, and local variables. */
+        private val RESERVED_PARAMETER_NAMES = setOf("configuration", "receivedResponse", "response")
+        private val STREAMING_PARAMETER_NAMES = setOf("block", "blockInvoked")
+        private val SSE_PARAMETER_NAMES = setOf("block", "incoming", "serverSentEvent")
+        private const val REQUEST_CONTENT_TYPE_NAME = "requestContentType"
+
+        /** The names used by the block that adds the query parameters to the URL. */
+        private val QUERY_PARAMETER_NAMES = setOf("parameters", "it")
 
         private const val MULTIPART_FORM_MEDIA_TYPE = "multipart/form-data"
         private const val URL_ENCODED_FORM_MEDIA_TYPE = "application/x-www-form-urlencoded"
@@ -131,9 +144,7 @@ public class OpenApiSpecificationParser(
                     parameterSchema?.let { schema ->
                         apiModel.getClassName(constName(param.name), schema)
                     } ?: STRING
-                val defaultLiteral = parameterDefaultLiteral(parameterSchema, typeName)
-                val defaultValue =
-                    if (defaultLiteral != null) buildDefaultValueFromCodeBlock(defaultLiteral, typeName) else null
+                val defaultValue = parameterDefaultValue(parameterSchema, typeName)
 
                 ComponentParameterSpec(
                     originalName = param.name,
@@ -184,46 +195,52 @@ public class OpenApiSpecificationParser(
         configuration: ApiGeneratorConfiguration,
         modelPackage: String,
     ): List<ClientSpec> {
-        val pathsByTags = apiModel.pathsByTags
-        return when (configuration.splitGranularity) {
-            SplitGranularity.BY_TAG -> {
-                pathsByTags.map { [tag, operations] ->
-                    ClientSpec(
-                        name = tagToClientName(tag),
-                        operations = buildOperationSpecs(operations, apiModel, configuration, modelPackage),
-                    )
-                }
-            }
+        // Several tags can give the same name (`user`, `User`, `user-controller`): they share the same client.
+        val operationsByClient =
+            apiModel.pathsByTags
+                .flatMap { [tag, operations] -> operations.map { clientBaseName(tag, it, configuration.splitGranularity) to it } }
+                .groupBy({ it.first }, { it.second })
+                .mapValues { [_, operations] -> operations.distinctBy { (val path, val method) -> path to method } }
+        val clientNames = clientNames(operationsByClient.keys)
+        return operationsByClient.map { [baseName, operations] ->
+            ClientSpec(
+                name = clientNames.getValue(baseName),
+                operations = buildOperationSpecs(operations, apiModel, configuration, modelPackage),
+            )
+        }
+    }
 
-            SplitGranularity.BY_TAG_AND_PATH -> {
-                pathsByTags.flatMap { [tag, operations] ->
-                    operations
-                        .groupBy { it.path }
-                        .map { [path, pathOps] ->
-                            ClientSpec(
-                                name = "${tagBaseName(tag)}${pathToCamelCase(path)}Client",
-                                operations = buildOperationSpecs(pathOps, apiModel, configuration, modelPackage),
-                            )
-                        }
-                }
-            }
+    /** The name of the client of an operation, without its `Client` suffix. */
+    private fun clientBaseName(
+        tag: String,
+        operation: ApiOperation,
+        splitGranularity: SplitGranularity,
+    ): String =
+        when (splitGranularity) {
+            SplitGranularity.BY_TAG -> tagBaseName(tag)
+            SplitGranularity.BY_TAG_AND_PATH -> tagBaseName(tag) + pathToCamelCase(operation.path)
+            SplitGranularity.BY_TAG_AND_OPERATION -> tagBaseName(tag) + pathToCamelCase(operation.path) + operation.methodName.capitalize()
+        }
 
-            SplitGranularity.BY_TAG_AND_OPERATION -> {
-                pathsByTags.flatMap { [tag, operations] ->
-                    operations.map { op ->
-                        ClientSpec(
-                            name = "${tagBaseName(tag)}${pathToCamelCase(op.path)}${op.method.capitalize()}Client",
-                            operations = buildOperationSpecs(listOf(op), apiModel, configuration, modelPackage),
-                        )
-                    }
+    /**
+     * The names of the clients, by [baseNames]. The implementation of `UserClient` is `DefaultUserClient`: the client of a tag
+     * `default-user` is then `DefaultUser2Client`.
+     */
+    private fun clientNames(baseNames: Set<String>): Map<String, String> {
+        val implementationNames = baseNames.map { "$IMPLEMENTATION_PREFIX$it" }.toSet()
+        val usedNames = (baseNames - implementationNames + implementationNames).toMutableSet()
+        return baseNames.associateWith { baseName ->
+            val name =
+                if (baseName in implementationNames) {
+                    generateSequence(2) { it + 1 }.map { "$baseName$it" }.first { usedNames.add(it) }
+                } else {
+                    baseName
                 }
-            }
+            "${name}Client"
         }
     }
 
     private fun tagBaseName(tag: String): String = tag.sanitizeToIdentifier().tagToCamelCase().removeSuffix("Controller")
-
-    private fun tagToClientName(tag: String): String = "${tagBaseName(tag)}Client"
 
     private fun pathToCamelCase(path: String): String = path.removePrefix("/").sanitizeToIdentifier().capitalize()
 
@@ -233,18 +250,9 @@ public class OpenApiSpecificationParser(
         configuration: ApiGeneratorConfiguration,
         modelPackage: String,
     ): List<OperationSpec> {
-        val operationIds = operations.map { it.operation.operationId?.toKotlinName() }
-        val duplicateIds =
-            operationIds
-                .groupBy { it }
-                .filter { it.value.size > 1 }
-                .keys
-                .toSet()
-
+        val names = operationNames(operations)
         val rawSpecs =
-            operations.map { apiOperation ->
-                buildOperationSpec(apiOperation, duplicateIds, apiModel, configuration, modelPackage)
-            }
+            operations.zip(names) { operation, name -> buildOperationSpec(operation, name, apiModel, configuration, modelPackage) }
 
         val conflictingModelNames = findConflictingAdditionalModelNames(rawSpecs)
         if (conflictingModelNames.isEmpty()) return rawSpecs
@@ -253,6 +261,37 @@ public class OpenApiSpecificationParser(
             spec.copy(parameters = resolveAdditionalModelConflicts(spec, conflictingModelNames))
         }
     }
+
+    /**
+     * The names of the [operations] of a client. They are the `operationId`s, except the ones that several operations have after
+     * their conversion to a Kotlin name (`get-pet`, `getPet`), and the functions that every class inherits (`toString`).
+     */
+    private fun operationNames(operations: List<ApiOperation>): List<String> {
+        val ownNames =
+            operations.map { operation ->
+                operation.operation.operationId
+                    ?.toKotlinName()
+                    ?.toOperationName()
+                    ?.takeUnless { it.isEmpty() || it in INHERITED_FUNCTIONS }
+            }
+        val uniqueNames =
+            ownNames
+                .groupingBy { it }
+                .eachCount()
+                .filter { it.value == 1 }
+                .keys
+        val usedNames = uniqueNames.filterNotNull().toMutableSet()
+        return operations.zip(ownNames) { operation, ownName ->
+            ownName?.takeIf { it in uniqueNames } ?: operation.defaultName().uniqueIn(usedNames)
+        }
+    }
+
+    private fun ApiOperation.defaultName(): String {
+        val pathName = path.replace("/", "_").replace("{", "With_").replace("}", "")
+        return "${methodName}_$pathName".toOperationName()
+    }
+
+    private fun String.toOperationName(): String = replace("-", "_").snakeToCamelCase().capitalize()
 
     private fun findConflictingAdditionalModelNames(specs: List<OperationSpec>): Set<String> {
         val allAdditionalModelEntries =
@@ -314,25 +353,12 @@ public class OpenApiSpecificationParser(
 
     private fun buildOperationSpec(
         apiOperation: ApiOperation,
-        duplicateIds: Set<String?>,
+        methodName: String,
         apiModel: ApiModel,
         configuration: ApiGeneratorConfiguration,
         modelPackage: String,
     ): OperationSpec {
         val operation = apiOperation.operation
-        val operationId = operation.operationId?.toKotlinName()?.ifEmpty { null }
-        val methodName =
-            (
-                operationId?.takeUnless { duplicateIds.contains(it) }
-                    ?: "${apiOperation.method}_${
-                        apiOperation.path.replace("/", "_").replace("{", "With_").replace("}", "")
-                    }"
-            ).replace("-", "_").snakeToCamelCase().capitalize()
-
-        val parameters = buildParameters(operation, apiModel, configuration, modelPackage)
-        undeclaredPathVariables(apiOperation.path, parameters.filter { it.isPath }.map { it.originalName }.toSet()).forEach { variable ->
-            logger.warn { "Path variable without parameter: $variable in ${apiOperation.method} ${apiOperation.path} - sent as is" }
-        }
         val requestBodySpec =
             operation.requestBody?.let(apiModel::resolveRequestBody)?.let {
                 buildRequestBodySpec(it, methodName, apiModel, configuration, modelPackage)
@@ -345,6 +371,11 @@ public class OpenApiSpecificationParser(
                 configuration,
             )
         val isSse = isSseOperation(operation, apiModel)
+        val reservedNames = reservedParameterNames(requestBodySpec, responses, isSse)
+        val parameters = buildParameters(operation, reservedNames, apiModel, configuration, modelPackage)
+        undeclaredPathVariables(apiOperation.path, parameters.filter { it.isPath }.map { it.originalName }.toSet()).forEach { variable ->
+            logger.warn { "Path variable without parameter: $variable in ${apiOperation.method} ${apiOperation.path} - sent as is" }
+        }
         val sseEvents = if (isSse) buildSseEvents(operation, methodName, apiModel, configuration) else emptyList()
         val inlineModels =
             (requestBodySpec?.inlineModels ?: emptyList()) + responseInlineModels + sseEvents.mapNotNull { it.inlineModel }
@@ -364,33 +395,56 @@ public class OpenApiSpecificationParser(
         )
     }
 
+    /** The names that the generated functions use themselves: a parameter with one of them would hide it, or be hidden. */
+    private fun reservedParameterNames(
+        requestBody: RequestBodySpec?,
+        responses: List<ResponseEntrySpec>,
+        isSse: Boolean,
+    ): Set<String> {
+        val isStreamed = responses.any { it.isSuccess && (it.isJsonSequence || it.bodyType is DomainTypeSpec.BinaryTypeSpec) }
+        return RESERVED_PARAMETER_NAMES +
+            listOfNotNull(
+                requestBody?.parameterName,
+                REQUEST_CONTENT_TYPE_NAME.takeIf { requestBody?.representations.orEmpty().isNotEmpty() },
+            ) +
+            (if (isStreamed) STREAMING_PARAMETER_NAMES else emptySet()) +
+            (if (isSse) SSE_PARAMETER_NAMES else emptySet())
+    }
+
     private fun buildParameters(
         operation: community.flock.kotlinx.openapi.bindings.Operation,
+        reservedNames: Set<String>,
         apiModel: ApiModel,
         configuration: ApiGeneratorConfiguration,
         modelPackage: String,
     ): List<OperationParameterSpec> {
         // A parameter is identified by its name and its location.
         val parameters = apiModel.generatedParameters(operation).distinctBy { it.name to it.parameterLocation }
-        return parameters.zip(uniqueParameterNames(parameters)) { parameter, name ->
+        return parameters.zip(uniqueParameterNames(parameters, reservedNames)) { parameter, name ->
             buildOperationParameter(parameter, name, apiModel, configuration, modelPackage)
         }
     }
 
-    /** The Kotlin names of [parameters]: the location is added to the ones that a previous parameter already has (`idQuery`). */
-    private fun uniqueParameterNames(parameters: List<community.flock.kotlinx.openapi.bindings.Parameter>): List<String> {
-        val ownNames =
-            parameters.map { parameter ->
-                parameterVariableName(parameter.name).let { if (it == CONFIGURATION_FIELD) "${it}Parameter" else it }
-            }
-        val usedNames = ownNames.toMutableSet()
+    /**
+     * The Kotlin names of [parameters]: the location is added to the ones that a previous parameter already has (`idQuery`), and
+     * `Parameter` to the [reservedNames] (`configurationParameter`).
+     */
+    private fun uniqueParameterNames(
+        parameters: List<community.flock.kotlinx.openapi.bindings.Parameter>,
+        reservedNames: Set<String>,
+    ): List<String> {
+        val hasQuery = parameters.any { (it.parameterLocation ?: ParameterLocationSpec.QUERY) == ParameterLocationSpec.QUERY }
+        val ownNames = parameters.map { parameterVariableName(it.name) }
+        val hiddenNames = if (hasQuery) reservedNames + QUERY_PARAMETER_NAMES else reservedNames
+        val usedNames = (ownNames + hiddenNames).toMutableSet()
         return parameters.mapIndexed { index, parameter ->
             val ownName = ownNames[index]
-            if (ownNames.indexOf(ownName) == index) {
+            val isFirst = ownNames.indexOf(ownName) == index
+            if (isFirst && ownName !in hiddenNames) {
                 ownName
             } else {
                 val location = parameter.parameterLocation ?: ParameterLocationSpec.QUERY
-                val name = ownName + location.name.lowercase().capitalize()
+                val name = ownName + if (isFirst) "Parameter" else location.name.lowercase().capitalize()
                 generateSequence(1) { it + 1 }.map { if (it == 1) name else "$name$it" }.first { usedNames.add(it) }
             }
         }
@@ -408,13 +462,13 @@ public class OpenApiSpecificationParser(
         val parameterSchema = apiModel.parameterSchema(parameter)
         val isJson = parameter.schema == null && parameterSchema != null
         val parameterTypeName = parameterSchema?.let { parameterTypeName(paramBaseName, it, isJson, apiModel) } ?: STRING
-        val defaultLiteral = parameterDefaultLiteral(parameterSchema, parameterTypeName)
+        val defaultValue = parameterDefaultValue(parameterSchema, parameterTypeName)
         val isOptional = !parameter.isRequired // extension on Parameter in SchemaAdapter
         // By identity: an inline parameter can be equal to a component one, or have the same name with another default value.
         val constName = apiModel.componentParameters.firstOrNull { it.parameter === parameter }?.constName
         val constDefaultValue =
             constName
-                ?.takeIf { defaultLiteral != null && parameterTypeName.isPrimitive() }
+                ?.takeIf { defaultValue != null && parameterTypeName.isPrimitive() }
                 ?.let { "${it}_DEFAULT_VALUE" }
         val rawDomainType = parameterTypeName.toDomainType(modelPackage)
         val additionalTypeName = computeAdditionalTypeName(parameterSchema, parameterTypeName, paramName)
@@ -432,7 +486,6 @@ public class OpenApiSpecificationParser(
                 rawDomainType
             }
         val domainTypeWithNullability = if (isOptional) domainType.asNullable() else domainType
-        val defaultValue = defaultLiteral?.let { buildDefaultValueFromCodeBlock(it, parameterTypeName) }
         val location = parameter.parameterLocation ?: ParameterLocationSpec.QUERY // extension on Parameter in SchemaAdapter
         val resolvedSchema = apiModel.resolveSchema(parameterSchema)
         val isObject = resolvedSchema?.isObjectSchema() == true || domainType is DomainTypeSpec.MapTypeSpec
@@ -950,7 +1003,8 @@ public class OpenApiSpecificationParser(
                             values
                                 .flatMap { it.headers }
                                 .distinctBy { it.originalName.lowercase() }
-                                .sortedBy { it.originalName.lowercase() },
+                                .sortedBy { it.originalName.lowercase() }
+                                .withUniqueNames(),
                         statusRanges = values.mapNotNull { (it.status as? ResponseStatus.Range)?.hundreds },
                         isDefault = values.any { it.status == ResponseStatus.Default },
                         isJsonSequence = key.isJsonSequence,
@@ -1037,6 +1091,12 @@ public class OpenApiSpecificationParser(
                     description = header.description,
                 )
             }
+
+    /** `X-A` and `x_a` have the same Kotlin name. */
+    private fun List<ResponseHeaderSpec>.withUniqueNames(): List<ResponseHeaderSpec> {
+        val usedNames = mutableSetOf<String>()
+        return map { it.copy(propertyName = it.propertyName.uniqueIn(usedNames)) }
+    }
 
     private fun Schema?.headerKind(): DomainTypeSpec.PrimitiveSpec.KindSpec =
         when (this?.firstApiType) {
@@ -1562,8 +1622,13 @@ public class OpenApiSpecificationParser(
                 ?.let { DomainTypeSpec.InlineTypeSpec(it, isEnum = false, nullable = property.type.isNullable) }
                 ?: property.type.toDomainType(configuration.resolvedModelPackage)
         val defaultValue = schema?.default as? JsonPrimitive
-        // `_links` gives a property and a nested class with the same name, `Links`, which Kotlin does not accept.
-        val fieldName = property.camelCaseName.let { if (it == nestedModel?.name) it.uncapitalize() else it }
+        // `_links` gives a property and a nested class with the same name, `Links`, which Kotlin does not accept. So does a name that
+        // starts with a digit, or with a letter of an alphabet without capitals.
+        val nestedName = nestedModel?.name
+        val fieldName =
+            property.camelCaseName
+                .let { if (it == nestedName) it.uncapitalize() else it }
+                .let { if (it == nestedName) "${it}Value" else it }
 
         return ModelPropertySpec(
             originalName = property.initialName,
@@ -1600,13 +1665,17 @@ public class OpenApiSpecificationParser(
                 ?.mapNotNull { apiModel.resolveSchema(it) ?: it as? Schema }
                 ?: listOf(itemSchema)
         val events = mutableListOf<ParsedSseEvent>()
-        variants.forEach { variant ->
-            val properties = itemSchema.properties.orEmpty() + variant.properties.orEmpty()
-            val eventName = properties[SSE_EVENT_FIELD]?.let { apiModel.resolveSchema(it) ?: it as? Schema }?.singleStringValue()
+        val namedProperties =
+            variants.map { variant ->
+                val properties = itemSchema.properties.orEmpty() + variant.properties.orEmpty()
+                properties[SSE_EVENT_FIELD]?.let { apiModel.resolveSchema(it) ?: it as? Schema }?.singleStringValue() to properties
+            }
+        val classNames = sseEventClassNames(namedProperties.map { it.first }.distinct())
+        namedProperties.forEach { [eventName, properties] ->
             if (events.any { it.event.eventName == eventName }) {
                 logger.warn { "Event kind '${eventName ?: "default"}' of $operationName is declared twice - ignored" }
             } else {
-                val dataName = operationName + sseEventClassName(eventName, variants.size) + "Data"
+                val dataName = operationName + classNames.getValue(eventName) + "Data"
                 events += buildSseEvent(eventName, properties[SSE_DATA_FIELD], dataName, apiModel, configuration)
             }
         }
@@ -1683,47 +1752,6 @@ public class OpenApiSpecificationParser(
             val code = key.value.toIntOrNull() ?: return@any false
             if (code !in 200..299) return@any false
             apiModel.resolveResponse(value)?.responseContent?.containsKey(MediaType(SSE_MEDIA_TYPE)) == true
-        }
-    }
-
-    private fun buildDefaultValueFromCodeBlock(
-        codeBlock: com.squareup.kotlinpoet.CodeBlock,
-        typeName: com.squareup.kotlinpoet.TypeName,
-    ): DefaultValueSpec? {
-        val str = codeBlock.toString()
-        return when {
-            typeName.isString() -> {
-                DefaultValueSpec.StringDefaultSpec(str.removeSurrounding("\""))
-            }
-
-            typeName.isBoolean() -> {
-                str.toBooleanStrictOrNull()?.let { DefaultValueSpec.BooleanDefaultSpec(it) }
-            }
-
-            typeName.isLong() -> {
-                str.toLongOrNull()?.let { DefaultValueSpec.LongDefaultSpec(it) }
-            }
-
-            typeName.isDouble() -> {
-                str.toDoubleOrNull()?.let { DefaultValueSpec.DoubleDefaultSpec(it) }
-            }
-
-            typeName.isFloat() -> {
-                str.removeSuffix("F").toFloatOrNull()?.let { DefaultValueSpec.FloatDefaultSpec(it) }
-            }
-
-            typeName.isInt() -> {
-                str.toIntOrNull()?.let { DefaultValueSpec.IntDefaultSpec(it) }
-            }
-
-            else -> {
-                val parts = str.split(".")
-                if (parts.size == 2) {
-                    DefaultValueSpec.EnumDefaultSpec(typeName = parts[0], enumValue = parts[1])
-                } else {
-                    null
-                }
-            }
         }
     }
 }

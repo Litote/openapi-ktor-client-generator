@@ -17,19 +17,25 @@ private val anySchema = JsonObject(emptyMap())
 private val schemaKeys =
     setOf(ITEMS_KEY, "not", "contentSchema", "propertyNames", "unevaluatedItems", "schema", "itemSchema")
 
+/** The keys of the schemas that are only declared to be referenced. */
+internal val definitionKeywords = setOf("\$defs", "definitions")
+
 /** The keys whose value is a list of schemas. */
 private val schemaListKeys = setOf("allOf", "anyOf", "oneOf", "prefixItems")
 
 /** The keys whose value is a map of schemas. */
-private val schemaMapKeys = setOf("properties", "patternProperties", "dependentSchemas", "\$defs", "schemas")
+private val schemaMapKeys = setOf("properties", "patternProperties", "dependentSchemas", "schemas") + definitionKeywords
 
 /** The keys whose value is a map: its own keys are names, not keywords. */
-private val mapKeys =
+internal val mapKeys =
     schemaMapKeys +
         setOf("responses", "parameters", "headers", "requestBodies", "mediaTypes", "content", "paths", "callbacks", "webhooks", "pathItems")
 
 /** The keys whose value is any JSON, never a schema. */
-private val valueKeys = setOf("default", "enum", "const", "example", "examples")
+internal val valueKeys = setOf("default", "enum", "const", "example", "examples")
+
+/** Whether [key] is an extension (`x-internal`), whose value can be anything. */
+internal fun isExtension(key: String): Boolean = key.startsWith("x-")
 
 /**
  * Declares as an empty schema the ones that accept any value but that the OpenAPI library or the generator cannot read:

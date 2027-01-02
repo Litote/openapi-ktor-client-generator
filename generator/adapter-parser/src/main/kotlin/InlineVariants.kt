@@ -11,6 +11,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 import org.litote.openapi.ktor.client.generator.domain.uniqueIn
 import org.litote.openapi.ktor.client.generator.shared.capitalize
+import org.litote.openapi.ktor.client.generator.shared.replaceNonIdentifierChars
 import org.litote.openapi.ktor.client.generator.shared.snakeToCamelCase
 
 private const val ONE_OF_KEY = "oneOf"
@@ -81,7 +82,7 @@ private class InlineVariantDeclarations(
     private fun operations(element: JsonElement): JsonElement =
         (element as? JsonObject)?.mapObject { [key, value] ->
             when {
-                key == "additionalOperations" -> operations(value)
+                key == ADDITIONAL_OPERATIONS_KEY -> operations(value)
                 value is JsonObject && OPERATION_ID_KEY in value -> operation(value)
                 else -> value
             }
@@ -191,7 +192,7 @@ private class InlineVariantDeclarations(
         (this[REQUIRED_KEY] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
 
     private fun String.toLabel(): String? =
-        split("[^A-Za-z0-9]+".toRegex()).joinToString("") { it.snakeToCamelCase().capitalize() }.ifEmpty { null }
+        replaceNonIdentifierChars(" ").split(' ').joinToString("") { it.snakeToCamelCase().capitalize() }.ifEmpty { null }
 
     private fun JsonElement.isReference(): Boolean = this is JsonObject && REF_KEY in this
 

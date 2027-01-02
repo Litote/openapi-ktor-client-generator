@@ -14,7 +14,8 @@ import com.squareup.kotlinpoet.TypeSpec
 import org.litote.openapi.ktor.client.generator.domain.DomainTypeSpec
 import org.litote.openapi.ktor.client.generator.domain.OperationSpec
 import org.litote.openapi.ktor.client.generator.domain.SseEventSpec
-import org.litote.openapi.ktor.client.generator.domain.sseEventClassName
+import org.litote.openapi.ktor.client.generator.domain.UNKNOWN_SSE_EVENT_CLASS
+import org.litote.openapi.ktor.client.generator.domain.sseEventClassNames
 import org.litote.openapi.ktor.client.generator.shared.uncapitalize
 
 internal val channelFlowMember = MemberName("kotlinx.coroutines.flow", "channelFlow")
@@ -45,15 +46,16 @@ internal class SseEventTypes(
     private val dataTypeName: (DomainTypeSpec) -> TypeName,
 ) {
     private val events = operation.sseEvents
+    private val classNames = sseEventClassNames(events.map { it.eventName })
     private val isSingleClass = events.size == 1 && events.first().eventName == null
     private val fallback: SseEventSpec? = events.firstOrNull { it.eventName == null }
 
     /** The class of an event kind: [eventClass] itself, or one of its subclasses. */
     private fun SseEventSpec.className(): ClassName =
-        if (isSingleClass) eventClass else eventClass.nestedClass(sseEventClassName(eventName, events.size))
+        if (isSingleClass) eventClass else eventClass.nestedClass(classNames.getValue(eventName))
 
     /** The class of the events that no named kind matches when no kind without name is declared. */
-    private val unknownClass: ClassName = eventClass.nestedClass("Unknown")
+    private val unknownClass: ClassName = eventClass.nestedClass(UNKNOWN_SSE_EVENT_CLASS)
 
     fun buildTypes(): TypeSpec {
         if (isSingleClass) return buildEventClass(eventClass, events.first().dataTypeOf(), eventNameConstant = null, isSubclass = false)

@@ -871,7 +871,9 @@ public final class org/litote/openapi/ktor/client/generator/domain/SseEventSpec 
 }
 
 public final class org/litote/openapi/ktor/client/generator/domain/SseEventSpecKt {
+	public static final field UNKNOWN_SSE_EVENT_CLASS Ljava/lang/String;
 	public static final fun sseEventClassName (Ljava/lang/String;I)Ljava/lang/String;
+	public static final fun sseEventClassNames (Ljava/util/List;)Ljava/util/Map;
 }
 
 public final class org/litote/openapi/ktor/client/generator/domain/SubtypeHint {

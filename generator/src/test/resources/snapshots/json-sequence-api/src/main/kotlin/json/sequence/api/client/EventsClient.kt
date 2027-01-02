@@ -24,6 +24,7 @@ import io.ktor.utils.io.writeStringUtf8
 import json.sequence.api.client.ClientConfiguration.Companion.defaultClientConfiguration
 import json.sequence.api.model.Error
 import json.sequence.api.model.Event
+import kotlin.Exception
 import kotlin.Int
 import kotlin.Long
 import kotlin.String

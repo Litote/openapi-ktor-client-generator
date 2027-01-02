@@ -451,6 +451,7 @@ return when (response.status.value) {
 - The `content` declared for a `204`, `205` or `304` response is ignored: HTTP does not allow a body with these codes.
 - A response key that is neither a status code between `100` and `599`, nor a range from `1XX` to `5XX`, nor `default`
   is ignored with a warning.
+- An operation without `responses` (OpenAPI 3.1) has a success response without body, for the `2xx` codes.
 
 ### Unknown failures
 
@@ -726,6 +727,36 @@ which code still uses them.
 A schema marked `deprecated` in the components is generated as long as something uses it. There is no option to generate the
 deprecated elements: to keep one for a while, remove its `deprecated` keyword from your copy of the spec.
 
+### Names
+
+The names of the specification are converted to Kotlin names. Their letters are kept, whatever the alphabet (`prénom`, `日本`), and
+the other characters are removed (`per-page` → `perPage`). A name that the generated code could not use is changed:
+
+| Name | In the generated code |
+|---|---|
+| Tags with the same client name (`user`, `User`, `user-controller`) | a single client with all their operations |
+| Tag `default`, next to operations without tag | `Default2Client`, since `DefaultClient` is the implementation of `Client` |
+| Several operations with the same name (`get-pet`, `getPet`), `toString`, `hashCode` | the method and the path, like without `operationId`: `getPetsWithId` |
+| Parameter with a name that the function uses (`configuration`, `response`, `request` next to a body, …) | `configurationParameter` |
+| Response headers with the same name (`X-A`, `x_a`) | `xA`, `xA_2` |
+| Event `unknown` or `default` of a server-sent event stream | `UnknownEvent`, `DefaultEvent` |
+| Schema `Companion` | `CompanionModel` |
+
+### References
+
+The references to the components, and to any other element of the document (`#/components/schemas/Pet/properties/owner`,
+`#/paths/~1pets/get/responses/200`, `#/$defs/Owner` in a schema that has its own `$defs`), are supported. The schema of such a
+reference becomes a class named after its path (`PetOwner`).
+
+The references to other files are not. When a generated operation uses one of them, or a reference that does not exist, the
+generation fails with the list of these references. Bundle the files of the specification in a single one first, for example with
+`redocly bundle`.
+
+### Schemas with too many properties
+
+The JVM does not accept a constructor with more than 255 parameters. A schema with more properties than that (about 245, and half as
+many when they are required numbers) is a `JsonElement`, with a warning, and so is a `oneOf` that contains it.
+
 ### Parameter serialization
 
 Query, header, path and cookie parameters follow the OpenAPI `style` and `explode` keywords. When they are not
@@ -757,6 +788,9 @@ A parameter that accepts several types (`oneOf` / `anyOf`) is a `JsonElement`, s
 
 A parameter declared with a JSON `content` instead of a `schema` has the type of the schema of this content, and is sent as JSON text,
 whatever its type and its location: `?filter={"name":"a"}`, `?names=["a","b"]`. A parameter with another media type is a `String`.
+
+An object declared as the whole query string (`in: querystring`, OpenAPI 3.2) with the `application/x-www-form-urlencoded` media type
+is sent like an exploded query parameter. With another media type, the parameter is ignored with a warning.
 
 When several parameters of an operation have the same Kotlin name (`id` in the path and in the query, or `user_id` and `userId`),
 the first one keeps it and the location is added to the name of the next ones: `id`, `idQuery`.

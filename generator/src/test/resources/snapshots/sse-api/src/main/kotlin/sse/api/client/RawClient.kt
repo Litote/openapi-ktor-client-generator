@@ -2,6 +2,7 @@ package sse.api.client
 
 import io.ktor.client.plugins.sse.ClientSSESession
 import io.ktor.client.plugins.sse.sse
+import kotlin.Exception
 import kotlin.String
 import kotlin.Unit
 import kotlin.coroutines.cancellation.CancellationException

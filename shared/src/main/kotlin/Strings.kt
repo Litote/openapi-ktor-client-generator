@@ -1,5 +1,7 @@
 package org.litote.openapi.ktor.client.generator.shared
 
+import java.text.Normalizer
+
 /**
  * Returns a capitalized string.
  */
@@ -10,7 +12,24 @@ public fun String.capitalize(): String = if (firstOrNull()?.isLowerCase() == tru
  */
 public fun String.uncapitalize(): String = if (firstOrNull()?.isUpperCase() == true) replaceFirstChar { it.lowercase() } else this
 
-private val snakeToCamelCaseRegex = "_[a-z]".toRegex()
+/** A lowercase letter, of any alphabet. */
+private const val LOWERCASE = "[\\p{Ll}&&[\\x{0}-\\x{FFFF}]]"
+
+/**
+ * A character that a Kotlin identifier cannot contain, or an underscore. The letters and the digits of every alphabet are accepted,
+ * except the ones that need two UTF-16 characters, which the Kotlin compiler refuses.
+ */
+private const val NON_IDENTIFIER_CHAR = "(?:[^\\p{L}\\p{Nd}]|[\\x{10000}-\\x{10FFFF}])"
+
+private val nonIdentifierCharsRegex = "$NON_IDENTIFIER_CHAR+".toRegex()
+
+/** Replaces each group of characters that are neither letters nor digits by [replacement]: `per-page` -> `per_page`. */
+public fun String.replaceNonIdentifierChars(replacement: String): String = composed().replace(nonIdentifierCharsRegex, replacement)
+
+/** This text with each accent in the same character as its letter, since an accent alone is not a letter. */
+private fun String.composed(): String = Normalizer.normalize(this, Normalizer.Form.NFC)
+
+private val snakeToCamelCaseRegex = "_$LOWERCASE".toRegex()
 
 /**
  * Returns true when this string contains an underscore.
@@ -24,8 +43,8 @@ public fun String.snakeToCamelCase(): String =
     replace(snakeToCamelCaseRegex) { it.value.last().uppercase() }
         .replace("_", "")
 
-private val illegalIdentifierCharRegex = "[^a-zA-Z0-9_]".toRegex()
-private val sanitizeToCamelCaseRegex = "[^a-zA-Z0-9][a-z]".toRegex()
+private val illegalIdentifierCharRegex = "(?!_)$NON_IDENTIFIER_CHAR".toRegex()
+private val sanitizeToCamelCaseRegex = "$NON_IDENTIFIER_CHAR$LOWERCASE".toRegex()
 
 /**
  * Returns true when this string contains characters that are not valid in a Kotlin identifier.
@@ -37,10 +56,11 @@ public fun String.hasIllegalIdentifierChars(): Boolean = illegalIdentifierCharRe
  * For example, "planetiler:buildtime" -> "planetilerBuildtime"
  */
 public fun String.sanitizeToIdentifier(): String =
-    replace(sanitizeToCamelCaseRegex) { it.value.last().uppercase() }
+    composed()
+        .replace(sanitizeToCamelCaseRegex) { it.value.last().uppercase() }
         .replace(illegalIdentifierCharRegex, "")
 
-private val tagToCamelCaseRegex = "-[a-z]".toRegex()
+private val tagToCamelCaseRegex = "-$LOWERCASE".toRegex()
 
 /**
  * Converts dash-separated tags to camelCase by uppercasing characters after dashes,
@@ -80,7 +100,7 @@ public fun Set<String>.toSharedGroupDirName(): String {
     return "shared-${parts.first()}-$hash"
 }
 
-private val camelCaseToSnakeCaseRegex = "([a-z])([A-Z])".toRegex()
+private val camelCaseToSnakeCaseRegex = "(\\p{Ll})(\\p{Lu})".toRegex()
 
 /**
  * Converts camelCase or dash-separated strings to UPPER_SNAKE_CASE.

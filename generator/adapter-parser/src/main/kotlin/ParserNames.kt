@@ -1,7 +1,6 @@
 package org.litote.openapi.ktor.client.generator.adapter.parser
 
 import com.squareup.kotlinpoet.ClassName
-import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.asClassName
 import community.flock.kotlinx.openapi.bindings.Schema
@@ -15,13 +14,19 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
+import org.litote.openapi.ktor.client.generator.domain.DefaultValueSpec
 import org.litote.openapi.ktor.client.generator.domain.enumFieldNames
+import org.litote.openapi.ktor.client.generator.domain.propertyFieldNames
 import org.litote.openapi.ktor.client.generator.shared.capitalize
+import org.litote.openapi.ktor.client.generator.shared.replaceNonIdentifierChars
 import org.litote.openapi.ktor.client.generator.shared.sanitizeToIdentifier
 import org.litote.openapi.ktor.client.generator.shared.snakeToCamelCase
+import org.litote.openapi.ktor.client.generator.shared.toUpperSnakeCase
 
 private const val NULL_LITERAL = "null"
-private val nameRegex = "[^A-Za-z0-9]+".toRegex()
+
+/** Kotlin has no literal for this value: `-9223372036854775808` is the opposite of a number that is too large. */
+private const val MIN_LONG_LITERAL = "kotlin.Long.MIN_VALUE"
 
 /**
  * The characters that a name cannot contain on all the platforms, even between backticks: the JVM refuses a few ones (`.`, `/`…), and
@@ -38,12 +43,26 @@ internal fun String.toKotlinName(): String {
     return parts.firstOrNull().orEmpty() + parts.drop(1).joinToString("") { it.capitalize() }
 }
 
-internal fun constName(name: String): String = name.replace(nameRegex, "_").trim('_').uppercase()
+internal fun constName(name: String): String =
+    name
+        .replaceNonIdentifierChars("_")
+        .trim('_')
+        .uppercase()
+        .ifEmpty { symbolName(name).toUpperSnakeCase() }
 
 /** Name of the class generated for the inline enum called [name] in the specification. */
-internal fun inlineTypeName(name: String): String = name.sanitizeToIdentifier().snakeToCamelCase().capitalize()
+internal fun inlineTypeName(name: String): String =
+    name
+        .sanitizeToIdentifier()
+        .snakeToCamelCase()
+        .ifEmpty { symbolName(name) }
+        .capitalize()
 
-internal fun parameterTypeBaseName(name: String): String = name.replace(nameRegex, "_")
+internal fun parameterTypeBaseName(name: String): String =
+    name.replaceNonIdentifierChars("_").let { if (it == "_") symbolName(name) else it }
+
+/** The name of the characters of [name], which has neither letter nor digit: `*` -> `asterisk`. */
+private fun symbolName(name: String): String = propertyFieldNames(listOf(name)).getValue(name)
 
 internal fun parameterVariableName(name: String): String {
     val normalized = parameterTypeBaseName(name)
@@ -59,39 +78,40 @@ private fun enumConstantName(
     enumValues: List<String>,
 ): String? = enumFieldNames(enumValues)[value]
 
-internal fun parameterDefaultLiteral(
+/** The default value of a parameter, null when it is not declared or when it is not a value of the type. */
+internal fun parameterDefaultValue(
     schemaOrReference: SchemaOrReference?,
     typeName: TypeName,
-): CodeBlock? {
+): DefaultValueSpec? {
     val schema = schemaOrReference as? Schema ?: return null
-    val defaultValue = schema.default as? JsonPrimitive ?: return null
+    val defaultValue = (schema.default as? JsonPrimitive)?.takeUnless { it is JsonNull } ?: return null
     return when {
         typeName is ClassName && typeName.isInlineEnum() -> {
-            enumConstantName(defaultValue.content, schema.enumValues)?.let { CodeBlock.of("%L.%N", typeName.simpleName, it) }
+            enumConstantName(defaultValue.content, schema.enumValues)?.let { DefaultValueSpec.EnumDefaultSpec(typeName.simpleName, it) }
         }
 
         typeName.isString() -> {
-            defaultValue.contentOrNull?.let { CodeBlock.of("%S", it) }
+            DefaultValueSpec.StringDefaultSpec(defaultValue.content)
         }
 
         typeName.isBoolean() -> {
-            defaultValue.booleanOrNull?.let { CodeBlock.of("%L", it) }
+            defaultValue.booleanOrNull?.let { DefaultValueSpec.BooleanDefaultSpec(it) }
         }
 
         typeName.isLong() -> {
-            defaultValue.longOrNull?.let { CodeBlock.of("%L", it) }
+            defaultValue.longOrNull?.let { DefaultValueSpec.LongDefaultSpec(it) }
         }
 
         typeName.isDouble() -> {
-            defaultValue.doubleOrNull?.let { CodeBlock.of("%L", it) }
+            defaultValue.doubleOrNull?.let { DefaultValueSpec.DoubleDefaultSpec(it) }
         }
 
         typeName.isFloat() -> {
-            defaultValue.floatOrNull?.let { CodeBlock.of("%LF", it) }
+            defaultValue.floatOrNull?.let { DefaultValueSpec.FloatDefaultSpec(it) }
         }
 
         typeName.isInt() -> {
-            defaultValue.intOrNull?.let { CodeBlock.of("%L", it) }
+            defaultValue.intOrNull?.let { DefaultValueSpec.IntDefaultSpec(it) }
         }
 
         else -> {
@@ -119,7 +139,7 @@ internal fun propertyDefaultLiteral(
         defaultValue.isString -> null
         typeName.isBoolean() -> defaultValue.booleanOrNull?.toString()
         typeName.isInt() -> defaultValue.intOrNull?.toString()
-        typeName.isLong() -> defaultValue.longOrNull?.toString()
+        typeName.isLong() -> defaultValue.longOrNull?.let { if (it == Long.MIN_VALUE) MIN_LONG_LITERAL else it.toString() }
         typeName.isDouble() -> defaultValue.doubleOrNull?.toString()
         typeName.isFloat() -> defaultValue.floatOrNull?.let { "${it}F" }
         else -> null

@@ -87,7 +87,11 @@ internal class RequestConformance(
 
         fun check(request: ReceivedRequest): List<String> =
             buildList {
-                if (request.method != operation.method) add("Method ${request.method} instead of ${operation.method}")
+                if (!request.method.equals(operation.method, ignoreCase = true)) {
+                    add(
+                        "Method ${request.method} instead of ${operation.method}",
+                    )
+                }
                 addAll(checkPath(request))
                 addAll(checkQuery(request))
                 addAll(checkHeaders(request))

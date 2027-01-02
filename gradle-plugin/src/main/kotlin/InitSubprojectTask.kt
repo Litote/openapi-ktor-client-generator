@@ -500,7 +500,7 @@ public abstract class InitSubprojectTask : DefaultTask() {
         }
 
         internal fun String.toKebabCase(): String =
-            replace(Regex("([a-zA-Z0-9])([A-Z])")) { "${it.groupValues[1]}-${it.groupValues[2]}" }
+            replace(Regex("([\\p{L}\\p{Nd}])(\\p{Lu})")) { "${it.groupValues[1]}-${it.groupValues[2]}" }
                 .lowercase()
 
         /** Converts e.g. "shared-order-user" to "sharedOrderUser" (camelCase). */

@@ -42,7 +42,8 @@ internal class OperationBuilder(
         val headerParameters: List<OperationParameterSpec>,
         val cookieParameters: List<OperationParameterSpec>,
         val trimmedPath: CodeBlock,
-        val isTrace: Boolean,
+        /** The method to set when Ktor has no function for it, null otherwise. */
+        val customMethod: String?,
         /** The statement that adds the credentials to the request, or null when the operation needs none. */
         val authentication: CodeBlock?,
     )
@@ -110,7 +111,14 @@ internal class OperationBuilder(
         val cancellationExceptionClass = ClassName("kotlin.coroutines.cancellation", "CancellationException")
         const val ALIAS_HEADER = "setHeader"
         const val STREAMING_SUFFIX = "Streaming"
-        const val CATCH_EXCEPTION = "catch(e: Exception)"
+        const val CATCH_EXCEPTION = "catch(e: %T)"
+        val exceptionClass = ClassName("kotlin", "Exception")
+
+        /** The methods that have their own function in Ktor. */
+        val KTOR_METHODS = setOf("get", "put", "post", "delete", "options", "head", "patch")
+
+        /** The methods with a field in lowercase in the path items. */
+        val PATH_ITEM_METHODS = KTOR_METHODS + setOf("trace", "query")
         const val BLOCK_INVOKED = "blockInvoked"
         const val RECEIVED_RESPONSE = "receivedResponse"
         val httpResponseClass = ClassName("io.ktor.client.statement", "HttpResponse")
@@ -181,7 +189,7 @@ internal class OperationBuilder(
                 headerParameters = headerParameters,
                 cookieParameters = cookieParameters,
                 trimmedPath = trimmedPath,
-                isTrace = operationInfo.isTrace,
+                customMethod = operationInfo.customMethod,
                 authentication = authenticateStatement(operationInfo.security, context.securityRequirementConstants),
             )
 
@@ -222,7 +230,7 @@ internal class OperationBuilder(
                 modelPackageOverrides,
             )
 
-        val methodMember = MemberName(KTOR_REQUEST, if (operationInfo.isTrace) "request" else operationInfo.method)
+        val methodMember = MemberName(KTOR_REQUEST, if (operationInfo.customMethod != null) "request" else operationInfo.method)
         val funBuilder =
             declareOperation(interfaceBuilder, interfaceClass, operationInfo, functionName, operationParams) {
                 returns(responseSealedClass)
@@ -287,8 +295,13 @@ internal class OperationBuilder(
         }
     }
 
-    /** Ktor has no function for the `TRACE` method, unlike the other ones: the generic one is called. */
-    private val OperationSpec.isTrace: Boolean get() = method.equals("trace", ignoreCase = true)
+    /**
+     * The method of an operation without its own Ktor function (`TRACE`, `QUERY` and the additional ones of OpenAPI 3.2): the generic
+     * one is called. The case of the additional ones is the one to send.
+     */
+    private val OperationSpec.customMethod: String? get() = if (method in KTOR_METHODS) null else httpMethod
+
+    private val OperationSpec.httpMethod: String get() = if (method in PATH_ITEM_METHODS) method.uppercase() else method
 
     private fun OperationSpec.successContentTypes(): List<String> =
         responses
@@ -357,7 +370,7 @@ internal class OperationBuilder(
                 returns(resultType)
             }
         val prepareMember =
-            MemberName(KTOR_REQUEST, "prepare" + if (operationInfo.isTrace) "Request" else operationInfo.method.capitalize())
+            MemberName(KTOR_REQUEST, "prepare" + if (operationInfo.customMethod != null) "Request" else operationInfo.method.capitalize())
         funBuilder.addCode(
             buildStreamingFunctionBody(
                 prepareMember = prepareMember,
@@ -580,7 +593,7 @@ internal class OperationBuilder(
                 addParameter(ParameterSpec.builder("block", blockType).build())
             }
 
-        funBuilder.addCode(buildSseFunctionBody(params, operationInfo.method, requestBodyCtx))
+        funBuilder.addCode(buildSseFunctionBody(params, operationInfo.httpMethod, requestBodyCtx))
 
         clientBuilder.addFunction(funBuilder.build())
 
@@ -620,7 +633,7 @@ internal class OperationBuilder(
                 returns(flowClass.parameterizedBy(eventTypes.eventClass))
             }
         val body = CodeBlock.builder().beginControlFlow("return %M", channelFlowMember)
-        beginSseCall(body, params, operationInfo.method, requestBodyCtx)
+        beginSseCall(body, params, operationInfo.httpMethod, requestBodyCtx)
         body
             .beginControlFlow("incoming.collect { %N ->", SERVER_SENT_EVENT)
             .addStatement("send(%L)", eventTypes.decoding())
@@ -642,7 +655,7 @@ internal class OperationBuilder(
         builder.endControlFlow()
         builder.endControlFlow()
         addCancellationRethrow(builder)
-        builder.beginControlFlow(CATCH_EXCEPTION)
+        builder.beginControlFlow(CATCH_EXCEPTION, exceptionClass)
         addExceptionLogging(builder)
         builder.endControlFlow()
         return builder.build()
@@ -673,7 +686,7 @@ internal class OperationBuilder(
                 sseMember,
                 trimmedPath,
             )
-            if (!isGet) builder.addStatement("method = %T.parse(%S)", httpMethodClass, method.uppercase())
+            if (!isGet) builder.addStatement("this.method = %T.parse(%S)", httpMethodClass, method)
             addRegularHeaderParams(builder, params.headerParameters)
             addCookieParams(builder, params.cookieParameters)
             addQueryParams(builder, params.queryParameters)
@@ -901,13 +914,13 @@ internal class OperationBuilder(
                 }
             val value =
                 if (text == null) {
-                    CodeBlock.of("%L", "\"$prefix\${${param.camelCaseName}$suffix.encodeURLPathPart()}\"")
+                    CodeBlock.of("%L", "\"$prefix\${${CodeBlock.of("%N", param.camelCaseName)}$suffix.encodeURLPathPart()}\"")
                 } else {
                     CodeBlock.of("%S + %L.encodeURLPathPart()", prefix, text)
                 }
             builder.add(".replace(%S, ", "$prefix$variable")
             if (param.isOptional) {
-                builder.add("if(${param.camelCaseName} == null) \"\" else %L", value)
+                builder.add("if(%N == null) \"\" else %L", param.camelCaseName, value)
             } else {
                 builder.add("%L", value)
             }
@@ -934,7 +947,7 @@ internal class OperationBuilder(
         builder.endControlFlow()
         builder.endControlFlow()
         addCancellationRethrow(builder)
-        builder.beginControlFlow(CATCH_EXCEPTION)
+        builder.beginControlFlow(CATCH_EXCEPTION, exceptionClass)
         addExceptionLogging(builder)
         builder.add("return ")
         addFailedCall(builder, responseCtx, CodeBlock.of("%N?.let { %N(it) }", RECEIVED_RESPONSE, RAW_BODY_TEXT))
@@ -972,7 +985,7 @@ internal class OperationBuilder(
         builder.endControlFlow()
         builder.endControlFlow()
         addCancellationRethrow(builder)
-        builder.beginControlFlow(CATCH_EXCEPTION)
+        builder.beginControlFlow(CATCH_EXCEPTION, exceptionClass)
         builder.addStatement("if (%N) throw e", BLOCK_INVOKED)
         addExceptionLogging(builder)
         builder.add("return block(")
@@ -1008,7 +1021,7 @@ internal class OperationBuilder(
         acceptContentTypes: List<String>,
     ) {
         // `this`, since the operation can have a parameter named `method`.
-        if (operationParams.isTrace) builder.addStatement("this.method = %T.parse(%S)", httpMethodClass, "TRACE")
+        operationParams.customMethod?.let { builder.addStatement("this.method = %T.parse(%S)", httpMethodClass, it) }
         acceptContentTypes.forEach { contentType ->
             builder.addStatement(CALL_WITH_MEDIA_TYPE, acceptMember, contentTypeClass, contentType)
         }

@@ -56,6 +56,22 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN names that clash with the generated code WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "clashing-names-api",
+            openApiFile = "src/test/resources/clashing-names.json",
+        )
+    }
+
+    @Test
+    fun `GIVEN constructs that few specifications use WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "rare-constructs-api",
+            openApiFile = "src/test/resources/rare-constructs.json",
+        )
+    }
+
+    @Test
     fun `GIVEN sample spec WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "sample-api",

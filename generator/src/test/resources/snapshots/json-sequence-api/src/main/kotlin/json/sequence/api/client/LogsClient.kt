@@ -14,6 +14,7 @@ import io.ktor.utils.io.core.readText
 import io.ktor.utils.io.readAvailable
 import io.ktor.utils.io.readLine
 import json.sequence.api.client.ClientConfiguration.Companion.defaultClientConfiguration
+import kotlin.Exception
 import kotlin.Int
 import kotlin.Long
 import kotlin.String

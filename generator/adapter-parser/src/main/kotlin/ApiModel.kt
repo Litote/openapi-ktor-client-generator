@@ -47,7 +47,6 @@ import org.litote.openapi.ktor.client.generator.domain.uniqueIn
 import org.litote.openapi.ktor.client.generator.shared.capitalize
 import org.litote.openapi.ktor.client.generator.shared.ensureEndsWith
 import org.litote.openapi.ktor.client.generator.shared.snakeToCamelCase
-import org.litote.openapi.ktor.client.generator.shared.toOrNull
 import java.nio.file.Files
 import java.nio.file.Path
 import org.yaml.snakeyaml.Yaml as SnakeYaml
@@ -152,13 +151,18 @@ internal class ApiModel private constructor(
                 }
             val jsonContent = declareAnySchemas(removeUnsupportedSecuritySchemes(documentContent))
 
-            val operationsContent = removeContentOfEmptyResponses(inlinePathParameters(jsonContent))
-            val mergedContent = mergeStringEnums(normalizeSchemaReferences(operationsContent))
+            val resolvedContent = replaceQueryStrings(replaceNestedReferences(jsonContent))
+            val operationsContent = normalizeResponses(inlinePathParameters(resolvedContent))
+            val mergedContent = mergeStringEnums(normalizeSchemaReferences(mergeValueCompositions(operationsContent)))
             val sharedContent = declareSharedProperties(simplifyNullableVariants(mergedContent))
             val simplifiedContent = liftAdditionalProperties(liftUnionProperties(sharedContent))
             val unionContent = declareSealedUnions(simplifiedContent, includesAnyOf = configuration.anyOfMode == AnyOfMode.SEALED)
-            val normalizedContent = declareInlineVariants(unionContent)
-            return ApiModel(openApiParser.decodeFromString(normalizedContent), configuration)
+            val normalizedContent = replaceLargeSchemas(declareInlineVariants(unionContent))
+            return ApiModel(openApiParser.decodeFromString(normalizedContent), configuration).also { apiModel ->
+                checkReferences(normalizedContent, apiModel.pathsByTags.values.flatten()) { path ->
+                    httpMethods.any { configuration.operationFilter(OperationMetaSpec(path, it, emptyList())) }
+                }
+            }
         }
 
         private fun yamlToJson(yamlContent: String): String {
@@ -238,16 +242,8 @@ internal class ApiModel private constructor(
             .entries
             .asSequence()
             .flatMap { [path, item] ->
-                listOfNotNull(
-                    "get" toOrNull item.get,
-                    "put" toOrNull item.put,
-                    "post" toOrNull item.post,
-                    "delete" toOrNull item.delete,
-                    "options" toOrNull item.options,
-                    "head" toOrNull item.head,
-                    "patch" toOrNull item.patch,
-                    "trace" toOrNull item.trace,
-                ).asSequence()
+                item.operations
+                    .asSequence()
                     .flatMap { [method, operation] ->
                         (
                             operation
@@ -417,18 +413,10 @@ internal class ApiModel private constructor(
                     .values
                     .filterIsInstance<Schema>()
             val operations =
-                model.paths.orEmpty().values.flatMap { pathItem ->
-                    listOfNotNull(
-                        pathItem.get,
-                        pathItem.post,
-                        pathItem.put,
-                        pathItem.delete,
-                        pathItem.patch,
-                        pathItem.options,
-                        pathItem.head,
-                        pathItem.trace,
-                    )
-                }
+                model.paths
+                    .orEmpty()
+                    .values
+                    .flatMap { pathItem -> pathItem.operations.map { [_, operation] -> operation } }
             val allOfRefs = componentSchemas.flatMap { it.allOf.orEmpty() }.filterIsInstance<Reference>()
             val typeRefs =
                 componentSchemas.flatMap { it.schemaAllReferences(includesAllOf = false) } + operations.flatMap { it.allReferences() }
@@ -465,7 +453,7 @@ internal class ApiModel private constructor(
     private fun Parameter.hasDefaultConstant(): Boolean {
         val parameterSchema = parameterSchema(this)
         val typeName = parameterSchema?.let { getClassName(constName(name), it) } ?: return false
-        return typeName.isPrimitive() && parameterDefaultLiteral(parameterSchema, typeName) != null
+        return typeName.isPrimitive() && parameterDefaultValue(parameterSchema, typeName) != null
     }
 
     /** The supported security schemes of the spec; the other ones are ignored with a warning. */
@@ -929,10 +917,7 @@ internal class ApiModel private constructor(
     /** The Kotlin type of a reference to the component schema [refName]. */
     internal fun referencedType(refName: String): TypeName =
         resolveInlinedReference(refName)
-            ?: ClassName(
-                configuration.resolvedModelPackage,
-                if (refName == "Companion") "${configuration.resolvedModelPackage}.$refName" else refName,
-            )
+            ?: ClassName(configuration.resolvedModelPackage, refName)
 
     fun getClassName(
         name: String,

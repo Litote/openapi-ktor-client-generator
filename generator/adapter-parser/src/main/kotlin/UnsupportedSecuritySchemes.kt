@@ -11,7 +11,6 @@ import kotlinx.serialization.json.contentOrNull
 private const val COMPONENTS_KEY = "components"
 private const val SECURITY_SCHEMES_KEY = "securitySchemes"
 private const val SECURITY_KEY = "security"
-private const val PATHS_KEY = "paths"
 private const val MUTUAL_TLS_TYPE = "mutualTLS"
 
 /** The types that the OpenAPI library can read. */
@@ -54,9 +53,19 @@ private fun JsonObject.withoutRequiredSchemes(names: Set<String>): JsonObject =
     JsonObject(
         mapValues { [key, value] ->
             when (key) {
-                SECURITY_KEY -> value.withoutSchemes(names)
-                PATHS_KEY -> value.mapObjectValues { pathItem -> pathItem.mapObjectValues { it.withoutSecuritySchemes(names) } }
-                else -> value
+                SECURITY_KEY -> {
+                    value.withoutSchemes(names)
+                }
+
+                PATHS_KEY -> {
+                    value.mapObjectValues { pathItem ->
+                        (pathItem as? JsonObject)?.mapOperations { it.withoutSecuritySchemes(names) } ?: pathItem
+                    }
+                }
+
+                else -> {
+                    value
+                }
             }
         },
     )
@@ -64,8 +73,8 @@ private fun JsonObject.withoutRequiredSchemes(names: Set<String>): JsonObject =
 private fun JsonElement.mapObjectValues(transform: (JsonElement) -> JsonElement): JsonElement =
     if (this is JsonObject) JsonObject(mapValues { [_, value] -> transform(value) }) else this
 
-private fun JsonElement.withoutSecuritySchemes(names: Set<String>): JsonElement {
-    val requirements = (this as? JsonObject)?.get(SECURITY_KEY) ?: return this
+private fun JsonObject.withoutSecuritySchemes(names: Set<String>): JsonObject {
+    val requirements = this[SECURITY_KEY] ?: return this
     return JsonObject(this + (SECURITY_KEY to requirements.withoutSchemes(names)))
 }
 
