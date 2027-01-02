@@ -671,6 +671,33 @@ even with this value: `{ "owner": null }`. The other properties are not sent whe
 identify their class: a constant (`const`, or an `enum` with one value) and the `discriminator` of a `oneOf`. `WebSearchTool()` is sent as
 `{ "type": "web_search" }`.
 
+### Optional properties set to `null`
+
+An optional property that accepts `null` has a `null` default, and is not sent with this value. The generated code cannot tell a property
+that is absent from one that is explicitly `null`:
+
+| JSON | Usual meaning in a `PATCH` | Kotlin |
+|---|---|---|
+| `{ "title": "a", "description": "b" }` | replace the description | `Update(title = "a", description = "b")` |
+| `{ "title": "a" }` | keep the description | `Update(title = "a")` |
+| `{ "title": "a", "description": null }` | erase the description | not supported: `Update(title = "a", description = null)` sends `{ "title": "a" }` |
+
+It only matters for an API that gives a different meaning to both, often to erase a value. A `required` property is not concerned, nor
+an optional one with a `default` other than `null`: their `null` is sent.
+
+To send an explicit `null`, call the HTTP client of the configuration with a `JsonObject`:
+
+```kotlin
+configuration.client.patch("items/$id") {
+    contentType(ContentType.Application.Json)
+    setBody(buildJsonObject { put("description", JsonNull) })
+    configuration.authenticate(this) // only generated when the specification has a security scheme
+}
+```
+
+Do not set `encodeDefaults = true` in `ClientConfiguration.json` for this: every property that is not set would be sent as `null`, and the
+server could erase them all.
+
 ### `readOnly` and `writeOnly` properties
 
 A `readOnly` property is sent only in responses, a `writeOnly` property only in requests. Both are generated as

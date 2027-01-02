@@ -762,6 +762,9 @@ would omit them. So does `ModelPropertySpec.isDefaultSent`, for the optional pro
 or the discriminator of a sealed parent. The class has an `@OptIn`: the annotation is experimental in kotlinx.serialization 1.9. The default value set by
 `defaultEnumValue` (`UnknownEnumValueModule`) is not a value of the spec, so it is never sent.
 
+**Optional nullable properties**: an explicit `null` is not sent, on purpose (documented limit). A type with three states would be an
+option, off by default.
+
 **Inline objects in arrays and maps** (`InlineItems.kt`): `ApiModel.getItemClassName` gives `ClassName("", inlineTypeName(name))`
 for them, so every `getClassName(name, schema)` call that can meet one must generate the class of `inlineItemObject()` with the
 same name, or replace it with `withoutInlineItems()` (forms, and parameters, whose class comes from `buildAdditionalModel`).
