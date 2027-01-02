@@ -6,6 +6,7 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
+import kotlin.Exception
 import kotlin.Long
 import kotlin.String
 import kotlin.Unit
@@ -44,7 +45,7 @@ public class DefaultChatClient(
   override suspend fun streamChat(request: Prompt, block: suspend ClientSSESession.() -> Unit) {
     try {
       configuration.client.sse(urlString = "chat", request = {
-        method = HttpMethod.parse("POST")
+        this.method = HttpMethod.parse("POST")
         setBody(request)
         contentType(ContentType.Application.Json)
       }
@@ -62,7 +63,7 @@ public class DefaultChatClient(
 
   override fun streamChat(request: Prompt): Flow<ChatClient.StreamChatEvent> = channelFlow {
     configuration.client.sse(urlString = "chat", request = {
-      method = HttpMethod.parse("POST")
+      this.method = HttpMethod.parse("POST")
       setBody(request)
       contentType(ContentType.Application.Json)
     }

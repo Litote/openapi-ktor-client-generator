@@ -17,6 +17,7 @@ import io.ktor.utils.io.readLine
 import json.sequence.api.client.ClientConfiguration.Companion.defaultClientConfiguration
 import json.sequence.api.model.Metric
 import kotlin.ByteArray
+import kotlin.Exception
 import kotlin.Int
 import kotlin.Long
 import kotlin.String

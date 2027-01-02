@@ -72,6 +72,8 @@ kotlin {
         "src/test/resources/snapshots/json-sequence-api/src/main/kotlin",
         "src/test/resources/snapshots/sse-api/src/main/kotlin",
         "src/test/resources/snapshots/security-api/src/main/kotlin",
+        "src/test/resources/snapshots/clashing-names-api/src/main/kotlin",
+        "src/test/resources/snapshots/rare-constructs-api/src/main/kotlin",
     )
 }
 

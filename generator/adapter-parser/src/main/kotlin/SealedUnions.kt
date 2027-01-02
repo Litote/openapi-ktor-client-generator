@@ -93,7 +93,7 @@ private class SealedUnionDeclarations(
             item.mapValues { [key, value] ->
                 when {
                     value !is JsonObject -> value
-                    key == "additionalOperations" -> pathItem(value, path)
+                    key == ADDITIONAL_OPERATIONS_KEY -> pathItem(value, path)
                     "responses" in value || "requestBody" in value -> operation(value, "${key}_$path")
                     else -> value
                 }

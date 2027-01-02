@@ -50,6 +50,8 @@ private val specifications =
         "nested-all-of-api" to "nested-all-of",
         "additional-properties-api" to "additional-properties",
         "yaml-api" to "yaml-api",
+        "clashing-names-api" to "clashing-names",
+        "rare-constructs-api" to "rare-constructs",
     )
 
 /**

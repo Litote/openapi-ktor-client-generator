@@ -73,12 +73,15 @@ internal fun stringLiteralCodeBlock(
         CodeBlock.of("%T.%N(%S)", ClassName.bestGuess(formatType.qualifiedName), formatType.parseFunction, value)
     }
 
+/** Kotlin has no literal for the smallest value: it is the opposite of a number that is too large. */
+private fun Long.toLiteral(): CodeBlock = if (this == Long.MIN_VALUE) CodeBlock.of("%T.MIN_VALUE", LONG) else CodeBlock.of("%L", this)
+
 internal fun DefaultValueSpec.toCodeBlock(formatType: StringFormatType? = null): CodeBlock =
     when (this) {
         is DefaultValueSpec.StringDefaultSpec -> stringLiteralCodeBlock(value, formatType)
         is DefaultValueSpec.BooleanDefaultSpec -> CodeBlock.of("%L", value)
         is DefaultValueSpec.IntDefaultSpec -> CodeBlock.of("%L", value)
-        is DefaultValueSpec.LongDefaultSpec -> CodeBlock.of("%L", value)
+        is DefaultValueSpec.LongDefaultSpec -> value.toLiteral()
         is DefaultValueSpec.DoubleDefaultSpec -> CodeBlock.of("%L", value)
         is DefaultValueSpec.FloatDefaultSpec -> CodeBlock.of("%LF", value)
         is DefaultValueSpec.EnumDefaultSpec -> CodeBlock.of("%L.%N", typeName, enumValue)

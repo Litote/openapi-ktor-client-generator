@@ -46,7 +46,7 @@ internal fun buildRawBodyTextFun(): FunSpec =
         .addStatement("content.%M(charset).ifEmpty { null }", MemberName("io.ktor.utils.io.core", "readText"))
         .nextControlFlow("catch (e: %T)", ClassName("kotlin.coroutines.cancellation", "CancellationException"))
         .addStatement("throw e")
-        .nextControlFlow("catch (_: Exception)")
+        .nextControlFlow("catch (_: %T)", ClassName("kotlin", "Exception"))
         .addStatement("null")
         .endControlFlow()
         .build()
