@@ -52,12 +52,13 @@ public class ApiModelGenerator public constructor(
     private val fallbackModelPackage: String = modelPackage,
     private val modules: List<ApiGeneratorModule> = emptyList(),
     /**
-     * Package of the string format serializers generated next to `ClientConfiguration`.
-     * When null, model properties use the default serializer of their type.
+     * Package of the string format serializers and of the `Optional` type generated next to `ClientConfiguration`.
+     * When null, model properties use the default serializer of their type, and `Optional` is not used.
      */
     private val clientPackage: String? = null,
 ) : ApiModelGeneratorConfig {
     private val stringFormatTypes: Map<String, StringFormatType> = modules.stringFormatTypes()
+    private val optionalTypes: OptionalTypes? = clientPackage?.let { OptionalTypes(it) }
 
     private companion object {
         private const val KS_PACKAGE = "kotlinx.serialization"
@@ -69,6 +70,8 @@ public class ApiModelGenerator public constructor(
         val experimentalSerializationApi: ClassName = ClassName(KS_PACKAGE, "ExperimentalSerializationApi")
         val optIn: ClassName = ClassName("kotlin", "OptIn")
         val encodeDefault: ClassName = ClassName(KS_PACKAGE, "EncodeDefault")
+        val encodeDefaultNever: AnnotationSpec =
+            AnnotationSpec.builder(encodeDefault).addMember("%T.NEVER", encodeDefault.nestedClass("Mode")).build()
         val experimentalSerializationOptIn: AnnotationSpec =
             AnnotationSpec.builder(optIn).addMember("%T::class", experimentalSerializationApi).build()
         val jsonContentPolymorphicSerializer: ClassName = ClassName(KSJ_PACKAGE, "JsonContentPolymorphicSerializer")
@@ -178,8 +181,9 @@ public class ApiModelGenerator public constructor(
             .interfaceBuilder(spec.name)
             .apply {
                 addParents(spec.interfaceParentNames, discriminatorValue = null)
-                spec.properties.forEach { (val type, val camelCaseName, val nestedModels, val isOverride) ->
-                    val typeName = type.toTypeName(fallbackModelPackage, modelPackageOverrides, stringFormatTypes)
+                spec.properties.forEach { property ->
+                    (val type, val camelCaseName, val nestedModels, val isOverride) = property
+                    val typeName = property.optional(type.toTypeName(fallbackModelPackage, modelPackageOverrides, stringFormatTypes))
                     val modifiers = listOfNotNull(KModifier.OVERRIDE.takeIf { isOverride })
                     addProperty(PropertySpec.builder(camelCaseName, typeName, modifiers).build())
                     nestedModels.forEach { nestedModel -> buildModel(nestedModel, className)?.let { addType(it) } }
@@ -570,7 +574,7 @@ public class ApiModelGenerator public constructor(
             ).apply {
                 if (additionalProperties != null) addAnnotation(keepGeneratedSerializer)
                 // `@EncodeDefault` is experimental in the oldest supported versions of kotlinx.serialization.
-                if (additionalProperties != null || properties.any { it.isDefaultEncoded() }) {
+                if (additionalProperties != null || properties.any { it.isDefaultEncoded() || it.isExplicitNull }) {
                     addAnnotation(experimentalSerializationOptIn)
                 }
                 addParents(spec.sealedParentNames + spec.interfaceParentNames, spec.discriminatorValue)
@@ -650,7 +654,11 @@ public class ApiModelGenerator public constructor(
         (schemaDefaultValue != null && (isRequired || isDefaultSent)) || (isRequired && type.nullable)
 
     private fun ModelPropertySpec.serializableTypeName(): TypeName =
-        type.toTypeName(fallbackModelPackage, modelPackageOverrides, stringFormatTypes, formatSerializerPackage = clientPackage)
+        optional(type.toTypeName(fallbackModelPackage, modelPackageOverrides, stringFormatTypes, formatSerializerPackage = clientPackage))
+
+    /** [typeName], or `Optional<typeName>` when the absence of this property is not the same as null. */
+    private fun ModelPropertySpec.optional(typeName: TypeName): TypeName =
+        optionalTypes?.takeIf { isExplicitNull }?.of(typeName.copy(nullable = true)) ?: typeName
 
     private fun buildPropertyParameter(property: ModelPropertySpec): ParameterSpec {
         val typeName = property.serializableTypeName()
@@ -658,6 +666,10 @@ public class ApiModelGenerator public constructor(
         val defaultValueString = computePropertyDefaultValue(property)
         val formatType = property.type.stringFormatType(stringFormatTypes)
         when {
+            property.isExplicitNull && optionalTypes != null -> {
+                builder.defaultValue("%T", optionalTypes.absent)
+            }
+
             defaultValueString == null -> {
                 // No default value: the constructor parameter is mandatory
             }
@@ -733,6 +745,7 @@ public class ApiModelGenerator public constructor(
             .apply {
                 if (property.isOverride) addModifiers(KModifier.OVERRIDE)
                 if (property.isDefaultEncoded()) addAnnotation(encodeDefault)
+                if (property.isExplicitNull) addAnnotation(encodeDefaultNever)
                 if (property.needsSerialName) {
                     addAnnotation(
                         AnnotationSpec

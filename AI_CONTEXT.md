@@ -141,7 +141,7 @@ See [CONTRIBUTING.md — Gradle Dependency Graph](CONTRIBUTING.md#gradle-depende
 | `generator:application` | `*.application` | `GenerateCodeService`, `GenerationSpecPartitioner` |
 | `generator:adapter-writer` | `*.adapter.writer` | `KotlinPoetFileWriter` |
 | `generator:adapter-parser` | `*.adapter.parser` | `OpenApiSpecificationParser(configuration)`, `ApiModel`, `SchemaAdapter` (version-agnostic extensions), `TypeNameConverter`, `ParserNames`, `ParserTypes`, `ApiOperation`, `ApiClassProperty` |
-| `generator:adapter-renderer` | `*.adapter.renderer` | `ApiClientGenerator`, `SecuritySchemeRendering` (`SecuritySchemeMembers`, `authenticateStatement`), `ApiModelGenerator`, `ApiClientConfigurationGenerator`, `OperationResponseGenerator`, `YamlContentConverterGenerator`, `OperationBuilder`, `ResponseBuilder`, `ParameterSerializationHelpers`, `KotlinPoets`, `KtorPoets` |
+| `generator:adapter-renderer` | `*.adapter.renderer` | `ApiClientGenerator`, `SecuritySchemeRendering` (`SecuritySchemeMembers`, `authenticateStatement`), `ApiModelGenerator`, `ApiClientConfigurationGenerator`, `OperationResponseGenerator`, `YamlContentConverterGenerator`, `OperationBuilder`, `ResponseBuilder`, `ParameterSerializationHelpers`, `OptionalGenerator`, `KotlinPoets`, `KtorPoets` |
 | `generator` (root) | `*.generator` | `ApiGenerator.kt` — composition root, the ONLY file importing all layers |
 
 ### Architectural Invariants and Port Design
@@ -203,6 +203,7 @@ data class ApiGeneratorConfiguration(
     val userAgent: String? = null,             // default of ClientConfiguration.userAgent (Ktor UserAgent plugin)
     val engine: String = CIO_ENGINE,           // default engine: qualified HttpClientEngineFactory name, or PLATFORM_ENGINE ("platform")
     val anyOfMode: AnyOfMode = JSON,           // anyOf with several schemas: JSON (JsonElement) or SEALED (sealed interface)
+    val explicitNull: Boolean = false,         // optional nullable properties of the requests: generated type Optional<T?>
 )
 ```
 
@@ -256,7 +257,7 @@ Map of model name → package to use when generating type references. Applied in
 |------|------|
 | `GeneratorPlugin.kt` | `Plugin<Project>` — registers tasks, wires source sets |
 | `ApiClientGeneratorsExtension.kt` | Root DSL: `apiClientGenerator { generators { }; skip; initSubproject { } }` |
-| `ApiClientGenerator.kt` | Per-generator DSL: `openApiFile`, `outputDirectory`, `basePackage`, `allowedPaths`, `modulesIds`, `customModules`, `skip`, `splitByClient`, `targetClientName`, `sharedBasePackage`, `splitGranularity`, `sharedModelGranularity`, `targetSharedGroup`, `additionalSharedGroupPackages`, `userAgent`, `engine`, `anyOfMode` |
+| `ApiClientGenerator.kt` | Per-generator DSL: `openApiFile`, `outputDirectory`, `basePackage`, `allowedPaths`, `modulesIds`, `customModules`, `skip`, `splitByClient`, `targetClientName`, `sharedBasePackage`, `splitGranularity`, `sharedModelGranularity`, `targetSharedGroup`, `additionalSharedGroupPackages`, `userAgent`, `engine`, `anyOfMode`, `explicitNull` |
 | `GenerateTask.kt` | `@CacheableTask` — calls `generate(ApiGeneratorConfiguration)`. `customModules` is `@Internal`: its inputs are `customModuleTypes` (an input of type `Class` makes Gradle hash the code of its class loader) and `customModuleKeys` (`ApiGeneratorModule.cacheKey`, the options); without `cacheKey`, the task is never up to date nor cached |
 | `GeneratedFilesManifest.kt` | Deletes the files that are no longer generated: compares `GenerationResult.Success.generatedFiles` (from `KotlinPoetFileWriter.writtenFiles`) with `.generated-files-<task>.txt` in `outputDirectory`. Never deletes a file that is not listed, listed by another task, or outside `src/main/kotlin` |
 | `InitSubprojectTask.kt` | Generates a new Gradle subproject from an OpenAPI spec |
@@ -794,6 +795,12 @@ Always render them with `%N` (`1d` → `` `1D` ``).
 would omit them. So does `ModelPropertySpec.isDefaultSent`, for the optional properties with a `default` that identify their class: a constant,
 or the discriminator of a sealed parent. The class has an `@OptIn`: the annotation is experimental in kotlinx.serialization 1.9. The default value set by
 `defaultEnumValue` (`UnknownEnumValueModule`) is not a value of the spec, so it is never sent.
+
+**Optional nullable properties** (`explicitNull`, off by default): an explicit `null` is sent with the generated type `Optional<T?>`
+(`OptionalGenerator`, in the client package of the shared module). `buildModelProperty` sets `ModelPropertySpec.isExplicitNull` for every optional
+property that accepts null, then `withExplicitNullInRequests` (`ExplicitNulls.kt`) only keeps it in the models that a request body can contain,
+and when all the classes linked by an interface (`allOf`) agree, since an override needs the same type. `Optional.Absent` is never encoded:
+`@EncodeDefault(NEVER)`. `OptionalSerializer` has the descriptor of the value, so that `coerceInputValues` still works.
 
 **Inline objects in arrays and maps** (`InlineItems.kt`): `ApiModel.getItemClassName` gives `ClassName("", inlineTypeName(name))`
 for them, so every `getClassName(name, schema)` call that can meet one must generate the class of `inlineItemObject()` with the

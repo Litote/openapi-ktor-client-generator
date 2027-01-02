@@ -11,8 +11,8 @@ public final class org/litote/openapi/ktor/client/generator/ApiGeneratorConfigur
 	public static final field Companion Lorg/litote/openapi/ktor/client/generator/ApiGeneratorConfiguration$Companion;
 	public static final field PLATFORM_ENGINE Ljava/lang/String;
 	public fun <init> ()V
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLjava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;Lorg/litote/openapi/ktor/client/generator/SharedModelGranularity;Ljava/util/Set;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/AnyOfMode;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLjava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;Lorg/litote/openapi/ktor/client/generator/SharedModelGranularity;Ljava/util/Set;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/AnyOfMode;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLjava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;Lorg/litote/openapi/ktor/client/generator/SharedModelGranularity;Ljava/util/Set;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/AnyOfMode;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLjava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;Lorg/litote/openapi/ktor/client/generator/SharedModelGranularity;Ljava/util/Set;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/AnyOfMode;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component10 ()Ljava/lang/String;
 	public final fun component11 ()Lorg/litote/openapi/ktor/client/generator/SplitGranularity;
@@ -22,6 +22,7 @@ public final class org/litote/openapi/ktor/client/generator/ApiGeneratorConfigur
 	public final fun component15 ()Ljava/lang/String;
 	public final fun component16 ()Ljava/lang/String;
 	public final fun component17 ()Lorg/litote/openapi/ktor/client/generator/AnyOfMode;
+	public final fun component18 ()Z
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Lkotlin/jvm/functions/Function1;
@@ -30,14 +31,15 @@ public final class org/litote/openapi/ktor/client/generator/ApiGeneratorConfigur
 	public final fun component7 ()Ljava/util/List;
 	public final fun component8 ()Z
 	public final fun component9 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLjava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;Lorg/litote/openapi/ktor/client/generator/SharedModelGranularity;Ljava/util/Set;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/AnyOfMode;)Lorg/litote/openapi/ktor/client/generator/ApiGeneratorConfiguration;
-	public static synthetic fun copy$default (Lorg/litote/openapi/ktor/client/generator/ApiGeneratorConfiguration;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLjava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;Lorg/litote/openapi/ktor/client/generator/SharedModelGranularity;Ljava/util/Set;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/AnyOfMode;ILjava/lang/Object;)Lorg/litote/openapi/ktor/client/generator/ApiGeneratorConfiguration;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLjava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;Lorg/litote/openapi/ktor/client/generator/SharedModelGranularity;Ljava/util/Set;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/AnyOfMode;Z)Lorg/litote/openapi/ktor/client/generator/ApiGeneratorConfiguration;
+	public static synthetic fun copy$default (Lorg/litote/openapi/ktor/client/generator/ApiGeneratorConfiguration;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLjava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/SplitGranularity;Lorg/litote/openapi/ktor/client/generator/SharedModelGranularity;Ljava/util/Set;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Lorg/litote/openapi/ktor/client/generator/AnyOfMode;ZILjava/lang/Object;)Lorg/litote/openapi/ktor/client/generator/ApiGeneratorConfiguration;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAnyOfMode ()Lorg/litote/openapi/ktor/client/generator/AnyOfMode;
 	public final fun getBasePackage ()Ljava/lang/String;
 	public final fun getClientPackage ()Ljava/lang/String;
 	public final fun getConfigPackage ()Ljava/lang/String;
 	public final fun getEngine ()Ljava/lang/String;
+	public final fun getExplicitNull ()Z
 	public final fun getGenerationModelPackage ()Ljava/lang/String;
 	public final fun getModelPackage ()Ljava/lang/String;
 	public final fun getModelPackageOverrides ()Ljava/util/Map;

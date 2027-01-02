@@ -55,6 +55,7 @@ kotlin {
         "src/test/resources/snapshots/inline-items-api/src/main/kotlin",
         "src/test/resources/snapshots/variant-kinds-api/src/main/kotlin",
         "src/test/resources/snapshots/any-of-api/src/main/kotlin",
+        "src/test/resources/snapshots/explicit-null-api/src/main/kotlin",
         "src/test/resources/snapshots/nested-one-of-api/src/main/kotlin",
         "src/test/resources/snapshots/nested-all-of-api/src/main/kotlin",
         "src/test/resources/snapshots/additional-properties-api/src/main/kotlin",

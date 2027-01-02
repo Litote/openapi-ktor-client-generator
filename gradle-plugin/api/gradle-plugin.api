@@ -6,6 +6,7 @@ public abstract class org/litote/openapi/ktor/client/generator/plugin/ApiClientG
 	public final fun getBasePackage ()Lorg/gradle/api/provider/Property;
 	public final fun getCustomModules ()Ljava/util/List;
 	public final fun getEngine ()Lorg/gradle/api/provider/Property;
+	public final fun getExplicitNull ()Lorg/gradle/api/provider/Property;
 	public final fun getModulesIds ()Lorg/gradle/api/provider/SetProperty;
 	public fun getName ()Ljava/lang/String;
 	public final fun getOpenApiFile ()Lorg/gradle/api/file/RegularFileProperty;
@@ -39,6 +40,7 @@ public abstract class org/litote/openapi/ktor/client/generator/plugin/GenerateTa
 	public final fun getCustomModuleTypes ()Ljava/util/List;
 	public final fun getCustomModules ()Ljava/util/List;
 	public abstract fun getEngine ()Lorg/gradle/api/provider/Property;
+	public abstract fun getExplicitNull ()Lorg/gradle/api/provider/Property;
 	public abstract fun getModulesIds ()Lorg/gradle/api/provider/SetProperty;
 	public abstract fun getOpenApiFile ()Lorg/gradle/api/file/RegularFileProperty;
 	public abstract fun getOutputDirectory ()Lorg/gradle/api/file/DirectoryProperty;

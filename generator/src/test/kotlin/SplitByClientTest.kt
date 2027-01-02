@@ -1,6 +1,8 @@
 package org.litote.openapi.ktor.client.generator
 
 import org.junit.jupiter.api.io.TempDir
+import org.litote.openapi.ktor.client.generator.port.ApiTypeMappingConfig
+import org.litote.openapi.ktor.client.generator.port.StringFormatType
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -320,5 +322,38 @@ class SplitByClientTest {
             clientFile.contains("$BASE_PKG.client.UserClient"),
             "Response sealed class must NOT reference UserClient from the shared client package, got:\n$clientFile",
         )
+    }
+
+    @Test
+    fun `GIVEN a client with its own package WHEN generating THEN the format serializers are the ones of the shared module`() {
+        val module =
+            object : ApiGeneratorModule {
+                override fun processTypeMapping(config: ApiTypeMappingConfig) {
+                    config.stringFormatTypes["date-time"] =
+                        StringFormatType("kotlin.time.Instant", formatSuffix = ".toString().lowercase()")
+                }
+            }
+        val result =
+            generate(
+                ApiGeneratorConfiguration(
+                    openApiFile = "src/test/resources/string-formats.json",
+                    outputDirectory = tempDir.absolutePath,
+                    basePackage = "$BASE_PKG.event",
+                    sharedBasePackage = BASE_PKG,
+                    splitByClient = true,
+                    targetClientName = parseClientNames("src/test/resources/string-formats.json").first(),
+                    modules = listOf(module),
+                ),
+            )
+
+        assertIs<GenerationResult.Success>(result)
+        val imports =
+            tempDir
+                .walkTopDown()
+                .filter { it.extension == "kt" }
+                .flatMap { it.readLines() }
+                .filter { it.startsWith("import ") && it.endsWith("FormatSerializer") }
+                .toSet()
+        assertEquals(setOf("import $BASE_PKG.client.DateTimeFormatSerializer"), imports)
     }
 }

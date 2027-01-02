@@ -672,6 +672,51 @@ even with this value: `{ "owner": null }`. The other properties are not sent whe
 identify their class: a constant (`const`, or an `enum` with one value) and the `discriminator` of a `oneOf`. `WebSearchTool()` is sent as
 `{ "type": "web_search" }`.
 
+### Optional properties set to `null`
+
+An optional property that accepts `null` has a `null` default, and is not sent with this value. By default, the generated code cannot tell a
+property that is absent from one that is explicitly `null`. With `explicitNull = true`, it has the generated type `Optional`:
+
+```kotlin
+apiClientGenerator {
+    generators {
+        create("petstore") { explicitNull = true }
+    }
+}
+```
+
+| JSON | Usual meaning in a `PATCH` | By default | With `explicitNull = true` |
+|---|---|---|---|
+| `{ "description": "b" }` | replace the description | `Update(description = "b")` | `Update(description = Optional.Value("b"))` |
+| `{ }` | keep the description | `Update()` | `Update()` |
+| `{ "description": null }` | erase the description | not supported | `Update(description = Optional.Value(null))` |
+
+`Optional` is generated next to `ClientConfiguration`. Read it with `valueOrNull`, or with a `when` on `Optional.Absent` and `Optional.Value`.
+
+It is only used when it is useful:
+- in the classes that the body of a request can contain. A class used in requests and responses has the same properties in both;
+- for the optional properties whose schema accepts `null`. The `null` of a `required` property, or of an optional one with a `default` other than
+  `null`, is always sent. A `JsonElement?` property does not change either: set it to `JsonNull`.
+
+When several classes inherit a property with an `allOf` and one of them makes it `required`, or refuses `null`, this property keeps its usual
+type in all of them, with a warning.
+
+In [split mode](PROJECT_GENERATION.md#multi-subproject-generation--psplitbyclienttrue), use the same value in all the subprojects, with
+`generatorConfigExtra = "explicitNull = true"`.
+
+Without this option, call the HTTP client of the configuration with a `JsonObject` to send an explicit `null`:
+
+```kotlin
+configuration.client.patch("items/$id") {
+    contentType(ContentType.Application.Json)
+    setBody(buildJsonObject { put("description", JsonNull) })
+    configuration.authenticate(this) // only generated when the specification has a security scheme
+}
+```
+
+Do not set `encodeDefaults = true` in `ClientConfiguration.json` for this: every property that is not set would be sent as `null`, and the
+server could erase them all.
+
 ### `readOnly` and `writeOnly` properties
 
 A `readOnly` property is sent only in responses, a `writeOnly` property only in requests. Both are generated as
@@ -824,6 +869,7 @@ results as for a query parameter. For example, `style: deepObject` sends `addres
 | `userAgent`        | Default `User-Agent` header sent by the generated clients (default value of the `userAgent` parameter of `ClientConfiguration`, see [User-Agent](#user-agent)) | not set (Ktor default `ktor-client`) | Any string, e.g. `"MyApp/1.0 (+https://example.com)"` |
 | `engine`           | Default Ktor engine of `ClientConfiguration`: fully qualified name of an `HttpClientEngineFactory`, or `"platform"` to let Ktor select the engine of each platform (see [HTTP engine](#http-engine)) | `"io.ktor.client.engine.cio.CIO"` | e.g. `"io.ktor.client.engine.okhttp.OkHttp"`, `"platform"` |
 | `anyOfMode`        | Type of an `anyOf` with several schemas — see [`anyOf` with several schemas](#anyof-with-several-schemas) | `AnyOfMode.JSON` (`JsonElement`) | `AnyOfMode.JSON`, `SEALED` |
+| `explicitNull`     | Send an explicit `null` for the optional properties of the requests — see [Optional properties set to `null`](#optional-properties-set-to-null) | `false` | Boolean |
 | `targetClientName` | In split mode: name of the client to generate (`null` = shared subproject) — see [PROJECT_GENERATION.md](PROJECT_GENERATION.md#multi-subproject-generation--psplitbyclienttrue) | `null`                                  | Any tag-derived client name from the spec                               |
 | `sharedBasePackage` | In split mode: base package of the shared subproject, where `ClientConfiguration` and the shared models are generated | `null` (`basePackage`) | Any valid package name |
 | `splitGranularity` | In split mode: how operations are grouped into clients — see [PROJECT_GENERATION.md](PROJECT_GENERATION.md#split-granularity) | `SplitGranularity.BY_TAG` | `SplitGranularity.BY_TAG`, `BY_TAG_AND_PATH`, `BY_TAG_AND_OPERATION` |

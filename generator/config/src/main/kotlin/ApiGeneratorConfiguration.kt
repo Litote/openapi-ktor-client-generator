@@ -61,6 +61,11 @@ public data class ApiGeneratorConfiguration(
      * Defaults to [AnyOfMode.JSON] (a `JsonElement`).
      */
     val anyOfMode: AnyOfMode = AnyOfMode.JSON,
+    /**
+     * When true, the optional properties of the requests that accept null have the generated type `Optional`, which tells apart a
+     * property that is absent from one that is explicitly null. Defaults to false: a null property is not sent.
+     */
+    val explicitNull: Boolean = false,
 ) {
     public companion object {
         /** The Ktor CIO engine, the default [engine]. */

@@ -16,6 +16,8 @@ internal data class ApiClassProperty(
     val camelCaseName: String = initialName.sanitizeToIdentifier().snakeToCamelCase(),
     /** Whether the property is `required`, and neither `readOnly` nor `writeOnly`. */
     val isRequired: Boolean = false,
+    /** Whether the property can be absent from a request or null. */
+    val isOptionalNullable: Boolean = false,
 ) {
     internal val isSnakeCase: Boolean = initialName.isSnakeCase()
     internal val hasIllegalChars: Boolean = initialName.hasIllegalIdentifierChars()

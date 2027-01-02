@@ -273,6 +273,15 @@ class SnapshotTest {
     }
 
     @Test
+    fun `GIVEN the explicit null option WHEN generating THEN output matches snapshot`() {
+        runSnapshotTest(
+            snapshotName = "explicit-null-api",
+            openApiFile = "src/test/resources/explicit-null.json",
+            explicitNull = true,
+        )
+    }
+
+    @Test
     fun `GIVEN oneOf in properties and items WHEN generating THEN output matches snapshot`() {
         runSnapshotTest(
             snapshotName = "nested-one-of-api",
@@ -426,6 +435,7 @@ class SnapshotTest {
         openApiFile: String,
         modules: List<ApiGeneratorModule> = emptyList(),
         anyOfMode: AnyOfMode = AnyOfMode.JSON,
+        explicitNull: Boolean = false,
     ) {
         // Given
         val config =
@@ -435,6 +445,7 @@ class SnapshotTest {
                 basePackage = snapshotName.replace('-', '.'),
                 modules = modules,
                 anyOfMode = anyOfMode,
+                explicitNull = explicitNull,
             )
 
         // Clean output directory

@@ -128,6 +128,11 @@ public abstract class GenerateTask : DefaultTask() {
     @get:Optional
     public abstract val anyOfMode: Property<AnyOfMode>
 
+    /** Whether the requests can contain an explicit null for the optional properties. */
+    @get:Input
+    @get:Optional
+    public abstract val explicitNull: Property<Boolean>
+
     init {
         // Without cacheKey, a change of the module cannot be detected.
         outputs.upToDateWhen { (it as GenerateTask).hasCacheKeys() }
@@ -193,6 +198,7 @@ public abstract class GenerateTask : DefaultTask() {
                 userAgent = userAgent.orNull,
                 engine = engine.getOrElse(ApiGeneratorConfiguration.CIO_ENGINE),
                 anyOfMode = anyOfModeValue,
+                explicitNull = explicitNull.getOrElse(false),
             )
 
         when (val result = generate(config)) {

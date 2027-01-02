@@ -72,6 +72,11 @@ apiClientGenerator {
                 basePackage = "api.${specification.replace("-", "")}"
             }
         }
+        create("explicit-null") {
+            openApiFile = file("../generator/src/test/resources/explicit-null.json")
+            basePackage = "api.explicitnull"
+            explicitNull = true
+        }
         create("openapi") {
             outputDirectory = file("build/generated")
             allowedPaths = setOf("/test-status")
